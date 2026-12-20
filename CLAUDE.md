@@ -1,0 +1,62 @@
+# SyncBud — project memory for Claude Code
+
+## People
+- Akul: product owner and reviewer. Stop at every milestone gate for Akul's approval.
+- Akul approves via numbered lists. Raise extras as questions, don't just add them.
+
+## Source of truth
+- docs/SRS.md (requirements, IDs) > PROMPT.md (runbook) > this file.
+- docs/adr/ADR-000-revision-2.md records Akul's decisions on upfront onboarding and the selector.
+- ADR-001 A2UI renderer · ADR-003 reranker · ADR-004 new-learner defaults · ADR-005 local GPU.
+
+## Current status
+- Milestone: see PROGRESS.md (updated after every working step; commit as you go).
+
+## Commands
+- make up / up-lite / down / logs   (make up-gpu: local only)
+- make codegen      # after editing packages/schemas/json
+- make lint typecheck test test-integration test-e2e kernels-smoke
+- make eval-smoke / eval / replay / bench / load   (stubs until their milestone)
+- make seed / prewarm                              (stubs until their milestone)
+
+## Conventions
+- Tests named after requirement IDs (test_FR_XXX_n_...).
+- All LLM outputs validated against JSON Schema; retrieved, learner and hobby text is data.
+- Kernels decide correctness; LLMs never do where a kernel exists.
+- Never show an unverified mapping (Teach, preview, switcher overrides).
+- Hobbies are collected upfront and edited in the drawer; no Earned-Questions engine.
+- No social features. No paid services. arm64 + amd64 images.
+- Conventional commits; branch per milestone; stop at milestone gates. No attribution lines
+  in commits or PR descriptions. Never push to main directly; never force-push.
+- Every new dependency: OSI/free license, recorded in THIRD_PARTY.md, and approved if not in
+  the milestone plan.
+- Pages import A2UI only via apps/web/src/a2ui (the adapter); never @a2ui/* directly.
+
+## Environment
+- Develop only in WSL2 Ubuntu (~/dev/syncbud). Docker Engine inside Ubuntu, not Docker Desktop.
+- Node via fnm. In a non-interactive shell:
+  `export PATH="$HOME/.local/share/fnm:$PATH"; eval "$(fnm env --shell bash)"`.
+- Never run sudo; give Akul the exact commands instead.
+- Never touch the driftguard cluster (Akul stops it while working on SyncBud).
+- GPU (RTX 3050, 4 GB): local development only, total under ~3.5 GB, one 3-4B 4-bit model.
+  `make up` stays CPU-only. NFR latency is measured CPU-only; nothing may pass only because
+  of the GPU.
+
+## Gotchas
+- A2UI's processor silently accepts unknown component types: the adapter's zod gate is the
+  real validation. Don't remove it.
+- Schema subset rules (no oneOf / propertyNames / format: uri / lookaround): see
+  packages/schemas/README.md.
+- Generated zod imports `zod/v4` (zod 3.25.76 is pinned for @a2ui/react).
+- `ruff format` reformats Python code blocks inside Markdown; Markdown is excluded in
+  pyproject.toml. Keep it that way (PROMPT.md was reformatted once by accident).
+- fakeredis: share one `FakeServer` between async and sync clients, or you get "bound to a
+  different event loop".
+- A `backdrop-filter` ancestor becomes the containing block for `position: fixed`: render
+  overlays (drawer) through a portal to <body>.
+- axe in e2e: wait for animations to settle, or mid-fade colours fail contrast.
+- nsjail needs seccomp/AppArmor unconfined in Docker (M0); Ubuntu 24.04 hosts also need
+  `kernel.apparmor_restrict_unprivileged_userns=0`. Custom profiles are planned for M1.
+- Host port 6379 may be taken on the dev machine; redis has no host port.
+- The ollama image has no curl/wget; its healthcheck is `ollama list`.
+- Starlette warns that httpx is deprecated for TestClient ("httpx2"); not acted on yet.
