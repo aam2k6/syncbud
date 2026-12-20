@@ -31,7 +31,7 @@ syncbud-core = { workspace = true }
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-extend-exclude = ["packages/schemas/gen-py", "services/api/syncbud_api/migrations/versions"]
+extend-exclude = ["*.md", "packages/schemas/gen-py", "services/api/syncbud_api/migrations/versions"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC", "RUF", "N", "SIM"]
