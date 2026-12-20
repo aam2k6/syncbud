@@ -23,8 +23,10 @@ Plan: [docs/plans/M0.md](docs/plans/M0.md)
 - Docs: README, CLAUDE.md, THIRD_PARTY.md, schemas README, ADR-001 spike results, VERSIONS.md, docs/demos/M0.md.
 - `make up-gpu` verified (Ollama on CUDA, RTX 3050); `make bench` refuses while GPU is active.
 
-### In progress
-- Final full check, push branch, open PR, then stop for Akul's review.
+- PR #1 open (https://github.com/aam2k6/syncbud/pull/1). CI green: all 14 jobs, including CPU-only e2e and native arm64 image builds.
+
+### Waiting
+- Akul's review of PR #1. Nothing starts on M1 until approved.
 
 ### To flag in the M0 report
 - @vitest/coverage-v8 needs approval for web coverage gates (M1).
