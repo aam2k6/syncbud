@@ -1,0 +1,25 @@
+[project]
+name = "syncbud-api"
+version = "0.0.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "syncbud-core",
+  "syncbud-schemas",
+  "fastapi==0.168.3",
+  "uvicorn==0.58.0",
+  "sse-starlette==4.0.1",
+  "pyjwt==2.15.1",
+  "sqlalchemy[asyncio]==2.1.10",
+  "asyncpg==0.32.0",
+  "alembic==1.20.1",
+  "redis>=5.2,<6",
+  "structlog==26.1.0",
+  "prometheus-client==0.27.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""

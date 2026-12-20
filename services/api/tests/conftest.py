@@ -1,0 +1,65 @@
+from __future__ import annotations
+
+from collections.abc import Iterator
+
+import fakeredis
+import pytest
+from fastapi.testclient import TestClient
+from syncbud_api.db import InMemoryUserRepository
+from syncbud_api.main import create_app
+from syncbud_api.settings import Settings
+
+SECRET = "test-secret-0123456789-0123456789-abcdef"
+
+
+@pytest.fixture
+def settings() -> Settings:
+    return Settings(
+        env="test",
+        database_url="postgresql+asyncpg://unused/unused",
+        redis_url="redis://unused",
+        guest_token_secret=SECRET,
+        guest_token_ttl_days=30,
+        stream_ticket_ttl_s=60,
+        web_origins=("http://localhost:3000",),
+    )
+
+
+@pytest.fixture
+def users() -> InMemoryUserRepository:
+    return InMemoryUserRepository()
+
+
+@pytest.fixture
+def redis_server() -> fakeredis.FakeServer:
+    return fakeredis.FakeServer()
+
+
+@pytest.fixture
+def redis(redis_server: fakeredis.FakeServer) -> fakeredis.FakeAsyncRedis:
+    return fakeredis.FakeAsyncRedis(server=redis_server)
+
+
+@pytest.fixture
+def redis_sync(redis_server: fakeredis.FakeServer) -> fakeredis.FakeRedis:
+    """A synchronous view of the same fake server, for assertions outside the app's loop."""
+    return fakeredis.FakeRedis(server=redis_server)
+
+
+@pytest.fixture
+def client(
+    settings: Settings, users: InMemoryUserRepository, redis: fakeredis.FakeAsyncRedis
+) -> Iterator[TestClient]:
+    app = create_app(settings, users=users, redis=redis, stream_once=True)
+    with TestClient(app) as c:
+        yield c
+
+
+@pytest.fixture
+def token(client: TestClient) -> str:
+    body = client.post("/v1/sessions").json()
+    return str(body["token"])
+
+
+def bearer(token: str) -> dict[str, str]:
+    return {"Authorization": f"Bearer {token}"}

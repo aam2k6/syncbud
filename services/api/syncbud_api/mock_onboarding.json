@@ -1,0 +1,557 @@
+{
+  "_comment": "MOCK DATA for M0 shells. Real seeds (>= 30 per category with verified Wikidata IDs) arrive in M2 as data/seeds/hobby_seeds.yaml.",
+  "categories": [
+    {
+      "id": "tv_film",
+      "label": "TV and film",
+      "suggestions": [
+        {
+          "id": "tv_film-1",
+          "label": "Star Wars",
+          "description": null
+        },
+        {
+          "id": "tv_film-2",
+          "label": "The Office",
+          "description": null
+        },
+        {
+          "id": "tv_film-3",
+          "label": "Breaking Bad",
+          "description": null
+        },
+        {
+          "id": "tv_film-4",
+          "label": "Marvel films",
+          "description": null
+        },
+        {
+          "id": "tv_film-5",
+          "label": "Stranger Things",
+          "description": null
+        },
+        {
+          "id": "tv_film-6",
+          "label": "Studio Ghibli",
+          "description": null
+        },
+        {
+          "id": "tv_film-7",
+          "label": "Sherlock",
+          "description": null
+        },
+        {
+          "id": "tv_film-8",
+          "label": "Friends",
+          "description": null
+        }
+      ]
+    },
+    {
+      "id": "anime_manga",
+      "label": "Anime and manga",
+      "suggestions": [
+        {
+          "id": "anime_manga-1",
+          "label": "One Piece",
+          "description": null
+        },
+        {
+          "id": "anime_manga-2",
+          "label": "Naruto",
+          "description": null
+        },
+        {
+          "id": "anime_manga-3",
+          "label": "Attack on Titan",
+          "description": null
+        },
+        {
+          "id": "anime_manga-4",
+          "label": "Haikyu!!",
+          "description": null
+        },
+        {
+          "id": "anime_manga-5",
+          "label": "Death Note",
+          "description": null
+        },
+        {
+          "id": "anime_manga-6",
+          "label": "Pokémon",
+          "description": null
+        },
+        {
+          "id": "anime_manga-7",
+          "label": "Demon Slayer",
+          "description": null
+        },
+        {
+          "id": "anime_manga-8",
+          "label": "Fullmetal Alchemist",
+          "description": null
+        }
+      ]
+    },
+    {
+      "id": "sports",
+      "label": "Sports",
+      "suggestions": [
+        {
+          "id": "sports-1",
+          "label": "Football",
+          "description": null
+        },
+        {
+          "id": "sports-2",
+          "label": "Cricket",
+          "description": null
+        },
+        {
+          "id": "sports-3",
+          "label": "Basketball",
+          "description": null
+        },
+        {
+          "id": "sports-4",
+          "label": "Badminton",
+          "description": null
+        },
+        {
+          "id": "sports-5",
+          "label": "Tennis",
+          "description": null
+        },
+        {
+          "id": "sports-6",
+          "label": "Formula One",
+          "description": null
+        },
+        {
+          "id": "sports-7",
+          "label": "Chess",
+          "description": null
+        },
+        {
+          "id": "sports-8",
+          "label": "Table tennis",
+          "description": null
+        }
+      ]
+    },
+    {
+      "id": "music",
+      "label": "Music",
+      "suggestions": [
+        {
+          "id": "music-1",
+          "label": "Carnatic vocal",
+          "description": null
+        },
+        {
+          "id": "music-2",
+          "label": "Hip hop",
+          "description": null
+        },
+        {
+          "id": "music-3",
+          "label": "Guitar",
+          "description": null
+        },
+        {
+          "id": "music-4",
+          "label": "Piano",
+          "description": null
+        },
+        {
+          "id": "music-5",
+          "label": "K-pop",
+          "description": null
+        },
+        {
+          "id": "music-6",
+          "label": "Jazz",
+          "description": null
+        },
+        {
+          "id": "music-7",
+          "label": "Drumming",
+          "description": null
+        },
+        {
+          "id": "music-8",
+          "label": "Music production",
+          "description": null
+        }
+      ]
+    },
+    {
+      "id": "games",
+      "label": "Games",
+      "suggestions": [
+        {
+          "id": "games-1",
+          "label": "Among Us",
+          "description": null
+        },
+        {
+          "id": "games-2",
+          "label": "Minecraft",
+          "description": null
+        },
+        {
+          "id": "games-3",
+          "label": "League of Legends",
+          "description": null
+        },
+        {
+          "id": "games-4",
+          "label": "Valorant",
+          "description": null
+        },
+        {
+          "id": "games-5",
+          "label": "Fortnite",
+          "description": null
+        },
+        {
+          "id": "games-6",
+          "label": "The Legend of Zelda",
+          "description": null
+        },
+        {
+          "id": "games-7",
+          "label": "Dungeons and Dragons",
+          "description": null
+        },
+        {
+          "id": "games-8",
+          "label": "Rubik's Cube",
+          "description": null
+        }
+      ]
+    },
+    {
+      "id": "books_stories",
+      "label": "Books and stories",
+      "suggestions": [
+        {
+          "id": "books_stories-1",
+          "label": "Harry Potter",
+          "description": null
+        },
+        {
+          "id": "books_stories-2",
+          "label": "The Lord of the Rings",
+          "description": null
+        },
+        {
+          "id": "books_stories-3",
+          "label": "Sherlock Holmes stories",
+          "description": null
+        },
+        {
+          "id": "books_stories-4",
+          "label": "Greek mythology",
+          "description": null
+        },
+        {
+          "id": "books_stories-5",
+          "label": "Mahabharata",
+          "description": null
+        },
+        {
+          "id": "books_stories-6",
+          "label": "Agatha Christie",
+          "description": null
+        },
+        {
+          "id": "books_stories-7",
+          "label": "Percy Jackson",
+          "description": null
+        },
+        {
+          "id": "books_stories-8",
+          "label": "Dune",
+          "description": null
+        }
+      ]
+    },
+    {
+      "id": "cooking_food",
+      "label": "Cooking and food",
+      "suggestions": [
+        {
+          "id": "cooking_food-1",
+          "label": "Sourdough baking",
+          "description": null
+        },
+        {
+          "id": "cooking_food-2",
+          "label": "Indian cooking",
+          "description": null
+        },
+        {
+          "id": "cooking_food-3",
+          "label": "Coffee brewing",
+          "description": null
+        },
+        {
+          "id": "cooking_food-4",
+          "label": "Sushi",
+          "description": null
+        },
+        {
+          "id": "cooking_food-5",
+          "label": "Barbecue",
+          "description": null
+        },
+        {
+          "id": "cooking_food-6",
+          "label": "Cake decorating",
+          "description": null
+        },
+        {
+          "id": "cooking_food-7",
+          "label": "Fermentation",
+          "description": null
+        },
+        {
+          "id": "cooking_food-8",
+          "label": "Street food",
+          "description": null
+        }
+      ]
+    },
+    {
+      "id": "fitness_outdoors",
+      "label": "Fitness and outdoors",
+      "suggestions": [
+        {
+          "id": "fitness_outdoors-1",
+          "label": "Running",
+          "description": null
+        },
+        {
+          "id": "fitness_outdoors-2",
+          "label": "Rock climbing",
+          "description": null
+        },
+        {
+          "id": "fitness_outdoors-3",
+          "label": "Yoga",
+          "description": null
+        },
+        {
+          "id": "fitness_outdoors-4",
+          "label": "Hiking",
+          "description": null
+        },
+        {
+          "id": "fitness_outdoors-5",
+          "label": "Weightlifting",
+          "description": null
+        },
+        {
+          "id": "fitness_outdoors-6",
+          "label": "Cycling",
+          "description": null
+        },
+        {
+          "id": "fitness_outdoors-7",
+          "label": "Swimming",
+          "description": null
+        },
+        {
+          "id": "fitness_outdoors-8",
+          "label": "Camping",
+          "description": null
+        }
+      ]
+    },
+    {
+      "id": "art_craft",
+      "label": "Art and craft",
+      "suggestions": [
+        {
+          "id": "art_craft-1",
+          "label": "Drawing",
+          "description": null
+        },
+        {
+          "id": "art_craft-2",
+          "label": "Origami",
+          "description": null
+        },
+        {
+          "id": "art_craft-3",
+          "label": "Knitting",
+          "description": null
+        },
+        {
+          "id": "art_craft-4",
+          "label": "Pottery",
+          "description": null
+        },
+        {
+          "id": "art_craft-5",
+          "label": "Photography",
+          "description": null
+        },
+        {
+          "id": "art_craft-6",
+          "label": "Calligraphy",
+          "description": null
+        },
+        {
+          "id": "art_craft-7",
+          "label": "Watercolour",
+          "description": null
+        },
+        {
+          "id": "art_craft-8",
+          "label": "Woodworking",
+          "description": null
+        }
+      ]
+    },
+    {
+      "id": "tech_making",
+      "label": "Tech and making",
+      "suggestions": [
+        {
+          "id": "tech_making-1",
+          "label": "Arduino",
+          "description": null
+        },
+        {
+          "id": "tech_making-2",
+          "label": "3D printing",
+          "description": null
+        },
+        {
+          "id": "tech_making-3",
+          "label": "Lego",
+          "description": null
+        },
+        {
+          "id": "tech_making-4",
+          "label": "Robotics",
+          "description": null
+        },
+        {
+          "id": "tech_making-5",
+          "label": "Web development",
+          "description": null
+        },
+        {
+          "id": "tech_making-6",
+          "label": "Model trains",
+          "description": null
+        },
+        {
+          "id": "tech_making-7",
+          "label": "Drones",
+          "description": null
+        },
+        {
+          "id": "tech_making-8",
+          "label": "Mechanical keyboards",
+          "description": null
+        }
+      ]
+    },
+    {
+      "id": "science_nature",
+      "label": "Science and nature",
+      "suggestions": [
+        {
+          "id": "science_nature-1",
+          "label": "Astronomy",
+          "description": null
+        },
+        {
+          "id": "science_nature-2",
+          "label": "Birdwatching",
+          "description": null
+        },
+        {
+          "id": "science_nature-3",
+          "label": "Gardening",
+          "description": null
+        },
+        {
+          "id": "science_nature-4",
+          "label": "Dinosaurs",
+          "description": null
+        },
+        {
+          "id": "science_nature-5",
+          "label": "Aquariums",
+          "description": null
+        },
+        {
+          "id": "science_nature-6",
+          "label": "Weather",
+          "description": null
+        },
+        {
+          "id": "science_nature-7",
+          "label": "Geology",
+          "description": null
+        },
+        {
+          "id": "science_nature-8",
+          "label": "Marine biology",
+          "description": null
+        }
+      ]
+    },
+    {
+      "id": "something_else",
+      "label": "Something else",
+      "suggestions": [
+        {
+          "id": "something_else-1",
+          "label": "Puzzles",
+          "description": null
+        },
+        {
+          "id": "something_else-2",
+          "label": "Magic tricks",
+          "description": null
+        },
+        {
+          "id": "something_else-3",
+          "label": "Travel",
+          "description": null
+        },
+        {
+          "id": "something_else-4",
+          "label": "Languages",
+          "description": null
+        },
+        {
+          "id": "something_else-5",
+          "label": "Board games",
+          "description": null
+        },
+        {
+          "id": "something_else-6",
+          "label": "Podcasts",
+          "description": null
+        },
+        {
+          "id": "something_else-7",
+          "label": "Fashion",
+          "description": null
+        },
+        {
+          "id": "something_else-8",
+          "label": "Cars",
+          "description": null
+        }
+      ]
+    }
+  ]
+}
