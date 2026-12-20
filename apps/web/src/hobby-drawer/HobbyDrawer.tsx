@@ -13,7 +13,8 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { HobbyPicker } from "@/components/HobbyPicker";
 import { useCategories } from "@/lib/categories";
 import { PROFILE_CAP, useProfile } from "@/lib/profile-store";
@@ -68,7 +69,12 @@ export function HobbyDrawer({ open, onClose, addCap }: { open: boolean; onClose:
     move(from, to); // M2: each adjacent swap becomes a pairwise choice (FR-INT-8)
   };
 
-  return (
+  // Portal to <body>: the sticky header uses backdrop-filter, which would otherwise become
+  // the containing block for this fixed overlay and push the mobile sheet off-screen.
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  if (!mounted) return null;
+
+  return createPortal(
     <AnimatePresence>
       {open ? (
         <div className="fixed inset-0 z-40">
@@ -152,6 +158,9 @@ export function HobbyDrawer({ open, onClose, addCap }: { open: boolean; onClose:
           </motion.div>
         </div>
       ) : null}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
+
+const noopSubscribe = () => () => {};
