@@ -1,0 +1,7 @@
+{
+  "status": "ok",
+  "checks": {
+    "postgres": "ok",
+    "redis": "ok"
+  }
+}

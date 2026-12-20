@@ -1,0 +1,13 @@
+{
+  "user_id": "00000000-0000-4000-8000-000000000099",
+  "concept_id": "00000000-0000-4000-8000-000000000050",
+  "stage": "NEW",
+  "ladder_level": 1,
+  "selected_hobby_id": null,
+  "alpha": 1,
+  "beta": 1,
+  "level": "not_yet",
+  "fsrs_stability": null,
+  "fsrs_difficulty": null,
+  "next_review_at": null
+}

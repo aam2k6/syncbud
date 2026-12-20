@@ -1,0 +1,28 @@
+{
+  "hobby_node_id": "00000000-0000-4000-8000-000000000011",
+  "depth": 1,
+  "label": "Among Us",
+  "fetched_at": "2026-12-20T10:00:00Z",
+  "elements": [
+    {
+      "id": "e1",
+      "kind": "role",
+      "name": "Impostor",
+      "description": "A player secretly working against the crew.",
+      "citations": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Among_Us",
+          "passage_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "hr1",
+      "subject": "e1",
+      "relation": "hides_among",
+      "object": "crew"
+    }
+  ]
+}

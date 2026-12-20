@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/EvidenceEvent.json",
+  "title": "EvidenceEvent",
+  "description": "One piece of evidence for the Understanding Score (SRS 7.1).",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "concept_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "enum": [
+        "transfer",
+        "recheck",
+        "probe",
+        "analogy_break",
+        "build_relation",
+        "teach_prediction"
+      ]
+    },
+    "outcome": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "weight": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "judged": {
+      "type": "boolean",
+      "description": "true = rubric-judged, not kernel-proven (half weight)"
+    },
+    "item_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "hobby_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "null for skin-off items"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "id",
+    "user_id",
+    "concept_id",
+    "type",
+    "outcome",
+    "weight",
+    "judged",
+    "item_id",
+    "hobby_id",
+    "created_at"
+  ],
+  "additionalProperties": false
+}

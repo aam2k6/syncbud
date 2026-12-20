@@ -1,0 +1,6 @@
+{
+  "user_id": "00000000-0000-4000-8000-000000000099",
+  "token": "header.payload.signature-abcdef",
+  "token_type": "bearer",
+  "expires_at": "2026-12-20T10:00:00Z"
+}

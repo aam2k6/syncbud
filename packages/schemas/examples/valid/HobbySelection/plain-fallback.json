@@ -1,0 +1,10 @@
+{
+  "concept_id": "00000000-0000-4000-8000-000000000050",
+  "profile_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "chosen_hobby_id": null,
+  "kind": "auto",
+  "candidates": [],
+  "verifications_run": 3,
+  "fallback_plain": true,
+  "reason": "No hobby carries normalization"
+}

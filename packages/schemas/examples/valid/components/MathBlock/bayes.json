@@ -1,0 +1,9 @@
+{
+  "id": "m1",
+  "component": "MathBlock",
+  "tex": "P(A \\mid B) = \\frac{P(B \\mid A) P(A)}{P(B)}",
+  "label": "Bayes' theorem",
+  "@accessibility": {
+    "label": "Bayes' theorem formula"
+  }
+}

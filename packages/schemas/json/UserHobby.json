@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/UserHobby.json",
+  "title": "UserHobby",
+  "description": "One hobby in a learner's profile (FR-INT-5, PROMPT 4.1).",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$"
+    },
+    "node_path": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "minItems": 1,
+      "maxItems": 4,
+      "description": "L0..L3 hobby_node ids"
+    },
+    "weight": {
+      "type": "number",
+      "description": "Raw Bradley-Terry score"
+    },
+    "status": {
+      "enum": [
+        "resolving",
+        "ready",
+        "thin_sources",
+        "not_found"
+      ]
+    },
+    "source": {
+      "enum": [
+        "onboarding",
+        "drawer",
+        "switcher"
+      ]
+    },
+    "removed_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "label",
+    "node_path",
+    "weight",
+    "status",
+    "source",
+    "removed_at"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,30 @@
+{
+  "user_id": "00000000-0000-4000-8000-000000000099",
+  "hobbies": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "label": "Among Us",
+      "node_path": [
+        "00000000-0000-4000-8000-000000000010",
+        "00000000-0000-4000-8000-000000000011"
+      ],
+      "weight": 0.0,
+      "status": "ready",
+      "source": "onboarding",
+      "removed_at": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "label": "badminton",
+      "node_path": [
+        "00000000-0000-4000-8000-000000000010",
+        "00000000-0000-4000-8000-000000000011"
+      ],
+      "weight": 0.0,
+      "status": "ready",
+      "source": "onboarding",
+      "removed_at": null
+    }
+  ],
+  "profile_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}

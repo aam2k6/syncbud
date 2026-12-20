@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/components/MathBlock.json",
+  "title": "MathBlock",
+  "description": "KaTeX-rendered formula (SRS 8.2). Stub in M0.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
+    },
+    "component": {
+      "const": "MathBlock"
+    },
+    "@accessibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 280,
+          "pattern": "^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 280,
+          "pattern": "^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$"
+        }
+      }
+    },
+    "tex": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 280,
+      "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 280,
+      "pattern": "^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$"
+    }
+  },
+  "required": [
+    "id",
+    "component",
+    "tex"
+  ],
+  "additionalProperties": false
+}

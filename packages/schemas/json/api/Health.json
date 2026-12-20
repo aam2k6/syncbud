@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/api/Health.json",
+  "title": "Health",
+  "description": "Response of /healthz and /readyz.",
+  "type": "object",
+  "properties": {
+    "status": {
+      "enum": [
+        "ok",
+        "degraded"
+      ]
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": {
+        "enum": [
+          "ok",
+          "fail"
+        ]
+      }
+    }
+  },
+  "required": [
+    "status",
+    "checks"
+  ],
+  "additionalProperties": false
+}
