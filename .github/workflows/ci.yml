@@ -28,7 +28,7 @@ jobs:
         with:
           version: ${{ env.UV_VERSION }}
           enable-cache: true
-      - run: uv sync --locked
+      - run: uv sync --locked --all-packages
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-      - run: uv sync --locked && corepack enable && pnpm install --frozen-lockfile
+      - run: uv sync --locked --all-packages && corepack enable && pnpm install --frozen-lockfile
       - run: make codegen
       - name: Fail if codegen changed anything
         run: git diff --exit-code -- packages/schemas
@@ -93,7 +93,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-      - run: uv sync --locked && corepack enable && pnpm install --frozen-lockfile
+      - run: uv sync --locked --all-packages && corepack enable && pnpm install --frozen-lockfile
       # Ubuntu 24.04 blocks unprivileged user namespaces for unconfined processes; nsjail
       # needs them. This only changes the throwaway CI VM (the M1 seccomp/AppArmor work
       # replaces this for real hosts).

@@ -6,7 +6,7 @@ release tag in a comment.
 
 | Job | What it checks |
 |---|---|
-| `python` | `uv sync --locked`, ruff lint + format, mypy strict, pytest with coverage |
+| `python` | `uv sync --locked --all-packages`, ruff lint + format, mypy strict, pytest with coverage |
 | `web` | `pnpm install --frozen-lockfile`, eslint, tsc, vitest (schemas + web) |
 | `codegen-fresh` | `make codegen` produces no diff, so Pydantic and zod match the JSON Schemas |
 | `compose-config` | `docker-compose.yml` and the GPU override both validate |

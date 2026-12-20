@@ -14,7 +14,7 @@ Prerequisites: Docker Engine inside Ubuntu, Node 24 via fnm (`fnm use`), pnpm vi
 `corepack enable`, and uv. Details: [docs/plans/M0.md](docs/plans/M0.md), section 2.
 
 ```bash
-uv sync                    # Python workspace
+uv sync --all-packages     # Python workspace (all members)
 pnpm install               # JS workspace
 make up                    # full stack, CPU only; creates .env from .env.example
 open http://localhost:3000 # or paste into a browser

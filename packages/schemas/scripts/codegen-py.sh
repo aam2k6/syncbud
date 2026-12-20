@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 out=gen-py/syncbud_schemas
 rm -rf "$out"
-uv run --frozen datamodel-codegen \
+uv run --frozen --no-sync datamodel-codegen \
   --input json --input-file-type jsonschema --output "$out" \
   --output-model-type pydantic_v2.BaseModel --target-python-version 3.12 \
   --use-standard-collections --use-union-operator --field-constraints \
