@@ -1,0 +1,12 @@
+# gitleaks config (NFR-SEC-1). Default rules plus a narrow allowlist. Keep it narrow:
+# allow exact known-fake values, never whole rules.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Fixed fake secret used only by the API unit tests"
+regexes = ['''test-secret-0123456789-0123456789-abcdef''']
+
+[[allowlists]]
+description = "Next.js build output (gitignored): per-build preview keys"
+paths = ['''(^|/)\.next/''']
