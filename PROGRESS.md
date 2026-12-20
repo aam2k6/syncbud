@@ -19,14 +19,12 @@ Plan: [docs/plans/M0.md](docs/plans/M0.md)
 
 - e2e: 9 Playwright + axe tests pass (chromium + mobile drawer), 3 runs in a row. Fixed a real mobile bug: the drawer is now portalled to <body>.
 
-### In progress
-- CI workflow.
+- CI workflow (native `ubuntu-24.04-arm` image builds, gitleaks, CPU-only e2e) + docs/ci.md.
+- Docs: README, CLAUDE.md, THIRD_PARTY.md, schemas README, ADR-001 spike results, VERSIONS.md, docs/demos/M0.md.
+- `make up-gpu` verified (Ollama on CUDA, RTX 3050); `make bench` refuses while GPU is active.
 
-### Still to do in M0
-- CI workflow (incl. native `ubuntu-24.04-arm` image builds, gitleaks) and docs/ci.md.
-- Docs: README, CLAUDE.md, THIRD_PARTY.md, packages/schemas/README.md, ADR-001 spike results, VERSIONS.md pins, docs/demos/M0.md.
-- `make up-gpu` check (nvidia-smi in Ollama).
-- Push branch, open PR, stop for review.
+### In progress
+- Final full check, push branch, open PR, then stop for Akul's review.
 
 ### To flag in the M0 report
 - @vitest/coverage-v8 needs approval for web coverage gates (M1).
