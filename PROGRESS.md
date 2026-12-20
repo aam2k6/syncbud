@@ -17,8 +17,10 @@ Plan: [docs/plans/M0.md](docs/plans/M0.md)
 - Docker images for api, worker, kernels, web. `docker-compose.yml` (CPU only) + `docker-compose.gpu.yml`. Makefile.
 - ruff, mypy strict (60 files), pytest all green. `make up`: all 7 services healthy. Migration, integration test, worker ping, SSE verified.
 
+- e2e: 9 Playwright + axe tests pass (chromium + mobile drawer), 3 runs in a row. Fixed a real mobile bug: the drawer is now portalled to <body>.
+
 ### In progress
-- Playwright + axe e2e (`make test-e2e`): fixing first failures.
+- CI workflow.
 
 ### Still to do in M0
 - CI workflow (incl. native `ubuntu-24.04-arm` image builds, gitleaks) and docs/ci.md.
