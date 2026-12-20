@@ -46,4 +46,46 @@ The runbook (PROMPT.md 1.2) requires checking fast-moving APIs against their off
 
 ## Toolchain (local, WSL2)
 
-Node 24 LTS (fnm), pnpm (corepack), uv with Python 3.12, Docker Engine inside Ubuntu, optional NVIDIA Container Toolkit (ADR-005). Exact versions are recorded here at the end of M0; the setup is in `docs/plans/M0.md`, section 2.
+Recorded at the end of M0 (2026-12-20). Setup: `docs/plans/M0.md`, section 2.
+
+| Tool | Version |
+|---|---|
+| WSL2 Ubuntu | 24.04.3, kernel 6.6.87 |
+| Node | 24.24.0 (fnm, `.nvmrc` = 24) |
+| pnpm | 12.30.1 (corepack, `packageManager` in package.json) |
+| uv | 0.13.17 |
+| Python | 3.12 (`.python-version`) |
+| Docker Engine / Compose | 29.0.4 / 2.40.3 |
+| NVIDIA driver / Container Toolkit | 576.83 / 1.20.3 (local GPU only, ADR-005) |
+
+## Pinned in M0
+
+Exact versions live in `uv.lock` and `pnpm-lock.yaml`; licenses in `THIRD_PARTY.md`. The ones that matter for compatibility:
+
+| Package | Version | Why pinned this way |
+|---|---|---|
+| @a2ui/react / @a2ui/web_core | 0.17.1 / 0.18.0 | A2UI v1.0 renderer, exact pins (ADR-001) |
+| @ag-ui/core / ag-ui-protocol | 1.0.5 / 1.0.0 | AG-UI 1.0 |
+| zod | 3.25.76 | @a2ui/react peer; generated code imports `zod/v4` from it |
+| json-schema-to-zod | 2.8.1 | emits zod v4 API |
+| datamodel-code-generator | 0.114.0 | Pydantic v2 output with `--formatters builtin` |
+| next / react | 16.5.3 / 19.3.1 | |
+| typescript | 6.0.3 | TS 7 is not yet supported by typescript-eslint / eslint-config-next |
+| eslint | 9.39.5 | deprecated, but Next's plugins do not support ESLint 10 yet |
+| redis (Python) | 5.3.1 | arq 0.28.0 requires redis < 6 |
+| fastapi / pydantic | 0.168.3 / 2.14.4 | |
+| @playwright/test | 1.66.1 | must match the `mcr.microsoft.com/playwright:v1.66.1-noble` image |
+
+## Container images (pinned by digest in the Dockerfiles and compose)
+
+| Image | Tag |
+|---|---|
+| python | 3.12-slim-trixie |
+| debian | trixie-slim |
+| ghcr.io/astral-sh/uv | 0.13.17 |
+| node | 24-trixie-slim |
+| pgvector/pgvector | pg16-trixie |
+| valkey/valkey | 9-alpine |
+| ollama/ollama | 0.40.25 |
+| ghcr.io/gitleaks/gitleaks | v8.30.1 |
+| nsjail (built from source) | 3.6 |
