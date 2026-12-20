@@ -1,0 +1,36 @@
+# SyncBud progress
+
+Updated after every working step, so work can resume from here.
+
+## Current milestone: M0 Foundations (branch `m0-foundations`)
+
+Plan: [docs/plans/M0.md](docs/plans/M0.md)
+
+### Done and verified
+- Monorepo: uv workspace (Python 3.12), pnpm workspace (Node 24 via fnm).
+- `packages/schemas`: 21 JSON Schemas, Pydantic + zod codegen, round-trip tests (56 py, 53 ts).
+- Spikes: A2UI v1.0 processor (needs our zod gate), AG-UI 1.0 events, nsjail in a non-root read-only container.
+- `services/core`: A2UI validation + AG-UI ACTIVITY_SNAPSHOT helper.
+- `services/api`: guest bearer JWT, `/v1/me`, stream tickets (60 s, single use), SSE, onboarding mock categories + progress, health/ready/metrics, Alembic 0001 (users, onboarding_runs, pgvector).
+- `services/worker`: ARQ ping job. `services/kernels`: nsjail argv + smoke (5/5 PASS in compose).
+- `apps/web`: onboarding (5 steps, loadout bar, versus), hobby drawer, Home with live stream, A2UI adapter + `/dev/a2ui` demo. eslint, tsc, 19 vitest, `next build` pass.
+- Docker images for api, worker, kernels, web. `docker-compose.yml` (CPU only) + `docker-compose.gpu.yml`. Makefile.
+- ruff, mypy strict (60 files), pytest all green. `make up`: all 7 services healthy. Migration, integration test, worker ping, SSE verified.
+
+### In progress
+- Playwright + axe e2e (`make test-e2e`): fixing first failures.
+
+### Still to do in M0
+- CI workflow (incl. native `ubuntu-24.04-arm` image builds, gitleaks) and docs/ci.md.
+- Docs: README, CLAUDE.md, THIRD_PARTY.md, packages/schemas/README.md, ADR-001 spike results, VERSIONS.md pins, docs/demos/M0.md.
+- `make up-gpu` check (nvidia-smi in Ollama).
+- Push branch, open PR, stop for review.
+
+### To flag in the M0 report
+- @vitest/coverage-v8 needs approval for web coverage gates (M1).
+- `onboarding_runs` table added in M0 to store step timings.
+- ESLint 9 is deprecated, but Next's plugins don't support 10 yet.
+- Starlette warns that httpx is deprecated in TestClient ("httpx2").
+- nsjail needs seccomp/AppArmor unconfined; custom profile planned for M1.
+- Plain-text schema fields forbid `<`, `>` and `://`.
+- Redis has no host port (6379 was taken on the dev machine); host ports are configurable in `.env`.
