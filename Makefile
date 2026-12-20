@@ -1,0 +1,85 @@
+# SyncBud developer commands. Run from WSL2 Ubuntu (CLAUDE.md). `make help` lists them.
+SHELL := /bin/bash
+.DEFAULT_GOAL := help
+
+COMPOSE     := docker compose
+COMPOSE_GPU := docker compose -f docker-compose.yml -f docker-compose.gpu.yml
+PNPM        := pnpm
+UV          := uv
+PLAYWRIGHT_IMAGE := mcr.microsoft.com/playwright:v1.66.1-noble
+
+.PHONY: help env up up-gpu up-lite down logs ps codegen lint typecheck test test-py test-web \
+	test-e2e test-integration kernels-smoke gpu-check eval-smoke eval replay bench load seed prewarm
+
+help: ## List the commands
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
+
+env:
+	@test -f .env || { cp .env.example .env; echo "created .env from .env.example"; }
+
+up: env ## Start the full stack, CPU only (default; production has no GPU)
+	$(COMPOSE) up -d --build --wait
+
+up-gpu: env ## LOCAL ONLY: start the stack with the NVIDIA GPU for Ollama and the worker (ADR-005)
+	$(COMPOSE_GPU) up -d --build --wait
+	@$(MAKE) --no-print-directory gpu-check
+
+up-lite: env ## Start without Ollama (smaller footprint; used by CI e2e)
+	$(COMPOSE) up -d --build --wait postgres redis api worker kernels web
+
+down: ## Stop the stack (volumes are kept)
+	$(COMPOSE_GPU) down --remove-orphans
+
+logs: ## Follow service logs
+	$(COMPOSE) logs -f --tail=100
+
+ps:
+	$(COMPOSE) ps
+
+gpu-check: ## Show that Ollama can see the GPU
+	$(COMPOSE) exec ollama nvidia-smi --query-gpu=name,memory.used,memory.total --format=csv
+
+codegen: ## Regenerate Pydantic and zod from packages/schemas/json
+	packages/schemas/scripts/codegen-py.sh
+	$(PNPM) --filter @syncbud/schemas codegen
+
+lint: ## ruff + eslint
+	$(UV) run ruff check .
+	$(UV) run ruff format --check .
+	$(PNPM) -r --if-present lint
+
+typecheck: ## mypy (strict) + tsc
+	$(UV) run mypy
+	$(PNPM) -r --if-present typecheck
+
+test: test-py test-web ## All unit tests
+
+test-py:
+	$(UV) run pytest --cov --cov-report=term-missing:skip-covered
+
+test-web:
+	$(PNPM) -r --if-present test
+
+test-integration: ## Python integration tests against the running Postgres (make up first)
+	SYNCBUD_INTEGRATION_DATABASE_URL=postgresql+asyncpg://syncbud:syncbud@localhost:$${POSTGRES_HOST_PORT:-5432}/syncbud \
+		$(UV) run pytest services/api/tests/integration -v
+
+test-e2e: ## Playwright + axe against the running stack, in the official Playwright image
+	docker run --rm --network host --ipc host -u "$$(id -u):$$(id -g)" -e HOME=/tmp \
+		-e E2E_BASE_URL=$${E2E_BASE_URL:-http://localhost:3000} \
+		-v "$(CURDIR)":/repo -w /repo/apps/web $(PLAYWRIGHT_IMAGE) \
+		node /repo/node_modules/.pnpm/node_modules/@playwright/test/cli.js test
+
+kernels-smoke: ## nsjail limits inside the kernels container
+	$(COMPOSE) exec kernels python -m syncbud_kernels.smoke
+
+# ---- Stubs for later milestones. They fail so nobody mistakes them for passing. ----
+eval-smoke eval replay seed prewarm:
+	@echo "make $@: not implemented until a later milestone (see PROMPT.md)"; exit 1
+
+# Benchmarks and load tests measure NFRs, so they must run CPU-only (ADR-005).
+bench load:
+	@if docker ps --format '{{.Names}}' | grep -q '^syncbud-ollama' && \
+	    docker inspect syncbud-ollama-1 --format '{{json .HostConfig.DeviceRequests}}' | grep -q nvidia; then \
+	  echo "make $@: refused, the GPU override is active. Run 'make down && make up' (CPU only) first."; exit 1; fi
+	@echo "make $@: not implemented until a later milestone (see PROMPT.md)"; exit 1

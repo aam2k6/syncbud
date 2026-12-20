@@ -1,0 +1,25 @@
+# LOCAL DEVELOPMENT ONLY (ADR-005). Gives the NVIDIA GPU to Ollama and to the worker
+# (faster-whisper from M5) through the NVIDIA Container Toolkit. Never used in CI or
+# production; latency targets are measured on CPU-only runs. Use: `make up-gpu`.
+# VRAM budget about 3.5 GB in total (RTX 3050 Laptop, 4 GB): one 3-4B 4-bit model.
+services:
+  ollama:
+    environment:
+      SYNCBUD_ACCELERATOR: gpu
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+  worker:
+    environment:
+      SYNCBUD_ACCELERATOR: gpu
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
