@@ -129,13 +129,13 @@ Ask Akul first before:
 | Layer | Choice |
 | --- | --- |
 | Python env | `uv`, Python 3.12 |
-| JS env | `pnpm`, Node 22 LTS |
+| JS env | `pnpm`, Node 24 LTS (installed with fnm) |
 | Frontend | Next.js (App Router), TypeScript strict, Tailwind CSS, zod, KaTeX, `@xyflow/react` for graph editing, `@dnd-kit` for drawer reordering, Framer Motion (MIT) for onboarding animations with reduced-motion support, transformers.js for in-browser Whisper |
-| Generative UI | A2UI v0.9 messages over AG-UI events on SSE; official React renderer if stable, otherwise an in-house interpreter (ADR-001) |
+| Generative UI | A2UI v1.0 messages over AG-UI events on SSE; official React renderer `@a2ui/react` with a custom catalog, behind an adapter (ADR-001) |
 | API | FastAPI, Pydantic v2, Authlib (GitHub and Google OAuth), signed guest bearer tokens (itsdangerous or PyJWT), sse-starlette |
 | Orchestration | LangGraph |
 | Solver | OR-Tools CP-SAT |
-| Kernels | Python + SymPy, run in nsjail (local dev fallback on macOS: a Docker container with `--network none`, read-only FS and resource limits) |
+| Kernels | Python + SymPy, run in nsjail (runs natively in WSL2 for local development; see docs/plans/M0.md) |
 | Retrieval | PostgreSQL 16 + pgvector (HNSW) + Postgres full-text search; fastembed with `BAAI/bge-small-en-v1.5` (384-d) and the `Xenova/ms-marco-MiniLM-L-6-v2` cross-encoder reranker, loaded only in worker pods (ADR-003) |
 | LLM | LiteLLM SDK as the router → Ollama (local 3–4B, 4-bit) + optional free hosted tiers configured by env vars. Structured outputs via JSON Schema + Pydantic validation + one repair retry |
 | Learner model and preferences | NumPy/SciPy, `py-fsrs`, custom Beta evidence model, custom Bradley-Terry fit (MM algorithm with a weak prior, in NumPy) |
@@ -400,7 +400,7 @@ The report also shows: relation breakdown (solid / shaky / missing, quoting the 
 - Reorder → convert the new order into pairwise choices for each adjacent swap (weight 1.0), refit Bradley-Terry.
 - Max 10 active hobbies; max 20 additions per day.
 - Add → profiler job; live `hobby_status` events; the hobby joins selection as soon as its L1 schema is Ready.
-- Remove → soft delete (`removed_at`), excluded from selection immediately. History stays unless "Also delete history for this hobby" is ticked, which deletes only the learner's own builds, the user and co-built mappings they own, and evidence tagged with that hobby. Shared system mappings stay.
+- Remove → soft delete (`removed_at`), excluded from selection immediately. History stays unless "Also delete history for this hobby" is ticked, which deletes only the learner's own builds and their transcripts, the user and co-built mappings they own, and evidence tagged with that hobby. Shared system mappings stay.
 - Any change updates `profile_hash`, which invalidates cached selections. The concept in progress keeps its hobby.
 
 ### 5.11 Best-Fit Hobby Selector (FR-SEL)

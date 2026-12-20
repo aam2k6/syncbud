@@ -1,6 +1,6 @@
 # ADR-004: Defaults for new learners (session energy and evidence decay)
 
-- Status: Accepted (values are starting points; see "Calibration")
+- Status: Accepted. Akul confirmed the thresholds (3 sessions, 30 learners) on 2026-12-20; the values are still starting points (see "Calibration").
 - Date: 2026-12-20
 - Decided by: Akul
 

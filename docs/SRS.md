@@ -66,7 +66,7 @@ Every concept ends in an **Understanding Report** that tells the learner, with e
 - Renkl, A. Research on faded worked examples (scaffolding that is removed step by step).
 - Gigerenzer, G. and Hoffrage, U. (1995). How to improve Bayesian reasoning without instruction: frequency formats.
 - FSRS spaced-repetition algorithm (open-spaced-repetition project).
-- [A2UI protocol and libraries](https://github.com/google/A2UI) (Apache-2.0) and the AG-UI protocol.
+- [A2UI protocol and libraries](https://github.com/a2ui-project/a2ui) (Apache-2.0; [v1.0 specification](https://a2ui.org/specification/v1.0-a2ui/)) and the AG-UI protocol.
 - Google OR-Tools CP-SAT solver documentation.
 - [Oracle Always Free resources](https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm) and [InfoQ on the June 2026 Ampere A1 reduction](https://infoq.com/news/2026/07/oracle-cloud-free-tier-limits/).
 
@@ -254,7 +254,7 @@ An always-available drawer lets the learner add, deepen, reorder or remove hobbi
 | FR-PROF-2 | Must | The drawer lists each hobby with its status chip and L0–L3 path. Actions: drag to reorder, Go deeper (L2 and L3 chips), Remove, and Add (the same picker as onboarding). | e2e test. |
 | FR-PROF-3 | Must | A profile holds at most 10 hobbies. | API test. |
 | FR-PROF-4 | Must | Adding a hobby enqueues a profiler job. `hobby_status` events on the SSE stream update the drawer and switcher live, and the hobby joins selection as soon as it is Ready. | Integration test. |
-| FR-PROF-5 | Must | Removing a hobby excludes it from future selection at once. Past mappings and evidence stay in the report history unless the learner ticks “Also delete history for this hobby”. That option purges only the learner’s own data for the hobby: their builds, the user and co-built mappings they own, and evidence tagged with the hobby. Shared system mappings stay. | e2e test; a purge test confirms system mappings and other learners’ rows are untouched. |
+| FR-PROF-5 | Must | Removing a hobby excludes it from future selection at once. Past mappings and evidence stay in the report history unless the learner ticks “Also delete history for this hobby”. That option purges only the learner’s own data for the hobby: their builds and the transcripts of those builds, the user and co-built mappings they own, and evidence tagged with the hobby. Shared system mappings stay. | e2e test; a purge test confirms system mappings and other learners’ rows are untouched. |
 | FR-PROF-6 | Must | Any profile change invalidates cached selections, because the selection cache key includes a profile hash. The concept in progress keeps its hobby. | Unit test. |
 | FR-PROF-7 | Should | Going deeper on a hobby re-scores it at the new depth the next time it is a candidate. | Integration test. |
 
@@ -467,14 +467,14 @@ The score can fall through decay or new failures. A failed re-check moves a conc
 
 ## 8. Generative UI
 
-Backend agents emit declarative A2UI messages that reference only a fixed catalog of learning components, so the browser never runs generated code. [A2UI](https://github.com/google/A2UI) is an Apache-2.0 declarative JSON format for agent-generated UI with a registry for mapping types to custom client components.
+Backend agents emit declarative A2UI messages that reference only a fixed catalog of learning components, so the browser never runs generated code. [A2UI](https://github.com/a2ui-project/a2ui) is an Apache-2.0 declarative JSON format for agent-generated UI with a registry for mapping types to custom client components.
 
 ### 8.1 Requirements
 
 | ID | Priority | Requirement | Acceptance |
 | --- | --- | --- | --- |
-| FR-UI-1 | Must | Messages follow the A2UI v0.9 envelope (CreateSurface, UpdateComponents, UpdateDataModel, DeleteSurface), delivered as AG-UI events over the session’s SSE stream. The protocol version is pinned in the schemas package. | Contract tests on recorded streams. |
-| FR-UI-2 | Must | The renderer uses the official A2UI React renderer if a stable one exists for the pinned version. Otherwise an in-house interpreter maps catalog type names to React components. The decision is recorded in ADR-001. | ADR present; renderer tests pass. |
+| FR-UI-1 | Must | Messages follow the A2UI v1.0 specification (agent-to-renderer messages `createSurface`, `updateComponents`, `updateDataModel` and `deleteSurface`), delivered as AG-UI events over the session’s SSE stream. Hobby theme tokens are applied by the app, not sent in `createSurface` (v1.0 has no `theme`). The protocol version is pinned in the schemas package. | Contract tests on recorded streams. |
+| FR-UI-2 | Must | The renderer is the official A2UI React renderer (`@a2ui/react` with `@a2ui/web_core`, exact versions pinned) with SyncBud’s custom catalog, behind an adapter layer so it can be replaced by an in-house interpreter if needed. The decision is recorded in ADR-001. | ADR present; renderer tests pass. |
 | FR-UI-3 | Must | Each component’s props have a JSON Schema in the schemas package. Specs are validated by Pydantic before sending and by zod before rendering. An invalid spec is logged and replaced with a generic fallback card; it never crashes the page. | Fuzz test (FR-UI-8). |
 | FR-UI-4 | Must | Components that compute (ParamSim, PredictionCheck, IconArray) call kernel endpoints. The client never computes a truth itself. | Code review checklist plus a lint rule banning math libraries in those components. |
 | FR-UI-5 | Must | Hobby theme tokens: a palette checked for contrast of at least 4.5:1, icons from bundled sets (game-icons.net CC-BY 3.0, OpenMoji CC-BY-SA 4.0, Lucide ISC), CC0 sound cues muted by default, and a vocabulary map taken from the mapping. Tokens never change layout or behaviour. An attributions page lists all icon and sound sources. | Contrast unit test; attribution page e2e. |
@@ -548,7 +548,7 @@ The schemas package owns JSON Schema (2020-12) definitions for AimGraph, HobbySc
 
 - Export: `GET /v1/me/export` returns all of a learner’s rows as JSON within 1 minute.
 - Deletion: `DELETE /v1/me` removes all of a learner’s rows, including the user and co-built mappings they own. Shared caches (aim graphs, hobby schemas, system mappings) hold no personal data and stay.
-- Per-hobby purge: “Also delete history for this hobby” (FR-PROF-5) removes only the learner’s builds, owned user and co-built mappings, and evidence tagged with that hobby.
+- Per-hobby purge: “Also delete history for this hobby” (FR-PROF-5) removes only the learner’s builds and their transcripts, owned user and co-built mappings, and evidence tagged with that hobby.
 - Backups age out after 14 days, so deleted data leaves backups within that window.
 
 ## 10. External interfaces
@@ -607,7 +607,7 @@ Operator endpoints live under /admin and require an operator token. They cover e
 
 ## 11. Non-functional requirements
 
-The system must feel instant on cached paths, stay usable with only the local model, and fit within 10 GB of RAM on one free VM.
+The system must feel instant on cached paths, stay usable with only the local model, and fit within 10 GB of RAM on one free VM. Production has no GPU, so every latency target is measured on CPU-only runs; a GPU may speed up local development but never counts towards a target (ADR-005).
 
 | ID | Category | Requirement | Verified by |
 | --- | --- | --- | --- |
@@ -726,7 +726,7 @@ Everything except the frontend runs on one k3s node, deployed from GitHub Action
 
 | Environment | Where | Notes |
 | --- | --- | --- |
-| local | Docker Compose on a laptop | The full stack, including Ollama |
+| local | Docker Compose in WSL2 (Ubuntu) on a laptop | The full stack, including Ollama. CPU-only by default; an optional GPU override for development only (ADR-005) |
 | ci | GitHub Actions runners | Postgres service container, tests, eval smoke subset, multi-arch image builds |
 | prod | k3s on the OCI Ampere A1 VM, plus Vercel | Single node; TLS through Traefik and cert-manager with a free DuckDNS subdomain |
 

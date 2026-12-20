@@ -15,7 +15,7 @@ The runbook (PROMPT.md 1.2) requires checking fast-moving APIs against their off
 | Python | `a2ui-core` **0.9.0** (protocol messages, validation), `a2ui-agent-sdk` **0.14.1**. | PyPI |
 | Transport | The spec names AG-UI as the standard transport binding. | v1.0 spec, "Transport bindings" |
 
-**Conflict with the SRS:** FR-UI-1 pins "the A2UI v0.9 envelope". v1.0 is now current and is the official renderer's default catalog path. Proposed resolution in `docs/plans/M0.md` (question 1). ADR-001 records the final choice.
+**Decision (2026-12-20):** pin A2UI **v1.0** with `@a2ui/react`. FR-UI-1 and FR-UI-2 are updated; see ADR-001. Exact package versions are pinned when the web app is created in M0.
 
 ### AG-UI (agent–user interaction protocol)
 
@@ -46,4 +46,4 @@ The runbook (PROMPT.md 1.2) requires checking fast-moving APIs against their off
 
 ## Toolchain (local, WSL2)
 
-Recorded in `docs/plans/M0.md`, "Environment".
+Node 24 LTS (fnm), pnpm (corepack), uv with Python 3.12, Docker Engine inside Ubuntu, optional NVIDIA Container Toolkit (ADR-005). Exact versions are recorded here at the end of M0; the setup is in `docs/plans/M0.md`, section 2.

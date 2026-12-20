@@ -40,7 +40,7 @@ All 13 rows are approved without edits:
 | Fix | Change in the SRS |
 | --- | --- |
 | Guest identity | 2.2 now matches FR-ONB-2: a signed guest token sent as a bearer token, not a cookie. |
-| "Delete history" scope | FR-PROF-5 and 9.3: the per-hobby purge removes only the learner's own builds, the user and co-built mappings they own, and evidence tagged with the hobby. Shared system mappings stay. To make owned mappings findable, `mappings` gains a nullable `user_id` (null for system mappings). |
+| "Delete history" scope | FR-PROF-5 and 9.3: the per-hobby purge removes only the learner's own builds and the transcripts of those builds, the user and co-built mappings they own, and evidence tagged with the hobby. Shared system mappings stay. To make owned mappings findable, `mappings` gains a nullable `user_id` (null for system mappings). |
 | Reranker | `bge-reranker-base` (about 1 GB) replaced by the `ms-marco-MiniLM-L-6-v2` cross-encoder in the worker pods. See ADR-003. The 13.4 memory budget is unchanged. |
 | NFR-PERF-2 local-only path | The 25 s guess is dropped. M1 measures the uncached local-model path and an ADR sets a realistic p95 target. Streamed progress stays required. |
 | New learners | Session energy uses a population default for median interactions per minute until the learner has 3 sessions; evidence decay uses a fixed 7-day starting half-life until a concept has an FSRS stability. See ADR-004. |
@@ -51,6 +51,19 @@ All 13 rows are approved without edits:
 ## Decision 4: Source of truth
 
 From 2026-12-20 the authoritative SRS is `docs/SRS.md` in this repository. It is no longer exported from an external document. Changes go through reviewed commits, and changes of substance get an ADR.
+
+## Decision 5: Answers to the M0 plan questions (2026-12-20)
+
+| Question | Decision |
+| --- | --- |
+| A2UI version | Pin A2UI v1.0 with `@a2ui/react`. FR-UI-1, FR-UI-2 and the A2UI links are updated (ADR-001). |
+| Docker | Use the Docker Engine installed inside Ubuntu in WSL2. No Docker Desktop. |
+| Node | Node 24 LTS, installed with fnm. PROMPT.md section 3 is updated. |
+| Tooling | `gh` installed and signed in; WSL2 memory raised to 9 GB. Akul stops the unrelated `driftguard` k3d cluster while working on SyncBud; Claude Code never touches it. |
+| New M0 dependencies | Approved as listed in `docs/plans/M0.md` section 5, provided each is OSI-licensed or free and recorded in `THIRD_PARTY.md`. Anything else needs approval first. |
+| Purge and transcripts | Transcripts of purged builds are deleted too (FR-PROF-5, 9.3). |
+| ADR-004 thresholds | Kept: own median after 3 sessions; population median once 30 learners qualify. |
+| Local GPU | Optional, local development only, CPU-only by default and for every latency target (ADR-005). |
 
 ## Consequences
 
