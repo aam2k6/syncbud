@@ -2,7 +2,7 @@
 
 > **How Akul uses this file**
 > 1. Create an empty public GitHub repo named `syncbud` and clone it.
-> 2. Export the SRS doc ("SyncBud — Software Requirements Specification", revision 40 or later) as Markdown and save it as `docs/SRS.md` in the repo.
+> 2. Keep the SRS at `docs/SRS.md` in the repo. That copy is the source of truth; change it only through reviewed commits.
 > 3. Save this file as `PROMPT.md` in the repo root.
 > 4. Review and approve the changes listed in **section R** below.
 > 5. Start Claude Code in the repo and say: **"Read PROMPT.md and docs/SRS.md, then start with M0."**
@@ -14,7 +14,7 @@
 
 ## R. Revision 2: changes and SRS conflicts (Akul approves before M0)
 
-Revision 2 replaces the slow Earned-Questions onboarding with **upfront hobby onboarding**, an **always-available hobby drawer**, and an **automatic Best-Fit Hobby Selector** with a manual override. The SRS doc has already been updated to match (revision 40). Each item below changes something the earlier SRS said, so Akul should approve the list before M0 starts.
+Revision 2 replaces the slow Earned-Questions onboarding with **upfront hobby onboarding**, an **always-available hobby drawer**, and an **automatic Best-Fit Hobby Selector** with a manual override. `docs/SRS.md` has already been updated to match. Each item below changes something the earlier SRS said, so Akul should approve the list before M0 starts.
 
 | # | Area (SRS section) | Before | Now |
 | --- | --- | --- | --- |
@@ -32,7 +32,9 @@ Revision 2 replaces the slow Earned-Questions onboarding with **upfront hobby on
 | 12 | Milestones (14) | M6 was Earned Questions | M0 adds clickable onboarding and drawer shells; M2 ships the profiler + onboarding + drawer; M3 adds the selector, switcher and verified preview; M6 becomes selector quality and onboarding tuning |
 | 13 | Risks, traceability, glossary (15, 1.4) | ERS and VOI terms; no onboarding risks | New terms (hobby profile, preference weight, fit score, session energy); three new risks |
 
-**Open decisions for Akul (defaults used unless changed):**
+**Status: approved by Akul on 2026-12-20, rows 1–13 as written and all four defaults below. Recorded in `docs/adr/ADR-000-revision-2.md`.**
+
+**Decisions (approved defaults):**
 - Fit-score weights: coverage 0.35, systematicity 0.30, verifier 0.20, preference 0.15. These are starting guesses; M6 tunes them on replay data.
 - Hobby caps: 5 during onboarding, 10 in the profile.
 - At least one hobby is required in onboarding, unless the learner picks "Teach me plain".
@@ -134,7 +136,7 @@ Ask Akul first before:
 | Orchestration | LangGraph |
 | Solver | OR-Tools CP-SAT |
 | Kernels | Python + SymPy, run in nsjail (local dev fallback on macOS: a Docker container with `--network none`, read-only FS and resource limits) |
-| Retrieval | PostgreSQL 16 + pgvector (HNSW) + Postgres full-text search; fastembed with `BAAI/bge-small-en-v1.5` (384-d) and `BAAI/bge-reranker-base` |
+| Retrieval | PostgreSQL 16 + pgvector (HNSW) + Postgres full-text search; fastembed with `BAAI/bge-small-en-v1.5` (384-d) and the `Xenova/ms-marco-MiniLM-L-6-v2` cross-encoder reranker, loaded only in worker pods (ADR-003) |
 | LLM | LiteLLM SDK as the router → Ollama (local 3–4B, 4-bit) + optional free hosted tiers configured by env vars. Structured outputs via JSON Schema + Pydantic validation + one repair retry |
 | Learner model and preferences | NumPy/SciPy, `py-fsrs`, custom Beta evidence model, custom Bradley-Terry fit (MM algorithm with a weak prior, in NumPy) |
 | Graphs | NetworkX (in memory), JSONB storage |
@@ -344,7 +346,7 @@ Interface: `solve(item)`, `check(item, answer) -> (bool, explanation)`, optional
 - **Session energy** (replaces ERS; rule-based, no ML):
   ```
   energy = 0.4 * accuracy_last_5_items
-         + 0.3 * min(1, interactions_per_min / learner_median_interactions_per_min)
+         + 0.3 * min(1, interactions_per_min / learner_median_interactions_per_min)  # population default until 3 sessions (ADR-004)
          + 0.3 * freshness            # 1.0 for minutes 0–40, linear to 0.0 at minute 80
   "I'm tired" button → energy = 0
   ```
@@ -366,7 +368,7 @@ Interface: `solve(item)`, `check(item, answer) -> (bool, explanation)`, optional
 alpha = 1 + Σ w_e * s_e * d_e
 beta  = 1 + Σ w_e * (1 - s_e) * d_e
 U     = alpha / (alpha + beta)        # show mean + 90% interval from Beta(alpha, beta)
-d_e   = 0.5 ** ((t_now - t_e) / half_life)   # half_life from the concept's FSRS stability
+d_e   = 0.5 ** ((t_now - t_e) / half_life)   # half_life from the concept's FSRS stability; 7 days until it has one (ADR-004)
 ```
 Weights: transfer 3.0, re-check 3.0, probe 1.5, valid analogy break 1.5, each essential relation in a build or Speed-Teach 0.5 (green/novel = success, red = failure), in-widget prediction 0.25, any rubric-judged item = half its type weight. Every evidence row records `hobby_id` (null for skin-off items).
 
@@ -398,7 +400,7 @@ The report also shows: relation breakdown (solid / shaky / missing, quoting the 
 - Reorder → convert the new order into pairwise choices for each adjacent swap (weight 1.0), refit Bradley-Terry.
 - Max 10 active hobbies; max 20 additions per day.
 - Add → profiler job; live `hobby_status` events; the hobby joins selection as soon as its L1 schema is Ready.
-- Remove → soft delete (`removed_at`), excluded from selection immediately. History stays unless "Also delete history for this hobby" is ticked, which deletes that hobby's mappings, builds and hobby-tagged evidence.
+- Remove → soft delete (`removed_at`), excluded from selection immediately. History stays unless "Also delete history for this hobby" is ticked, which deletes only the learner's own builds, the user and co-built mappings they own, and evidence tagged with that hobby. Shared system mappings stay.
 - Any change updates `profile_hash`, which invalidates cached selections. The concept in progress keeps its hobby.
 
 ### 5.11 Best-Fit Hobby Selector (FR-SEL)

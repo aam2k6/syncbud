@@ -8,7 +8,7 @@ SyncBud is a web app that teaches any concept through any hobby the learner name
 
 ### 1.1 Purpose
 
-This document is the single source of truth for building SyncBud v1. It is written for the developer and for the coding agent (Claude Code) that implements it. Every requirement has an ID, a priority (Must, Should, Could) and a testable acceptance condition. Where this document and any other note disagree, this document wins.
+This document is the single source of truth for building SyncBud v1. It is written for the developer and for the coding agent (Claude Code) that implements it. Every requirement has an ID, a priority (Must, Should, Could) and a testable acceptance condition. Where this document and any other note disagree, this document wins. The authoritative copy is `docs/SRS.md` in the SyncBud repository. It changes only through reviewed commits, and each change of substance is recorded in an ADR under `docs/adr/`.
 
 ### 1.2 Scope
 
@@ -82,7 +82,7 @@ SyncBud is a new system with no legacy integration. It lives in one monorepo hol
 
 | Class | Description | Access |
 | --- | --- | --- |
-| Guest learner | Arrives with no account and is identified by a signed cookie. | Full learning loop. Data is deleted after 30 days without activity. |
+| Guest learner | Arrives with no account and is identified by a signed guest token that the web app sends as a bearer token (FR-ONB-2). | Full learning loop. Data is deleted after 30 days without activity. |
 | Signed-in learner | A guest who upgraded with GitHub or Google OAuth. Guest data is merged. | Full loop, history, data export and deletion. |
 | Operator | The developer. | Admin console: eval runs, cache stats, golden sets, feature flags, kill switches. |
 
@@ -136,7 +136,7 @@ The browser only renders catalog components. Every truth shown to the learner, s
 | Orchestrator | The seven-step pipeline, run per concept and per learner action | LangGraph (MIT) |
 | Solver | Generate and check modes of the mapping model; per-hobby fit scoring for the Best-Fit Hobby Selector | OR-Tools CP-SAT (Apache-2.0) |
 | Kernel runner | Sandboxed truth kernels | Python, SymPy (BSD), nsjail (Apache-2.0) |
-| Retrieval | Hybrid search over aim, hobby and learner corpora | pgvector (PostgreSQL license), Postgres full-text search, fastembed with bge-small-en-v1.5 and bge-reranker-base (Apache-2.0, MIT) |
+| Retrieval | Hybrid search over aim, hobby and learner corpora | pgvector (PostgreSQL license), Postgres full-text search, fastembed with bge-small-en-v1.5 and the ms-marco-MiniLM-L-6-v2 cross-encoder reranker in the worker pods (Apache-2.0, MIT) |
 | Model router | Structured LLM calls with provider fallback | LiteLLM SDK (MIT), Ollama (MIT) |
 | Learner model | Evidence scores, levels, FSRS scheduling, hobby preference weights (Bradley-Terry), session energy | NumPy and SciPy (BSD), py-fsrs (MIT) |
 | Workers | Ingestion, compilation, hobby profiling, server speech fallback, nightly jobs | ARQ (MIT) on Redis or Valkey (BSD) |
@@ -175,7 +175,7 @@ Onboarding feels like building a game loadout: five short steps, big visual card
 2. **Categories** (about 10 s): 12 large visual cards (TV and film, Anime and manga, Sports, Music, Games, Books and stories, Cooking and food, Fitness and outdoors, Art and craft, Tech and making, Science and nature, Something else). The learner taps 1 to 5.
 3. **Favourites** (about 30 s): for each chosen category, a picker with 8–12 popular suggestion chips and a search box. Picking a hobby (L1) slides in optional chips for a favourite part (L2, such as a season, arc, position or genre). Free text is accepted. Each pick drops into a five-slot loadout bar at the bottom of the screen.
 4. **Versus** (about 15 s): with two or more hobbies, up to 4 quick “Which would you rather learn through?” match-ups, answered by tap, swipe or arrow keys.
-5. **Preview** (about 10 s): the top hobby’s theme (palette, icons, vocabulary chips) appears around the aim’s concept map. If a verified mapping for the first concept is ready, a one-screen mini analogy plays. Otherwise the Start button continues and the analogy appears in Teach.
+5. **Preview** (about 10 s): the top hobby’s theme (palette, icons, vocabulary chips) appears around the aim’s concept map. The preview waits at most 10 s for a verified mapping for the first concept. If one is ready, a one-screen mini analogy plays. Otherwise the Start button continues and the analogy appears in Teach.
 
 | ID | Priority | Requirement | Acceptance |
 | --- | --- | --- | --- |
@@ -184,8 +184,8 @@ Onboarding feels like building a game loadout: five short steps, big visual card
 | FR-HOB-3 | Must | Search in the Favourites picker matches seeds locally and queries Wikidata (debounced 250 ms, cached). Results show a label and a short description to tell look-alike items apart. | Latency target NFR-PERF-6. |
 | FR-HOB-4 | Must | L2 chips come from the hobby’s cached Interest Graph children. For a hobby that is not resolved yet, the L2 choice is offered later in the drawer. | e2e test. |
 | FR-HOB-5 | Must | Confirming a hobby immediately enqueues an Interest Profiler job. Each loadout slot shows a status chip: Resolving, Ready, Thin sources or Not found. | e2e test with stubbed APIs. |
-| FR-HOB-6 | Must | Versus pairs are chosen by active ranking: the pair whose current Bradley-Terry scores are closest, never repeating a pair. Results update preference weights; skipping leaves weights equal. | Unit test. |
-| FR-HOB-7 | Must | The preview never shows an unverified mapping. | Test with a mapping forced to fail. |
+| FR-HOB-6 | Must | Versus pairs are chosen by active ranking: the pair whose current Bradley-Terry scores are closest, never repeating a pair. Ties go to the pair whose hobbies have had fewer comparisons so far. Results update preference weights; skipping leaves weights equal. | Unit test, including the tie-break. |
+| FR-HOB-7 | Must | The preview never shows an unverified mapping. It waits at most 10 s for a verified one, then the Start button continues without it. | Test with a mapping forced to fail and one that takes longer than 10 s. |
 | FR-HOB-8 | Must | Game feel without pressure: loadout bar, card-flip and slot-fill animations, CC0 sound cues muted by default, reduced motion respected, and no timers on any onboarding step. | Visual regression and axe. |
 | FR-HOB-9 | Must | Median onboarding time at or under 90 s and a completion rate of at least 85%, measured from events. A 5-person usability test runs before M2 sign-off. | Funnel dashboard; test notes in docs. |
 | FR-HOB-10 | Must | A nightly job pre-warms Hobby Schemas for all seed hobbies so popular picks are Ready at once. | Cache hit rate of at least 95% for seed picks. |
@@ -254,7 +254,7 @@ An always-available drawer lets the learner add, deepen, reorder or remove hobbi
 | FR-PROF-2 | Must | The drawer lists each hobby with its status chip and L0–L3 path. Actions: drag to reorder, Go deeper (L2 and L3 chips), Remove, and Add (the same picker as onboarding). | e2e test. |
 | FR-PROF-3 | Must | A profile holds at most 10 hobbies. | API test. |
 | FR-PROF-4 | Must | Adding a hobby enqueues a profiler job. `hobby_status` events on the SSE stream update the drawer and switcher live, and the hobby joins selection as soon as it is Ready. | Integration test. |
-| FR-PROF-5 | Must | Removing a hobby excludes it from future selection at once. Past mappings and evidence stay in the report history unless the learner ticks “Also delete history for this hobby”. | e2e test. |
+| FR-PROF-5 | Must | Removing a hobby excludes it from future selection at once. Past mappings and evidence stay in the report history unless the learner ticks “Also delete history for this hobby”. That option purges only the learner’s own data for the hobby: their builds, the user and co-built mappings they own, and evidence tagged with the hobby. Shared system mappings stay. | e2e test; a purge test confirms system mappings and other learners’ rows are untouched. |
 | FR-PROF-6 | Must | Any profile change invalidates cached selections, because the selection cache key includes a profile hash. The concept in progress keeps its hobby. | Unit test. |
 | FR-PROF-7 | Should | Going deeper on a hobby re-scores it at the new depth the next time it is a candidate. | Integration test. |
 
@@ -351,7 +351,7 @@ A failed probe sends the learner to a short micro-teach of the broken relation. 
 | FR-LOOP-7 | Must | A failed probe triggers a micro-teach of only the relation involved (one component, at most 60 s), then a fresh probe on the same relation. | e2e test. |
 | FR-LOOP-8 | Must | TRANSFER runs 3 to 5 skin-off items in the aim’s real notation, generated by the kernel where possible, on a different surface from earlier items. Passing needs at least 80% correct. | Item generator tests. |
 | FR-LOOP-9 | Must | If probes pass but Transfer fails, flag “analogy-only understanding” and re-teach that relation with the selector’s next-best hobby, an alternative mapping, or plainly. | e2e test. |
-| FR-LOOP-10 | Must | Low-energy mode: when session energy is below 0.4, shorten the loop to L1, one probe and two transfer items. Session energy = 0.4 × accuracy on the last 5 items + 0.3 × min(1, interactions per minute ÷ the learner’s median) + 0.3 × freshness, where freshness is 1 for the first 40 minutes of a session and falls linearly to 0 at 80 minutes. An “I’m tired” button sets it to 0. | Policy test. |
+| FR-LOOP-10 | Must | Low-energy mode: when session energy is below 0.4, shorten the loop to L1, one probe and two transfer items. Session energy = 0.4 × accuracy on the last 5 items + 0.3 × min(1, interactions per minute ÷ the learner’s median) + 0.3 × freshness, where freshness is 1 for the first 40 minutes of a session and falls linearly to 0 at 80 minutes. Until a learner has completed 3 sessions, a population default replaces their median (ADR-004). An “I’m tired” button sets it to 0. | Policy test, including a new learner on the population default. |
 | FR-LOOP-11 | Must | After UNDERSTOOD, FSRS schedules a re-check. Passing a re-check at least 3 days later marks the concept RETAINED. | Scheduler test. |
 | FR-LOOP-12 | Must | The learner can always pause, skip to Transfer or switch to plain (unskinned) mode. | e2e test. |
 
@@ -423,6 +423,8 @@ Each evidence event e has an outcome s (1 for success, 0 for failure, or a fract
 ```latex
 d_e = 0.5^{\,(t_{now} - t_e) / h}, \qquad h = \text{half-life derived from the concept's FSRS stability}
 ```
+
+Until a concept has an FSRS stability for the learner (it gets one at its first FSRS review), h is a fixed starting half-life of 7 days (ADR-004).
 
 The report shows U with its 90% credible interval from Beta(α, β), so a score built on little evidence shows a wide band.
 
@@ -529,7 +531,7 @@ PostgreSQL 16 with pgvector holds all state. Graphs are stored as JSONB document
 | pairwise\_choices | id, user\_id, winner\_hobby\_id, loser\_hobby\_id, source (versus, reorder or override), weight, created\_at | Input to Bradley-Terry weights. |
 | onboarding\_runs | id, user\_id, step\_timings (JSONB), skipped\_steps, completed\_at | Funnel analysis. |
 | hobby\_selections | id, user\_id, concept\_id, profile\_hash, candidates (JSONB with C, S, V, P, Fit), chosen\_hobby\_id, kind (auto or override), verifications\_run, created\_at | Selector log and re-ranker training data. |
-| mappings | id, concept\_id, hobby\_schema\_id, provenance, correspondences (JSONB), relation\_matches (JSONB), systematicity, verifier\_report (JSONB), parent\_mapping\_id, created\_at | Versions chain through parent\_mapping\_id. |
+| mappings | id, concept\_id, hobby\_schema\_id, provenance, user\_id, correspondences (JSONB), relation\_matches (JSONB), systematicity, verifier\_report (JSONB), parent\_mapping\_id, created\_at | Versions chain through parent\_mapping\_id. user\_id is null for system mappings and set for user and co-built mappings. |
 | learner\_builds | id, user\_id, concept\_id, mapping\_id, ladder\_level, mode (text, voice or graph), transcript\_id, edge\_states (JSONB), certified, created\_at |  |
 | transcripts | id, user\_id, text, source (typed or speech), created\_at | Audio is never stored. |
 | items | id, concept\_id, kind (teach\_check, probe, transfer or recheck), skinned, spec (JSONB), answer (JSONB), kernel, irt\_a, irt\_b |  |
@@ -545,7 +547,8 @@ The schemas package owns JSON Schema (2020-12) definitions for AimGraph, HobbySc
 ### 9.3 Data rights
 
 - Export: `GET /v1/me/export` returns all of a learner’s rows as JSON within 1 minute.
-- Deletion: `DELETE /v1/me` removes all of a learner’s rows. Shared caches (aim graphs, hobby schemas, system mappings) hold no personal data and stay.
+- Deletion: `DELETE /v1/me` removes all of a learner’s rows, including the user and co-built mappings they own. Shared caches (aim graphs, hobby schemas, system mappings) hold no personal data and stay.
+- Per-hobby purge: “Also delete history for this hobby” (FR-PROF-5) removes only the learner’s builds, owned user and co-built mappings, and evidence tagged with that hobby.
 - Backups age out after 14 days, so deleted data leaves backups within that window.
 
 ## 10. External interfaces
@@ -609,7 +612,7 @@ The system must feel instant on cached paths, stay usable with only the local mo
 | ID | Category | Requirement | Verified by |
 | --- | --- | --- | --- |
 | NFR-PERF-1 | Performance | First visible compile progress within 2 s at p95. | Playwright timing |
-| NFR-PERF-2 | Performance | First interactive Teach widget within 3 s at p95 when the aim graph and mapping are cached; within 25 s at p95 when uncached on the local model only, with progress streamed. | Playwright timing |
+| NFR-PERF-2 | Performance | First interactive Teach widget within 3 s at p95 when the aim graph and mapping are cached. When uncached on the local model only, progress is streamed throughout; the p95 target for this path is measured in M1 and set by an ADR, replacing the earlier 25 s guess. | Playwright timing; M1 measurement report |
 | NFR-PERF-3 | Performance | Check-mode grading within 500 ms server time at p95 for up to 150 hypotheses (solver alone within 300 ms). | pytest-benchmark |
 | NFR-PERF-4 | Performance | Live text extraction updates within 1.5 s of a typing pause at p95. | Load test |
 | NFR-PERF-5 | Performance | In-browser transcription of 30 s of speech within 10 s on a laptop with WebGPU; server fallback within 20 s. | Manual benchmark recorded in docs |
@@ -663,7 +666,7 @@ Ten learned, scored or LLM-driven components ship in v1. Each has an offline met
 - **Local LLM**: a 3–4B instruct model, 4-bit quantized, served by Ollama on the VM. The specific model is chosen by running the golden sets on 2 or 3 candidates (for example from the Qwen and Llama families), and the choice is recorded in an ADR.
 - **Hosted LLMs**: optional free tiers behind the router, used for compilation and schema extraction when available. Results are cached so each aim and hobby is processed once.
 - **Embeddings**: bge-small-en-v1.5 (384 dimensions) through fastembed on ONNX Runtime, CPU only.
-- **Reranker**: bge-reranker-base through fastembed.
+- **Reranker**: the ms-marco-MiniLM-L-6-v2 cross-encoder (Apache-2.0, about 80 MB as ONNX) through fastembed, loaded only in the worker pods (ADR-003).
 - **Speech**: Whisper tiny.en or base.en in the browser through transformers.js; faster-whisper base.en (int8) as the server fallback.
 
 ### 12.3 Golden sets and the eval harness
@@ -746,7 +749,7 @@ Infrastructure as code: OpenTofu creates the VCN, subnet, security list, the A1 
 | --- | --- | --- | --- |
 | Ollama | 1 | 3.0 | One 3–4B 4-bit model loaded |
 | PostgreSQL 16 with pgvector | 1 | 1.5 | shared\_buffers 384 MB |
-| Workers | 2 | 0.6 each | faster-whisper loaded on demand |
+| Workers | 2 | 0.6 each | Reranker (about 0.1 GB) loaded here; faster-whisper loaded on demand |
 | API | 2 | 0.4 each |  |
 | k3s system and Traefik | 1 | 0.8 |  |
 | Prometheus | 1 | 0.6 | 7-day retention |
