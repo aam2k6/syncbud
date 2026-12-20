@@ -24,4 +24,22 @@ FR-UI-1 pinned the A2UI v0.9 envelope. On 2026-12-15, A2UI v1.0 became the curre
 
 ## M0 spike results
 
-(To be filled in during M0: custom catalog registration, fallback behaviour on invalid specs, and the AG-UI event that carries A2UI messages.)
+Run on 2026-12-20 with `@a2ui/react` 0.17.1, `@a2ui/web_core` 0.18.0, `@ag-ui/core` 1.0.5 and Python `ag-ui-protocol` 1.0.0. The decision stands.
+
+**Custom catalog.** Works. `new Catalog("https://syncbud.dev/catalogs/learning/v1.json", "1.0", [components], [])` with components from `createComponentImplementation(api, render)`. M0 registers `MathBlock` (KaTeX, `trust: false`) and `FallbackCard`. `apps/web/src/a2ui/catalog.tsx`.
+
+**Validation in front of the processor.** Required, and it works. The processor (`new MessageProcessor([catalog], handler, { version: "v1.0", reportErrorsOnly: true, errorHandler })`) rejects bad props for a *known* component with a structured `VALIDATION_FAILED` error, but it **silently accepts an unknown component type**. So the adapter (`apps/web/src/a2ui/validate.ts`) checks every message against the generated zod schema first:
+- an invalid or unknown component is replaced by a `FallbackCard` with the same id;
+- any other invalid message (wrong version, foreign catalog, malformed) is dropped;
+- every rejection is logged; nothing throws.
+
+Covered by vitest (`tests/a2ui.test.tsx`) and Playwright (`e2e/a2ui.spec.ts`), which render a recorded v1.0 stream containing one `Script` component and assert that the MathBlock renders, the fallback card shows, and there are no page errors and no axe violations. `/dev/a2ui` shows it.
+
+**AG-UI transport.** AG-UI 1.0 has no standard event for A2UI. (CopilotKit's "a2ui-surface" is only a CSS class.) SyncBud's convention, in `services/core/syncbud_core/a2ui`:
+- one `ACTIVITY_SNAPSHOT` event per batch of A2UI messages for a surface;
+- `activityType: "a2ui"`, `messageId` = the surface id, `content: {"messages": [...]}`, `replace: false`;
+- the server validates every message with the generated Pydantic model before encoding, and refuses a batch that targets another surface.
+
+The browser trades its bearer token for a 60 s single-use stream ticket, then opens `EventSource` on `/v1/stream?ticket=…`. It validates every event with `@ag-ui/core`'s `EventSchema`.
+
+**Schema-subset rules found on the way** (so JSON Schema, Pydantic and zod agree; detail in `packages/schemas/README.md`): `anyOf` with strict, disjoint branches instead of `oneOf`; explicit properties instead of `propertyNames`; a `^https?://` pattern instead of `format: uri`; no lookaround in patterns. json-schema-to-zod 2.8.1 emits zod v4 code, so the generated files import `zod/v4`, which zod 3.25.76 ships. zod 3.25.76 is pinned for `@a2ui/react`'s peer dependency.
