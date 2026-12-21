@@ -55,6 +55,7 @@ def _errors(exc: ValidationError | ValueError) -> str:
 
 CHARS_PER_TOKEN = 3.0  # conservative estimate for English text and JSON
 MIN_OUTPUT_TOKENS = 256
+LOCAL_RESTART_S = 5.0  # Ollama reloads a killed runner in ~1-3 s (D-024)
 
 
 GRAMMAR_DROP = frozenset({"pattern", "$schema", "$id"})
@@ -252,6 +253,38 @@ class Router:
                             return StructuredResult(value, p.name, repaired, attempts)
                         attempts.append(f"{p.name}:invalid")
                         continue
+                if not p.hosted and _transient(exc):
+                    # The local runner died (seen: llama-server OOM-killed, D-024) and Ollama
+                    # reloads it in seconds: retry once instead of failing the whole compile.
+                    log.warning("llm.local_restart", schema=schema_name, error=type(exc).__name__)
+                    await self._sleep(LOCAL_RESTART_S)
+                    try:
+                        result = await asyncio.wait_for(
+                            self._try(
+                                p,
+                                model,
+                                schema_name,
+                                json_schema,
+                                messages,
+                                seed,
+                                temperature,
+                                max_tokens,
+                                left,
+                            ),
+                            timeout=left,
+                        )
+                    except Exception as again:
+                        exc = again
+                    else:
+                        if result is not None:
+                            value, repaired = result
+                            attempts.append(f"{p.name}:ok(after restart)")
+                            log.info(
+                                "llm.ok", provider=p.name, schema=schema_name, repaired=repaired
+                            )
+                            return StructuredResult(value, p.name, repaired, attempts)
+                        attempts.append(f"{p.name}:invalid")
+                        continue
                 attempts.append(f"{p.name}:error({type(exc).__name__})")
                 log.warning(
                     "llm.error", provider=p.name, schema=schema_name, error=type(exc).__name__
@@ -321,6 +354,24 @@ class Router:
                     # (seen: repairs cut off at 256 tokens). Ask afresh under the grammar.
                     msgs = [*messages, _repair_message(_errors(exc), echoed=False)]
         return None
+
+
+def _transient(exc: BaseException) -> bool:
+    """A server-side failure worth one retry: HTTP 5xx or a dropped connection."""
+    if isinstance(exc, TimeoutError):
+        return False
+    status = getattr(exc, "status_code", None) or getattr(
+        getattr(exc, "response", None), "status_code", None
+    )
+    if isinstance(status, int):
+        return 500 <= status < 600
+    return type(exc).__name__ in {
+        "InternalServerError",
+        "ServiceUnavailableError",
+        "APIConnectionError",
+        "ConnectError",
+        "RemoteProtocolError",
+    }
 
 
 def _retry_after(exc: BaseException) -> float | None:

@@ -116,6 +116,9 @@ services:
       OLLAMA_CONTEXT_LENGTH: "4096"
       OLLAMA_FLASH_ATTENTION: "1"
       OLLAMA_KV_CACHE_TYPE: q8_0
+      # llama-server's RAM prompt cache defaults to 8 GiB and grew past the 3 GB limit
+      # (OOM kill mid-compile, D-024). Off: the slot's KV cache still reuses prefixes.
+      LLAMA_ARG_CACHE_RAM: "0"
       SYNCBUD_ACCELERATOR: cpu
     volumes: [ollama:/root/.ollama]
     ports: ["127.0.0.1:${OLLAMA_HOST_PORT:-11434}:11434"]

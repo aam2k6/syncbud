@@ -111,3 +111,17 @@ the root cause, and the rule that prevents it. Newest milestone first.
 - **Rule:** one request at a time with pauses in spikes; reuse recorded cassettes when they hold
   the data; the client retries once after 429/503 honouring Retry-After (capped 30 s). Never
   run a live-Wikipedia spike while a recording is running.
+
+### Ollama OOM-killed again: llama-server's prompt cache (2026-12-21)
+- **What:** the 3.7-hour recording failed the big-o aim in 1.0 s with HTTP 500. The runner had
+  been killed (`OOMKilled=true`, 3 times in the run); the first call after the kill failed the
+  whole compile. Two earlier kills were hidden because a parallel draft survived.
+- **Root cause:** llama-server (inside Ollama 0.40) keeps a RAM prompt cache, default 8 GiB
+  (`--cache-ram`). It grew by ~180 MiB per distinct prompt (26 prompts, 2.1 GiB seen) on top of
+  the 2.7 GiB model in a 3 GB container. The earlier OOM rule fixed the KV cache only, and was
+  checked with single calls, not a long run. Separately, the router gave local calls no retry
+  on a server error, so one transient 500 killed a compile.
+- **Rule:** `LLAMA_ARG_CACHE_RAM=0` in compose and k8s (D-024). Check a model server's memory
+  over a long run (many distinct prompts), not one call; read the server's own cache limits
+  in its startup log. Local calls retry once after 5xx/connection loss; any `llm.error` in an
+  eval log is investigated, even when the aim still passes.

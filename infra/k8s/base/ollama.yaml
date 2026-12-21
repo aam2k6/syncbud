@@ -39,6 +39,8 @@ spec:
             - { name: OLLAMA_CONTEXT_LENGTH, value: "4096" }
             - { name: OLLAMA_FLASH_ATTENTION, value: "1" }
             - { name: OLLAMA_KV_CACHE_TYPE, value: q8_0 }
+            # RAM prompt cache off: its 8 GiB default broke the 3Gi limit (D-024)
+            - { name: LLAMA_ARG_CACHE_RAM, value: "0" }
           ports: [{ containerPort: 11434 }]
           readinessProbe:
             exec: { command: ["ollama", "list"] }

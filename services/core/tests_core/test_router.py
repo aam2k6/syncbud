@@ -364,3 +364,27 @@ async def test_ADR_009_429_is_retried_once_within_the_wait_budget() -> None:
     r2, _, c2 = _clocked({"groq/test": [RateLimitError()], "ollama_chat/test": [OK]})
     assert (await r2.structured(SafetyVerdict, "S", SCHEMA, MSGS)).provider == "local"
     assert c2.slept == []
+
+
+class InternalServerError(Exception):
+    """Shaped like litellm's: Ollama's HTTP 500 when its llama-server runner was killed."""
+
+    status_code = 500
+
+
+async def test_NFR_REL_1_local_runner_restart_is_retried_once() -> None:
+    # big-o (2026-12-21): one 500 from a killed runner failed a whole compile (D-024).
+    r, t, c = _clocked({"ollama_chat/test": [InternalServerError(), OK]})
+    res = await r.structured(SafetyVerdict, "S", SCHEMA, MSGS, allow_hosted=False)
+    assert res.provider == "local" and res.attempts == ["local:ok(after restart)"]
+    assert c.slept == [5.0] and len(t.calls) == 2
+
+
+async def test_NFR_REL_1_local_retry_is_once_and_only_for_server_errors() -> None:
+    r, _, _ = _clocked({"ollama_chat/test": [InternalServerError(), InternalServerError()]})
+    with pytest.raises(LLMError, match=r"local:error\(InternalServerError\)"):
+        await r.structured(SafetyVerdict, "S", SCHEMA, MSGS, allow_hosted=False)
+    r2, t2, c2 = _clocked({"ollama_chat/test": [ValueError("bad request")]})
+    with pytest.raises(LLMError):
+        await r2.structured(SafetyVerdict, "S", SCHEMA, MSGS, allow_hosted=False)
+    assert c2.slept == [] and len(t2.calls) == 1

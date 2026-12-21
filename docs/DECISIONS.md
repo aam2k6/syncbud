@@ -216,3 +216,18 @@ NFR-PRIV-2 were updated accordingly.
   "list what is missing" with no candidates (that is the recall the model already lacks).
 - **Measure:** golden-aim recall before (the current recording) and after (re-record with the
   new call) go into ADR-002.
+
+## D-024 Local model: no RAM prompt cache, one retry on a runner restart
+- **Decision:** set `LLAMA_ARG_CACHE_RAM=0` for Ollama (compose and k8s), so llama-server keeps
+  no RAM prompt cache; the router retries a local call once, after 5 s, on HTTP 5xx or a lost
+  connection (a timeout or a bad request is not retried).
+- **Why:** big-o failed in the M1 recording: llama-server's prompt cache (default 8 GiB) grew to
+  2.1 GiB beside the 2.7 GiB model, the container hit its 3 GB limit (SRS 13.4) and was
+  OOM-killed 3 times; Ollama reloads the runner in about 1 s, but the first call after a kill
+  failed and took the compile with it. A spike showed Ollama passes `LLAMA_ARG_CACHE_RAM` to
+  llama-server (`limits: 256.000 MiB` in its log).
+- **Rejected:** raising the memory limit (breaks the SRS 13.4 3 GB budget and only delays the
+  growth); a small cache cap such as 256 MiB (one prompt is ~180 MiB, so it holds one prompt
+  and still sits at the edge of the limit); only retrying (the runner would still be killed and
+  reloaded every ~30 minutes, adding reload time to compiles). The slot's own KV cache still
+  reuses a shared prefix with the previous prompt, so the loss is small.
