@@ -149,7 +149,8 @@ class FakeJob:
 
 class FakeArq:
     def __init__(self, value: Any) -> None:
-        self.value, self.calls = value, []
+        self.value = value
+        self.calls: list[tuple[str, str]] = []
 
     async def enqueue_job(self, name: str, *args: Any, _queue_name: str) -> FakeJob:
         self.calls.append((name, _queue_name))

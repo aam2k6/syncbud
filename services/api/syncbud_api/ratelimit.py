@@ -1,0 +1,54 @@
+"""Fixed-window rate limits in Redis, per user and per IP (NFR-SEC-4)."""
+
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass
+from typing import Any
+
+from fastapi import HTTPException, Request, status
+
+AIMS_PER_DAY = 20
+LLM_CALLS_PER_HOUR = 60
+UPLOADS_PER_DAY = 20
+
+
+@dataclass(frozen=True, slots=True)
+class Limit:
+    name: str
+    limit: int
+    window_s: int
+
+
+AIMS = Limit("aims", AIMS_PER_DAY, 86_400)
+LLM = Limit("llm", LLM_CALLS_PER_HOUR, 3_600)
+UPLOADS = Limit("uploads", UPLOADS_PER_DAY, 86_400)
+
+
+def client_ip(request: Request) -> str:
+    return request.client.host if request.client else "unknown"
+
+
+async def _hit(redis: Any, key: str, window_s: int) -> int:
+    pipe = redis.pipeline()
+    pipe.incr(key)
+    pipe.expire(key, window_s, nx=True)
+    n, _ = await pipe.execute()
+    return int(n)
+
+
+async def enforce(request: Request, user_id: object, *limits: Limit) -> None:
+    """Count one call against every limit, for the user and the IP. 429 if any is over."""
+    redis = request.app.state.redis
+    window_now = int(time.time())
+    for lim in limits:
+        bucket = window_now // lim.window_s
+        for who in (f"u:{user_id}", f"ip:{client_ip(request)}"):
+            n = await _hit(redis, f"rl:{lim.name}:{who}:{bucket}", lim.window_s)
+            if n > lim.limit:
+                retry = lim.window_s - window_now % lim.window_s
+                raise HTTPException(
+                    status.HTTP_429_TOO_MANY_REQUESTS,
+                    f"Limit reached: {lim.limit} {lim.name} per {'day' if lim.window_s >= 86_400 else 'hour'}.",
+                    headers={"Retry-After": str(retry)},
+                )

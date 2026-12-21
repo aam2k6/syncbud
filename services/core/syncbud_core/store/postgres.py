@@ -223,6 +223,16 @@ class PostgresLearningStore:
                 },
             )
 
+    async def graph_sources(self, aim_id: uuid.UUID) -> list[dict[str, Any]]:
+        async with self._engine.connect() as c:
+            r = await c.scalar(
+                text(
+                    "SELECT g.graph -> 'sources' FROM aims a JOIN aim_graphs g ON g.id = a.graph_id WHERE a.id = :id"
+                ),
+                {"id": aim_id},
+            )
+        return list(r or [])
+
     async def record_job(
         self, aim_id: uuid.UUID, status: str, stage: str, error: str | None, notes: list[str]
     ) -> None:

@@ -250,7 +250,7 @@ class Loop:
                     "correct": False,
                     "score": 0.0,
                     "explanation": "This question was already answered.",
-                    "expected": None,
+                    "expected": "",
                     "judged": item.kind == "rubric",
                 },
                 "concept": await self.view(user_id, concept),
@@ -260,7 +260,7 @@ class Loop:
                 "correct": False,
                 "score": 0.0,
                 "explanation": "Skipped.",
-                "expected": None,
+                "expected": "",
                 "judged": item.kind == "rubric",
             }
         else:
@@ -295,7 +295,7 @@ class Loop:
                     "correct": False,
                     "score": 0.0,
                     "explanation": "No question.",
-                    "expected": None,
+                    "expected": "",
                     "judged": True,
                 }
             right = f"o{mcq['correct']}"

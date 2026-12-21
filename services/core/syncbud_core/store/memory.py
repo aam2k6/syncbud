@@ -25,6 +25,7 @@ class InMemoryLearningStore:
     )
     chunks: InMemoryChunkStore = field(default_factory=InMemoryChunkStore)
     cache: InMemoryCompileCache = field(default_factory=InMemoryCompileCache)
+    graphs: dict[uuid.UUID, dict[str, Any]] = field(default_factory=dict)
 
     async def create_upload(
         self, user_id: uuid.UUID, filename: str, kind: str, content: bytes
@@ -91,9 +92,13 @@ class InMemoryLearningStore:
             result.get("aim_type"),
             uuid.uuid4(),
         )
+        self.graphs[aim_id] = result["graph"]
         if key_vector is not None:
             await self.cache.store(result["graph"]["canonical_key"], key_vector, result)
         return concepts
+
+    async def graph_sources(self, aim_id: uuid.UUID) -> list[dict[str, Any]]:
+        return list(self.graphs.get(aim_id, {}).get("sources", []))
 
     async def record_job(
         self, aim_id: uuid.UUID, status: str, stage: str, error: str | None, notes: list[str]

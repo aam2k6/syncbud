@@ -112,23 +112,66 @@ class FakeLLM:
         return ChatReply(json.dumps(reply))
 
 
+class TrustedRunner:
+    """Runs TRUSTED test code in a plain subprocess (no jail). Tests only."""
+
+    async def run(self, script: str, limits: Any) -> Any:
+        import asyncio
+        import sys
+
+        from syncbud_kernels.code_kernel import RunResult
+
+        proc = await asyncio.create_subprocess_exec(
+            sys.executable,
+            "-I",
+            "-S",
+            "-c",
+            script,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        try:
+            out, err = await asyncio.wait_for(proc.communicate(), timeout=5)
+        except TimeoutError:
+            proc.kill()
+            await proc.wait()
+            return RunResult("", "timeout", 137)
+        return RunResult(out.decode(), err.decode(), proc.returncode or 0)
+
+
 class FakeKernels:
+    """The real kernel logic in-process (math) or via TrustedRunner (code). The compile-time
+    differential is scripted so tests can force agreement or disagreement."""
+
     def __init__(self) -> None:
         self.ops: list[str] = []
 
     async def run(self, kernel: str, op: str, payload: dict[str, Any]) -> dict[str, Any]:
+        from syncbud_kernels import code_kernel, math_kernel
+
         self.ops.append(f"{kernel}.{op}")
         if kernel == "math":
-            from syncbud_kernels import math_kernel  # trusted, in-process
-
-            return math_kernel.generate(
-                payload["family"], payload["seed"], payload["surface"]
-            ).as_dict()
-        agree = (
-            payload["code_a"].replace(" ", "") == payload["code_b"].replace(" ", "")
-            or "n += 1" in payload["code_b"]
-        )
-        return {"agree": agree, "reason": "ok" if agree else "case 0 disagrees"}
+            if op == "generate":
+                return math_kernel.generate(
+                    payload["family"], payload["seed"], payload["surface"]
+                ).as_dict()
+            if op == "check":
+                return math_kernel.check(payload["item"], payload["answer"])
+            return {"expected": str(math_kernel.solve(payload["item"]))}
+        if op == "differential":
+            agree = (
+                payload["code_a"].replace(" ", "") == payload["code_b"].replace(" ", "")
+                or "n += 1" in payload["code_b"]
+            )
+            return {"agree": agree, "reason": "ok" if agree else "case 0 disagrees"}
+        runner = TrustedRunner()
+        if op == "generate":
+            return await code_kernel.generate(
+                runner, payload["spec"], payload["seed"], payload["surface"]
+            )
+        if op == "check":
+            return await code_kernel.check(runner, payload["item"], payload["answer"])
+        return {"expected": await code_kernel.solve(runner, payload["item"])}
 
 
 async def ground(aim: str, upload_ids: Sequence[str]) -> Grounding:

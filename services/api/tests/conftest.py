@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import uuid
 from collections.abc import Iterator
 
 import fakeredis
@@ -8,6 +9,8 @@ from fastapi.testclient import TestClient
 from syncbud_api.db import InMemoryUserRepository
 from syncbud_api.main import create_app
 from syncbud_api.settings import Settings
+from syncbud_core.store import InMemoryLearningStore
+from syncbud_core.testing import FakeKernels
 
 SECRET = "test-secret-0123456789-0123456789-abcdef"
 
@@ -46,11 +49,41 @@ def redis_sync(redis_server: fakeredis.FakeServer) -> fakeredis.FakeRedis:
     return fakeredis.FakeRedis(server=redis_server)
 
 
+class FakeJobs:
+    def __init__(self) -> None:
+        self.compiled: list[uuid.UUID] = []
+
+    async def compile(self, aim_id: uuid.UUID) -> None:
+        self.compiled.append(aim_id)
+
+
+@pytest.fixture
+def store() -> InMemoryLearningStore:
+    return InMemoryLearningStore()
+
+
+@pytest.fixture
+def jobs() -> FakeJobs:
+    return FakeJobs()
+
+
 @pytest.fixture
 def client(
-    settings: Settings, users: InMemoryUserRepository, redis: fakeredis.FakeAsyncRedis
+    settings: Settings,
+    users: InMemoryUserRepository,
+    redis: fakeredis.FakeAsyncRedis,
+    store: InMemoryLearningStore,
+    jobs: FakeJobs,
 ) -> Iterator[TestClient]:
-    app = create_app(settings, users=users, redis=redis, stream_once=True)
+    app = create_app(
+        settings,
+        users=users,
+        redis=redis,
+        store=store,
+        kernels=FakeKernels(),
+        jobs=jobs,
+        stream_once=True,
+    )
     with TestClient(app) as c:
         yield c
 
