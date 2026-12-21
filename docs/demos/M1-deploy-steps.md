@@ -113,14 +113,17 @@ first and falls back to the local model on any error or at 80% of the free limit
 compiled map is cached, so an aim is compiled once.
 
 1. Sign up at https://console.groq.com (free plan, no card) and create an API key.
+   In Groq console → Settings → Data Controls, enable Zero Data Retention.
 2. Locally: put `GROQ_API_KEY=...` in `.env` (never commit it), then run `make eval-hosted`.
    It compiles the golden aims through Groq and writes `evals/reports/eval-hosted.json`
    (look at `mean_recall`). Send me the report, or the numbers, for ADR-002.
 3. Production: add the GitHub secret `GROQ_API_KEY`. The deploy creates the `llm-hosted`
    Kubernetes secret; without it the compile is local only.
 
-Privacy: when Groq is used, the aim text and the retrieved passages (including excerpts of
-uploaded notes) are sent to Groq. Decide whether that is acceptable before adding the key.
+Privacy (ADR-008): Groq receives the aim text and Wikipedia passages. Uploaded notes stay with
+the local model unless a learner turns on "Use my uploaded notes with the online AI for better
+results" (off by default). Groq does not retain inference data by default
+(https://console.groq.com/docs/your-data); ZDR also turns off its abuse-monitoring logs.
 Free limits per model are small (10 requests/minute, 100/day, 8K tokens/minute at the time of
 writing), so expect about 2–3 compiled aims per model per day before the local fallback.
 

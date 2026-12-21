@@ -167,3 +167,9 @@ GPU run was OOM-killed at the 3 GB limit (SRS 13.4); with these settings it peak
   left 256 output tokens, so repairs were cut off. Now the root description is left out of
   the prompt, and a long local reply (> 1200 chars) is repaired by a fresh call under the
   grammar that names the errors without echoing the reply.
+
+## D-020 Hosted data: notes stay local unless the learner opts in
+
+Akul's decision, recorded in ADR-008: hosted models get the aim text and Wikipedia passages;
+upload excerpts only with a per-learner opt-in (off by default). SRS FR-AIM-1 and the new
+NFR-PRIV-2 were updated accordingly.
