@@ -53,6 +53,24 @@ describe("FR-UI-3 adapter validation", () => {
   });
 });
 
+describe("FR-UI-6 spec text is plain text", () => {
+  it("renders markup-looking text literally, never as HTML", async () => {
+    const message = "If x > y and a < b: <b>not bold</b> <img src=x onerror=alert(1)>";
+    render(
+      <A2uiView
+        messages={[
+          create,
+          { version: "1.0", updateComponents: { surfaceId: "s", components: [{ id: "root", component: "FallbackCard", message }] } },
+        ]}
+      />,
+    );
+    await waitFor(() => expect(screen.getByText(message)).toBeTruthy());
+    const view = screen.getByTestId("a2ui-view");
+    expect(view.querySelector("b")).toBeNull();
+    expect(view.querySelector("img")).toBeNull();
+  });
+});
+
 describe("A2UI renderer (ADR-001)", () => {
   it("renders a recorded stream: MathBlock plus a fallback card, without throwing", async () => {
     render(<A2uiView messages={RECORDED_STREAM} />);

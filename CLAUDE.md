@@ -47,6 +47,9 @@
   real validation. Don't remove it.
 - Schema subset rules (no oneOf / propertyNames / format: uri / lookaround): see
   packages/schemas/README.md.
+- FR-UI-6: text is plain React-escaped text, so `<`, `>`, `->` are allowed. URLs are blocked
+  per field (no-URL pattern). Never add dangerouslySetInnerHTML (lint error); KaTeX is the only
+  exception.
 - Generated zod imports `zod/v4` (zod 3.25.76 is pinned for @a2ui/react).
 - `ruff format` reformats Python code blocks inside Markdown; Markdown is excluded in
   pyproject.toml. Keep it that way (PROMPT.md was reformatted once by accident).

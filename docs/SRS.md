@@ -478,7 +478,7 @@ Backend agents emit declarative A2UI messages that reference only a fixed catalo
 | FR-UI-3 | Must | Each component’s props have a JSON Schema in the schemas package. Specs are validated by Pydantic before sending and by zod before rendering. An invalid spec is logged and replaced with a generic fallback card; it never crashes the page. | Fuzz test (FR-UI-8). |
 | FR-UI-4 | Must | Components that compute (ParamSim, PredictionCheck, IconArray) call kernel endpoints. The client never computes a truth itself. | Code review checklist plus a lint rule banning math libraries in those components. |
 | FR-UI-5 | Must | Hobby theme tokens: a palette checked for contrast of at least 4.5:1, icons from bundled sets (game-icons.net CC-BY 3.0, OpenMoji CC-BY-SA 4.0, Lucide ISC), CC0 sound cues muted by default, and a vocabulary map taken from the mapping. Tokens never change layout or behaviour. An attributions page lists all icon and sound sources. | Contrast unit test; attribution page e2e. |
-| FR-UI-6 | Must | Specs may not contain external URLs, raw HTML or scripts. Images come only from bundled icon sets. | Schema forbids them; test with malicious specs. |
+| FR-UI-6 | Must | All spec text is rendered as plain text: React escaping, never raw HTML, so characters such as `<`, `>` and `->` are allowed and shown literally (maths and code need them). External URLs are forbidden by schema rules on specific fields (component text props and short names/labels). Code and formulas live in their own components (CodeBlock, MathBlock); MathBlock's KaTeX output is the only HTML sink, with `trust: false`. Images come only from bundled icon sets. | Schema tests: URLs rejected on those fields; maths and code text accepted. Lint forbids raw-HTML sinks except the reviewed KaTeX one. Malicious specs render as literal text. |
 | FR-UI-7 | Must | Text budget: any single text block in a spec is at most 280 characters. Longer explanations are split across interaction steps. | Schema maxLength. |
 | FR-UI-8 | Must | fast-check generates random valid specs for every component, and the renderer never throws. Playwright runs visual regression on golden specs. | CI jobs. |
 | FR-UI-9 | Must | Every component is keyboard operable, has ARIA labels, respects reduced motion and captions its audio cues. | axe-core in Playwright, zero serious violations. |
@@ -504,6 +504,7 @@ Backend agents emit declarative A2UI messages that reference only a fixed catalo
 | ReportPanel | Understanding Report for a concept or an aim | Learner model |
 | EvolutionReplay | Morphing replay of analogy versions | Mapping versions |
 | MathBlock | KaTeX-rendered formula | Spec text |
+| CodeBlock | Monospace code shown as plain text (no execution, no HTML) | Spec text |
 
 ### 8.3 Hand-written screens
 

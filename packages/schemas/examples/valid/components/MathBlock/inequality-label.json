@@ -1,0 +1,7 @@
+{
+  "id": "m2",
+  "component": "MathBlock",
+  "tex": "a < b \\implies a + c < b + c",
+  "label": "If a < b, adding c keeps the order: a + c < b + c",
+  "@accessibility": { "label": "Inequality: a < b implies a + c < b + c" }
+}

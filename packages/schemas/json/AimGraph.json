@@ -78,15 +78,14 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 120,
-          "pattern": "^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$"
+          "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
         },
         "description": {
           "anyOf": [
             {
               "type": "string",
               "minLength": 0,
-              "maxLength": 280,
-              "pattern": "^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$"
+              "maxLength": 280
             },
             {
               "type": "null"

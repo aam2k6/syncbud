@@ -18,7 +18,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 120,
-      "pattern": "^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$"
+      "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
     },
     "elements": {
       "type": "array",
@@ -96,13 +96,12 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 120,
-          "pattern": "^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$"
+          "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
         },
         "description": {
           "type": "string",
           "minLength": 0,
-          "maxLength": 280,
-          "pattern": "^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$"
+          "maxLength": 280
         },
         "citations": {
           "type": "array",

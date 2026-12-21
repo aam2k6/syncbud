@@ -14,17 +14,13 @@ class FieldAccessibility(BaseModel):
     label: Annotated[
         str | None,
         Field(
-            max_length=280,
-            min_length=0,
-            pattern='^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$',
+            max_length=280, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
         ),
     ] = None
     description: Annotated[
         str | None,
         Field(
-            max_length=280,
-            min_length=0,
-            pattern='^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$',
+            max_length=280, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
         ),
     ] = None
 
@@ -47,8 +43,6 @@ class FallbackCard(BaseModel):
     message: Annotated[
         str,
         Field(
-            max_length=280,
-            min_length=1,
-            pattern='^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$',
+            max_length=280, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
         ),
     ]

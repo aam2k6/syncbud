@@ -9,14 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 class AimText(RootModel[str]):
-    root: Annotated[
-        str,
-        Field(
-            max_length=500,
-            min_length=0,
-            pattern='^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$',
-        ),
-    ]
+    root: Annotated[str, Field(max_length=500, min_length=0)]
 
 
 class OnboardingHobby(BaseModel):
@@ -25,11 +18,7 @@ class OnboardingHobby(BaseModel):
     )
     label: Annotated[
         str,
-        Field(
-            max_length=80,
-            min_length=1,
-            pattern='^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$',
-        ),
+        Field(max_length=80, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'),
     ]
     category: Literal[
         'tv_film',

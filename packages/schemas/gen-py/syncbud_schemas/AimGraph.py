@@ -8,14 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 class Description(RootModel[str]):
-    root: Annotated[
-        str,
-        Field(
-            max_length=280,
-            min_length=0,
-            pattern='^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$',
-        ),
-    ]
+    root: Annotated[str, Field(max_length=280, min_length=0)]
 
 
 class Node(BaseModel):
@@ -27,9 +20,7 @@ class Node(BaseModel):
     label: Annotated[
         str,
         Field(
-            max_length=120,
-            min_length=1,
-            pattern='^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$',
+            max_length=120, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
         ),
     ]
     description: Description | None = None
