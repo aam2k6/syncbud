@@ -18,6 +18,7 @@ class Provider:
     rpm: int | None = None  # known free-tier requests per minute
     rpd: int | None = None  # known free-tier requests per day
     key_env: str | None = None
+    params: tuple[tuple[str, str], ...] = ()  # extra request params, e.g. reasoning_effort=low
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,11 +43,16 @@ class RouterConfig:
 
 
 def parse_hosted(spec: str) -> tuple[Provider, ...]:
-    """`name|litellm-model|rpm|rpd|KEY_ENV;...`, for example
-    `groq|groq/llama-3.3-70b-versatile|30|1000|GROQ_API_KEY`."""
+    """`name|litellm-model|rpm|rpd|KEY_ENV|k=v,k=v;...`, for example
+    `groq-oss|groq/openai/gpt-oss-120b|10|100|GROQ_API_KEY|reasoning_effort=low`.
+    Providers are tried in order; a provider whose key variable is unset is skipped."""
     out = []
     for part in filter(None, (p.strip() for p in spec.split(";"))):
-        name, model, rpm, rpd, key_env = [*part.split("|"), "", "", "", ""][:5]
+        name, model, rpm, rpd, key_env, extra = [*part.split("|"), "", "", "", "", ""][:6]
+        params = tuple(
+            (k.strip(), v.strip())
+            for k, _, v in (kv.partition("=") for kv in extra.split(",") if "=" in kv)
+        )
         out.append(
             Provider(
                 name,
@@ -55,6 +61,7 @@ def parse_hosted(spec: str) -> tuple[Provider, ...]:
                 int(rpm) if rpm else None,
                 int(rpd) if rpd else None,
                 key_env or None,
+                params,
             )
         )
     return tuple(out)

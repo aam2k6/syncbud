@@ -59,6 +59,7 @@ services:
       OLLAMA_URL: http://ollama:11434
       SYNCBUD_LLM_LOCAL_MODEL: ${SYNCBUD_LLM_LOCAL_MODEL:-ollama_chat/qwen3:4b-instruct-2507-q4_K_M}
       SYNCBUD_LLM_HOSTED: ${SYNCBUD_LLM_HOSTED:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}  # optional free tier (ADR-002); unset = local only
       SYNCBUD_LLM_CASSETTE: ${SYNCBUD_LLM_CASSETTE:-}
       SYNCBUD_LLM_CASSETTE_MODE: ${SYNCBUD_LLM_CASSETTE_MODE:-replay}
     depends_on:

@@ -225,11 +225,12 @@ class Router:
             # The repair retry always uses the grammar: it enforces enums and structure, and
             # the model's first answer is already in context, so key order matters less (D-019).
             json_mode = first_mode if attempt == 0 else "schema"
-            limit, extra = max_tokens, {}
+            limit = max_tokens
+            extra: dict[str, Any] = dict(p.params)
             if not p.hosted:
                 limit = local_budget(self.config.local_ctx, msgs, json_schema, max_tokens)
                 if p.model.startswith("ollama"):
-                    extra = {"num_ctx": self.config.local_ctx}
+                    extra["num_ctx"] = self.config.local_ctx
             req = ChatRequest(
                 model=p.model,
                 messages=msgs,

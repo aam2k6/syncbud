@@ -17,7 +17,10 @@ spec:
       containers:
         - name: worker
           image: syncbud-worker
-          envFrom: [{ configMapRef: { name: syncbud-config } }]
+          envFrom:
+            - configMapRef: { name: syncbud-config }
+            # Optional free hosted tier (ADR-002): SYNCBUD_LLM_HOSTED + GROQ_API_KEY.
+            - secretRef: { name: llm-hosted, optional: true }
           env:
             - name: POSTGRES_PASSWORD
               valueFrom: { secretKeyRef: { name: syncbud-secrets, key: POSTGRES_PASSWORD } }

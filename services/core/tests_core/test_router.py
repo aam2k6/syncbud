@@ -262,3 +262,35 @@ async def test_long_local_reply_is_repaired_afresh_without_echo() -> None:
     assert retry.messages[0]["content"] == "Gate." and "category" in retry.messages[-1]["content"]
     first_system = t.calls[0].messages[0]["content"]
     assert '"description"' not in first_system.split("JSON Schema", 1)[1][:40]
+
+
+def test_hosted_spec_with_params() -> None:
+    (p,) = parse_hosted(
+        "groq-oss|groq/openai/gpt-oss-120b|10|100|GROQ_API_KEY|reasoning_effort=low"
+    )
+    assert p.rpm == 10 and p.rpd == 100 and p.key_env == "GROQ_API_KEY"
+    assert p.params == (("reasoning_effort", "low"),)
+    assert parse_hosted("a|m")[0].params == ()
+
+
+async def test_hosted_params_reach_the_request() -> None:
+    hosted = Provider("h", "groq/test", True, params=(("reasoning_effort", "low"),))
+    t = Scripted({"groq/test": [OK]})
+    await Router(RouterConfig(LOCAL, hosted=(hosted,)), t).structured(
+        SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS
+    )
+    assert t.calls[0].extra == {"reasoning_effort": "low"}
+
+
+def test_compiler_schemas_qualify_for_strict_mode() -> None:
+    import glob
+
+    from syncbud_core.llm.transport import strict_compatible
+
+    files = glob.glob(
+        str(pathlib.Path(__file__).parents[3] / "packages/schemas/json/compiler/*.json")
+    )
+    assert files
+    for f in files:
+        assert strict_compatible(grammar_schema(json.loads(pathlib.Path(f).read_text()))), f
+    assert not strict_compatible({"type": "object", "properties": {"a": {}}, "required": []})

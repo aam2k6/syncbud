@@ -34,6 +34,21 @@ class ChatReply:
     completion_tokens: int = 0
 
 
+def strict_compatible(schema: Any) -> bool:
+    """Strict structured outputs (OpenAI, Groq) need every object closed and every property
+    required. Other schemas go best-effort; the router validates either way."""
+    if isinstance(schema, dict):
+        if schema.get("type") == "object" or "properties" in schema:
+            if schema.get("additionalProperties") is not False:
+                return False
+            if set(schema.get("properties", {})) - set(schema.get("required", [])):
+                return False
+        return all(strict_compatible(v) for v in schema.values())
+    if isinstance(schema, list):
+        return all(strict_compatible(v) for v in schema)
+    return True
+
+
 class Transport(Protocol):
     async def complete(self, req: ChatRequest) -> ChatReply: ...
 
@@ -63,7 +78,11 @@ class LiteLLMTransport:
             if req.json_mode == "object"
             else {
                 "type": "json_schema",
-                "json_schema": {"name": req.schema_name, "schema": req.json_schema, "strict": True},
+                "json_schema": {
+                    "name": req.schema_name,
+                    "schema": req.json_schema,
+                    "strict": strict_compatible(req.json_schema),
+                },
             },
             **req.extra,
         )

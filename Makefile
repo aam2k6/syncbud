@@ -10,7 +10,7 @@ PNPM        := pnpm
 UV          := uv
 PLAYWRIGHT_IMAGE := mcr.microsoft.com/playwright:v1.66.1-noble
 
-.PHONY: help env model up up-gpu up-e2e up-lite down logs ps codegen lint typecheck test test-py test-web \
+.PHONY: eval-hosted help env model up up-gpu up-e2e up-lite down logs ps codegen lint typecheck test test-py test-web \
 	test-e2e test-integration kernels-smoke gpu-check eval-smoke eval eval-record replay bench load seed prewarm
 
 help: ## List the commands
@@ -94,6 +94,12 @@ eval: ## Golden sets against the live local model (make up first; slow on CPU)
 eval-record: ## Re-record the eval cassettes with the local model (GPU allowed: quality only)
 	$(COMPOSE_EVAL) up -d --wait kernels ollama
 	$(UV) run python -m evals.harness --suite all --mode record --out evals/reports/eval-record.json
+
+eval-hosted: env ## Golden aims with the free hosted tier first (needs GROQ_API_KEY in .env; ADR-002)
+	$(COMPOSE_EVAL) up -d --wait kernels ollama
+	@set -a; . ./.env; set +a; \
+	spec="$${SYNCBUD_LLM_HOSTED:-groq-oss120|groq/openai/gpt-oss-120b|10|100|GROQ_API_KEY|reasoning_effort=low;groq-qwen|groq/qwen/qwen3.8-27b|10|100|GROQ_API_KEY;groq-oss20|groq/openai/gpt-oss-20b|10|100|GROQ_API_KEY|reasoning_effort=low}"; \
+	$(UV) run python -m evals.harness --suite aims --mode record --no-gate --hosted "$$spec" --out evals/reports/eval-hosted.json
 
 # ---- Stubs for later milestones. They fail so nobody mistakes them for passing. ----
 replay seed prewarm:

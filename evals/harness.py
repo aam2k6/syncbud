@@ -63,7 +63,7 @@ class Report:
     failures: list[str] = field(default_factory=list)
 
 
-def build_router(model: str, mode: str) -> Any:
+def build_router(model: str, mode: str, hosted: str = "") -> Any:
     from syncbud_core.llm.cassette import Cassette, CassetteTransport
     from syncbud_core.llm.config import from_env
     from syncbud_core.llm.router import Router
@@ -75,13 +75,20 @@ def build_router(model: str, mode: str) -> Any:
             "SYNCBUD_LLM_LOCAL_MODEL": model,
             "OLLAMA_URL": os.environ.get("OLLAMA_URL", "http://localhost:11434"),
             "SYNCBUD_LLM_LOCAL_TIMEOUT_S": os.environ.get("SYNCBUD_LLM_LOCAL_TIMEOUT_S", "600"),
+            # Hosted tier (ADR-002): keys come from the caller's environment, never from here.
+            "SYNCBUD_LLM_HOSTED": hosted,
+            "SYNCBUD_LLM_HOSTED_BUDGET_S": os.environ.get("SYNCBUD_LLM_HOSTED_BUDGET_S", "30"),
+            **{k: v for k, v in os.environ.items() if k.endswith("_API_KEY")},
         }
     )
+    if hosted and not config.hosted:
+        raise SystemExit("--hosted given but no provider has its API key set")
     live = LiteLLMTransport(config.api_base)
     if mode == "live":
         return Router(config, live), None
     cassette = Cassette(
-        CASSETTES / slug(model) / "llm.json", "replay" if mode == "replay" else "auto"
+        CASSETTES / (slug(model) + ("-hosted" if hosted else "")) / "llm.json",
+        "replay" if mode == "replay" else "auto",
     )
     return Router(config, CassetteTransport(None if mode == "replay" else live, cassette)), cassette
 
@@ -263,10 +270,15 @@ async def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--aims", default="", help="comma-separated aim ids")
     ap.add_argument("--out", default="")
     ap.add_argument("--no-gate", action="store_true", help="report only (model comparison)")
+    ap.add_argument(
+        "--hosted",
+        default=os.environ.get("SYNCBUD_LLM_HOSTED", ""),
+        help="hosted provider spec tried before the local model (ADR-002); needs its key",
+    )
     a = ap.parse_args(argv)
 
-    router, cassette = build_router(a.model, a.mode)
-    rep = Report(a.model, a.mode)
+    router, cassette = build_router(a.model, a.mode, a.hosted)
+    rep = Report(a.model + (" + hosted" if a.hosted else ""), a.mode)
     suites = ["types", "red", "aims"] if a.suite == "all" else [a.suite]
     try:
         for s in suites:
