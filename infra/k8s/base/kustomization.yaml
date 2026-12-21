@@ -1,0 +1,29 @@
+# SyncBud on single-node k3s (SRS 13.3). Memory limits follow SRS 13.4. Secrets are not in
+# git: the deploy workflow creates `syncbud-secrets` (and optionally `ghcr`) from GitHub
+# secrets. Observability pods (Prometheus, Loki, Grafana, MLflow) arrive in later milestones.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: syncbud
+labels:
+  - pairs: { app.kubernetes.io/part-of: syncbud }
+resources:
+  - namespace.yaml
+  - config.yaml
+  - postgres.yaml
+  - redis.yaml
+  - ollama.yaml
+  - kernels.yaml
+  - api.yaml
+  - workers.yaml
+  - migrate-job.yaml
+  - network-policies.yaml
+images:
+  - name: syncbud-api
+    newName: ghcr.io/aam2k6/syncbud-api
+    newTag: dev
+  - name: syncbud-worker
+    newName: ghcr.io/aam2k6/syncbud-worker
+    newTag: dev
+  - name: syncbud-kernels
+    newName: ghcr.io/aam2k6/syncbud-kernels
+    newTag: dev

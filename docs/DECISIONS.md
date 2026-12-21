@@ -102,3 +102,19 @@ and falls back to polling every 4 s when the stream is offline. Rejected: a grap
 (new dependency, and no accessible list), components calling `fetch` directly (tokens in the
 catalog, harder to test). Web coverage gate raised to 70% lines (NFR-MAINT-1); fast-check
 (MIT) fuzzes the validation gate.
+
+**D-016 Production infrastructure, prepared only.** OpenTofu (OCI provider `~> 10.0`, lock
+file committed) creates one Always-Free A1 VM (2 OCPU / 12 GB, Ubuntu 24.04 arm64), a 100 GB
+data volume mounted at `/data` (k3s local-path storage), a VCN with only 22/80/443 open, and a
+private backup bucket. Credentials stay in `~/.oci/config`; state stays local and git-ignored.
+The VM keeps an ephemeral public IP and a DuckDNS CronJob keeps the name current. cloud-init
+installs k3s (pinned), cert-manager through k3s's Helm controller, and copies both kernels
+profiles; the AppArmor profile loads only when `kernels_apparmor` is `complain`/`enforce`
+(ADR-006). Kustomize base follows SRS 13.4 limits; migrations run in a Job (two API replicas
+would race); kernels get a NetworkPolicy with no egress; only `/v1`, `/healthz`, `/readyz` are
+on the Ingress. `deploy.yml` is manual, skips cleanly without secrets, builds native per-arch
+images and merges them, and sends secrets to `kubectl apply -f -` over SSH stdin. Rejected:
+exposing the k8s API (6443) to Actions, a reserved IP (more Tofu for no gain with DuckDNS),
+Argo CD (memory; SRS says optional), storing the DuckDNS token in cloud-init (it would land in
+instance metadata and tofu state). CI validates with `tofu validate`, kubeconform 0.8.0
+(Apache-2.0, CI-only binary, checksum-pinned) and actionlint.

@@ -80,6 +80,35 @@ jobs:
       - name: Scan full git history
         run: docker run --rm -v "$PWD":/repo -w /repo "$GITLEAKS_IMAGE" git --redact --no-banner -v .
 
+  infra:
+    name: infra (tofu validate, manifests, workflows)
+    runs-on: ubuntu-24.04
+    env:
+      TOFU_VERSION: "1.13.12"
+      KUBECONFORM_VERSION: "0.8.0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install OpenTofu and kubeconform (pinned, checksum-verified)
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP"
+          curl -fsSLO "https://github.com/opentofu/opentofu/releases/download/v${TOFU_VERSION}/tofu_${TOFU_VERSION}_linux_amd64.tar.gz"
+          echo "febcebe26ebe2929634b30af516666aa37ca41a96d327c05282180e3f135eaa7  tofu_${TOFU_VERSION}_linux_amd64.tar.gz" | sha256sum -c
+          tar xzf "tofu_${TOFU_VERSION}_linux_amd64.tar.gz" tofu
+          curl -fsSLO "https://github.com/yannh/kubeconform/releases/download/v${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz"
+          echo "9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883  kubeconform-linux-amd64.tar.gz" | sha256sum -c
+          tar xzf kubeconform-linux-amd64.tar.gz kubeconform
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: OpenTofu fmt + validate (no backend, no credentials)
+        working-directory: infra/tofu
+        run: tofu fmt -check -recursive && tofu init -backend=false -input=false && tofu validate
+      - name: Kustomize render + kubeconform
+        run: |
+          kubectl kustomize infra/k8s/overlays/prod > "$RUNNER_TEMP/prod.yaml"
+          kubeconform -strict -summary -ignore-missing-schemas -kubernetes-version 1.34.0 "$RUNNER_TEMP/prod.yaml"
+      - name: Seccomp profile is up to date
+        run: python3 infra/security/build_kernels_seccomp.py --check
+
   e2e:
     name: stack + e2e (CPU only)
     runs-on: ubuntu-24.04

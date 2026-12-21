@@ -1,0 +1,77 @@
+# Two worker roles (D-010), 0.6 GB each (SRS 13.4).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: worker }
+  template:
+    metadata:
+      labels: { app: worker }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, seccompProfile: { type: RuntimeDefault } }
+      imagePullSecrets: [{ name: ghcr }]
+      containers:
+        - name: worker
+          image: syncbud-worker
+          envFrom: [{ configMapRef: { name: syncbud-config } }]
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: syncbud-secrets, key: POSTGRES_PASSWORD } }
+            - name: DATABASE_URL
+              value: postgresql+asyncpg://syncbud:$(POSTGRES_PASSWORD)@postgres:5432/syncbud
+          livenessProbe:
+            exec: { command: ["arq", "--check", "syncbud_worker.main.WorkerSettings"] }
+            periodSeconds: 60
+            timeoutSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { memory: 256Mi, cpu: 50m }
+            limits: { memory: 600Mi }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: { sizeLimit: 128Mi } }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker-retrieval
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: worker-retrieval }
+  template:
+    metadata:
+      labels: { app: worker-retrieval }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, seccompProfile: { type: RuntimeDefault } }
+      imagePullSecrets: [{ name: ghcr }]
+      containers:
+        - name: worker
+          image: syncbud-worker
+          command: ["arq", "syncbud_worker.retrieval.RetrievalWorkerSettings"]
+          envFrom: [{ configMapRef: { name: syncbud-config } }]
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: syncbud-secrets, key: POSTGRES_PASSWORD } }
+            - name: DATABASE_URL
+              value: postgresql+asyncpg://syncbud:$(POSTGRES_PASSWORD)@postgres:5432/syncbud
+          livenessProbe:
+            exec: { command: ["arq", "--check", "syncbud_worker.retrieval.RetrievalWorkerSettings"] }
+            periodSeconds: 60
+            timeoutSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { memory: 384Mi, cpu: 100m }
+            limits: { memory: 600Mi }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: { sizeLimit: 128Mi } }]

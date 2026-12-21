@@ -1,0 +1,80 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ollama
+spec:
+  selector: { app: ollama }
+  ports: [{ name: http, port: 11434 }]
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ollama-models
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources: { requests: { storage: 15Gi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ollama
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app: ollama }
+  template:
+    metadata:
+      labels: { app: ollama }
+    spec:
+      securityContext: { seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: ollama
+          image: ollama/ollama:0.40.25@sha256:d77166071334b4e4f1047054cbf9492e444b2d34dcd4b4dea571ef3aeeed896d
+          env:
+            - { name: OLLAMA_MAX_LOADED_MODELS, value: "1" }
+            - { name: OLLAMA_NUM_PARALLEL, value: "1" }
+            - { name: OLLAMA_KEEP_ALIVE, value: 30m }
+            - { name: OLLAMA_CONTEXT_LENGTH, value: "4096" }
+          ports: [{ containerPort: 11434 }]
+          readinessProbe:
+            exec: { command: ["ollama", "list"] }
+            periodSeconds: 15
+            timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { memory: 2560Mi, cpu: 500m }
+            limits: { memory: 3Gi }
+          volumeMounts: [{ name: models, mountPath: /root/.ollama }]
+      volumes: [{ name: models, persistentVolumeClaim: { claimName: ollama-models } }]
+---
+# Pulls the configured model once per deploy (a no-op when it is already present).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ollama-pull
+spec:
+  backoffLimit: 6
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels: { app: ollama-pull }
+    spec:
+      restartPolicy: OnFailure
+      securityContext: { seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: pull
+          image: ollama/ollama:0.40.25@sha256:d77166071334b4e4f1047054cbf9492e444b2d34dcd4b4dea571ef3aeeed896d
+          command: ["sh", "-c", "ollama pull \"$OLLAMA_MODEL\""]
+          env:
+            - { name: OLLAMA_HOST, value: "http://ollama:11434" }
+            - name: OLLAMA_MODEL
+              valueFrom: { configMapKeyRef: { name: syncbud-config, key: OLLAMA_MODEL } }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+          resources:
+            limits: { memory: 128Mi }

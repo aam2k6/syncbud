@@ -1,0 +1,76 @@
+#cloud-config
+# SyncBud production host (SRS 13.3): Ubuntu 24.04 arm64 + single-node k3s. Rendered by
+# OpenTofu (infra/tofu/main.tf). Runs once at first boot. PREPARED ONLY, applied by Akul.
+package_update: true
+package_upgrade: true
+packages: [apparmor-utils, jq, unattended-upgrades]
+
+write_files:
+  # Seccomp profile for the kernels pod (ADR-006): kubelet reads Localhost profiles from here.
+  - path: /var/lib/kubelet/seccomp/profiles/syncbud-kernels.json
+    permissions: "0644"
+    content: |
+      ${indent(6, seccomp_profile)}
+  # AppArmor profile (ADR-006 option A). Copied always; loaded only if kernels_apparmor != off.
+  - path: /etc/apparmor.d/syncbud-kernels
+    permissions: "0644"
+    content: |
+      ${indent(6, apparmor_profile)}
+  # cert-manager through k3s's bundled Helm controller.
+  - path: /var/lib/rancher/k3s/server/manifests/cert-manager.yaml
+    permissions: "0600"
+    content: |
+      apiVersion: v1
+      kind: Namespace
+      metadata: { name: cert-manager }
+      ---
+      apiVersion: helm.cattle.io/v1
+      kind: HelmChart
+      metadata: { name: cert-manager, namespace: kube-system }
+      spec:
+        repo: https://charts.jetstack.io
+        chart: cert-manager
+        version: ${cert_manager_version}
+        targetNamespace: cert-manager
+        valuesContent: |-
+          crds: { enabled: true }
+          resources: { limits: { memory: 128Mi } }
+  - path: /etc/rancher/k3s/config.yaml
+    permissions: "0600"
+    content: |
+      write-kubeconfig-mode: "0640"
+      default-local-storage-path: /data/k3s-storage
+      kubelet-arg:
+        - "max-pods=60"
+        - "eviction-hard=memory.available<300Mi"
+  - path: /usr/local/sbin/syncbud-data-volume
+    permissions: "0755"
+    content: |
+      #!/bin/sh
+      # Format the block volume on first boot only, then mount it at /data.
+      set -eu
+      dev=/dev/oracleoci/oraclevdb
+      for i in $(seq 1 60); do [ -e "$dev" ] && break; sleep 5; done
+      [ -e "$dev" ] || { echo "data volume missing"; exit 1; }
+      blkid "$dev" >/dev/null 2>&1 || mkfs.ext4 -L syncbud-data "$dev"
+      mkdir -p /data
+      grep -q "LABEL=syncbud-data" /etc/fstab || echo "LABEL=syncbud-data /data ext4 defaults,nofail,_netdev 0 2" >> /etc/fstab
+      mount -a
+      mkdir -p /data/k3s-storage
+
+runcmd:
+  - /usr/local/sbin/syncbud-data-volume
+  # OCI Ubuntu images ship iptables rules that reject everything but SSH; open 80/443.
+  - iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
+  - iptables -I INPUT 6 -m state --state NEW -p tcp --dport 443 -j ACCEPT
+  - netfilter-persistent save || true
+  - |
+    case "${kernels_apparmor}" in
+      complain) apparmor_parser -r -C /etc/apparmor.d/syncbud-kernels ;;
+      enforce)  apparmor_parser -r /etc/apparmor.d/syncbud-kernels ;;
+      *)        echo "kernels AppArmor profile not loaded (ADR-006 pending)" ;;
+    esac
+  - curl -sfL https://get.k3s.io -o /tmp/k3s-install.sh
+  - INSTALL_K3S_VERSION="${k3s_version}" sh /tmp/k3s-install.sh
+  - usermod -aG adm ubuntu
+  - chgrp adm /etc/rancher/k3s/k3s.yaml

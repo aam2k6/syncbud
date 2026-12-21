@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: kernels
+spec:
+  selector: { app: kernels }
+  ports: [{ name: http, port: 8001 }]
+---
+# Runs untrusted code in nsjail (FR-KER-2, NFR-SEC-2). Hardening per ADR-006: Localhost
+# seccomp profile (copied by cloud-init) and the AppArmor profile, no capabilities, read-only
+# root, non-root user, and a NetworkPolicy that allows only api/worker in and nothing out.
+# The pod stays Pending/failing until Akul approves ADR-006 and loads the AppArmor profile.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kernels
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: kernels }
+  template:
+    metadata:
+      labels: { app: kernels }
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: { type: Localhost, localhostProfile: profiles/syncbud-kernels.json }
+        appArmorProfile: { type: Localhost, localhostProfile: syncbud-kernels }
+      containers:
+        - name: kernels
+          image: syncbud-kernels
+          ports: [{ containerPort: 8001 }]
+          readinessProbe:
+            httpGet: { path: /healthz, port: 8001 }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8001 }
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { memory: 256Mi, cpu: 100m }
+            limits: { memory: 512Mi }

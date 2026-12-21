@@ -1,0 +1,154 @@
+# Manual production deploy (SRS 13.3, PROMPT section 8): multi-arch images to GHCR, then
+# `kubectl apply -k infra/k8s/overlays/prod` on the k3s VM over SSH, then a smoke test.
+# PREPARED ONLY: it does nothing until Akul adds the secrets and variables listed in
+# docs/demos/M1-deploy-steps.md; without them it skips with a notice and succeeds.
+name: deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      skip_images:
+        description: Reuse images already pushed for this commit
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          GUEST_TOKEN_SECRET: ${{ secrets.GUEST_TOKEN_SECRET }}
+          DUCKDNS_TOKEN: ${{ secrets.DUCKDNS_TOKEN }}
+          SYNCBUD_DOMAIN: ${{ vars.SYNCBUD_DOMAIN }}
+        run: |
+          missing=""
+          for v in DEPLOY_HOST DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS POSTGRES_PASSWORD GUEST_TOKEN_SECRET DUCKDNS_TOKEN SYNCBUD_DOMAIN; do
+            eval "val=\${$v:-}"
+            [ -n "$val" ] || missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::notice::Deploy skipped: missing$missing (see docs/demos/M1-deploy-steps.md)"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  images:
+    needs: preflight
+    if: needs.preflight.outputs.ready == 'true' && !inputs.skip_images
+    name: push ${{ matrix.target }} (${{ matrix.arch }})
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        arch: [amd64, arm64]
+        target: [api, worker, kernels]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Log in to GHCR with the workflow token
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/python.Dockerfile
+          target: ${{ matrix.target }}
+          build-args: SERVICE=${{ matrix.target }}
+          platforms: linux/${{ matrix.arch }}
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/syncbud-${{ matrix.target }}:${{ github.sha }}-${{ matrix.arch }}
+          cache-from: type=gha,scope=${{ matrix.target }}-${{ matrix.arch }}
+
+  manifests:
+    needs: images
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Merge per-arch images into one multi-arch tag
+        run: |
+          for t in api worker kernels; do
+            img="ghcr.io/${{ github.repository_owner }}/syncbud-$t"
+            docker buildx imagetools create -t "$img:${{ github.sha }}" "$img:${{ github.sha }}-amd64" "$img:${{ github.sha }}-arm64"
+          done
+
+  deploy:
+    needs: [preflight, manifests]
+    if: always() && needs.preflight.outputs.ready == 'true' && (needs.manifests.result == 'success' || inputs.skip_images)
+    runs-on: ubuntu-24.04
+    environment: production
+    env:
+      DOMAIN: ${{ vars.SYNCBUD_DOMAIN }}
+      HOST: ${{ secrets.DEPLOY_HOST }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: SSH key and pinned host key
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Render manifests for this commit
+        run: |
+          cd infra/k8s/overlays/prod
+          {
+            echo "DOMAIN=$DOMAIN"
+            echo "WEB_ORIGINS=${{ vars.SYNCBUD_WEB_ORIGINS || 'https://syncbud.vercel.app' }}"
+            echo "ACME_EMAIL=${{ vars.ACME_EMAIL || 'admin@example.org' }}"
+          } > params.env
+          sed -i "s/^    newTag: .*/    newTag: ${{ github.sha }}/" kustomization.yaml
+          kubectl kustomize . > "$RUNNER_TEMP/prod.yaml"
+          test "$(grep -c "syncbud-.*:${{ github.sha }}" "$RUNNER_TEMP/prod.yaml")" -ge 5
+      - name: Apply secrets (sent over stdin, never on a command line)
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          GUEST_TOKEN_SECRET: ${{ secrets.GUEST_TOKEN_SECRET }}
+          DUCKDNS_TOKEN: ${{ secrets.DUCKDNS_TOKEN }}
+          GHCR_PULL_TOKEN: ${{ secrets.GHCR_PULL_TOKEN }}
+        run: |
+          set -eu
+          sub="${DOMAIN%%.duckdns.org}"
+          {
+            kubectl create namespace syncbud --dry-run=client -o yaml
+            echo "---"
+            kubectl -n syncbud create secret generic syncbud-secrets --dry-run=client -o yaml \
+              --from-literal=POSTGRES_PASSWORD="$POSTGRES_PASSWORD" --from-literal=GUEST_TOKEN_SECRET="$GUEST_TOKEN_SECRET"
+            echo "---"
+            kubectl -n syncbud create secret generic duckdns --dry-run=client -o yaml \
+              --from-literal=subdomain="$sub" --from-literal=token="$DUCKDNS_TOKEN"
+            if [ -n "$GHCR_PULL_TOKEN" ]; then
+              echo "---"
+              kubectl -n syncbud create secret docker-registry ghcr --dry-run=client -o yaml \
+                --docker-server=ghcr.io --docker-username="${{ github.repository_owner }}" --docker-password="$GHCR_PULL_TOKEN"
+            fi
+          } | ssh -i ~/.ssh/id_deploy "ubuntu@$HOST" "kubectl --kubeconfig /etc/rancher/k3s/k3s.yaml apply -f -" >/dev/null
+      - name: Apply manifests, migrate, wait for rollouts
+        run: |
+          set -eu
+          K="kubectl --kubeconfig /etc/rancher/k3s/k3s.yaml -n syncbud"
+          ssh -i ~/.ssh/id_deploy "ubuntu@$HOST" "$K delete job migrate ollama-pull --ignore-not-found"
+          ssh -i ~/.ssh/id_deploy "ubuntu@$HOST" "kubectl --kubeconfig /etc/rancher/k3s/k3s.yaml apply -f -" < "$RUNNER_TEMP/prod.yaml"
+          ssh -i ~/.ssh/id_deploy "ubuntu@$HOST" "$K wait --for=condition=complete job/migrate --timeout=600s"
+          for d in api worker worker-retrieval kernels ollama redis; do
+            ssh -i ~/.ssh/id_deploy "ubuntu@$HOST" "$K rollout status deploy/$d --timeout=900s"
+          done
+      - name: Smoke test
+        run: sh infra/smoke.sh "https://$DOMAIN"

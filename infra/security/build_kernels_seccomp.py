@@ -11,6 +11,7 @@ Source: moby/profiles seccomp/default.json at commit 8c7b0d245fcc96dcb12ded02e1c
 
 import json
 import pathlib
+import sys
 
 HERE = pathlib.Path(__file__).parent
 NSJAIL_SYSCALLS = [
@@ -32,5 +33,12 @@ profile["syscalls"].append(
         "comment": "SyncBud kernels: namespace setup for nsjail without CAP_SYS_ADMIN (ADR-006)",
     }
 )
-(HERE / "kernels-seccomp.json").write_text(json.dumps(profile, indent=2) + "\n")
-print("wrote kernels-seccomp.json")
+text = json.dumps(profile, indent=2) + "\n"
+target = HERE / "kernels-seccomp.json"
+if "--check" in sys.argv:
+    if target.read_text() != text:
+        sys.exit("kernels-seccomp.json is stale: run infra/security/build_kernels_seccomp.py")
+    print("kernels-seccomp.json is up to date")
+else:
+    target.write_text(text)
+    print("wrote kernels-seccomp.json")

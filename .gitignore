@@ -28,3 +28,10 @@ apps/web/blob-report/
 .vscode/
 .DS_Store
 coverage/
+
+# OpenTofu (infra/tofu): providers, state and variables stay local (state holds resource ids).
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+*.tfplan

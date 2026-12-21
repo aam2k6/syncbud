@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars (git-ignored) and fill in. No secrets here: OCI credentials stay
+# in ~/.oci/config. See docs/demos/M1-deploy-steps.md.
+region           = "eu-frankfurt-1"
+compartment_ocid = "ocid1.tenancy.oc1..replace-me"
+ssh_public_key   = "ssh-ed25519 AAAA... syncbud-deploy"
+# admin_cidr     = "203.0.113.7/32"
+# kernels_apparmor = "off"   # ADR-006: "complain" first, then "enforce"

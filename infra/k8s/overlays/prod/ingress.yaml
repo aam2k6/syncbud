@@ -1,0 +1,20 @@
+# Only the public API paths are exposed; /metrics stays cluster-internal.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: api
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [DOMAIN_PLACEHOLDER]
+      secretName: api-tls
+  rules:
+    - host: DOMAIN_PLACEHOLDER
+      http:
+        paths:
+          - { path: /v1, pathType: Prefix, backend: { service: { name: api, port: { number: 8000 } } } }
+          - { path: /healthz, pathType: Exact, backend: { service: { name: api, port: { number: 8000 } } } }
+          - { path: /readyz, pathType: Exact, backend: { service: { name: api, port: { number: 8000 } } } }
