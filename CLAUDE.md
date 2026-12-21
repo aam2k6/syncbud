@@ -3,6 +3,11 @@
 ## People
 - Akul: product owner and reviewer. Stop at every milestone gate for Akul's approval.
 - Akul approves via numbered lists. Raise extras as questions, don't just add them.
+- Since 2026-12-21 (Akul): don't ask or wait for approval. Decide with PROMPT.md, the SRS and
+  the working rules; record each decision and the rejected options in docs/DECISIONS.md or an
+  ADR; OSI/free dependencies are pre-approved (THIRD_PARTY.md). Hard stops only, listed in the
+  final report: Akul's accounts, logins, API keys, secrets, money, `tofu apply`, production,
+  deleting outside the repo, force-pushing, merging to main.
 
 ## Working rules (permanent; PROMPT.md 1.7)
 1. Targets are fixed: never lower or skip one (quality, latency, coverage) without Akul's
