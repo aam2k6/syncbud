@@ -63,6 +63,24 @@ class Report:
     failures: list[str] = field(default_factory=list)
 
 
+async def _found(embedder: Any, want: list[str], labels: list[str]) -> list[bool]:
+    """Which essential concepts a list of node labels covers (cosine or word overlap)."""
+    from syncbud_core.retrieval.embed import cosine
+
+    if not labels:
+        return [False] * len(want)
+    vw = await embedder.embed(want)
+    vl = await embedder.embed(labels)
+    out = []
+    for w, v in zip(want, vw, strict=True):
+        best = max(cosine(v, x) for x in vl)
+        overlap = any(
+            words(w) and len(words(w) & words(lbl)) / len(words(w)) >= 0.5 for lbl in labels
+        )
+        out.append(best >= RECALL_MATCH or overlap)
+    return out
+
+
 def build_router(model: str, mode: str, hosted: str = "") -> Any:
     from syncbud_core.llm.cassette import Cassette, CassetteTransport
     from syncbud_core.llm.config import DEFAULT_HOSTED, from_env
@@ -164,7 +182,7 @@ async def suite_aims(
     from syncbud_core.compiler.pipeline import Deps, compile_aim
     from syncbud_core.llm.cassette import Cassette, CassetteHTTPTransport
     from syncbud_core.retrieval import wikipedia
-    from syncbud_core.retrieval.embed import FastEmbedEmbedder, FastEmbedReranker, cosine
+    from syncbud_core.retrieval.embed import FastEmbedEmbedder, FastEmbedReranker
     from syncbud_core.retrieval.grounding import ground
     from syncbud_core.store.memory import InMemoryLearningStore
 
@@ -213,16 +231,14 @@ async def suite_aims(
                     n["label"] for n in graph["nodes"] if n.get("type") == "FailureMode"
                 ]
                 want = r["essential_concepts"]
-                vw = await embedder.embed(want)
-                vl = await embedder.embed(labels)
-                found = []
-                for w, v in zip(want, vw, strict=True):
-                    best = max(cosine(v, x) for x in vl)
-                    overlap = any(
-                        words(w) and len(words(w) & words(lbl)) / len(words(w)) >= 0.5
-                        for lbl in labels
-                    )
-                    found.append(best >= RECALL_MATCH or overlap)
+                found = await _found(embedder, want, labels)
+                # D-023: the same compile without the concepts the coverage check added, so
+                # before/after is paired on identical drafts.
+                added = {n.split(": ", 1)[1] for n in notes if n.startswith("added source concept")}
+                base = [lbl for lbl in labels if lbl[:40] not in added]
+                found_base = (
+                    await _found(embedder, want, base) if len(base) < len(labels) else found
+                )
                 oracles = [
                     c["oracle_binding"]["kind"]
                     if isinstance(c.get("oracle_binding"), dict)
@@ -235,6 +251,8 @@ async def suite_aims(
                     "labels": labels,
                     "sources": [s["title"] for s in graph["sources"]],
                     "recall": round(sum(found) / len(want), 3),
+                    "recall_without_source_concepts": round(sum(found_base) / len(want), 3),
+                    "source_concepts": [lbl for lbl in labels if lbl[:40] in added],
                     "missing": [w for w, f in zip(want, found, strict=True) if not f],
                     "oracles": {k: oracles.count(k) for k in sorted(set(oracles))},
                 }
@@ -252,11 +270,15 @@ async def suite_aims(
         await kernels.aclose()
     ready = [x for x in results if x["status"] == "ready"]
     recalls = [x["recall"] for x in ready]
+    base_recalls = [x.get("recall_without_source_concepts", x["recall"]) for x in ready]
     return {
         "n": len(results),
         "ready": len(ready),
         "passed": len(ready) == len(results),
         "mean_recall": round(sum(recalls) / len(recalls), 3) if recalls else 0.0,
+        "mean_recall_without_source_concepts": round(sum(base_recalls) / len(base_recalls), 3)
+        if base_recalls
+        else 0.0,
         "median_seconds": sorted(x["seconds"] for x in results)[len(results) // 2]
         if results
         else 0,
