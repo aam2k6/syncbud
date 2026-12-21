@@ -11,6 +11,7 @@ import uuid
 from typing import Any, ClassVar
 
 import structlog
+from arq import cron, func
 from arq.connections import RedisSettings
 from syncbud_core import events
 from syncbud_core.compiler.kernels import HttpKernelClient
@@ -22,6 +23,7 @@ from syncbud_core.llm.usage import RedisUsageStore
 from syncbud_core.store import LearningStore, PostgresLearningStore
 
 from .queues import QueueEmbedder, QueueGrounder
+from .seeds import SEED_JOB_TIMEOUT_S, seed_aims_job
 
 log = structlog.get_logger()
 
@@ -78,19 +80,28 @@ async def run_compile(
     return result
 
 
-async def compile_aim_job(ctx: dict[str, Any], aim_id: str) -> str:
-    store: LearningStore = ctx["store"]
-    router: Router = ctx["router"]
+def compile_deps(ctx: dict[str, Any]) -> Any:
+    """(router, aim) -> Deps for this worker: queues to the retrieval role, the shared cache."""
 
-    def deps_for(aim: Any, progress: Any) -> Deps:
+    def make(router: Router, aim: Any, progress: Any = None) -> Deps:
         return Deps(
             router=router,
             embedder=QueueEmbedder(ctx["redis"]),
             grounder=QueueGrounder(ctx["redis"], aim.id, aim.user_id),
             kernels=ctx["kernels"],
-            cache=store,
+            cache=ctx["store"],
             progress=progress,
         )
+
+    return make
+
+
+async def compile_aim_job(ctx: dict[str, Any], aim_id: str) -> str:
+    store: LearningStore = ctx["store"]
+    make = compile_deps(ctx)
+
+    def deps_for(aim: Any, progress: Any) -> Deps:
+        return make(ctx["router"], aim, progress)  # type: ignore[no-any-return]
 
     result = await run_compile(ctx, store, deps_for, uuid.UUID(aim_id))
     return result.status if result else "missing"
@@ -114,7 +125,15 @@ async def shutdown(ctx: dict[str, Any]) -> None:
 
 
 class WorkerSettings:
-    functions: ClassVar[list[Any]] = [ping, compile_aim_job]
+    functions: ClassVar[list[Any]] = [
+        ping,
+        compile_aim_job,
+        func(seed_aims_job, timeout=SEED_JOB_TIMEOUT_S),  # `make seed-aims`
+    ]
+    # ADR-009: nightly aim seeds at 03:00 UTC, one seed at a time within a time budget.
+    cron_jobs: ClassVar[list[Any]] = [
+        cron(seed_aims_job, hour={3}, minute={0}, timeout=SEED_JOB_TIMEOUT_S, unique=True)
+    ]
     on_startup = startup
     on_shutdown = shutdown
     redis_settings = RedisSettings.from_dsn(os.environ.get("REDIS_URL", "redis://localhost:6379/0"))

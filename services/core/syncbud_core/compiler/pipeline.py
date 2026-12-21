@@ -81,6 +81,10 @@ class Deps:
     # after grounding (whose prompts carry grounding passages or text derived from them) is
     # local-only. The two gates before grounding carry only the aim text and may go hosted.
     notes_to_hosted: bool = False
+    # Compiles are background jobs: wait for a hosted minute window or a short 429 rather than
+    # fall back to the much slower local model, and allow long generations (ADR-009).
+    quota_wait_s: float = 90.0
+    hosted_budget_s: float = 45.0
 
 
 @dataclass(slots=True)
@@ -157,6 +161,8 @@ def build(deps: Deps) -> Any:
 
     async def llm(model: Any, schema: str, messages: list[dict[str, str]], **kw: Any) -> Any:
         kw.setdefault("allow_hosted", hosted_after_grounding["ok"])
+        kw.setdefault("quota_wait_s", deps.quota_wait_s)
+        kw.setdefault("hosted_budget_s", deps.hosted_budget_s)
         async with sem:
             return (
                 await deps.router.structured(model, model.__name__, _schema(schema), messages, **kw)

@@ -56,6 +56,9 @@ COPY --from=builder --chown=app:app /app/.venv /app/.venv
 COPY --from=models --chown=app:app /opt/models /opt/models
 # Models are local; LiteLLM must not fetch its price map (D-010).
 ENV FASTEMBED_CACHE_PATH=/opt/models HF_HUB_OFFLINE=1 LITELLM_LOCAL_MODEL_COST_MAP=True
+# Aim seeds pre-compiled nightly into the shared cache (ADR-009).
+COPY --chown=app:app data/seeds /app/data/seeds
+ENV SYNCBUD_AIM_SEEDS=/app/data/seeds/aim_seeds.yaml
 USER app
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=5 \
   CMD ["arq", "--check", "syncbud_worker.main.WorkerSettings"]

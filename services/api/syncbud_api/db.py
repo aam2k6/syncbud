@@ -134,7 +134,7 @@ class PostgresUserRepository:
     async def get(self, user_id: uuid.UUID) -> User | None:
         async with self._sessions() as s:
             row = await s.scalar(select(UserRow).where(UserRow.id == user_id))
-        if row is None:
+        if row is None or row.kind == "system":  # ADR-009: the seeder never signs in
             return None
         kind: UserKind = "oauth" if row.kind == "oauth" else "guest"
         return User(

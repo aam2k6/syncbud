@@ -16,6 +16,7 @@ class InMemoryLearningStore:
     uploads: dict[uuid.UUID, Upload] = field(default_factory=dict)
     aims: dict[uuid.UUID, Aim] = field(default_factory=dict)
     notes_opt_in: set[uuid.UUID] = field(default_factory=set)  # ADR-008, off by default
+    seeds: dict[str, dict[str, Any]] = field(default_factory=dict)  # ADR-009 provenance
     concept_rows: dict[uuid.UUID, Concept] = field(default_factory=dict)
     state_rows: dict[tuple[uuid.UUID, uuid.UUID], ConceptState] = field(default_factory=dict)
     items: dict[uuid.UUID, Item] = field(default_factory=dict)
@@ -58,6 +59,27 @@ class InMemoryLearningStore:
 
     async def notes_to_hosted(self, user_id: uuid.UUID) -> bool:
         return user_id in self.notes_opt_in
+
+    async def delete_aim(self, aim_id: uuid.UUID) -> None:
+        self.aims.pop(aim_id, None)
+        for cid in [k for k, c in self.concept_rows.items() if c.aim_id == aim_id]:
+            del self.concept_rows[cid]
+
+    async def put_seed(
+        self,
+        seed_id: str,
+        keys: Sequence[tuple[str, Sequence[float]]],
+        result: dict[str, Any],
+        provenance: dict[str, Any],
+    ) -> None:
+        prefix = f"seed:{seed_id}:"
+        self.cache.rows = [r for r in self.cache.rows if not r[0].startswith(prefix)]
+        for i, (_, vector) in enumerate(keys):
+            self.cache.rows.append((f"{prefix}{i}", list(vector), result))
+        self.seeds[seed_id] = provenance
+
+    async def seed_provenance(self, seed_id: str) -> dict[str, Any] | None:
+        return self.seeds.get(seed_id)
 
     async def get_aim(self, aim_id: uuid.UUID) -> Aim | None:
         a = self.aims.get(aim_id)

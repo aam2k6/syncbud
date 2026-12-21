@@ -127,3 +127,33 @@ async def test_ADR_008_notes_opt_in_column_and_worker_read() -> None:
     finally:
         await users.dispose()
         await store.dispose()
+
+
+async def test_ADR_009_seed_rows_provenance_and_system_user() -> None:
+    from syncbud_core.compiler.seeds import SYSTEM_USER_ID
+
+    assert URL
+    users = PostgresUserRepository.from_url(URL)
+    store = PostgresLearningStore.from_url(URL)
+    try:
+        system = uuid.UUID(SYSTEM_USER_ID)
+        assert await users.get(system) is None  # exists (migration 0004) but never signs in
+        aim = await store.create_aim(system, "Seed temp", [])
+        router = Router(RouterConfig(local=Provider("local", "m", hosted=False)), FakeLLM())
+        res = await compile_aim(Deps(router, HashEmbedder(), ground, FakeKernels(), None), "Heaps")
+        assert res.graph is not None
+        sid = f"it-{uuid.uuid4().hex[:8]}"
+        phr = [f"heaps {sid}", f"priority queues {sid}"]
+        vecs = await HashEmbedder().embed(phr)
+        result = {"graph": res.graph, "items": res.items, "aim_type": res.aim_type}
+        await store.put_seed(sid, list(zip(phr, vecs, strict=True)), result, {"tier": "local"})
+        await store.put_seed(sid, list(zip(phr, vecs, strict=True)), result, {"tier": "hosted"})
+        assert await store.seed_provenance(sid) == {"tier": "hosted"}  # replaced, not added
+        for v in vecs:
+            assert await store.lookup(v) is not None
+        await store.delete_aim(aim.id)
+        assert await store.get_aim(aim.id) is None
+        assert await store.seed_provenance("no-such-seed") is None
+    finally:
+        await users.dispose()
+        await store.dispose()

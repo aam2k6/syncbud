@@ -21,6 +21,7 @@ full lists at the bottom when the lockfiles change.
 | redis | 5.3.1 | MIT License | Redis/Valkey client |
 | arq | 0.28.0 | MIT License | job queue |
 | structlog | 26.1.0 | MIT OR Apache-2.0 | JSON logs |
+| PyYAML | 6.0.5 | MIT | aim seed file (ADR-009); was already a transitive dependency |
 | prometheus_client | 0.27.0 | Apache-2.0 AND BSD-2-Clause | metrics |
 | ag-ui-protocol | 1.0.0 | MIT | AG-UI events |
 | litellm | 1.114.2 | MIT | LLM router transport (M1) |
@@ -47,6 +48,7 @@ full lists at the bottom when the lockfiles change.
 | datamodel-code-generator | 0.114.0 | MIT | JSON Schema to Pydantic |
 | hypothesis | 6.177.1 | MPL-2.0 | property tests (kernels contract) |
 | pytest-benchmark | 5.3.1 | BSD-2-Clause | kernel and selector benchmarks |
+| types-PyYAML | 6.0.12.20261220 | Apache-2.0 | mypy stubs for PyYAML |
 
 ## JavaScript (direct)
 

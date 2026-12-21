@@ -132,6 +132,49 @@ class PostgresLearningStore:
         assert aim is not None
         return aim
 
+    async def delete_aim(self, aim_id: uuid.UUID) -> None:
+        async with self._engine.begin() as c:  # documents, chunks and concepts cascade
+            await c.execute(text("DELETE FROM aims WHERE id = :id"), {"id": aim_id})
+
+    async def put_seed(
+        self,
+        seed_id: str,
+        keys: Sequence[tuple[str, Sequence[float]]],
+        result: dict[str, Any],
+        provenance: dict[str, Any],
+    ) -> None:
+        """Replace a seed's cache rows: one cacheable row per phrasing (ADR-009). Seed rows are
+        never referenced by aims (a cache hit copies the graph into a new row)."""
+        graph = result["graph"]
+        async with self._engine.begin() as c:
+            await c.execute(text("DELETE FROM aim_graphs WHERE seed_id = :s"), {"s": seed_id})
+            for key, vector in keys:
+                await c.execute(
+                    text(
+                        "INSERT INTO aim_graphs (id, canonical_key, graph, items, aim_type, "
+                        "key_embedding, cacheable, seed_id, provenance) VALUES (:id, :k, "
+                        "CAST(:g AS jsonb), CAST(:i AS jsonb), CAST(:t AS jsonb), "
+                        "CAST(:e AS vector), true, :s, CAST(:p AS jsonb))"
+                    ),
+                    {
+                        "id": uuid.uuid4(),
+                        "k": key[:200],
+                        "g": _j(graph),
+                        "i": _j(result.get("items") or {}),
+                        "t": _j(result.get("aim_type")),
+                        "e": vec(vector),
+                        "s": seed_id,
+                        "p": _j(provenance),
+                    },
+                )
+
+    async def seed_provenance(self, seed_id: str) -> dict[str, Any] | None:
+        async with self._engine.connect() as c:
+            r = await c.scalar(
+                text("SELECT provenance FROM aim_graphs WHERE seed_id = :s LIMIT 1"), {"s": seed_id}
+            )
+        return dict(r) if r else None
+
     async def notes_to_hosted(self, user_id: uuid.UUID) -> bool:
         """The learner's opt-in to send upload excerpts to a hosted model (ADR-008)."""
         async with self._engine.connect() as c:

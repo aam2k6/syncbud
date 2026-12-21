@@ -10,7 +10,7 @@ PNPM        := pnpm
 UV          := uv
 PLAYWRIGHT_IMAGE := mcr.microsoft.com/playwright:v1.66.1-noble
 
-.PHONY: eval-hosted help env model up up-gpu up-e2e up-lite down logs ps codegen lint typecheck test test-py test-web \
+.PHONY: seed-aims eval-hosted help env model up up-gpu up-e2e up-lite down logs ps codegen lint typecheck test test-py test-web \
 	test-e2e test-integration kernels-smoke gpu-check eval-smoke eval eval-record replay bench load seed prewarm
 
 help: ## List the commands
@@ -94,6 +94,10 @@ eval: ## Golden sets against the live local model (make up first; slow on CPU)
 eval-record: ## Re-record the eval cassettes with the local model (GPU allowed: quality only)
 	$(COMPOSE_EVAL) up -d --wait kernels ollama
 	$(UV) run python -m evals.harness --suite all --mode record --out evals/reports/eval-record.json
+
+seed-aims: env ## Pre-compile the aim seeds into the shared cache now (ADR-009; ARGS="--only bayes --force")
+	$(COMPOSE) up -d --wait postgres redis kernels ollama worker-retrieval
+	$(COMPOSE) run --rm worker python -m syncbud_worker.seeds $(ARGS)
 
 eval-hosted: env ## Golden aims with the free hosted tier first (needs GROQ_API_KEY in .env; ADR-002)
 	$(COMPOSE_EVAL) up -d --wait kernels ollama

@@ -294,3 +294,59 @@ def test_compiler_schemas_qualify_for_strict_mode() -> None:
     for f in files:
         assert strict_compatible(grammar_schema(json.loads(pathlib.Path(f).read_text()))), f
     assert not strict_compatible({"type": "object", "properties": {"a": {}}, "required": []})
+
+
+class Clock:
+    def __init__(self, t: float = 1_000_020.0) -> None:
+        self.t = t
+        self.slept: list[float] = []
+
+    def now(self) -> float:
+        return self.t
+
+    async def sleep(self, s: float) -> None:
+        self.slept.append(s)
+        self.t += s
+
+
+def _clocked(
+    script: dict[str, list[Any]], rpm: int | None = 10, rpd: int | None = 100
+) -> tuple[Router, Scripted, Clock]:
+    p = Provider("groq", "groq/test", True, rpm=rpm, rpd=rpd)
+    t = Scripted(script)
+    r = Router(RouterConfig(LOCAL, hosted=(p,)), t)
+    c = Clock()
+    r._now = c.now
+    r._sleep = c.sleep  # type: ignore[assignment]
+    return r, t, c
+
+
+async def test_ADR_009_background_calls_wait_for_the_minute_window() -> None:
+    r, _, c = _clocked({"groq/test": [OK] * 9, "ollama_chat/test": [OK]})
+    for _ in range(8):  # 80% of 10 rpm
+        assert (await r.structured(SafetyVerdict, "S", SCHEMA, MSGS)).provider == "groq"
+    # the loop (no wait) falls back to local at once
+    assert (await r.structured(SafetyVerdict, "S", SCHEMA, MSGS)).provider == "local"
+    # a compile call waits for the next minute instead
+    res = await r.structured(SafetyVerdict, "S", SCHEMA, MSGS, quota_wait_s=90)
+    assert res.provider == "groq" and c.slept and 0 < c.slept[0] <= 61
+
+
+async def test_ADR_009_no_wait_when_the_day_is_used_up() -> None:
+    r, _, c = _clocked({"groq/test": [OK] * 2, "ollama_chat/test": [OK]}, rpm=None, rpd=2)
+    await r.structured(SafetyVerdict, "S", SCHEMA, MSGS)
+    res = await r.structured(SafetyVerdict, "S", SCHEMA, MSGS, quota_wait_s=90)
+    assert res.provider == "local" and c.slept == []
+
+
+class RateLimitError(Exception):
+    status_code = 429
+
+
+async def test_ADR_009_429_is_retried_once_within_the_wait_budget() -> None:
+    r, _, c = _clocked({"groq/test": [RateLimitError(), OK], "ollama_chat/test": [OK]})
+    res = await r.structured(SafetyVerdict, "S", SCHEMA, MSGS, quota_wait_s=90)
+    assert res.provider == "groq" and c.slept == [20.0] and "ok(after 429)" in res.attempts[-1]
+    r2, _, c2 = _clocked({"groq/test": [RateLimitError()], "ollama_chat/test": [OK]})
+    assert (await r2.structured(SafetyVerdict, "S", SCHEMA, MSGS)).provider == "local"
+    assert c2.slept == []

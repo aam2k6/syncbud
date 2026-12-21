@@ -133,6 +133,20 @@ class Router:
         self.config = config
         self.transport = transport
         self.usage = usage or MemoryUsageStore()
+        self._now = time.time  # injectable for tests
+        self._sleep = asyncio.sleep
+
+    async def _minute_bound(self) -> bool:
+        """True when some hosted provider is blocked only by its minute window."""
+        now = self._now()
+        for p in self.config.hosted:
+            day_ok = True
+            if p.rpd:
+                key, _ = window_key(p.name, "day", now)
+                day_ok = await self.usage.get(key) < int(p.rpd * CUTOFF)
+            if day_ok and p.rpm:
+                return True
+        return False
 
     async def under_cutoff(self, p: Provider, now: float | None = None) -> bool:
         for window, limit in (("minute", p.rpm), ("day", p.rpd)):
@@ -144,7 +158,7 @@ class Router:
 
     async def _count(self, p: Provider) -> None:
         for window in ("minute", "day"):
-            key, ttl = window_key(p.name, window)
+            key, ttl = window_key(p.name, window, self._now())
             await self.usage.incr(key, ttl)
 
     async def structured[T: BaseModel](
@@ -158,15 +172,28 @@ class Router:
         seed: int | None = None,
         temperature: float = 0.0,
         max_tokens: int = 2048,
+        quota_wait_s: float = 0.0,
+        hosted_budget_s: float | None = None,
     ) -> StructuredResult[T]:
+        """`quota_wait_s` (background work such as compiles): wait up to this long for a hosted
+        provider's minute window, or a short 429 retry-after, instead of falling back to the
+        much slower local model. The learning loop leaves it at 0 (NFR-REL-1)."""
         attempts: list[str] = []
         hosted: list[Provider] = []
+        waited = 0.0
         if allow_hosted:
-            hosted = [p for p in self.config.hosted if await self.under_cutoff(p)]
+            hosted = [p for p in self.config.hosted if await self.under_cutoff(p, self._now())]
+            while not hosted and waited < quota_wait_s and await self._minute_bound():
+                pause = min(61.0 - self._now() % 60, quota_wait_s - waited)
+                log.info("llm.quota_wait", seconds=round(pause, 1))
+                await self._sleep(pause)
+                waited += pause
+                hosted = [p for p in self.config.hosted if await self.under_cutoff(p, self._now())]
+        budget = self.config.hosted_budget_s if hosted_budget_s is None else hosted_budget_s
         start = time.monotonic()
         for p in [*hosted, self.config.local]:
             if p.hosted:
-                left = self.config.hosted_budget_s - (time.monotonic() - start)
+                left = budget - (time.monotonic() - start)
                 if left <= 0.05:
                     attempts.append(f"{p.name}:skipped(budget)")
                     continue
@@ -192,6 +219,39 @@ class Router:
                 log.warning("llm.timeout", provider=p.name, schema=schema_name)
                 continue
             except Exception as exc:
+                retry_after = _retry_after(exc) if p.hosted else None
+                if retry_after is not None and waited + retry_after <= quota_wait_s:
+                    log.info("llm.rate_limited", provider=p.name, retry_after=retry_after)
+                    await self._sleep(retry_after)
+                    waited += retry_after
+                    start = time.monotonic()
+                    try:
+                        result = await asyncio.wait_for(
+                            self._try(
+                                p,
+                                model,
+                                schema_name,
+                                json_schema,
+                                messages,
+                                seed,
+                                temperature,
+                                max_tokens,
+                                budget,
+                            ),
+                            timeout=budget,
+                        )
+                    except Exception as again:
+                        exc = again
+                    else:
+                        if result is not None:
+                            value, repaired = result
+                            attempts.append(f"{p.name}:ok(after 429)")
+                            log.info(
+                                "llm.ok", provider=p.name, schema=schema_name, repaired=repaired
+                            )
+                            return StructuredResult(value, p.name, repaired, attempts)
+                        attempts.append(f"{p.name}:invalid")
+                        continue
                 attempts.append(f"{p.name}:error({type(exc).__name__})")
                 log.warning(
                     "llm.error", provider=p.name, schema=schema_name, error=type(exc).__name__
@@ -261,6 +321,20 @@ class Router:
                     # (seen: repairs cut off at 256 tokens). Ask afresh under the grammar.
                     msgs = [*messages, _repair_message(_errors(exc), echoed=False)]
         return None
+
+
+def _retry_after(exc: BaseException) -> float | None:
+    """Seconds to wait for a provider's 429, or None if this is not a rate limit."""
+    status = getattr(exc, "status_code", None) or getattr(
+        getattr(exc, "response", None), "status_code", None
+    )
+    if status != 429 and type(exc).__name__ != "RateLimitError":
+        return None
+    headers = getattr(getattr(exc, "response", None), "headers", None) or {}
+    try:
+        return max(1.0, min(float(headers.get("retry-after", 20)), 60.0))
+    except (TypeError, ValueError):
+        return 20.0
 
 
 def _parse_json(text: str) -> Any:
