@@ -95,6 +95,8 @@ your approval). Then Settings → Secrets and variables → Actions:
 | Secret | `GUEST_TOKEN_SECRET` | `openssl rand -base64 48` |
 | Secret | `DUCKDNS_TOKEN` | the DuckDNS token |
 | Secret (optional) | `GHCR_PULL_TOKEN` | only if the GHCR packages stay private: a classic PAT with `read:packages` |
+| Secret (optional) | `GROQ_API_KEY` | free Groq key for better aim compilation (step 6a); leave unset for local only |
+| Variable (optional) | `SYNCBUD_LLM_HOSTED` | provider list; leave unset for the default in ADR-002 |
 | Variable | `SYNCBUD_DOMAIN` | `syncbud-akul.duckdns.org` |
 | Variable | `SYNCBUD_WEB_ORIGINS` | your Vercel URL, e.g. `https://syncbud.vercel.app` |
 | Variable (optional) | `ACME_EMAIL` | email for Let's Encrypt expiry notices |
@@ -102,6 +104,25 @@ your approval). Then Settings → Secrets and variables → Actions:
 GHCR: after the first deploy pushes images, either set each package
 (`syncbud-api`, `syncbud-worker`, `syncbud-kernels`) to **Public** under your GitHub profile →
 Packages → Package settings, or add `GHCR_PULL_TOKEN`.
+
+### 6a. Optional: free hosted tier for aim compilation (ADR-002)
+
+The local 3–4B model compiles usable maps but misses the quality target (≥ 90% of essential
+concepts on the golden aims; see ADR-002). With a free Groq key the compile worker tries Groq
+first and falls back to the local model on any error or at 80% of the free limits. Each
+compiled map is cached, so an aim is compiled once.
+
+1. Sign up at https://console.groq.com (free plan, no card) and create an API key.
+2. Locally: put `GROQ_API_KEY=...` in `.env` (never commit it), then run `make eval-hosted`.
+   It compiles the golden aims through Groq and writes `evals/reports/eval-hosted.json`
+   (look at `mean_recall`). Send me the report, or the numbers, for ADR-002.
+3. Production: add the GitHub secret `GROQ_API_KEY`. The deploy creates the `llm-hosted`
+   Kubernetes secret; without it the compile is local only.
+
+Privacy: when Groq is used, the aim text and the retrieved passages (including excerpts of
+uploaded notes) are sent to Groq. Decide whether that is acceptable before adding the key.
+Free limits per model are small (10 requests/minute, 100/day, 8K tokens/minute at the time of
+writing), so expect about 2–3 compiled aims per model per day before the local fallback.
 
 ## 7. Deploy the backend
 
