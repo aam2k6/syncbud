@@ -97,15 +97,56 @@ Option 5 is approved instead of option 4.
 ### Coverage check, measured (local model, 2026-12-21)
 
 Recording of all 15 golden aims with the coverage step (qwen3 4B, local only; report
-`evals/reports/eval-record.json`): 14 ready, big-o failed by an infrastructure fault (fixed in
-D-024 and re-recorded). Mean recall **0.733**, and **0.733 without the source-added concepts**:
-the step added nothing. The model ran 11 coverage calls and answered `{"additions": []}` every
+`evals/reports/eval-local.json`): 15 ready, mean recall **0.64**, and **0.64 without the
+source-added concepts**: the step added nothing. (A first count of 0.733 was wrong: three aims
+had compiled without sources, after an OOM kill, a connect timeout and Wikipedia "too busy"
+errors hidden in HTTP 200 replies; all fixed and re-recorded, see LESSONS.md and D-024.) The model ran 11 coverage calls and answered `{"additions": []}` every
 time; the other 3 aims had no candidate headings left after filtering. This matches the spike
 in docs/plans/M1.md: the missed concepts ("base rate", "loop invariant", "price elasticity")
 never appear as Wikipedia section headings, so a heading-based list cannot offer them. The step
 stays (it costs one call, is best effort, and helps when uploads carry the missing headings);
 the gap is the model's own knowledge, so the levers are the hosted tier (option 1/5, measured
 below) and seeds (option 2).
+
+### Hosted tier, measured (Groq free tier, 2026-12-21)
+
+`make eval-hosted` (Groq Global ZDR on; report `evals/reports/eval-hosted.json`). The chain was
+groq-oss120 → groq-qwen → groq-oss20 → local; Cloudflare had no key.
+
+| | Aims | Mean recall | Median compile |
+|---|---|---|---|
+| Hosted path (Groq) | 9 | **0.585** | 139 s |
+| Local, same 9 aims | 9 | 0.707 | ~15–25 min (GPU) |
+| Fell back to local (Groq daily limits at 80%) | 6 | 0.539 | ~15–35 min |
+| All 15 | 15 | 0.567 | |
+
+**Result: the 0.90 target is missed on the hosted tier too, and hosted recall is not higher
+than local.** Groq ran out after about 9 aims a day (241 calls across the three models; 32
+rate-limit replies, 3 strict-schema refusals on gpt-oss-20b), as the limits predicted.
+
+Why: the misses are the same for both models. The drafts follow the structure of the
+Wikipedia pages instead of what a learner needs for the aim. newton-2 (0.2) got "Variable mass
+systems", "Relativistic momentum" and "Chaos" but not force, acceleration or free-body
+diagrams; bayes took "Evolutionary Biology Use" from the stray "Thomas Bayes" page;
+supply-demand was given a disambiguation page. A spike on the recorded searches showed the
+second page is off-topic for most aims (Thomas Bayes, Binary search tree, Cancer vaccine,
+Artificial photosynthesis…) and the top hit is wrong for two (recursion → "Python syntax and
+semantics", vaccines → "Cancer vaccine"). Similarity cannot filter the second page (off-topic
+ones score 0.82–0.92), but ranking the top 3 by title similarity picks the right page for all
+15. So the limiting factor is grounding and the draft prompt, not model size.
+
+Ways to reach the target from here (rule 1), with effort:
+- **A. Page choice (D-025):** one Wikipedia page, the best title match among the top 3, never a
+  disambiguation page. About 1 hour, plus re-recording (about 6 hours local).
+- **B. Draft prompt v2 (D-025):** the model first lists what a course on exactly this aim must
+  teach, from its building blocks, and uses the sources to check facts and terms, not as an
+  outline (no history, other-field applications or advanced variants unless the aim asks).
+  About 1 hour plus the same re-record. Measured first on a 5-aim spike (rule 4).
+- **C. More hosted capacity:** Cloudflare's key (Akul) adds about 40 calls a day; it helps
+  latency and capacity, not recall, until A and B land.
+- **D. Golden-set review (Akul):** the DRAFT essential concepts are strict ("free-body
+  diagram", "boundary updates"); the matcher is cosine ≥ 0.82 on labels. Not a way to lower
+  the target: listed because the sets are still drafts.
 
 ## More hosted capacity (researched 2026-12-21 on each provider's own pages)
 
