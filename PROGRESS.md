@@ -34,7 +34,12 @@ Akul: autonomous run, no approval stop; deploy prepared only.
   than the 4096 context made the 4B model loop. `make eval-smoke / eval / eval-record`.
 - ADR-002 runs exposed: string lengths in grammars (1.4 tok/s), Ollama OOM at 3 GB (q8 KV fix),
   Wikipedia query = whole aim (topic extraction), one-line model code (clean-up), and grammar
-  keys in alphabetical order (D-019: JSON mode + schema in prompt). Final comparison running.
+  keys in alphabetical order (D-019: JSON mode + schema in prompt, grammar on the repair).
+- ADR-002 accepted: qwen3 4B (types 0.95, red 30/30, recall 0.72 < 0.90 target). Per Akul's
+  rule: optional free Groq tier for compilation (off without a key; `make eval-hosted`).
+- ADR-008 (Akul's decision): notes stay local unless the learner opts in; migration 0003,
+  PATCH /v1/me/settings, composer toggle + notice, SRS FR-AIM-1 / NFR-PRIV-2, ZDR step.
+- Recording all 15 golden aims with qwen3 (`make eval-record`, running).
 - Infra prepared (D-016): OpenTofu (validated), cloud-init, k8s base + prod overlay
   (kubeconform clean), manual `deploy.yml` (actionlint clean), CI infra job, deploy steps doc.
 - Test-only answer key for the browser loop e2e (D-018); `learning.spec.ts`; `make up-e2e`.
