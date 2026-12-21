@@ -1,0 +1,174 @@
+{
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "mode": "record",
+  "suites": {
+    "aims": {
+      "n": 3,
+      "ready": 3,
+      "passed": true,
+      "mean_recall": 0.722,
+      "median_seconds": 743.8,
+      "cases": [
+        {
+          "id": "bayes",
+          "aim": "Understand Bayes' theorem",
+          "status": "ready",
+          "seconds": 463.5,
+          "notes": [
+            "consensus kept 14 of 21 clusters",
+            "connected 9 after 8",
+            "connected 10 after 9",
+            "connected 11 after 10",
+            "connected 12 after 11",
+            "connected 13 after 12"
+          ],
+          "concepts": 14,
+          "failure_modes": [
+            "Confusing Prior and Posterior",
+            "Misapplying Conditional Probability",
+            "Ignoring the Denominator in Bayes' Theorem",
+            "Assuming Independence Without Evidence",
+            "Incorrectly Using Likelihood",
+            "Ignoring the Denominator",
+            "Assuming Independence Without Justification",
+            "Misinterpreting Likelihood as Probability"
+          ],
+          "labels": [
+            "Conditional Probability",
+            "Joint Probability",
+            "Marginal Probability",
+            "Bayes' Theorem Statement",
+            "Prior Probability",
+            "Posterior Probability",
+            "Likelihood Function",
+            "Bayesian Inference",
+            "Evidence in Probability",
+            "Updating Beliefs",
+            "Historical Development",
+            "Cryptanalysis Application",
+            "Application in Evolutionary Biology",
+            "Laplace's Contribution"
+          ],
+          "sources": [
+            "Thomas Bayes",
+            "Bayes' theorem"
+          ],
+          "recall": 0.833,
+          "missing": [
+            "base rate"
+          ],
+          "oracles": {
+            "kernel": 12,
+            "rubric": 2
+          }
+        },
+        {
+          "id": "binary-search",
+          "aim": "How binary search works",
+          "status": "ready",
+          "seconds": 743.8,
+          "notes": [
+            "consensus kept 14 of 19 clusters",
+            "connected 6 after 5",
+            "connected 13 after 12"
+          ],
+          "concepts": 14,
+          "failure_modes": [
+            "Applying Binary Search to Unsorted Data",
+            "Misunderstanding Target Comparison",
+            "Confusing Search with Tree Insertion",
+            "Assuming Binary Search is Always Faster",
+            "Incorrectly Using Exponential Search",
+            "Ignoring Tree Balance in Performance",
+            "Array Not Sorted",
+            "Wrong Half Chosen"
+          ],
+          "labels": [
+            "Sorted Array Requirement",
+            "Middle Element Comparison",
+            "Target Less Than Middle",
+            "Target Greater Than Middle",
+            "Search Halves Iteratively",
+            "Target Found Position",
+            "Search Ends Without Match",
+            "Logarithmic Time Complexity",
+            "Binary Search Tree Basis",
+            "Tree Search Recursive Process",
+            "Exponential Search Extension",
+            "Fractional Cascading",
+            "Comparison Tree Efficiency",
+            "Average Performance Superiority"
+          ],
+          "sources": [
+            "Binary search tree",
+            "Binary search"
+          ],
+          "recall": 0.667,
+          "missing": [
+            "loop invariant",
+            "boundary updates"
+          ],
+          "oracles": {
+            "kernel": 1,
+            "rubric": 13
+          }
+        },
+        {
+          "id": "supply-demand",
+          "aim": "Supply and demand",
+          "status": "ready",
+          "seconds": 969.1,
+          "notes": [
+            "consensus kept 14 of 24 clusters",
+            "connected 7 after 6",
+            "connected 9 after 8",
+            "connected 12 after 11",
+            "connected 13 after 12"
+          ],
+          "concepts": 14,
+          "failure_modes": [
+            "Confusing Supply and Demand with Income",
+            "Misunderstanding Curve Shifts as Price Changes",
+            "Assuming Labor Supply is Always Forward-Bending",
+            "Believing Equilibrium Always Exists in Real Markets",
+            "Equating Aggregate Demand with Individual Demand",
+            "Ignoring External Factors in Market Shifts",
+            "Misinterpreting Demand as Quantity",
+            "Assuming Supply and Demand Always Apply to Labor"
+          ],
+          "labels": [
+            "Market Equilibrium",
+            "Supply Curve",
+            "Demand Curve",
+            "Price Determination",
+            "Market Power",
+            "Labor Market Supply",
+            "Aggregate Demand",
+            "Shift in Demand",
+            "Aggregate Supply",
+            "Labor Market Demand",
+            "Labor Supply Curve",
+            "Money Market Supply",
+            "Wage Rate as Price",
+            "Scarcity and Value"
+          ],
+          "sources": [
+            "Supply and Demand (disambiguation)",
+            "Supply and demand"
+          ],
+          "recall": 0.667,
+          "missing": [
+            "shift of a curve versus movement along it",
+            "shortage and surplus"
+          ],
+          "oracles": {
+            "kernel": 1,
+            "rubric": 13
+          }
+        }
+      ],
+      "wall_seconds": 2179.2
+    }
+  },
+  "failures": []
+}

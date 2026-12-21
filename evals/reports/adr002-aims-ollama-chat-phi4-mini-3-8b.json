@@ -1,0 +1,160 @@
+{
+  "model": "ollama_chat/phi4-mini:3.8b",
+  "mode": "record",
+  "suites": {
+    "aims": {
+      "n": 3,
+      "ready": 3,
+      "passed": true,
+      "mean_recall": 0.5,
+      "median_seconds": 357.5,
+      "cases": [
+        {
+          "id": "bayes",
+          "aim": "Understand Bayes' theorem",
+          "status": "ready",
+          "seconds": 723.5,
+          "notes": [],
+          "concepts": 13,
+          "failure_modes": [
+            "Misinterpreting Conditional Probability",
+            "Confusing Prior and Posterior Probability",
+            "Ignoring Base Rates",
+            "Overlooking Independence",
+            "Misunderstanding Likelihood",
+            "Ignoring Prior Information",
+            "Failing to Recognize Non-Bayesian Inference",
+            "Confusing Law of Total Probability",
+            "Misapplying Markov Chain Monte Carlo",
+            "Ignoring Bayesian Inference Limitations",
+            "Misunderstanding Causal Inference",
+            "Confusing Inductive vs. Deductive Reasoning",
+            "Ignoring Decision Theory"
+          ],
+          "labels": [
+            "Bayes' Theorem Basics",
+            "Probability Theory",
+            "Conditional Probability",
+            "Prior Probability",
+            "Likelihood",
+            "Posterior Probability",
+            "Probability Distributions",
+            "Law of Total Probability",
+            "Markov Chain Monte Carlo",
+            "Bayesian Inference",
+            "Causal Inference",
+            "Inductive vs. Deductive Reasoning",
+            "Decision Theory"
+          ],
+          "sources": [
+            "Bayes' theorem",
+            "Thomas Bayes"
+          ],
+          "recall": 0.667,
+          "missing": [
+            "marginal probability of the evidence",
+            "base rate"
+          ],
+          "oracles": {
+            "rubric": 13
+          }
+        },
+        {
+          "id": "binary-search",
+          "aim": "How binary search works",
+          "status": "ready",
+          "seconds": 295.7,
+          "notes": [
+            "consensus kept 5 of 10 clusters",
+            "connected 1 after 0",
+            "connected 2 after 1",
+            "connected 3 after 2"
+          ],
+          "concepts": 5,
+          "failure_modes": [
+            "Unsorted Array",
+            "Unbounded List",
+            "Imperfect Binary Search Tree",
+            "Misunderstanding Binary Search Steps",
+            "Misunderstanding Binary Search Tree Structure",
+            "Assuming Unsorted Array",
+            "Ignoring Logarithmic Nature",
+            "Misunderstanding Binary Search vs Other Algorithms"
+          ],
+          "labels": [
+            "Binary Search Overview",
+            "Binary Search Tree Searching",
+            "Binary Search Tree",
+            "Binary Search Performance",
+            "Exponential Search"
+          ],
+          "sources": [
+            "Binary search",
+            "Binary search tree"
+          ],
+          "recall": 0.0,
+          "missing": [
+            "sorted input",
+            "middle element",
+            "halving the search interval",
+            "loop invariant",
+            "logarithmic time",
+            "boundary updates"
+          ],
+          "oracles": {
+            "rubric": 5
+          }
+        },
+        {
+          "id": "supply-demand",
+          "aim": "Supply and demand",
+          "status": "ready",
+          "seconds": 357.5,
+          "notes": [
+            "consensus kept 7 of 23 clusters",
+            "connected 1 after 0",
+            "connected 2 after 1",
+            "connected 3 after 2",
+            "connected 4 after 3",
+            "connected 5 after 4",
+            "connected 6 after 5"
+          ],
+          "concepts": 7,
+          "failure_modes": [
+            "Misconception 1",
+            "Misconception 2",
+            "Misconception 3",
+            "Misconception 5",
+            "Misunderstanding Equilibrium",
+            "Ignoring Price Elasticity",
+            "Misunderstanding Perfect Competition",
+            "Overlooking Historical Context"
+          ],
+          "labels": [
+            "1. Basic Principles of Supply and Demand",
+            "6. Macroeconomic Application: Aggregate Demand and Supply",
+            "11. Law of Demand",
+            "12. Law of Supply",
+            "9. Changes in Market Equilibrium",
+            "5. Market Power and Price Setting",
+            "15. Consumer and Producer Surplus"
+          ],
+          "sources": [
+            "Supply and Demand (disambiguation)",
+            "Supply and demand"
+          ],
+          "recall": 0.833,
+          "missing": [
+            "shift of a curve versus movement along it"
+          ],
+          "oracles": {
+            "kernel": 2,
+            "rubric": 5
+          }
+        }
+      ],
+      "wall_seconds": 1380.2
+    }
+  },
+  "failures": []
+}
