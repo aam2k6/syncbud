@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/api/OnboardingProgress.json",
+  "title": "OnboardingProgress",
+  "description": "Request body of POST /v1/onboarding/progress.",
+  "type": "object",
+  "properties": {
+    "step_timings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "aim": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600000
+        },
+        "categories": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600000
+        },
+        "favourites": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600000
+        },
+        "versus": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600000
+        },
+        "preview": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600000
+        }
+      }
+    },
+    "skipped_steps": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "aim",
+          "categories",
+          "favourites",
+          "versus",
+          "preview"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "hobby_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5
+    },
+    "teach_plain": {
+      "type": "boolean"
+    },
+    "completed": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "step_timings",
+    "skipped_steps",
+    "hobby_count",
+    "teach_plain",
+    "completed"
+  ],
+  "additionalProperties": false
+}

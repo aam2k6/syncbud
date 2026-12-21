@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/HobbyProfile.json",
+  "title": "HobbyProfile",
+  "description": "A learner's hobby profile; at most 10 active hobbies (FR-PROF-3).",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "hobbies": {
+      "type": "array",
+      "items": {
+        "$ref": "UserHobby.json"
+      }
+    },
+    "profile_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "sha256 over sorted (id, node_path, status, removed_at)"
+    }
+  },
+  "required": [
+    "user_id",
+    "hobbies",
+    "profile_hash"
+  ],
+  "additionalProperties": false
+}

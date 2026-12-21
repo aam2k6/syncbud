@@ -13,7 +13,16 @@ import json
 import pathlib
 
 HERE = pathlib.Path(__file__).parent
-NSJAIL_SYSCALLS = ["clone", "unshare", "setns", "mount", "umount2", "pivot_root", "sethostname", "chroot"]
+NSJAIL_SYSCALLS = [
+    "clone",
+    "unshare",
+    "setns",
+    "mount",
+    "umount2",
+    "pivot_root",
+    "sethostname",
+    "chroot",
+]
 
 profile = json.loads((HERE / "docker-default-seccomp.json").read_text())
 profile["syscalls"].append(

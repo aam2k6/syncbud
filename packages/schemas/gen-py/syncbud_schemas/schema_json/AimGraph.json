@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/AimGraph.json",
+  "title": "AimGraph",
+  "description": "Typed graph compiled from an aim (SRS 1.4, FR-AIM-2, FR-AIM-6).",
+  "type": "object",
+  "properties": {
+    "canonical_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Node"
+      },
+      "minItems": 1
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Edge"
+      }
+    },
+    "concepts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ConceptDetail"
+      },
+      "maxItems": 40
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Source"
+      }
+    },
+    "aim_type": {
+      "anyOf": [
+        {
+          "$ref": "compiler/AimTypeMix.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "canonical_key",
+    "version",
+    "nodes",
+    "edges",
+    "concepts",
+    "sources",
+    "aim_type"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "type": {
+          "enum": [
+            "Concept",
+            "Skill",
+            "FailureMode",
+            "FeedbackLoop",
+            "OracleBinding"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 280
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "target",
+        "type"
+      ],
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "prereq",
+            "part_of",
+            "causes",
+            "contrasts",
+            "precedes"
+          ]
+        }
+      }
+    },
+    "Relation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "subject",
+        "relation",
+        "object",
+        "order"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject": {
+          "type": "string"
+        },
+        "relation": {
+          "type": "string"
+        },
+        "object": {
+          "type": "string"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "OracleBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "kernel_id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "kernel",
+            "rubric"
+          ]
+        },
+        "kernel_id": {
+          "anyOf": [
+            {
+              "enum": [
+                "code",
+                "math"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ConceptDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node_id",
+        "relations",
+        "essential_relation_ids",
+        "oracle_binding",
+        "kernel_task"
+      ],
+      "properties": {
+        "node_id": {
+          "type": "string"
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Relation"
+          }
+        },
+        "essential_relation_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "oracle_binding": {
+          "$ref": "#/$defs/OracleBinding"
+        },
+        "kernel_task": {
+          "anyOf": [
+            {
+              "$ref": "kernels/KernelTask.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 280
+        },
+        "source_ids": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "Source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "title",
+        "passage_hash"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^https?://"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "passage_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

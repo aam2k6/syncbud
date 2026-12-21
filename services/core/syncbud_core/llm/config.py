@@ -1,0 +1,70 @@
+"""Router configuration from environment variables. No secrets live here: hosted providers'
+API keys are read by LiteLLM from their standard variables (for example GROQ_API_KEY), and a
+hosted provider is only used when its key variable is set."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+
+DEFAULT_LOCAL_MODEL = "ollama_chat/qwen3:4b-instruct-2507-q4_K_M"  # ADR-002
+
+
+@dataclass(frozen=True, slots=True)
+class Provider:
+    name: str
+    model: str
+    hosted: bool
+    rpm: int | None = None  # known free-tier requests per minute
+    rpd: int | None = None  # known free-tier requests per day
+    key_env: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class RouterConfig:
+    local: Provider
+    hosted: tuple[Provider, ...] = ()
+    hosted_budget_s: float = 8.0  # NFR-REL-1: fall back to local within 10 s
+    local_timeout_s: float = 180.0  # CPU-only 4B model; compile jobs are background work
+    ollama_url: str = "http://ollama:11434"
+
+    @property
+    def api_base(self) -> dict[str, str]:
+        return {"ollama_chat": self.ollama_url, "ollama": self.ollama_url}
+
+
+def parse_hosted(spec: str) -> tuple[Provider, ...]:
+    """`name|litellm-model|rpm|rpd|KEY_ENV;...`, for example
+    `groq|groq/llama-3.3-70b-versatile|30|1000|GROQ_API_KEY`."""
+    out = []
+    for part in filter(None, (p.strip() for p in spec.split(";"))):
+        name, model, rpm, rpd, key_env = [*part.split("|"), "", "", "", ""][:5]
+        out.append(
+            Provider(
+                name,
+                model,
+                True,
+                int(rpm) if rpm else None,
+                int(rpd) if rpd else None,
+                key_env or None,
+            )
+        )
+    return tuple(out)
+
+
+def from_env(env: dict[str, str] | None = None) -> RouterConfig:
+    e = env if env is not None else dict(os.environ)
+    hosted = tuple(
+        p
+        for p in parse_hosted(e.get("SYNCBUD_LLM_HOSTED", ""))
+        if not p.key_env or e.get(p.key_env)
+    )
+    return RouterConfig(
+        local=Provider(
+            "local", e.get("SYNCBUD_LLM_LOCAL_MODEL", DEFAULT_LOCAL_MODEL), hosted=False
+        ),
+        hosted=hosted,
+        hosted_budget_s=float(e.get("SYNCBUD_LLM_HOSTED_BUDGET_S", "8")),
+        local_timeout_s=float(e.get("SYNCBUD_LLM_LOCAL_TIMEOUT_S", "180")),
+        ollama_url=e.get("OLLAMA_URL", "http://ollama:11434"),
+    )

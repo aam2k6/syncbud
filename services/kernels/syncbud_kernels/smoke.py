@@ -23,7 +23,11 @@ CHECKS: list[tuple[str, str, bool]] = [
     ("cpu/wall limit", "while True: pass", False),
     ("no child processes", "import os, sys; sys.exit(0 if os.fork() >= 0 else 1)", False),
     # Python itself sets LC_CTYPE (PEP 538); nothing from the container leaks in.
-    ("empty environment", "import os, sys; sys.exit(1 if set(os.environ) - {'LC_CTYPE'} else 0)", True),
+    (
+        "empty environment",
+        "import os, sys; sys.exit(1 if set(os.environ) - {'LC_CTYPE'} else 0)",
+        True,
+    ),
 ]
 
 

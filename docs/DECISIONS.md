@@ -46,3 +46,14 @@ when nsjail is missing (logic untested in CI's python job); installing nsjail on
 **D-009 Test folders are `services/<svc>/tests_<svc>` (api keeps `tests`).** mypy maps every
 service's `tests/conftest.py` to the same module name. Rejected: excluding tests from mypy
 (tests stay typed), separate mypy runs per service (slower, easy to forget).
+
+**D-010 Two worker roles from one image: `worker` (compile, LLM) and `worker-retrieval`
+(embeddings, reranker, uploads).** Measured peak RSS in one process with LiteLLM, LangGraph,
+bge-small and the MiniLM reranker loaded: about 650 MB, over the 0.6 GB worker limit (SRS
+13.4). Split: compile role about 310 MB, retrieval role about 370 MB. The SRS row "Workers, 2 x
+0.6 GB" is kept as one replica of each role; the compile role calls retrieval through an ARQ
+queue. Heavy imports are lazy, so each role only loads what it uses. Also: LiteLLM runs with
+`LITELLM_LOCAL_MODEL_COST_MAP=True`, so importing it makes no network call. Rejected: raising
+the worker limit (total would pass 10 GB, NFR-RES-1); dropping LiteLLM for a hand-written
+OpenAI-compatible client (SRS 10.x names LiteLLM); one worker with a single replica at 0.9 GB
+(loses redundancy, still over the per-pod row).

@@ -8,10 +8,19 @@ Plan: [docs/plans/M1.md](docs/plans/M1.md) · decisions: [docs/DECISIONS.md](doc
 Akul: autonomous run, no approval stop; deploy prepared only.
 
 ### Done
-- Plan and decision log written.
+- Plan and decision log written (D-001 to D-010).
+- Schemas: 45 JSON Schemas; source schemas also ship in the Python package (`load_schema`).
+- Kernels: `math` (12 families x 3 surfaces, SymPy/Fraction, safe answer parsing), `code`
+  (nsjail harness, settrace trace, differential FR-KER-6), `POST /run`. Seccomp profile =
+  Docker default + namespace syscalls; `make kernels-smoke` 12/12 in the container.
+  ADR-006 (AppArmor + host setup) PROPOSED, needs Akul.
+- Router: LiteLLM transport (lazy import), hosted budget 8 s then local (NFR-REL-1), 80% cut-off
+  (NFR-COST-1), one repair retry, LLM + HTTP cassettes, 6 versioned prompts with `<data>` wrapping.
+- Worker split in two roles (D-010): compile ~310 MB, retrieval ~370 MB (measured).
 
 ### Next (in order)
-1. ~~Schemas~~ (done)  2. Kernels + seccomp  3. Router + prompts + cassettes  4. Retrieval
+1. ~~Schemas~~  2. ~~Kernels + seccomp~~  3. ~~Router + prompts + cassettes~~ (ADR-002 with
+   evals in step 8)  4. Retrieval
 5. Compiler  6. API + migration  7. Web  8. Golden sets, evals, ADR-002/007
 9. Infra (prepared)  10. Docs, PR, CI
 

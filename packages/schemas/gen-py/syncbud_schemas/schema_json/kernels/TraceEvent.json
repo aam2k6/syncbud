@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/kernels/TraceEvent.json",
+  "title": "TraceEvent",
+  "type": "object",
+  "properties": {
+    "step": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "line": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "event": {
+      "enum": [
+        "call",
+        "line",
+        "return"
+      ]
+    },
+    "vars": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "name",
+          "value"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "step",
+    "line",
+    "event",
+    "vars"
+  ],
+  "additionalProperties": false
+}

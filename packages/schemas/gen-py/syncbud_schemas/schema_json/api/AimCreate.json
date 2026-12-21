@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/api/AimCreate.json",
+  "title": "AimCreate",
+  "type": "object",
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 500
+    },
+    "upload_ids": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      }
+    }
+  },
+  "required": [
+    "text"
+  ],
+  "additionalProperties": false
+}

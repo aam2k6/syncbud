@@ -1,0 +1,155 @@
+from __future__ import annotations
+
+import asyncio
+import json
+import pathlib
+import time
+from typing import Any
+
+import httpx
+import pytest
+from syncbud_core.llm import LLMError, Router
+from syncbud_core.llm.cassette import (
+    Cassette,
+    CassetteHTTPTransport,
+    CassetteMissError,
+    CassetteTransport,
+)
+from syncbud_core.llm.config import Provider, RouterConfig, from_env, parse_hosted
+from syncbud_core.llm.transport import ChatReply, ChatRequest
+from syncbud_core.llm.usage import MemoryUsageStore, window_key
+from syncbud_schemas._schema_files import load_schema
+from syncbud_schemas.compiler.SafetyVerdict import SafetyVerdict
+
+SCHEMA = load_schema("compiler/SafetyVerdict.json")
+OK = json.dumps({"verdict": "allow", "category": "none"})
+MSGS = [{"role": "user", "content": "x"}]
+LOCAL = Provider("local", "ollama_chat/test", hosted=False)
+HOSTED = Provider("hosted", "groq/test", hosted=True, rpm=10, rpd=100)
+
+
+class Scripted:
+    """Replies per model from a script; each entry is text, an exception, or a delay."""
+
+    def __init__(self, script: dict[str, list[Any]]) -> None:
+        self.script = script
+        self.calls: list[ChatRequest] = []
+
+    async def complete(self, req: ChatRequest) -> ChatReply:
+        self.calls.append(req)
+        step = self.script[req.model].pop(0)
+        if isinstance(step, float):
+            await asyncio.sleep(step)
+            return ChatReply(OK)
+        if isinstance(step, Exception):
+            raise step
+        return ChatReply(step)
+
+
+def router(script: dict[str, list[Any]], **cfg: Any) -> tuple[Router, Scripted]:
+    t = Scripted(script)
+    return Router(RouterConfig(local=LOCAL, hosted=(HOSTED,), **cfg), t), t
+
+
+async def test_structured_output_is_validated() -> None:
+    r, t = router({"groq/test": [OK]})
+    res = await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS)
+    assert res.value.verdict == "allow" and res.provider == "hosted" and not res.repaired
+    assert t.calls[0].json_schema == SCHEMA
+
+
+async def test_one_repair_retry_with_errors() -> None:
+    bad = json.dumps({"verdict": "maybe", "category": "none"})
+    r, t = router({"groq/test": [bad, "```json\n" + OK + "\n```"]})
+    res = await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS)
+    assert res.repaired and len(t.calls) == 2
+    assert "did not match" in t.calls[1].messages[-1]["content"]
+    assert "verdict" in t.calls[1].messages[-1]["content"]
+
+
+async def test_invalid_twice_falls_back_to_local() -> None:
+    r, _ = router({"groq/test": ["nope", "{}"], "ollama_chat/test": [OK]})
+    res = await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS)
+    assert res.provider == "local" and res.attempts[0] == "hosted:invalid"
+
+
+async def test_NFR_REL_1_hosted_hang_falls_back_within_budget() -> None:
+    r, _ = router({"groq/test": [30.0], "ollama_chat/test": [OK]}, hosted_budget_s=0.3)
+    start = time.monotonic()
+    res = await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS)
+    assert res.provider == "local" and time.monotonic() - start < 1.0
+    assert res.attempts[0] == "hosted:timeout"
+
+
+def test_NFR_REL_1_default_budget_is_under_ten_seconds() -> None:
+    assert from_env({}).hosted_budget_s < 10
+
+
+async def test_NFR_REL_1_hosted_error_falls_back() -> None:
+    r, _ = router({"groq/test": [RuntimeError("429")], "ollama_chat/test": [OK]})
+    assert (await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS)).provider == "local"
+
+
+async def test_all_providers_fail_raises() -> None:
+    r, _ = router({"groq/test": [RuntimeError("x")], "ollama_chat/test": [RuntimeError("y")]})
+    with pytest.raises(LLMError, match="hosted:error"):
+        await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS)
+
+
+async def test_NFR_COST_1_cutoff_at_80_percent() -> None:
+    r, _ = router({"groq/test": [OK] * 20, "ollama_chat/test": [OK] * 20})
+    providers = [
+        (await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS)).provider
+        for _ in range(10)
+    ]
+    assert providers[:8] == ["hosted"] * 8  # rpm 10 -> cut off at 8
+    assert providers[8:] == ["local", "local"]
+    key, _ = window_key("hosted", "minute")
+    assert await r.usage.get(key) == 8
+
+
+async def test_allow_hosted_false_uses_local_only() -> None:
+    r, _ = router({"ollama_chat/test": [OK]})
+    assert (
+        await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS, allow_hosted=False)
+    ).provider == "local"
+
+
+def test_hosted_providers_need_their_key() -> None:
+    spec = "groq|groq/llama-3.3-70b-versatile|30|1000|GROQ_API_KEY"
+    assert parse_hosted(spec)[0].rpm == 30
+    assert from_env({"SYNCBUD_LLM_HOSTED": spec}).hosted == ()
+    assert len(from_env({"SYNCBUD_LLM_HOSTED": spec, "GROQ_API_KEY": "k"}).hosted) == 1
+
+
+async def test_cassette_replay_and_miss(tmp_path: pathlib.Path) -> None:
+    path = tmp_path / "c.json"
+    inner = Scripted({"ollama_chat/test": [OK]})
+    rec = CassetteTransport(inner, Cassette(path, "record"))
+    req = ChatRequest("ollama_chat/test", MSGS, "SafetyVerdict", SCHEMA)
+    assert (await rec.complete(req)).text == OK
+    replay = CassetteTransport(None, Cassette(path, "replay"))
+    assert (await replay.complete(req)).text == OK
+    changed = ChatRequest(
+        "ollama_chat/test", [{"role": "user", "content": "y"}], "SafetyVerdict", SCHEMA
+    )
+    with pytest.raises(CassetteMissError):
+        await replay.complete(changed)
+
+
+async def test_http_cassette(tmp_path: pathlib.Path) -> None:
+    path = tmp_path / "h.json"
+    live = httpx.MockTransport(lambda req: httpx.Response(200, json={"q": req.url.params["q"]}))
+    async with httpx.AsyncClient(
+        transport=CassetteHTTPTransport(Cassette(path, "record"), live)
+    ) as c:
+        assert (await c.get("https://example.test/s", params={"q": "a"})).json() == {"q": "a"}
+    async with httpx.AsyncClient(transport=CassetteHTTPTransport(Cassette(path, "replay"))) as c:
+        assert (await c.get("https://example.test/s", params={"q": "a"})).json() == {"q": "a"}
+        with pytest.raises(CassetteMissError):
+            await c.get("https://example.test/s", params={"q": "b"})
+
+
+async def test_memory_usage_store() -> None:
+    s = MemoryUsageStore()
+    assert await s.incr("k", 10) == 1 and await s.get("k") == 1

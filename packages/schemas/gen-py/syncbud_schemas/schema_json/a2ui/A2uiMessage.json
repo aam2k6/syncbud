@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/a2ui/A2uiMessage.json",
+  "title": "A2uiMessage",
+  "description": "One A2UI v1.0 agent-to-renderer message as SyncBud sends it (FR-UI-1): exactly one message kind. Only catalog components are allowed.",
+  "anyOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "createSurface"
+      ],
+      "properties": {
+        "version": {
+          "const": "1.0"
+        },
+        "createSurface": {
+          "$ref": "#/$defs/CreateSurface"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "updateComponents"
+      ],
+      "properties": {
+        "version": {
+          "const": "1.0"
+        },
+        "updateComponents": {
+          "$ref": "#/$defs/UpdateComponents"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "updateDataModel"
+      ],
+      "properties": {
+        "version": {
+          "const": "1.0"
+        },
+        "updateDataModel": {
+          "$ref": "#/$defs/UpdateDataModel"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "deleteSurface"
+      ],
+      "properties": {
+        "version": {
+          "const": "1.0"
+        },
+        "deleteSurface": {
+          "$ref": "#/$defs/DeleteSurface"
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "SurfaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "CreateSurface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "surfaceId",
+        "catalogId"
+      ],
+      "properties": {
+        "surfaceId": {
+          "$ref": "#/$defs/SurfaceId"
+        },
+        "catalogId": {
+          "const": "https://syncbud.dev/catalogs/learning/v1.json"
+        }
+      }
+    },
+    "UpdateComponents": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "surfaceId",
+        "components"
+      ],
+      "properties": {
+        "surfaceId": {
+          "$ref": "#/$defs/SurfaceId"
+        },
+        "components": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "../components/FallbackCard.json"
+              },
+              {
+                "$ref": "../components/MathBlock.json"
+              },
+              {
+                "$ref": "../components/CodeBlock.json"
+              },
+              {
+                "$ref": "../components/ConceptGraph.json"
+              },
+              {
+                "$ref": "../components/ScenarioCard.json"
+              },
+              {
+                "$ref": "../components/TraceStepper.json"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "UpdateDataModel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "surfaceId",
+        "path",
+        "value"
+      ],
+      "properties": {
+        "surfaceId": {
+          "$ref": "#/$defs/SurfaceId"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "value": {}
+      }
+    },
+    "DeleteSurface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "surfaceId"
+      ],
+      "properties": {
+        "surfaceId": {
+          "$ref": "#/$defs/SurfaceId"
+        }
+      }
+    }
+  }
+}

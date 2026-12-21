@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/Mapping.json",
+  "title": "Mapping",
+  "description": "Correspondences between an Aim Graph concept and a Hobby Schema (SRS 9.1). user_id is null for system mappings.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "concept_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "hobby_schema_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "provenance": {
+      "enum": [
+        "system",
+        "user",
+        "co_built"
+      ]
+    },
+    "user_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "correspondences": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Correspondence"
+      }
+    },
+    "relation_matches": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RelationMatch"
+      }
+    },
+    "systematicity": {
+      "type": "number",
+      "minimum": 0
+    },
+    "verifier_report": {
+      "anyOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "parent_mapping_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "id",
+    "concept_id",
+    "hobby_schema_id",
+    "provenance",
+    "user_id",
+    "correspondences",
+    "relation_matches",
+    "systematicity",
+    "verifier_report",
+    "parent_mapping_id",
+    "created_at"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Correspondence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "aim_element",
+        "hobby_element"
+      ],
+      "properties": {
+        "aim_element": {
+          "type": "string"
+        },
+        "hobby_element": {
+          "type": "string"
+        }
+      }
+    },
+    "RelationMatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "aim_relation_id",
+        "hobby_relation_id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "aim_relation_id": {
+          "type": "string"
+        },
+        "hobby_relation_id": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

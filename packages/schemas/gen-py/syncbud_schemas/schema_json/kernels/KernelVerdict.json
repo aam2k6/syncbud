@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/kernels/KernelVerdict.json",
+  "title": "KernelVerdict",
+  "type": "object",
+  "properties": {
+    "correct": {
+      "type": "boolean"
+    },
+    "score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "explanation": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 280,
+      "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+    },
+    "expected": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 280,
+      "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+    },
+    "judged": {
+      "type": "boolean",
+      "description": "True for rubric results: 'judged, not proven' (FR-KER-5)."
+    }
+  },
+  "required": [
+    "correct",
+    "score",
+    "explanation",
+    "expected",
+    "judged"
+  ],
+  "additionalProperties": false
+}
