@@ -11,7 +11,7 @@ Akul: autonomous run, no approval stop; deploy prepared only.
 - Plan and decision log written.
 
 ### Next (in order)
-1. Schemas  2. Kernels + seccomp  3. Router + prompts + cassettes  4. Retrieval
+1. ~~Schemas~~ (done)  2. Kernels + seccomp  3. Router + prompts + cassettes  4. Retrieval
 5. Compiler  6. API + migration  7. Web  8. Golden sets, evals, ADR-002/007
 9. Infra (prepared)  10. Docs, PR, CI
 
