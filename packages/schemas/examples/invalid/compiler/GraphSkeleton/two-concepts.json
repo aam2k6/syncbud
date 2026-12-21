@@ -1,0 +1,14 @@
+{
+  "concepts": [
+    {
+      "label": "A",
+      "summary": ""
+    },
+    {
+      "label": "B",
+      "summary": ""
+    }
+  ],
+  "failure_modes": [],
+  "prereqs": []
+}

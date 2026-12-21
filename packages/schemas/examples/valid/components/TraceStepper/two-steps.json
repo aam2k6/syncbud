@@ -1,0 +1,23 @@
+{
+  "id": "trace",
+  "component": "TraceStepper",
+  "title": "binary_search",
+  "code": "def f(x):\n    return x + 1",
+  "steps": [
+    {
+      "line": 1,
+      "note": "call",
+      "vars": [
+        {
+          "name": "x",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "line": 2,
+      "note": "return 2",
+      "vars": []
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "kernel": "math",
+  "family": "prob.bayes",
+  "seed": 7,
+  "surface": 1,
+  "prompt": "see https://x.example",
+  "tex": null,
+  "code": null,
+  "answer_kind": "rational",
+  "choices": null,
+  "params": {}
+}

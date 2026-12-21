@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/api/AimMap.json",
+  "title": "AimMap",
+  "type": "object",
+  "properties": {
+    "aim": {
+      "$ref": "AimSummary.json"
+    },
+    "type_mix": {
+      "anyOf": [
+        {
+          "$ref": "../compiler/AimTypeMix.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "concepts": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "properties": {
+          "concept_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "node_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 280,
+            "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+          },
+          "state": {
+            "enum": [
+              "locked",
+              "available",
+              "in_progress",
+              "understood"
+            ]
+          },
+          "oracle": {
+            "enum": [
+              "math",
+              "code",
+              "rubric"
+            ]
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "concept_id",
+          "node_id",
+          "label",
+          "summary",
+          "state",
+          "oracle",
+          "score"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "start_concept_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "pattern": "^https?://"
+          }
+        },
+        "required": [
+          "title",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "a2ui": {
+      "type": "array",
+      "description": "A2UI v1.0 snapshot that renders the map.",
+      "items": {
+        "$ref": "../a2ui/A2uiMessage.json"
+      }
+    }
+  },
+  "required": [
+    "aim",
+    "type_mix",
+    "concepts",
+    "start_concept_id",
+    "sources",
+    "a2ui"
+  ],
+  "additionalProperties": false
+}

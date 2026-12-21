@@ -1,0 +1,27 @@
+{
+  "id": "root",
+  "component": "ConceptGraph",
+  "title": "Bayes",
+  "nodes": [
+    {
+      "id": "c1",
+      "label": "Prior",
+      "kind": "Concept",
+      "state": "understood"
+    },
+    {
+      "id": "c2",
+      "label": "Bayes' theorem",
+      "kind": "Concept",
+      "state": "available"
+    }
+  ],
+  "edges": [
+    {
+      "source": "c1",
+      "target": "c2",
+      "kind": "prereq"
+    }
+  ],
+  "selected": "c2"
+}

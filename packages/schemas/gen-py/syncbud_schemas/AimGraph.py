@@ -6,6 +6,9 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
+from .compiler.AimTypeMix import AimTypeMix
+from .kernels.KernelTask import KernelTask
+
 
 class Description(RootModel[str]):
     root: Annotated[str, Field(max_length=280, min_length=0)]
@@ -54,14 +57,8 @@ class OracleBinding(BaseModel):
     kernel_id: Literal['code', 'math'] | None
 
 
-class ConceptDetail(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    node_id: str
-    relations: list[Relation]
-    essential_relation_ids: list[str]
-    oracle_binding: OracleBinding
+class SourceId(RootModel[str]):
+    root: Annotated[str, Field(pattern='^[0-9a-f]{64}$')]
 
 
 class Source(BaseModel):
@@ -71,6 +68,19 @@ class Source(BaseModel):
     url: Annotated[str, Field(max_length=2048, pattern='^https?://')]
     title: Annotated[str, Field(max_length=300)]
     passage_hash: Annotated[str, Field(pattern='^[0-9a-f]{64}$')]
+
+
+class ConceptDetail(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    node_id: str
+    relations: list[Relation]
+    essential_relation_ids: list[str]
+    oracle_binding: OracleBinding
+    kernel_task: KernelTask | None
+    summary: Annotated[str | None, Field(max_length=280, min_length=0)] = None
+    source_ids: Annotated[list[SourceId] | None, Field(max_length=10)] = None
 
 
 class AimGraph(BaseModel):
@@ -87,3 +97,4 @@ class AimGraph(BaseModel):
     edges: list[Edge]
     concepts: Annotated[list[ConceptDetail], Field(max_length=40)]
     sources: list[Source]
+    aim_type: AimTypeMix | None

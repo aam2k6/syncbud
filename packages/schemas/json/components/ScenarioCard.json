@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/components/ScenarioCard.json",
+  "title": "ScenarioCard",
+  "description": "A probe or Transfer item with options or a free answer (SRS 8.2).",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
+    },
+    "component": {
+      "const": "ScenarioCard"
+    },
+    "@accessibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 280,
+          "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 280,
+          "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+        }
+      }
+    },
+    "item_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "title": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 120,
+      "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 280,
+      "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+    },
+    "media": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
+      },
+      "description": "Ids of MathBlock, CodeBlock or TraceStepper components shown with the prompt."
+    },
+    "answer": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "choice"
+            },
+            "options": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120,
+                    "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+                  }
+                },
+                "required": [
+                  "id",
+                  "label"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "options"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "rational",
+                "integer",
+                "json",
+                "text"
+              ]
+            },
+            "placeholder": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 80,
+              "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+            }
+          },
+          "required": [
+            "kind",
+            "placeholder"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "judged": {
+      "type": "boolean"
+    },
+    "feedback": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "correct": {
+              "type": "boolean"
+            },
+            "message": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 280,
+              "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+            },
+            "expected": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 280,
+              "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+            }
+          },
+          "required": [
+            "correct",
+            "message",
+            "expected"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "component",
+    "item_id",
+    "prompt",
+    "answer"
+  ],
+  "additionalProperties": false
+}

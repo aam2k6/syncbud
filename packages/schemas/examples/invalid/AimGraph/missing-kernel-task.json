@@ -1,0 +1,60 @@
+{
+  "canonical_key": "bayes theorem",
+  "version": 1,
+  "nodes": [
+    {
+      "id": "c1",
+      "type": "Concept",
+      "label": "Bayes' theorem",
+      "description": null
+    },
+    {
+      "id": "f1",
+      "type": "FailureMode",
+      "label": "Inverse confusion",
+      "description": "Treating P(A|B) as P(B|A)."
+    }
+  ],
+  "edges": [
+    {
+      "source": "f1",
+      "target": "c1",
+      "type": "contrasts"
+    }
+  ],
+  "concepts": [
+    {
+      "node_id": "c1",
+      "relations": [
+        {
+          "id": "r1",
+          "subject": "prior",
+          "relation": "scales",
+          "object": "likelihood",
+          "order": 1
+        }
+      ],
+      "essential_relation_ids": [
+        "r1"
+      ],
+      "oracle_binding": {
+        "kind": "kernel",
+        "kernel_id": "math"
+      },
+      "summary": "Updates a prior belief with evidence: P(A|B) = P(B|A)P(A)/P(B)."
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://en.wikipedia.org/wiki/Bayes%27_theorem",
+      "title": "Bayes' theorem",
+      "passage_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "aim_type": {
+    "knowledge": 0.8,
+    "skill": 0.2,
+    "project": 0.0,
+    "habit": 0.0
+  }
+}

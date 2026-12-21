@@ -1,0 +1,15 @@
+{
+  "id": "root",
+  "component": "ScenarioCard",
+  "item_id": "it1",
+  "prompt": "?",
+  "answer": {
+    "kind": "choice",
+    "options": [
+      {
+        "id": "a",
+        "label": "a"
+      }
+    ]
+  }
+}

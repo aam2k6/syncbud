@@ -1,0 +1,13 @@
+{
+  "id": "root",
+  "component": "ConceptGraph",
+  "nodes": [
+    {
+      "id": "c1",
+      "label": "x",
+      "kind": "Concept",
+      "state": "done"
+    }
+  ],
+  "edges": []
+}

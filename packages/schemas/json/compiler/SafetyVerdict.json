@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/compiler/SafetyVerdict.json",
+  "title": "SafetyVerdict",
+  "description": "Content-safety decision for an aim or hobby (FR-ONB-6).",
+  "type": "object",
+  "properties": {
+    "verdict": {
+      "enum": [
+        "allow",
+        "refuse",
+        "neutral_skin"
+      ]
+    },
+    "category": {
+      "enum": [
+        "none",
+        "sexual",
+        "hateful",
+        "violent",
+        "self_harm",
+        "other"
+      ]
+    }
+  },
+  "required": [
+    "verdict",
+    "category"
+  ],
+  "additionalProperties": false
+}

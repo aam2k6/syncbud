@@ -1,0 +1,35 @@
+{
+  "concepts": [
+    {
+      "label": "Conditional probability",
+      "summary": "P(A|B)"
+    },
+    {
+      "label": "Prior",
+      "summary": "Belief before evidence"
+    },
+    {
+      "label": "Bayes' theorem",
+      "summary": "Update rule"
+    }
+  ],
+  "failure_modes": [
+    {
+      "label": "Inverse confusion",
+      "concepts": [
+        0,
+        2
+      ]
+    }
+  ],
+  "prereqs": [
+    {
+      "from": 0,
+      "to": 2
+    },
+    {
+      "from": 1,
+      "to": 2
+    }
+  ]
+}

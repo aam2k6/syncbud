@@ -1,0 +1,18 @@
+{
+  "concepts": [
+    {
+      "index": 2,
+      "relations": [
+        {
+          "subject": "posterior",
+          "relation": "proportional to",
+          "object": "likelihood times prior",
+          "essential": true
+        }
+      ],
+      "oracle": "math",
+      "math_family": "prob.bayes",
+      "rubric": []
+    }
+  ]
+}
