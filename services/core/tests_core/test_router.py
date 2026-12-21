@@ -167,6 +167,20 @@ async def test_local_calls_fit_the_context_window() -> None:
     assert 256 <= second.max_tokens < 4096 - 3000
 
 
+def test_ADR_002_default_hosted_chain_groq_then_cloudflare() -> None:
+    assert from_env({}).hosted == ()  # no keys: local only
+    groq = from_env({"GROQ_API_KEY": "k"}).hosted
+    assert [p.name for p in groq] == ["groq-oss120", "groq-qwen", "groq-oss20"]
+    half = {"CLOUDFLARE_API_KEY": "k"}  # the account id is needed too
+    assert from_env(half).hosted == ()
+    both = from_env({"GROQ_API_KEY": "k", **half, "CLOUDFLARE_ACCOUNT_ID": "a"}).hosted
+    assert [p.name for p in both][-1] == "cf-oss120"  # after Groq, before local
+    cf = both[-1]
+    assert cf.model.startswith("cloudflare/") and cf.rpd == 40
+    assert cf.params == ()  # LiteLLM rejects reasoning_effort for Cloudflare
+    assert from_env({"GROQ_API_KEY": "k", "SYNCBUD_LLM_HOSTED": "none"}).hosted == ()
+
+
 def test_local_ctx_from_env() -> None:
     assert from_env({"SYNCBUD_LLM_LOCAL_CTX": "8192"}).local_ctx == 8192
     assert from_env({}).local_ctx == 4096

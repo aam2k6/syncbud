@@ -19,7 +19,7 @@ spec:
           image: syncbud-worker
           envFrom:
             - configMapRef: { name: syncbud-config }
-            # Optional free hosted tier (ADR-002): SYNCBUD_LLM_HOSTED + GROQ_API_KEY.
+            # Optional free hosted tiers (ADR-002): GROQ_API_KEY, CLOUDFLARE_API_KEY + _ACCOUNT_ID.
             - secretRef: { name: llm-hosted, optional: true }
           env:
             - name: POSTGRES_PASSWORD

@@ -96,6 +96,8 @@ your approval). Then Settings → Secrets and variables → Actions:
 | Secret | `DUCKDNS_TOKEN` | the DuckDNS token |
 | Secret (optional) | `GHCR_PULL_TOKEN` | only if the GHCR packages stay private: a classic PAT with `read:packages` |
 | Secret (optional) | `GROQ_API_KEY` | free Groq key for better aim compilation (step 6a); leave unset for local only |
+| Secret (optional) | `CLOUDFLARE_API_KEY` | free Workers AI token, the second hosted tier (step 6b) |
+| Secret (optional) | `CLOUDFLARE_ACCOUNT_ID` | your Cloudflare account id (step 6b); needed with the token |
 | Variable (optional) | `SYNCBUD_LLM_HOSTED` | provider list; leave unset for the default in ADR-002 |
 | Variable | `SYNCBUD_DOMAIN` | `syncbud-akul.duckdns.org` |
 | Variable | `SYNCBUD_WEB_ORIGINS` | your Vercel URL, e.g. `https://syncbud.vercel.app` |
@@ -126,6 +128,25 @@ results" (off by default). Groq does not retain inference data by default
 (https://console.groq.com/docs/your-data); ZDR also turns off its abuse-monitoring logs.
 Free limits per model are small (10 requests/minute, 100/day, 8K tokens/minute at the time of
 writing), so expect about 2–3 compiled aims per model per day before the local fallback.
+
+### 6b. Optional: second free hosted tier, Cloudflare Workers AI (ADR-002)
+
+Used after Groq's free limits run out, before the local model. Cloudflare does not train on
+Workers AI inputs and does not retain them for standard requests. Its free allocation is
+10,000 neurons a day (about 1–2 compiled aims).
+
+1. Sign up at https://dash.cloudflare.com (the free Workers plan needs no card).
+2. Copy your **Account ID**: dashboard → Workers & Pages (or any domain's overview) → right
+   sidebar, "Account ID".
+3. Create a token: My Profile → API Tokens → Create Token → "Workers AI" template (permission
+   *Workers AI: Read* and *Edit* on your account) → Create. Copy it once.
+4. Locally: put `CLOUDFLARE_API_KEY=...` and `CLOUDFLARE_ACCOUNT_ID=...` in `.env`, then run
+   `make eval-hosted` (it uses Groq first if that key is also set; to test Cloudflare alone,
+   leave `GROQ_API_KEY` empty for that run).
+5. Production: add the GitHub secrets `CLOUDFLARE_API_KEY` and `CLOUDFLARE_ACCOUNT_ID`.
+
+Do not upgrade to Workers Paid: on the free plan, requests past the daily allocation fail
+and SyncBud falls back to the local model, so it can never cost money.
 
 ## 7. Deploy the backend
 

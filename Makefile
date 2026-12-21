@@ -99,11 +99,10 @@ seed-aims: env ## Pre-compile the aim seeds into the shared cache now (ADR-009; 
 	$(COMPOSE) up -d --wait postgres redis kernels ollama worker-retrieval
 	$(COMPOSE) run --rm worker python -m syncbud_worker.seeds $(ARGS)
 
-eval-hosted: env ## Golden aims with the free hosted tier first (needs GROQ_API_KEY in .env; ADR-002)
+eval-hosted: env ## Golden aims with the free hosted tiers first (keys in .env: GROQ_API_KEY and/or CLOUDFLARE_*; ADR-002)
 	$(COMPOSE_EVAL) up -d --wait kernels ollama
 	@set -a; . ./.env; set +a; \
-	spec="$${SYNCBUD_LLM_HOSTED:-groq-oss120|groq/openai/gpt-oss-120b|10|100|GROQ_API_KEY|reasoning_effort=low;groq-qwen|groq/qwen/qwen3.8-27b|10|100|GROQ_API_KEY;groq-oss20|groq/openai/gpt-oss-20b|10|100|GROQ_API_KEY|reasoning_effort=low}"; \
-	$(UV) run python -m evals.harness --suite aims --mode record --no-gate --hosted "$$spec" --out evals/reports/eval-hosted.json
+	$(UV) run python -m evals.harness --suite aims --mode record --no-gate --hosted "$${SYNCBUD_LLM_HOSTED:-default}" --out evals/reports/eval-hosted.json
 
 # ---- Stubs for later milestones. They fail so nobody mistakes them for passing. ----
 replay seed prewarm:

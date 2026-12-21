@@ -9,6 +9,21 @@ from dataclasses import dataclass
 
 DEFAULT_LOCAL_MODEL = "ollama_chat/qwen3:4b-instruct-2507-q4_K_M"  # ADR-002
 
+# Free hosted tiers tried in order before the local model (ADR-002, "More hosted capacity").
+# Each is used only when all of its key variables are set. Limits are the providers' published
+# free-tier limits; the router stops at 80% of them. Cloudflare's free allocation is 10,000
+# neurons a day per account, not a request count: about 40 compile calls of gpt-oss-120b at
+# ~250 neurons each (ADR-002), so it is expressed as 40 requests a day. LiteLLM rejects
+# `reasoning_effort` for Cloudflare, so it runs at the model's default (medium).
+DEFAULT_HOSTED = ";".join(
+    (
+        "groq-oss120|groq/openai/gpt-oss-120b|10|100|GROQ_API_KEY|reasoning_effort=low",
+        "groq-qwen|groq/qwen/qwen3.8-27b|10|100|GROQ_API_KEY",
+        "groq-oss20|groq/openai/gpt-oss-20b|10|100|GROQ_API_KEY|reasoning_effort=low",
+        "cf-oss120|cloudflare/@cf/openai/gpt-oss-120b|300|40|CLOUDFLARE_API_KEY+CLOUDFLARE_ACCOUNT_ID",
+    )
+)
+
 
 @dataclass(frozen=True, slots=True)
 class Provider:
@@ -45,7 +60,8 @@ class RouterConfig:
 def parse_hosted(spec: str) -> tuple[Provider, ...]:
     """`name|litellm-model|rpm|rpd|KEY_ENV|k=v,k=v;...`, for example
     `groq-oss|groq/openai/gpt-oss-120b|10|100|GROQ_API_KEY|reasoning_effort=low`.
-    Providers are tried in order; a provider whose key variable is unset is skipped."""
+    Providers are tried in order; a provider is skipped unless every variable in KEY_ENV
+    (joined with `+`, e.g. `CLOUDFLARE_API_KEY+CLOUDFLARE_ACCOUNT_ID`) is set."""
     out = []
     for part in filter(None, (p.strip() for p in spec.split(";"))):
         name, model, rpm, rpd, key_env, extra = [*part.split("|"), "", "", "", "", ""][:6]
@@ -69,10 +85,13 @@ def parse_hosted(spec: str) -> tuple[Provider, ...]:
 
 def from_env(env: dict[str, str] | None = None) -> RouterConfig:
     e = env if env is not None else dict(os.environ)
+    spec = e.get("SYNCBUD_LLM_HOSTED", "").strip() or DEFAULT_HOSTED
+    if spec.lower() == "none":
+        spec = ""
     hosted = tuple(
         p
-        for p in parse_hosted(e.get("SYNCBUD_LLM_HOSTED", ""))
-        if not p.key_env or e.get(p.key_env)
+        for p in parse_hosted(spec)
+        if not p.key_env or all(e.get(k) for k in p.key_env.split("+"))
     )
     return RouterConfig(
         local=Provider(

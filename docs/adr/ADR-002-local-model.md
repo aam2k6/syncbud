@@ -84,14 +84,72 @@ The target is not lowered. Options, with effort estimates:
    FR-AIM-3 already does for upload headings. This targets the observed misses ("base rate",
    "loop invariant"). Effort: about 1 day plus a re-run of the aims suite (about 1 hour on the
    GPU).
-4. **A larger local model (not built; needs Akul's approval).** A 7–8B 4-bit model would likely
-   recall more, but breaks the 3 GB memory limit (SRS 13.4) and the 3–4B rule, and is slower
-   on CPU. Effort: half a day to evaluate.
-5. **Distillation (later, SRS risk table).** Fine-tune the 3–4B model on hosted-compiled maps.
-   Effort: weeks; not in M1.
+4. **A larger local model: declined by Akul (2026-12-21).** The GPU has 4 GB and production
+   is CPU-only.
+5. **More hosted capacity (approved by Akul, 2026-12-21; built).** See the next section.
+6. **Distillation: deferred to M6 by Akul.** Fine-tune the 3–4B model on hosted-compiled maps,
+   if recall is still short then.
 
-Recommendation: 1 and 2 now (done); 3 next if `make eval-hosted` shows the local fallback is
-used often.
+Akul's decisions (2026-12-21): option 3 is approved for M1, after the recordings, measured
+before and after on the golden aims, and it also uses the learner's uploads when present.
+Option 5 is approved instead of option 4.
+
+## More hosted capacity (researched 2026-12-21 on each provider's own pages)
+
+Criteria from Akul: a free tier (no card, renewing), structured JSON Schema output, and **no
+training on free-tier prompts**. Accepted providers join the chain after Groq and before the
+local model, with the same quota rule (stop at 80% of the free limits).
+
+| Provider | Free tier | JSON Schema | Trains on free-tier prompts? | Result |
+|---|---|---|---|---|
+| Groq (already in) | 10 req/min, 100 req/day per model | strict mode on gpt-oss and qwen3.8 | no; not retained by default, ZDR self-serve | **kept, first** |
+| Cloudflare Workers AI | 10,000 neurons/day per account, renewing; 300 req/min for text models | `response_format` `json_schema`; schema-guided, server fails the request if it cannot comply | **no**: "Cloudflare does not use Customer Content processed by Workers AI to train AI models"; zero data retention for standard inference | **added, second** |
+| Mistral (La Plateforme, free mode) | free mode exists | strict `json_schema` | **yes by default** ("we may use your data (input and output) to train"); opt-out available | rejected (trains unless opted out) |
+| Google Gemini API (unpaid quota) | free quota | yes | **yes** (unpaid services: content used to improve products; human reviewers) | rejected |
+| SambaNova Cloud | free tier without a card: gpt-oss-120b 20 req/min, **20 req/day** | `strict: true` is accepted but "has no additional behavioral impact"; best-effort only | DPA says no training on customer personal data | rejected: not strict, 20 requests a day is less than one compile, and its models are "Preview … should not be used in production" |
+| Cerebras | none permanent: $5 trial credits, need a payment method, expire in 30 days | strict | — | rejected: not free |
+| Cohere | trial keys: 1,000 calls/month | yes | — | rejected: trial keys "are not permitted to be used for production or commercial purposes" |
+| GitHub Models | — | — | — | rejected: retired on 2026-07-30 |
+
+Only one new provider meets all three criteria, so one was added, not two. Aggregators
+(OpenRouter and similar) were not considered: their data handling depends on the upstream host.
+
+**Cloudflare Workers AI details:**
+- Model `@cf/openai/gpt-oss-120b` through LiteLLM's `cloudflare/` provider, which sends an
+  OpenAI-style `json_schema` request to `…/accounts/{id}/ai/v1/chat/completions` (checked
+  offline by capturing the request). Keys: `CLOUDFLARE_API_KEY` and `CLOUDFLARE_ACCOUNT_ID`;
+  the provider is used only when both are set.
+- **Strictness caveat:** Cloudflare's docs say "Workers AI can't guarantee that the model
+  responds according to the requested JSON Schema" and return an error ("JSON Mode couldn't be
+  met") when it cannot. This is weaker than Groq's strict mode. It is safe for SyncBud because
+  every reply is validated against the full schema and repaired or retried (D-017), and a
+  failure falls through to the local model. It is listed here so Akul can veto it.
+- **Quota:** the free limit is 10,000 neurons a day per account, not a request count.
+  gpt-oss-120b costs 31,818 neurons per million input tokens and 68,182 per million output
+  tokens; a compile call (about 2,500 tokens in, 2,500 out with reasoning) is about 250
+  neurons, so the limit is about 40 calls a day (1–2 compiles). The chain records it as
+  40 requests a day, cut off at 80% (32). LiteLLM rejects `reasoning_effort` for Cloudflare,
+  so the model runs at its default (medium) reasoning.
+- Live quality is unverified until Akul adds the keys and runs `make eval-hosted`.
+
+**Sources (official pages, read 2026-12-21):**
+- Cloudflare: https://developers.cloudflare.com/workers-ai/platform/data-usage/ ,
+  https://developers.cloudflare.com/workers-ai/platform/pricing/ ,
+  https://developers.cloudflare.com/workers-ai/platform/limits/ ,
+  https://developers.cloudflare.com/workers-ai/features/json-mode/ ,
+  https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/ ,
+  https://developers.cloudflare.com/workers-ai/models/gpt-oss-120b/
+- Mistral: https://help.mistral.ai/en/articles/347617-do-you-use-my-user-data-to-train-your-artificial-intelligence-models ,
+  https://docs.mistral.ai/inference/conversations/structured-output/custom
+- Google: https://ai.google.dev/gemini-api/terms (section "Unpaid Services")
+- SambaNova: https://docs.sambanova.ai/docs/en/models/rate-limits ,
+  https://docs.sambanova.ai/docs/en/features/function-calling ,
+  https://sambanova.ai/data-processing-agreement-sambanova
+- Cerebras: https://inference-docs.cerebras.ai/support/rate-limits ,
+  https://inference-docs.cerebras.ai/capabilities/structured-outputs
+- Cohere: https://docs.cohere.com/docs/rate-limits , https://cohere.com/pricing
+- GitHub Models: https://docs.github.com/github-models
+- Groq: https://console.groq.com/docs/your-data (ADR-008)
 
 ## Alternatives rejected
 

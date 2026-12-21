@@ -65,7 +65,7 @@ class Report:
 
 def build_router(model: str, mode: str, hosted: str = "") -> Any:
     from syncbud_core.llm.cassette import Cassette, CassetteTransport
-    from syncbud_core.llm.config import from_env
+    from syncbud_core.llm.config import DEFAULT_HOSTED, from_env
     from syncbud_core.llm.router import Router
     from syncbud_core.llm.transport import LiteLLMTransport
 
@@ -76,9 +76,14 @@ def build_router(model: str, mode: str, hosted: str = "") -> Any:
             "OLLAMA_URL": os.environ.get("OLLAMA_URL", "http://localhost:11434"),
             "SYNCBUD_LLM_LOCAL_TIMEOUT_S": os.environ.get("SYNCBUD_LLM_LOCAL_TIMEOUT_S", "600"),
             # Hosted tier (ADR-002): keys come from the caller's environment, never from here.
-            "SYNCBUD_LLM_HOSTED": hosted,
+            # "none": local only even when a key is in the environment; "default": ADR-002 chain.
+            "SYNCBUD_LLM_HOSTED": DEFAULT_HOSTED if hosted == "default" else hosted or "none",
             "SYNCBUD_LLM_HOSTED_BUDGET_S": os.environ.get("SYNCBUD_LLM_HOSTED_BUDGET_S", "30"),
-            **{k: v for k, v in os.environ.items() if k.endswith("_API_KEY")},
+            **{
+                k: v
+                for k, v in os.environ.items()
+                if k.endswith("_API_KEY") or k == "CLOUDFLARE_ACCOUNT_ID"
+            },
         }
     )
     if hosted and not config.hosted:
@@ -272,8 +277,9 @@ async def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--no-gate", action="store_true", help="report only (model comparison)")
     ap.add_argument(
         "--hosted",
-        default=os.environ.get("SYNCBUD_LLM_HOSTED", ""),
-        help="hosted provider spec tried before the local model (ADR-002); needs its key",
+        default="",  # explicit only: evals are local unless asked
+        help="hosted provider spec tried before the local model, or 'default' for the ADR-002 "
+        "chain (Groq, then Cloudflare); providers without their keys are skipped",
     )
     a = ap.parse_args(argv)
 

@@ -116,6 +116,13 @@ full lists at the bottom when the lockfiles change.
 | phi4-mini:3.8b (Ollama) | MIT | local LLM candidate (ADR-002) |
 | granite4:3b (Ollama) | Apache-2.0 | local LLM candidate (ADR-002) |
 
+## Hosted free tiers (optional, off without keys; ADR-002, ADR-008)
+
+| Service | Plan | Models | Data terms |
+|---|---|---|---|
+| Groq | free plan, no card | openai/gpt-oss-120b, qwen/qwen3.8-27b, openai/gpt-oss-20b (Apache-2.0 weights) | not retained by default; ZDR self-serve |
+| Cloudflare Workers AI | Workers Free, 10,000 neurons/day | @cf/openai/gpt-oss-120b (Apache-2.0 weights) | no training; zero data retention for standard inference |
+
 ## Vendored files
 
 | File | Source | License |

@@ -124,6 +124,8 @@ jobs:
           DUCKDNS_TOKEN: ${{ secrets.DUCKDNS_TOKEN }}
           GHCR_PULL_TOKEN: ${{ secrets.GHCR_PULL_TOKEN }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CLOUDFLARE_API_KEY: ${{ secrets.CLOUDFLARE_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           LLM_HOSTED: ${{ vars.SYNCBUD_LLM_HOSTED }}
         run: |
           set -eu
@@ -136,12 +138,17 @@ jobs:
             echo "---"
             kubectl -n syncbud create secret generic duckdns --dry-run=client -o yaml \
               --from-literal=subdomain="$sub" --from-literal=token="$DUCKDNS_TOKEN"
-            # Optional free hosted tier (ADR-002). Without the key the compile is local only.
-            if [ -n "$GROQ_API_KEY" ]; then
-              default='groq-oss120|groq/openai/gpt-oss-120b|10|100|GROQ_API_KEY|reasoning_effort=low;groq-qwen|groq/qwen/qwen3.8-27b|10|100|GROQ_API_KEY;groq-oss20|groq/openai/gpt-oss-20b|10|100|GROQ_API_KEY|reasoning_effort=low'
+            # Optional free hosted tiers (ADR-002): Groq, then Cloudflare Workers AI. The chain
+            # is the code default unless the SYNCBUD_LLM_HOSTED variable overrides it; a
+            # provider without its keys is skipped. Without any key the compile is local only.
+            if [ -n "$GROQ_API_KEY$CLOUDFLARE_API_KEY" ]; then
+              set --
+              [ -n "$GROQ_API_KEY" ] && set -- "$@" --from-literal=GROQ_API_KEY="$GROQ_API_KEY"
+              [ -n "$CLOUDFLARE_API_KEY" ] && set -- "$@" --from-literal=CLOUDFLARE_API_KEY="$CLOUDFLARE_API_KEY" \
+                --from-literal=CLOUDFLARE_ACCOUNT_ID="$CLOUDFLARE_ACCOUNT_ID"
+              [ -n "$LLM_HOSTED" ] && set -- "$@" --from-literal=SYNCBUD_LLM_HOSTED="$LLM_HOSTED"
               echo "---"
-              kubectl -n syncbud create secret generic llm-hosted --dry-run=client -o yaml \
-                --from-literal=GROQ_API_KEY="$GROQ_API_KEY" --from-literal=SYNCBUD_LLM_HOSTED="${LLM_HOSTED:-$default}"
+              kubectl -n syncbud create secret generic llm-hosted --dry-run=client -o yaml "$@"
             fi
             if [ -n "$GHCR_PULL_TOKEN" ]; then
               echo "---"

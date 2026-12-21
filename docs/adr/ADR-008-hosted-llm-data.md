@@ -38,6 +38,9 @@ logging off. Source: https://console.groq.com/docs/your-data (checked 2026-12-21
    between learners (FR-AIM-5).
 6. **Operations:** enable Zero Data Retention in the Groq console before adding the key
    (docs/demos/M1-deploy-steps.md, step 6a).
+7. **Every hosted provider (added 2026-12-21):** the same rules apply to each provider in the
+   ADR-002 chain, including Cloudflare Workers AI (no training, zero data retention). A
+   provider joins the chain only if its free tier does not train on prompts.
 
 ## Alternatives rejected
 

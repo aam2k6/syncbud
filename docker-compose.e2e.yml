@@ -9,6 +9,7 @@ services:
     environment:
       SYNCBUD_LLM_CASSETTE: /cassettes/llm.json
       SYNCBUD_LLM_CASSETTE_MODE: ${E2E_CASSETTE_MODE:-replay}
+      SYNCBUD_LLM_HOSTED: none  # recordings are local-only, even with hosted keys in .env
     volumes: ["./evals/cassettes/e2e:/cassettes"]
   worker-retrieval:
     environment:

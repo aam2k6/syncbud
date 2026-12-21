@@ -173,3 +173,25 @@ GPU run was OOM-killed at the 3 GB limit (SRS 13.4); with these settings it peak
 Akul's decision, recorded in ADR-008: hosted models get the aim text and Wikipedia passages;
 upload excerpts only with a per-learner opt-in (off by default). SRS FR-AIM-1 and the new
 NFR-PRIV-2 were updated accordingly.
+
+## D-021 Background calls wait for a hosted minute window (ADR-009)
+- **Decision:** compiles and seeds wait up to 90 s for the next free-tier minute window, or retry
+  once after a 429's retry-after (1–60 s), before falling back to the local model. The learning
+  loop keeps the immediate fallback (NFR-REL-1).
+- **Why:** with Groq's 10 requests a minute, every compile fell back after 8 calls and became
+  a mixed hosted/local map.
+- **Rejected:** a larger cutoff (breaks the 80% rule); spreading calls across Groq models only
+  (they share no quota, but the order of calls matters within one compile).
+
+## D-022 Second free hosted tier: Cloudflare Workers AI (ADR-002)
+- **Decision:** the default hosted chain (code constant `DEFAULT_HOSTED`) is Groq's three models,
+  then Cloudflare's gpt-oss-120b, then local. A provider needs all of its key variables.
+  `SYNCBUD_LLM_HOSTED` overrides the chain; `none` turns it off. Evals and e2e recordings are
+  local-only unless asked (`--hosted default`).
+- **Why:** Akul approved more hosted capacity limited to free tiers that do not train on
+  prompts. Of eight providers checked on their own pages, only Cloudflare qualified.
+- **Caveat:** Cloudflare's JSON Schema mode is schema-guided, not documented as strict;
+  replies are validated and repaired as for every provider. Flagged for Akul's veto.
+- **Rejected:** Mistral free (trains by default), Gemini free (trains), SambaNova (not strict,
+  20 requests a day, preview only), Cerebras (no permanent free tier), Cohere trial (no
+  production use), GitHub Models (retired).
