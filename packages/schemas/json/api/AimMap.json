@@ -99,12 +99,26 @@
             "maxLength": 300
           },
           "url": {
-            "type": "string",
-            "maxLength": 2048,
-            "pattern": "^https?://"
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048,
+                "pattern": "^https?://"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "enum": [
+              "wikipedia",
+              "upload"
+            ]
           }
         },
         "required": [
+          "kind",
           "title",
           "url"
         ],

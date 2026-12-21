@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from ..a2ui.A2uiMessage import A2uiMessage
 from ..compiler.AimTypeMix import AimTypeMix
@@ -37,12 +37,17 @@ class Concept(BaseModel):
     score: Annotated[float, Field(ge=0.0, le=1.0)]
 
 
+class Url(RootModel[str]):
+    root: Annotated[str, Field(max_length=2048, pattern='^https?://')]
+
+
 class Source(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
     title: Annotated[str, Field(max_length=300)]
-    url: Annotated[str, Field(max_length=2048, pattern='^https?://')]
+    url: Url | None
+    kind: Literal['wikipedia', 'upload']
 
 
 class AimMap(BaseModel):

@@ -61,13 +61,18 @@ class SourceId(RootModel[str]):
     root: Annotated[str, Field(pattern='^[0-9a-f]{64}$')]
 
 
+class Url(RootModel[str]):
+    root: Annotated[str, Field(max_length=2048, pattern='^https?://')]
+
+
 class Source(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    url: Annotated[str, Field(max_length=2048, pattern='^https?://')]
+    url: Url | None
     title: Annotated[str, Field(max_length=300)]
     passage_hash: Annotated[str, Field(pattern='^[0-9a-f]{64}$')]
+    kind: Literal['wikipedia', 'upload']
 
 
 class ConceptDetail(BaseModel):

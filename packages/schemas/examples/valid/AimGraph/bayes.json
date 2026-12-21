@@ -52,7 +52,8 @@
     {
       "url": "https://en.wikipedia.org/wiki/Bayes%27_theorem",
       "title": "Bayes' theorem",
-      "passage_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      "passage_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "kind": "wikipedia"
     }
   ],
   "aim_type": {

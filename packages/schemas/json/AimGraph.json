@@ -248,15 +248,23 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "kind",
         "url",
         "title",
         "passage_hash"
       ],
       "properties": {
         "url": {
-          "type": "string",
-          "maxLength": 2048,
-          "pattern": "^https?://"
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048,
+              "pattern": "^https?://"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "title": {
           "type": "string",
@@ -265,6 +273,12 @@
         "passage_hash": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
+        },
+        "kind": {
+          "enum": [
+            "wikipedia",
+            "upload"
+          ]
         }
       }
     }

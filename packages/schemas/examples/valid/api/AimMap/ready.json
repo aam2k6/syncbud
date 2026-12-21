@@ -28,7 +28,8 @@
   "sources": [
     {
       "title": "Bayes' theorem",
-      "url": "https://en.wikipedia.org/wiki/Bayes%27_theorem"
+      "url": "https://en.wikipedia.org/wiki/Bayes%27_theorem",
+      "kind": "wikipedia"
     }
   ],
   "a2ui": [

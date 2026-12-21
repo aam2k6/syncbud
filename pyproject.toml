@@ -55,7 +55,7 @@ files = ["packages/schemas/gen-py", "packages/schemas/tests", "services/core", "
 exclude = ["/migrations/versions/"]
 
 [[tool.mypy.overrides]]
-module = ["arq.*", "fakeredis.*", "jsonschema.*", "sympy.*"]
+module = ["arq.*", "fakeredis.*", "jsonschema.*", "sympy.*", "networkx.*", "fastembed.*", "litellm.*", "pypdf.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
