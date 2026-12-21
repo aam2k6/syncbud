@@ -15,6 +15,7 @@ from .models import Aim, Concept, ConceptState, Evidence, Item, Upload, concepts
 class InMemoryLearningStore:
     uploads: dict[uuid.UUID, Upload] = field(default_factory=dict)
     aims: dict[uuid.UUID, Aim] = field(default_factory=dict)
+    notes_opt_in: set[uuid.UUID] = field(default_factory=set)  # ADR-008, off by default
     concept_rows: dict[uuid.UUID, Concept] = field(default_factory=dict)
     state_rows: dict[tuple[uuid.UUID, uuid.UUID], ConceptState] = field(default_factory=dict)
     items: dict[uuid.UUID, Item] = field(default_factory=dict)
@@ -54,6 +55,9 @@ class InMemoryLearningStore:
         a = Aim(uuid.uuid4(), user_id, text, list(upload_ids), "queued")
         self.aims[a.id] = a
         return a
+
+    async def notes_to_hosted(self, user_id: uuid.UUID) -> bool:
+        return user_id in self.notes_opt_in
 
     async def get_aim(self, aim_id: uuid.UUID) -> Aim | None:
         a = self.aims.get(aim_id)

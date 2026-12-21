@@ -170,3 +170,22 @@ async def test_D_010_compile_role_reaches_models_through_the_retrieval_queue() -
     assert arq.calls == [("embed_texts", queues.RETRIEVAL_QUEUE)]
     assert RetrievalWorkerSettings.queue_name == queues.RETRIEVAL_QUEUE
     assert compile_aim_job in WorkerSettings.functions and WorkerSettings.max_jobs <= 2
+
+
+async def test_ADR_008_run_compile_reads_the_learner_opt_in() -> None:
+    store = InMemoryLearningStore()
+    redis = fakeredis.FakeAsyncRedis()
+    built: list[Deps] = []
+    base = _deps_for(FakeLLM(), store)
+
+    def deps_for(aim: Any, progress: Any) -> Deps:
+        built.append(base(aim, progress))
+        return built[-1]
+
+    user = uuid.uuid4()
+    first = await store.create_aim(user, "Bayes", [])
+    await run_compile({"redis": redis}, store, deps_for, first.id)
+    store.notes_opt_in.add(user)
+    second = await store.create_aim(user, "Bayes again", [])
+    await run_compile({"redis": redis}, store, deps_for, second.id)
+    assert [d.notes_to_hosted for d in built] == [False, True]

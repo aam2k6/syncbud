@@ -18,7 +18,12 @@ def test_FR_ONB_2_guest_token_is_bearer_not_cookie(client: TestClient) -> None:
     assert "set-cookie" not in {k.lower() for k in r.headers}
     me = client.get("/v1/me", headers=bearer(body["token"]))
     assert me.status_code == 200
-    assert me.json() == {"user_id": body["user_id"], "kind": "guest", "onboarding_completed": False}
+    assert me.json() == {
+        "user_id": body["user_id"],
+        "kind": "guest",
+        "onboarding_completed": False,
+        "hosted_notes_opt_in": False,
+    }
 
 
 def test_FR_ONB_2_requests_without_token_are_rejected(client: TestClient) -> None:
@@ -85,3 +90,18 @@ def test_cors_allows_only_configured_origin(client: TestClient) -> None:
         headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "POST"},
     )
     assert "access-control-allow-origin" not in bad.headers
+
+
+def test_ADR_008_notes_opt_in_is_off_by_default_and_per_learner(client: TestClient) -> None:
+    a = client.post("/v1/sessions").json()["token"]
+    b = client.post("/v1/sessions").json()["token"]
+    assert client.get("/v1/me", headers=bearer(a)).json()["hosted_notes_opt_in"] is False
+    r = client.patch("/v1/me/settings", json={"hosted_notes_opt_in": True}, headers=bearer(a))
+    assert r.status_code == 200 and r.json()["hosted_notes_opt_in"] is True
+    assert client.get("/v1/me", headers=bearer(a)).json()["hosted_notes_opt_in"] is True
+    assert client.get("/v1/me", headers=bearer(b)).json()["hosted_notes_opt_in"] is False
+    bad = client.patch(
+        "/v1/me/settings", json={"hosted_notes_opt_in": True, "x": 1}, headers=bearer(a)
+    )
+    assert bad.status_code == 422
+    assert client.patch("/v1/me/settings", json={"hosted_notes_opt_in": False}).status_code == 401

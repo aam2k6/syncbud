@@ -69,9 +69,11 @@ class FakeLLM:
         self.safety, self.code_b = safety, code_b
         self.mix = mix or {"knowledge": 0.8, "skill": 0.2, "project": 0.0, "habit": 0.0}
         self.calls: list[str] = []
+        self.routed: list[tuple[str, str]] = []  # (schema, model) per call
 
     async def complete(self, req: ChatRequest) -> ChatReply:
         self.calls.append(req.schema_name)
+        self.routed.append((req.schema_name, req.model))
         reply: dict[str, Any]
         match req.schema_name:
             case "SafetyVerdict":

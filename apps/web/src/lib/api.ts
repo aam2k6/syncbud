@@ -63,6 +63,14 @@ export async function createSession() {
 
 export const getMe = (token: string) => request("/v1/me", Me, { headers: auth(token) });
 
+/** ADR-008: opt in (or out) of sending excerpts of uploaded notes to the online AI. */
+export const updateSettings = (token: string, hostedNotesOptIn: boolean) =>
+  request("/v1/me/settings", Me, {
+    method: "PATCH",
+    headers: auth(token),
+    body: JSON.stringify({ hosted_notes_opt_in: hostedNotesOptIn }),
+  });
+
 /** Reuse the stored guest token if the API still accepts it; otherwise start a new guest. */
 export async function ensureSession(): Promise<{ token: string; me: Me }> {
   const existing = storedToken();

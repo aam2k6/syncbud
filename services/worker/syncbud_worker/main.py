@@ -49,7 +49,10 @@ async def run_compile(
     await store.set_aim_status(aim.id, "compiling")
     await store.record_job(aim.id, "running", "queued", None, [])
     try:
-        result = await compile_aim(deps_for(aim, progress), aim.text, aim.upload_ids)
+        deps = deps_for(aim, progress)
+        # ADR-008: read the learner's consent at compile time; off by default.
+        deps.notes_to_hosted = await store.notes_to_hosted(aim.user_id)
+        result = await compile_aim(deps, aim.text, aim.upload_ids)
     except Exception as exc:
         log.exception("compile.crashed", aim_id=str(aim.id))
         result = CompileResult("failed", "Something went wrong while compiling. Please try again.")

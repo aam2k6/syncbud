@@ -32,6 +32,9 @@ class UserRow(Base):
     oauth_provider: Mapped[str | None] = mapped_column(String(32))
     oauth_sub: Mapped[str | None] = mapped_column(String(255))
     onboarding_completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    hosted_notes_opt_in: Mapped[bool] = mapped_column(
+        nullable=False, default=False, server_default="false"
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
@@ -62,6 +65,7 @@ class User:
     id: uuid.UUID
     kind: UserKind
     onboarding_completed_at: datetime | None = None
+    hosted_notes_opt_in: bool = False  # ADR-008: off by default
 
 
 @dataclass(slots=True)
@@ -79,6 +83,7 @@ class UserRepository(Protocol):
     async def get(self, user_id: uuid.UUID) -> User | None: ...
     async def touch(self, user_id: uuid.UUID) -> None: ...
     async def record_onboarding(self, run: OnboardingRun) -> None: ...
+    async def set_hosted_notes(self, user_id: uuid.UUID, on: bool) -> None: ...
     async def ping(self) -> bool: ...
 
 
@@ -102,6 +107,10 @@ class InMemoryUserRepository:
         self.runs.append(run)
         if run.completed and (user := self.users.get(run.user_id)):
             user.onboarding_completed_at = user.onboarding_completed_at or datetime.now(UTC)
+
+    async def set_hosted_notes(self, user_id: uuid.UUID, on: bool) -> None:
+        if user := self.users.get(user_id):
+            user.hosted_notes_opt_in = on
 
     async def ping(self) -> bool:
         return True
@@ -128,7 +137,12 @@ class PostgresUserRepository:
         if row is None:
             return None
         kind: UserKind = "oauth" if row.kind == "oauth" else "guest"
-        return User(id=row.id, kind=kind, onboarding_completed_at=row.onboarding_completed_at)
+        return User(
+            id=row.id,
+            kind=kind,
+            onboarding_completed_at=row.onboarding_completed_at,
+            hosted_notes_opt_in=row.hosted_notes_opt_in,
+        )
 
     async def touch(self, user_id: uuid.UUID) -> None:
         async with self._sessions.begin() as s:
@@ -154,6 +168,12 @@ class PostgresUserRepository:
                 row = await s.get(UserRow, run.user_id)
                 if row is not None and row.onboarding_completed_at is None:
                     row.onboarding_completed_at = now
+
+    async def set_hosted_notes(self, user_id: uuid.UUID, on: bool) -> None:
+        async with self._sessions.begin() as s:
+            row = await s.get(UserRow, user_id)
+            if row is not None:
+                row.hosted_notes_opt_in = on
 
     async def ping(self) -> bool:
         try:

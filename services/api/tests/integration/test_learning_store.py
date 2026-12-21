@@ -109,3 +109,21 @@ async def test_FR_AIM_1_hybrid_search_with_pgvector_and_fts() -> None:
     finally:
         await store.dispose()
         await users.dispose()
+
+
+async def test_ADR_008_notes_opt_in_column_and_worker_read() -> None:
+    assert URL
+    users = PostgresUserRepository.from_url(URL)
+    store = PostgresLearningStore.from_url(URL)
+    try:
+        user = await users.create_guest()
+        assert user.hosted_notes_opt_in is False
+        assert await store.notes_to_hosted(user.id) is False
+        await users.set_hosted_notes(user.id, True)
+        got = await users.get(user.id)
+        assert got is not None and got.hosted_notes_opt_in is True
+        assert await store.notes_to_hosted(user.id) is True
+        assert await store.notes_to_hosted(uuid.uuid4()) is False
+    finally:
+        await users.dispose()
+        await store.dispose()

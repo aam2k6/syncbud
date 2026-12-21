@@ -77,6 +77,10 @@ class Deps:
     cache: CompileCache | None = None
     progress: Progress | None = None
     max_concurrency: int = 2  # FR-INT-10: at most 2 LLM calls at a time
+    # ADR-008: uploaded notes stay local unless the learner opted in. When False, every call
+    # after grounding (whose prompts carry grounding passages or text derived from them) is
+    # local-only. The two gates before grounding carry only the aim text and may go hosted.
+    notes_to_hosted: bool = False
 
 
 @dataclass(slots=True)
@@ -149,7 +153,10 @@ def build(deps: Deps) -> Any:
         if deps.progress is not None:
             await deps.progress(stage, message, n)
 
+    hosted_after_grounding = {"ok": True}
+
     async def llm(model: Any, schema: str, messages: list[dict[str, str]], **kw: Any) -> Any:
+        kw.setdefault("allow_hosted", hosted_after_grounding["ok"])
         async with sem:
             return (
                 await deps.router.structured(model, model.__name__, _schema(schema), messages, **kw)
@@ -193,6 +200,8 @@ def build(deps: Deps) -> Any:
 
     async def ground(state: State) -> State:
         await progress("grounding", "Reading sources")
+        if state.get("upload_ids") and not deps.notes_to_hosted:
+            hosted_after_grounding["ok"] = False  # ADR-008: notes stay local
         g = await deps.grounder(state["aim"], state.get("upload_ids", []))
         return {"grounding": g}
 

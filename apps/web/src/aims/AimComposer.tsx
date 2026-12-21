@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
-import { ApiError, createAim, uploadFile } from "@/lib/api";
+import { ApiError, createAim, updateSettings, uploadFile } from "@/lib/api";
 import { useSession } from "@/lib/session";
 
 const MAX_FILES = 5;
@@ -10,7 +10,7 @@ const MAX_FILES = 5;
 /** "What do you want to understand?" with optional notes (PDF, Markdown, text; 10 MB each). */
 export function AimComposer({ compact = false }: { compact?: boolean }) {
   const router = useRouter();
-  const { session } = useSession();
+  const { session, refresh } = useSession();
   const [text, setText] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
@@ -18,6 +18,22 @@ export function AimComposer({ compact = false }: { compact?: boolean }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const textId = useId();
   const fileId = useId();
+  const optInId = useId();
+  const [savingOptIn, setSavingOptIn] = useState(false);
+  const optIn = session.status === "ready" && session.me.hosted_notes_opt_in;
+
+  const toggleOptIn = async (on: boolean) => {
+    if (session.status !== "ready") return;
+    setSavingOptIn(true);
+    try {
+      await updateSettings(session.token, on);
+      await refresh();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not save the setting. Please try again.");
+    } finally {
+      setSavingOptIn(false);
+    }
+  };
 
   const submit = async () => {
     if (session.status !== "ready" || text.trim().length < 3) return;
@@ -100,6 +116,22 @@ export function AimComposer({ compact = false }: { compact?: boolean }) {
           </button>
         ) : null}
       </div>
+      {/* ADR-008: notes stay local unless the learner opts in. */}
+      <p className="text-xs text-ink-600" data-testid="notes-privacy">
+        Your notes are read only by SyncBud&apos;s own model unless you turn on the setting below.
+      </p>
+      <label htmlFor={optInId} className="flex items-center gap-2 text-sm text-ink-700">
+        <input
+          id={optInId}
+          type="checkbox"
+          checked={optIn}
+          disabled={savingOptIn || session.status !== "ready"}
+          onChange={(e) => void toggleOptIn(e.target.checked)}
+          className="h-4 w-4 accent-brand-600"
+          data-testid="notes-opt-in"
+        />
+        Use my uploaded notes with the online AI for better results
+      </label>
       <p role="alert" className="text-sm text-bad-700">
         {error}
       </p>

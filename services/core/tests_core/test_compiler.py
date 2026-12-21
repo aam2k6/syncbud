@@ -231,3 +231,42 @@ def test_code_text_undoes_fences_and_escaped_newlines() -> None:
     )
     # real newlines present: escaped sequences inside strings are left alone
     assert code_text("def f():\n    return 'a\\nb'\n") == "def f():\n    return 'a\\nb'\n"
+
+
+# ---- ADR-008: uploaded notes stay local unless the learner opted in ----------------------
+
+
+def _hosted_router(llm: FakeLLM) -> Router:
+    return Router(
+        RouterConfig(
+            local=Provider("local", "ollama_chat/test", hosted=False),
+            hosted=(Provider("groq", "groq/test", hosted=True),),
+        ),
+        llm,
+    )
+
+
+def _after_grounding(llm: FakeLLM) -> set[str]:
+    gates = {"SafetyVerdict", "AimTypeMix"}
+    return {model for schema, model in llm.routed if schema not in gates}
+
+
+async def test_ADR_008_notes_stay_local_by_default() -> None:
+    llm = FakeLLM()
+    d = Deps(_hosted_router(llm), HashEmbedder(), ground, FakeKernels())
+    res = await compile_aim(d, "Bayes", ["upload-1"])
+    assert res.status == "ready"
+    assert _after_grounding(llm) == {"ollama_chat/test"}
+    # the gates see only the aim text, so they may still use the hosted tier
+    assert ("SafetyVerdict", "groq/test") in llm.routed
+
+
+async def test_ADR_008_opt_in_or_no_notes_may_use_the_hosted_tier() -> None:
+    llm = FakeLLM()
+    d = Deps(_hosted_router(llm), HashEmbedder(), ground, FakeKernels(), notes_to_hosted=True)
+    assert (await compile_aim(d, "Bayes", ["upload-1"])).status == "ready"
+    assert _after_grounding(llm) == {"groq/test"}
+    llm2 = FakeLLM()
+    d2 = Deps(_hosted_router(llm2), HashEmbedder(), ground, FakeKernels())
+    assert (await compile_aim(d2, "Bayes")).status == "ready"
+    assert _after_grounding(llm2) == {"groq/test"}

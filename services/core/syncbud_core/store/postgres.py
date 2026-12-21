@@ -132,6 +132,14 @@ class PostgresLearningStore:
         assert aim is not None
         return aim
 
+    async def notes_to_hosted(self, user_id: uuid.UUID) -> bool:
+        """The learner's opt-in to send upload excerpts to a hosted model (ADR-008)."""
+        async with self._engine.connect() as c:
+            v = await c.scalar(
+                text("SELECT hosted_notes_opt_in FROM users WHERE id = :u"), {"u": user_id}
+            )
+        return bool(v)
+
     async def get_aim(self, aim_id: uuid.UUID) -> Aim | None:
         async with self._engine.connect() as c:
             r = (await c.execute(text(self._AIM + "WHERE a.id = :id"), {"id": aim_id})).first()

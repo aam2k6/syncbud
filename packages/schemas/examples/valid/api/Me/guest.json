@@ -1,5 +1,6 @@
 {
   "user_id": "00000000-0000-4000-8000-000000000099",
   "kind": "guest",
-  "onboarding_completed": false
+  "onboarding_completed": false,
+  "hosted_notes_opt_in": false
 }

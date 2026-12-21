@@ -28,6 +28,7 @@ vi.mock("@/lib/api", async (orig) => {
     postProgress: vi.fn(),
     createStreamTicket: vi.fn(),
     createAim: vi.fn(),
+    updateSettings: vi.fn(),
     listAims: vi.fn(),
     getAimMap: vi.fn(),
     startConcept: vi.fn(),
@@ -168,6 +169,37 @@ describe("Home lists aims and starts new ones", () => {
     expect(api.createAim).toHaveBeenLastCalledWith("tok", "Bayes' theorem", ["u1"]);
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     expect(screen.queryByText("notes.md")).toBeNull();
+  });
+});
+
+describe("ADR-008 notes opt-in", () => {
+  it("is off by default, shows the notice, and saves the learner's choice", async () => {
+    mocked(api.listAims).mockResolvedValue({ aims: [] } as never);
+    mocked(api.updateSettings).mockResolvedValue({ ...me, hosted_notes_opt_in: true } as never);
+    const { default: HomePage } = await import("@/app/home/page");
+    wrap(<HomePage />);
+    const box = (await screen.findByLabelText(
+      "Use my uploaded notes with the online AI for better results",
+    )) as HTMLInputElement;
+    expect(screen.getByTestId("notes-privacy").textContent).toMatch(/unless you turn on/);
+    await waitFor(() => expect(box.disabled).toBe(false));
+    expect(box.checked).toBe(false);
+    mocked(api.getMe).mockResolvedValue({ ...me, hosted_notes_opt_in: true } as never);
+    fireEvent.click(box);
+    await waitFor(() => expect(api.updateSettings).toHaveBeenCalledWith("tok", true));
+    await waitFor(() => expect(box.checked).toBe(true));
+  });
+
+  it("shows an error when saving fails and stays off", async () => {
+    mocked(api.listAims).mockResolvedValue({ aims: [] } as never);
+    mocked(api.updateSettings).mockRejectedValueOnce(new api.ApiError(503, "Try again later."));
+    const { default: HomePage } = await import("@/app/home/page");
+    wrap(<HomePage />);
+    const box = (await screen.findByTestId("notes-opt-in")) as HTMLInputElement;
+    await waitFor(() => expect(box.disabled).toBe(false));
+    fireEvent.click(box);
+    expect(await screen.findByText("Try again later.")).toBeTruthy();
+    expect(box.checked).toBe(false);
   });
 });
 

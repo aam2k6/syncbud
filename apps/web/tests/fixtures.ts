@@ -9,6 +9,7 @@ export const me = {
   user_id: "00000000-0000-4000-8000-0000000000ff",
   kind: "guest",
   onboarding_completed: false,
+  hosted_notes_opt_in: false,
   teach_plain: false,
 };
 

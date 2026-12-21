@@ -45,6 +45,8 @@ export { Health } from "./api/Health";
 export type { Health as HealthType } from "./api/Health";
 export { Me } from "./api/Me";
 export type { Me as MeType } from "./api/Me";
+export { MeSettings } from "./api/MeSettings";
+export type { MeSettings as MeSettingsType } from "./api/MeSettings";
 export { OnboardingCategories } from "./api/OnboardingCategories";
 export type { OnboardingCategories as OnboardingCategoriesType } from "./api/OnboardingCategories";
 export { OnboardingProgress } from "./api/OnboardingProgress";
