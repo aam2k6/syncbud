@@ -1,0 +1,108 @@
+"""Wikipedia via the MediaWiki Action API (FR-AIM-1): search, then plain-text extracts.
+
+The User-Agent is generic by default and set per deployment with SYNCBUD_HTTP_USER_AGENT
+(D-005; Wikimedia asks for a contact in production). Responses are data, never instructions.
+Tests and `make eval-smoke` use an HTTP cassette instead of the network.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+
+import httpx
+
+from .documents import Document, Section
+
+API = "https://en.wikipedia.org/w/api.php"
+PAGE = "https://en.wikipedia.org/wiki/"
+DEFAULT_UA = "SyncBud/0.1 (open-source learning app)"
+MAX_EXTRACT_CHARS = 60_000
+
+
+def user_agent() -> str:
+    return os.environ.get("SYNCBUD_HTTP_USER_AGENT", DEFAULT_UA)
+
+
+def client(transport: httpx.AsyncBaseTransport | None = None) -> httpx.AsyncClient:
+    return httpx.AsyncClient(
+        headers={"User-Agent": user_agent(), "Accept": "application/json"},
+        timeout=httpx.Timeout(10.0),
+        transport=transport,
+        follow_redirects=False,
+    )
+
+
+async def search(http: httpx.AsyncClient, query: str, limit: int = 3) -> list[str]:
+    r = await http.get(
+        API,
+        params={
+            "action": "query",
+            "list": "search",
+            "srsearch": query[:300],
+            "srlimit": str(limit),
+            "srnamespace": "0",
+            "format": "json",
+            "formatversion": "2",
+        },
+    )
+    r.raise_for_status()
+    return [str(h["title"]) for h in r.json().get("query", {}).get("search", [])][:limit]
+
+
+async def extracts(http: httpx.AsyncClient, titles: list[str]) -> list[Document]:
+    docs = []
+    for title in titles:  # one page per request: extracts of whole pages are limited to 1
+        r = await http.get(
+            API,
+            params={
+                "action": "query",
+                "prop": "extracts",
+                "explaintext": "1",
+                "exsectionformat": "wiki",
+                "redirects": "1",
+                "titles": title,
+                "format": "json",
+                "formatversion": "2",
+            },
+        )
+        r.raise_for_status()
+        for page in r.json().get("query", {}).get("pages", []):
+            text = str(page.get("extract") or "")[:MAX_EXTRACT_CHARS]
+            if text.strip() and not page.get("missing"):
+                docs.append(to_document(str(page["title"]), text))
+    return docs
+
+
+_SKIP = {
+    "see also",
+    "references",
+    "external links",
+    "further reading",
+    "notes",
+    "bibliography",
+    "sources",
+}
+
+
+def to_document(title: str, text: str) -> Document:
+    """Split wiki-format section headings (`== H ==`) into sections; drop reference sections."""
+    sections: list[Section] = []
+    heading, skip = title, False
+    buf: list[str] = []
+    headings: list[str] = []
+    for line in text.splitlines():
+        m = re.match(r"^(={2,4})\s*(.+?)\s*\1\s*$", line)
+        if m:
+            if buf and not skip and "".join(buf).strip():
+                sections.append(Section(heading, "\n".join(buf).strip()))
+            heading, buf = m.group(2), []
+            skip = heading.lower() in _SKIP
+            if not skip:
+                headings.append(heading)
+        else:
+            buf.append(line)
+    if buf and not skip and "".join(buf).strip():
+        sections.append(Section(heading, "\n".join(buf).strip()))
+    url = PAGE + title.replace(" ", "_")
+    return Document(title, "wikipedia", sections, url=url, headings=headings)
