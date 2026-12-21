@@ -2,17 +2,20 @@
 
 Updated after every working step, so work can resume from here.
 
-## Current: M0 review fixes (branch `m0-review-fixes`, PR #2)
+## Current: M1 Aim Compiler, kernels and plain loop (branch `m1-aim-compiler`)
 
-M0 was merged as PR #1 on 2026-12-21. Review answers: docs/plans/M0.md, "Review outcome".
+Plan: [docs/plans/M1.md](docs/plans/M1.md) · decisions: [docs/DECISIONS.md](docs/DECISIONS.md).
+Akul: autonomous run, no approval stop; deploy prepared only.
 
 ### Done
-- FR-UI-6 reworked: plain-text rendering, per-field URL ban, `react/no-danger` lint, new schema examples and tests.
-- `@vitest/coverage-v8` added, with a floor at the M0 level; THIRD_PARTY.md and VERSIONS.md updated.
-- PROMPT.md and SRS milestones updated: M1 sandbox profiles + ADR, M1 coverage gate 70%, CodeBlock; design system before M2, M2 screenshots for approval, M8 polish pass.
+- Plan and decision log written.
 
-### Waiting
-- CI green on PR #2, then Akul's review and merge. M1 starts only after Akul says so.
+### Next (in order)
+1. Schemas  2. Kernels + seccomp  3. Router + prompts + cassettes  4. Retrieval
+5. Compiler  6. API + migration  7. Web  8. Golden sets, evals, ADR-002/007
+9. Infra (prepared)  10. Docs, PR, CI
+
+## M0 review fixes (merged, PR #2)
 
 ## M0 Foundations (merged, PR #1)
 
