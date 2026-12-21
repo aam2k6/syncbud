@@ -39,7 +39,14 @@ Akul: autonomous run, no approval stop; deploy prepared only.
   rule: optional free Groq tier for compilation (off without a key; `make eval-hosted`).
 - ADR-008 (Akul's decision): notes stay local unless the learner opts in; migration 0003,
   PATCH /v1/me/settings, composer toggle + notice, SRS FR-AIM-1 / NFR-PRIV-2, ZDR step.
+- Working rules added (PROMPT.md 1.7, CLAUDE.md); docs/LESSONS.md seeded; M1 pre-mortem with
+  spikes in docs/plans/M1.md; ADR-002 lists 5 ways to reach the 0.90 target.
+- ADR-009 aim seeds: data/seeds/aim_seeds.yaml (30, DRAFT), migration 0004 (seed rows, system
+  user), nightly ARQ cron 03:00 UTC + `make seed-aims`, provenance and tier upgrades,
+  background calls wait for Groq minute windows. Seed-match spike 9/18 → 17/18 at 0.92.
 - Recording all 15 golden aims with qwen3 (`make eval-record`, running).
+- Next: e2e recording (script ready), CPU-only spike + ADR-007, integration suite on the stack,
+  push, PR, CI.
 - Infra prepared (D-016): OpenTofu (validated), cloud-init, k8s base + prod overlay
   (kubeconform clean), manual `deploy.yml` (actionlint clean), CI infra job, deploy steps doc.
 - Test-only answer key for the browser loop e2e (D-018); `learning.spec.ts`; `make up-e2e`.
