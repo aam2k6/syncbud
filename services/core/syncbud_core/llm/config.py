@@ -31,6 +31,10 @@ class RouterConfig:
     # bounded (KV cache). Prompt + output are clamped to fit it (a 4B model that runs past its
     # context shifts and degenerates into repetition).
     local_ctx: int = 4096
+    # How the local model is held to the schema (D-019). "object": Ollama's JSON mode plus the
+    # schema in the prompt; "schema": the schema as a grammar. llama.cpp's grammar writes keys
+    # in alphabetical order, which made the model answer before the question (D-019).
+    local_format: str = "object"
 
     @property
     def api_base(self) -> dict[str, str]:
@@ -72,4 +76,7 @@ def from_env(env: dict[str, str] | None = None) -> RouterConfig:
         local_timeout_s=float(e.get("SYNCBUD_LLM_LOCAL_TIMEOUT_S", "180")),
         ollama_url=e.get("OLLAMA_URL", "http://ollama:11434"),
         local_ctx=int(e.get("SYNCBUD_LLM_LOCAL_CTX", "4096")),
+        local_format=e.get("SYNCBUD_LLM_LOCAL_FORMAT", "object")
+        if e.get("SYNCBUD_LLM_LOCAL_FORMAT", "object") in ("object", "schema")
+        else "object",
     )

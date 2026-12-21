@@ -22,6 +22,9 @@ class ChatRequest:
     max_tokens: int = 2048
     timeout_s: float = 60.0
     extra: dict[str, Any] = field(default_factory=dict)
+    # "schema": the provider enforces json_schema as a grammar. "object": the provider only
+    # enforces some JSON object; the schema is in the prompt (local models, D-019).
+    json_mode: str = "schema"
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,7 +59,9 @@ class LiteLLMTransport:
             timeout=req.timeout_s,
             num_retries=0,
             api_base=self._api_base.get(provider),
-            response_format={
+            response_format={"type": "json_object"}
+            if req.json_mode == "object"
+            else {
                 "type": "json_schema",
                 "json_schema": {"name": req.schema_name, "schema": req.json_schema, "strict": True},
             },

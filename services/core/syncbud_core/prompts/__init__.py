@@ -14,7 +14,7 @@ from functools import cache
 from importlib.resources import files
 
 VERSIONS: dict[str, int] = {
-    "safety_gate": 1,
+    "safety_gate": 2,
     "aim_type": 1,
     "skeleton": 1,
     "concept_details": 1,

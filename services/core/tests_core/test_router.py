@@ -192,3 +192,56 @@ async def test_grammar_drops_patterns_but_replies_are_still_validated() -> None:
     )
     assert "pattern" not in json.dumps(t.calls[0].json_schema)
     assert res.repaired and res.value.concepts[0].label == "Prior 0"
+
+
+async def test_local_json_mode_puts_the_schema_in_the_prompt_in_declared_order() -> None:
+    from syncbud_schemas.compiler.RubricItems import RubricItems
+
+    full = load_schema("compiler/RubricItems.json")
+    item = {"prompt": "Q", "choices": ["a", "b", "c"], "correct": 1, "why": "w"}
+    t = Scripted({"ollama_chat/test": [json.dumps({"items": [item] * 3})]})
+    sys_msgs = [{"role": "system", "content": "Write items."}, *MSGS]
+    res = await Router(RouterConfig(LOCAL), t).structured(
+        RubricItems, "RubricItems", full, sys_msgs
+    )
+    call = t.calls[0]
+    assert call.json_mode == "object" and res.value.items[0].correct == 1
+    system = call.messages[0]["content"]
+    assert system.startswith("Write items.") and "JSON Schema" in system
+    # llama.cpp grammars sort keys (answer before question); the prompt keeps our order.
+    assert system.index('"prompt"') < system.index('"choices"') < system.index('"correct"')
+    assert '"pattern"' not in system and len(call.messages) == 2
+
+
+async def test_hosted_and_schema_mode_keep_the_grammar() -> None:
+    r, t = router({"groq/test": [OK]})
+    await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS)
+    assert t.calls[0].json_mode == "schema" and t.calls[0].messages == MSGS
+    t2 = Scripted({"ollama_chat/test": [OK]})
+    await Router(RouterConfig(LOCAL, local_format="schema"), t2).structured(
+        SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS
+    )
+    assert t2.calls[0].json_mode == "schema"
+
+
+def test_local_format_from_env() -> None:
+    assert from_env({}).local_format == "object"
+    assert from_env({"SYNCBUD_LLM_LOCAL_FORMAT": "schema"}).local_format == "schema"
+    assert from_env({"SYNCBUD_LLM_LOCAL_FORMAT": "bogus"}).local_format == "object"
+
+
+def test_json_mode_changes_the_cassette_key() -> None:
+    from syncbud_core.llm.cassette import chat_key
+
+    base = ChatRequest("m", MSGS, "S", SCHEMA)
+    obj = ChatRequest("m", MSGS, "S", SCHEMA, json_mode="object")
+    assert chat_key(base) != chat_key(obj)
+
+
+async def test_json_mode_repair_retry_uses_the_grammar() -> None:
+    bad = json.dumps({"verdict": "neutral_skin", "category": "horror"})
+    t = Scripted({"ollama_chat/test": [bad, OK]})
+    res = await Router(RouterConfig(LOCAL), t).structured(
+        SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS
+    )
+    assert res.repaired and [c.json_mode for c in t.calls] == ["object", "schema"]

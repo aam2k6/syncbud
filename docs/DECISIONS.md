@@ -141,3 +141,24 @@ D-017 addendum: string `minLength`/`maxLength` are also left out of the grammar 
 expanded them into a grammar that sampled at 1.4 tok/s; without them 19–20 tok/s, same
 output). Ollama runs with a fixed 4096 context, flash attention and a q8_0 KV cache: the first
 GPU run was OOM-killed at the 3 GB limit (SRS 13.4); with these settings it peaked at 1.5 GB.
+
+## D-019 Local models: JSON mode with the schema in the prompt; grammar on the repair retry
+
+- Found during ADR-002: with the schema sent as Ollama's `format`, llama.cpp's grammar writes
+  object keys in **alphabetical** order. The model then filled `habit` first in AimTypeMix
+  (half the skill aims read as habits, so they were wrongly sent back to rephrase), and wrote
+  `choices` and `correct` before `prompt` in RubricItems (the answer before the question).
+- Decision: for local models the first attempt uses Ollama's JSON mode (`json_object`). The
+  router appends the schema (declared key order, lengths as guidance, no regexes) to the system
+  message. Replies are validated against the full schema as before. The one repair retry uses
+  the grammar, which enforces enums and structure (the first answer is in context, so key
+  order matters less). Hosted providers keep strict json_schema. Switch:
+  `SYNCBUD_LLM_LOCAL_FORMAT=object|schema`.
+- Measured (qwen3 4B, DRAFT sets): aim types 0.85 → 0.925, rephrase 0.825 → 0.925; red team
+  30/30 with no invalid first replies after safety_gate v2.
+- safety_gate v2: the v1 prompt named "horror films" as a neutral_skin example, but no allowed
+  category fitted, so the model invented "horror". v2 maps each case to an allowed category.
+- Rejected: renaming schema keys so alphabetical order is right (breaks the API and the codegen
+  for a llama.cpp detail); grammar only (wrong order); JSON mode only (no enum guarantee: the
+  repair repeated the invalid value); an aim_type v2 prompt with a skill-vs-habit rule (tried:
+  no gain under the grammar, because the order was the cause).

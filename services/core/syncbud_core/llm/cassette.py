@@ -54,16 +54,17 @@ class Cassette:
 
 
 def chat_key(req: ChatRequest) -> str:
-    return _key(
-        {
-            "model": req.model,
-            "messages": req.messages,
-            "schema": req.schema_name,
-            "json_schema": req.json_schema,
-            "temperature": req.temperature,
-            "seed": req.seed,
-        }
-    )
+    key: dict[str, object] = {
+        "model": req.model,
+        "messages": req.messages,
+        "schema": req.schema_name,
+        "json_schema": req.json_schema,
+        "temperature": req.temperature,
+        "seed": req.seed,
+    }
+    if req.json_mode != "schema":
+        key["json_mode"] = req.json_mode
+    return _key(key)
 
 
 class CassetteTransport:

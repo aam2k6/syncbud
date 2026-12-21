@@ -79,6 +79,36 @@ def grammar_schema(schema: Any) -> Any:
     return schema
 
 
+PROMPT_DROP = frozenset({"pattern", "$schema", "$id", "title"})
+
+
+def prompt_schema(schema: Any) -> Any:
+    """The schema as shown to the model in the prompt (JSON mode): keys in declared order,
+    lengths kept as guidance, regexes left out (they are checked after the reply)."""
+    if isinstance(schema, dict):
+        return {k: prompt_schema(v) for k, v in schema.items() if k not in PROMPT_DROP}
+    if isinstance(schema, list):
+        return [prompt_schema(v) for v in schema]
+    return schema
+
+
+def with_schema(
+    messages: list[dict[str, str]], json_schema: dict[str, Any]
+) -> list[dict[str, str]]:
+    """Append the schema to the system message for JSON-mode providers."""
+    hint = (
+        "\n\nOutput format: one JSON object that matches this JSON Schema, with the keys in "
+        "the order shown and nothing else:\n"
+        + json.dumps(prompt_schema(json_schema), ensure_ascii=False, separators=(",", ":"))
+    )
+    out = [dict(m) for m in messages]
+    for m in out:
+        if m.get("role") == "system":
+            m["content"] = m["content"] + hint
+            return out
+    return [{"role": "system", "content": hint.strip()}, *out]
+
+
 def local_budget(
     ctx: int, messages: list[dict[str, str]], json_schema: dict[str, Any], wanted: int
 ) -> int:
@@ -181,9 +211,13 @@ class Router:
         max_tokens: int,
         timeout_s: float,
     ) -> tuple[T, bool] | None:
-        msgs = list(messages)
+        first_mode = "object" if not p.hosted and self.config.local_format == "object" else "schema"
+        msgs = with_schema(messages, json_schema) if first_mode == "object" else list(messages)
         grammar = grammar_schema(json_schema)
         for attempt in range(2):  # first try + one repair retry
+            # The repair retry always uses the grammar: it enforces enums and structure, and
+            # the model's first answer is already in context, so key order matters less (D-019).
+            json_mode = first_mode if attempt == 0 else "schema"
             limit, extra = max_tokens, {}
             if not p.hosted:
                 limit = local_budget(self.config.local_ctx, msgs, json_schema, max_tokens)
@@ -199,6 +233,7 @@ class Router:
                 max_tokens=limit,
                 timeout_s=timeout_s,
                 extra=extra,
+                json_mode=json_mode,
             )
             if p.hosted:
                 await self._count(p)
