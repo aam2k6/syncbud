@@ -196,9 +196,9 @@ async def suite_aims(
                 "notes": notes,
             }
             if graph:
-                labels = [n["label"] for n in graph["nodes"] if n.get("kind") == "Concept"]
+                labels = [n["label"] for n in graph["nodes"] if n.get("type") == "Concept"]
                 failure_modes = [
-                    n["label"] for n in graph["nodes"] if n.get("kind") == "FailureMode"
+                    n["label"] for n in graph["nodes"] if n.get("type") == "FailureMode"
                 ]
                 want = r["essential_concepts"]
                 vw = await embedder.embed(want)
