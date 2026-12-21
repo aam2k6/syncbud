@@ -5,11 +5,12 @@ SHELL := /bin/bash
 COMPOSE     := docker compose
 COMPOSE_GPU := docker compose -f docker-compose.yml -f docker-compose.gpu.yml
 COMPOSE_EVAL := docker compose -f docker-compose.yml -f docker-compose.eval.yml
+COMPOSE_E2E  := docker compose -f docker-compose.yml -f docker-compose.e2e.yml
 PNPM        := pnpm
 UV          := uv
 PLAYWRIGHT_IMAGE := mcr.microsoft.com/playwright:v1.66.1-noble
 
-.PHONY: help env up up-gpu up-lite down logs ps codegen lint typecheck test test-py test-web \
+.PHONY: help env up up-gpu up-e2e up-lite down logs ps codegen lint typecheck test test-py test-web \
 	test-e2e test-integration kernels-smoke gpu-check eval-smoke eval eval-record replay bench load seed prewarm
 
 help: ## List the commands
@@ -25,7 +26,10 @@ up-gpu: env ## LOCAL ONLY: start the stack with the NVIDIA GPU for Ollama and th
 	$(COMPOSE_GPU) up -d --build --wait
 	@$(MAKE) --no-print-directory gpu-check
 
-up-lite: env ## Start without Ollama (smaller footprint; used by CI e2e)
+up-e2e: env ## up-lite with recorded model/Wikipedia replies and the test answer key (CI e2e)
+	$(COMPOSE_E2E) up -d --build --wait postgres redis api worker worker-retrieval kernels web
+
+up-lite: env ## Start without Ollama (smaller footprint)
 	$(COMPOSE) up -d --build --wait postgres redis api worker worker-retrieval kernels web
 
 down: ## Stop the stack (volumes are kept)

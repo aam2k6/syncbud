@@ -1,0 +1,17 @@
+# End-to-end override (CI and `make up-e2e`): the compile replays recorded model and Wikipedia
+# responses from evals/cassettes/e2e, so the full learning loop runs without a model or the
+# network. The API exposes the test-only answer key (D-018). Never used in production.
+services:
+  api:
+    environment:
+      SYNCBUD_E2E_ANSWER_KEY: "1"
+  worker:
+    environment:
+      SYNCBUD_LLM_CASSETTE: /cassettes/llm.json
+      SYNCBUD_LLM_CASSETTE_MODE: ${E2E_CASSETTE_MODE:-replay}
+    volumes: ["./evals/cassettes/e2e:/cassettes"]
+  worker-retrieval:
+    environment:
+      SYNCBUD_HTTP_CASSETTE: /cassettes/http.json
+      SYNCBUD_HTTP_CASSETTE_MODE: ${E2E_CASSETTE_MODE:-replay}
+    volumes: ["./evals/cassettes/e2e:/cassettes"]
