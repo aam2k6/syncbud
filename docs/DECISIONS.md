@@ -128,3 +128,12 @@ explicit `num_ctx` (4096, `SYNCBUD_LLM_LOCAL_CTX`) and `max_tokens` clamped so p
 output fit it; the skeleton asks for at most 20 concepts. Rejected: simpler patterns (the
 lookaround-free no-URL rule is already minimal), dropping patterns from the schemas (they
 are the FR-UI-6 guarantee), a larger context (KV cache memory on the 12 GB VM).
+
+**D-018 Test-only answer key for the end-to-end loop test.** The M1 acceptance e2e must answer
+Transfer items correctly in a real browser, but answer keys never leave the server (D-014).
+`GET /v1/test/answer/{item_id}` returns the kernel's `solve` result (or the stored rubric
+key) for the caller's own item. It is registered only when `SYNCBUD_E2E_ANSWER_KEY=1`, and the
+API refuses to start with that flag unless `SYNCBUD_ENV` is local, test or ci; only the e2e
+compose override sets it; the k8s manifests never do. Rejected: reading Postgres from the
+Playwright container (no client, couples tests to the schema), solving in the test (would
+duplicate the kernels and break "kernels decide correctness").

@@ -4,12 +4,13 @@ SHELL := /bin/bash
 
 COMPOSE     := docker compose
 COMPOSE_GPU := docker compose -f docker-compose.yml -f docker-compose.gpu.yml
+COMPOSE_EVAL := docker compose -f docker-compose.yml -f docker-compose.eval.yml
 PNPM        := pnpm
 UV          := uv
 PLAYWRIGHT_IMAGE := mcr.microsoft.com/playwright:v1.66.1-noble
 
 .PHONY: help env up up-gpu up-lite down logs ps codegen lint typecheck test test-py test-web \
-	test-e2e test-integration kernels-smoke gpu-check eval-smoke eval replay bench load seed prewarm
+	test-e2e test-integration kernels-smoke gpu-check eval-smoke eval eval-record replay bench load seed prewarm
 
 help: ## List the commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -73,8 +74,20 @@ test-e2e: ## Playwright + axe against the running stack, in the official Playwri
 kernels-smoke: ## nsjail limits inside the kernels container
 	$(COMPOSE) exec kernels python -m syncbud_kernels.smoke
 
+eval-smoke: ## Golden sets from recorded cassettes (no model, no network; CI). DRAFT sets
+	$(COMPOSE_EVAL) up -d --build --wait kernels
+	$(UV) run python -m evals.harness --suite all --mode replay --out evals/reports/eval-smoke.json
+
+eval: ## Golden sets against the live local model (make up first; slow on CPU)
+	$(COMPOSE_EVAL) up -d --wait kernels ollama
+	$(UV) run python -m evals.harness --suite all --mode live --out evals/reports/eval-live.json
+
+eval-record: ## Re-record the eval cassettes with the local model (GPU allowed: quality only)
+	$(COMPOSE_EVAL) up -d --wait kernels ollama
+	$(UV) run python -m evals.harness --suite all --mode record --out evals/reports/eval-record.json
+
 # ---- Stubs for later milestones. They fail so nobody mistakes them for passing. ----
-eval-smoke eval replay seed prewarm:
+replay seed prewarm:
 	@echo "make $@: not implemented until a later milestone (see PROMPT.md)"; exit 1
 
 # Benchmarks and load tests measure NFRs, so they must run CPU-only (ADR-005).

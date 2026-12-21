@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import dataclasses
 import json
 import uuid
 from typing import Any
@@ -7,6 +8,8 @@ from typing import Any
 import fakeredis
 import pytest
 from fastapi.testclient import TestClient
+from syncbud_api.main import create_app
+from syncbud_api.settings import Settings
 from syncbud_core.compiler.pipeline import Deps, compile_aim
 from syncbud_core.llm import Router
 from syncbud_core.llm.config import Provider, RouterConfig
@@ -268,3 +271,65 @@ def test_stream_forwards_compile_progress(
         )
         nxt = next(line for line in lines if line.startswith("data:"))
     assert "syncbud.compile_progress" in nxt and "candidates" in nxt
+
+
+# ---- D-018: the e2e answer-key route exists only when enabled outside production ----
+
+
+def make(settings: Settings, store: InMemoryLearningStore, users: Any) -> TestClient:
+    app = create_app(
+        settings,
+        users=users,
+        redis=fakeredis.FakeAsyncRedis(),
+        store=store,
+        kernels=FakeKernels(),
+        jobs=FakeJobs(),
+        stream_once=True,
+    )
+    return TestClient(app)
+
+
+def test_answer_key_route_is_absent_by_default(
+    client: TestClient, token: str, ready_aim: dict[str, Any]
+) -> None:
+    import uuid
+
+    r = client.get(f"/v1/test/answer/{uuid.uuid4()}", headers=auth(token))
+    assert r.status_code == 404 and r.json()["detail"] == "Not Found"
+
+
+def test_answer_key_refused_in_production(
+    monkeypatch: pytest.MonkeyPatch, settings: Settings, store: InMemoryLearningStore, users: Any
+) -> None:
+    monkeypatch.setenv("SYNCBUD_E2E_ANSWER_KEY", "1")
+    with pytest.raises(RuntimeError, match="only allowed"):
+        make(dataclasses.replace(settings, env="prod"), store, users)
+
+
+def test_answer_key_comes_from_the_kernel_and_is_owner_only(
+    monkeypatch: pytest.MonkeyPatch,
+    client: TestClient,
+    token: str,
+    ready_aim: dict[str, Any],
+    settings: Settings,
+    store: InMemoryLearningStore,
+    users: Any,
+) -> None:
+    monkeypatch.setenv("SYNCBUD_E2E_ANSWER_KEY", "1")
+    m = client.get(f"/v1/aims/{ready_aim['aim_id']}/map", headers=auth(token)).json()
+    c4 = next(c for c in m["concepts"] if c["node_id"] == "c4")
+    view = client.post(f"/v1/concepts/{c4['concept_id']}/start", headers=auth(token)).json()
+    item_id = item_card(view)["item_id"]
+    with make(settings, store, users) as c:
+        key = c.get(f"/v1/test/answer/{item_id}", headers=auth(token)).json()["answer"]
+        other = c.post("/v1/sessions").json()["token"]
+        assert c.get(f"/v1/test/answer/{item_id}", headers=auth(other)).status_code == 404
+        body = {
+            "surface_id": view["surface_id"],
+            "component_id": "root",
+            "name": "submit_answer",
+            "item_id": item_id,
+            "answer": key,
+        }
+        res = c.post("/v1/actions", json=body, headers=auth(token)).json()
+    assert res["verdict"]["correct"] is True

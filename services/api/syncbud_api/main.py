@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
@@ -18,7 +19,7 @@ from syncbud_api.db import PostgresUserRepository, UserRepository
 from syncbud_api.jobs import ArqEnqueuer, Enqueuer
 from syncbud_api.logs import configure_logging
 from syncbud_api.metrics import record_metrics
-from syncbud_api.routes import aims, health, onboarding, sessions, stream
+from syncbud_api.routes import aims, health, onboarding, sessions, stream, testing
 from syncbud_api.settings import Settings
 
 log = structlog.get_logger()
@@ -85,6 +86,10 @@ def create_app(
     app.middleware("http")(record_metrics)
     for router in (health.router, sessions.router, stream.router, onboarding.router, aims.router):
         app.include_router(router)
+    if os.environ.get("SYNCBUD_E2E_ANSWER_KEY") == "1":
+        if settings.env not in testing.ALLOWED_ENVS:
+            raise RuntimeError("SYNCBUD_E2E_ANSWER_KEY is only allowed in local, test and ci")
+        app.include_router(testing.router)
     app.mount("/metrics", make_asgi_app())
     return app
 
