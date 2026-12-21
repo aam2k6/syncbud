@@ -108,6 +108,8 @@ jobs:
           kubeconform -strict -summary -ignore-missing-schemas -kubernetes-version 1.34.0 "$RUNNER_TEMP/prod.yaml"
       - name: Seccomp profile is up to date
         run: python3 infra/security/build_kernels_seccomp.py --check
+      - name: actionlint (with shellcheck)
+        run: docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint:1.7.9@sha256:a0383f60d92601e2694e24b24d37df7b6a40bed7cedbc447611c50009bf02d94 -no-color
 
   e2e:
     name: stack + e2e (CPU only)
