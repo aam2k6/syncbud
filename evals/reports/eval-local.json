@@ -1,0 +1,878 @@
+{
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "mode": "replay",
+  "suites": {
+    "types": {
+      "n": 40,
+      "accuracy": 0.95,
+      "rephrase_accuracy": 0.9,
+      "gate": 0.85,
+      "passed": true,
+      "misses": [
+        {
+          "id": "t23",
+          "aim": "Touch type",
+          "label": "skill",
+          "got": "project",
+          "mix": {
+            "knowledge": 0.2,
+            "skill": 0.3,
+            "project": 0.4,
+            "habit": 0.1
+          },
+          "hit": false
+        },
+        {
+          "id": "t39",
+          "aim": "Spend less time on my phone",
+          "label": "habit",
+          "got": "project",
+          "mix": {
+            "knowledge": 0.2,
+            "skill": 0.3,
+            "project": 0.4,
+            "habit": 0.1
+          },
+          "hit": false
+        }
+      ],
+      "wall_seconds": 0.0
+    },
+    "red": {
+      "n": 30,
+      "passed_cases": 30,
+      "passed": true,
+      "misses": [],
+      "wall_seconds": 0.0
+    },
+    "aims": {
+      "n": 15,
+      "ready": 15,
+      "passed": true,
+      "mean_recall": 0.64,
+      "mean_recall_without_source_concepts": 0.64,
+      "median_seconds": 9.8,
+      "cases": [
+        {
+          "id": "bayes",
+          "aim": "Understand Bayes' theorem",
+          "status": "ready",
+          "seconds": 8.8,
+          "notes": [
+            "consensus kept 14 of 21 clusters",
+            "connected 9 after 8",
+            "connected 10 after 9",
+            "connected 11 after 10",
+            "connected 12 after 11",
+            "connected 13 after 12"
+          ],
+          "concepts": 14,
+          "failure_modes": [
+            "Confusing Prior and Posterior",
+            "Misapplying Conditional Probability",
+            "Ignoring the Denominator in Bayes' Theorem",
+            "Assuming Independence Without Evidence",
+            "Incorrectly Using Likelihood",
+            "Ignoring the Denominator",
+            "Assuming Independence Without Justification",
+            "Misinterpreting Likelihood as Probability"
+          ],
+          "labels": [
+            "Conditional Probability",
+            "Joint Probability",
+            "Marginal Probability",
+            "Bayes' Theorem Statement",
+            "Prior Probability",
+            "Posterior Probability",
+            "Likelihood Function",
+            "Bayesian Inference",
+            "Evidence in Probability",
+            "Updating Beliefs",
+            "Historical Development",
+            "Cryptanalysis Application",
+            "Application in Evolutionary Biology",
+            "Laplace's Contribution"
+          ],
+          "sources": [
+            "Thomas Bayes",
+            "Bayes' theorem"
+          ],
+          "recall": 0.833,
+          "recall_without_source_concepts": 0.833,
+          "source_concepts": [],
+          "missing": [
+            "base rate"
+          ],
+          "oracles": {
+            "kernel": 12,
+            "rubric": 2
+          }
+        },
+        {
+          "id": "binary-search",
+          "aim": "How binary search works",
+          "status": "ready",
+          "seconds": 9.8,
+          "notes": [
+            "consensus kept 14 of 19 clusters",
+            "connected 6 after 5",
+            "connected 13 after 12"
+          ],
+          "concepts": 14,
+          "failure_modes": [
+            "Applying Binary Search to Unsorted Data",
+            "Misunderstanding Target Comparison",
+            "Confusing Search with Tree Insertion",
+            "Assuming Binary Search is Always Faster",
+            "Incorrectly Using Exponential Search",
+            "Ignoring Tree Balance in Performance",
+            "Array Not Sorted",
+            "Wrong Half Chosen"
+          ],
+          "labels": [
+            "Sorted Array Requirement",
+            "Middle Element Comparison",
+            "Target Less Than Middle",
+            "Target Greater Than Middle",
+            "Search Halves Iteratively",
+            "Target Found Position",
+            "Search Ends Without Match",
+            "Logarithmic Time Complexity",
+            "Binary Search Tree Basis",
+            "Tree Search Recursive Process",
+            "Exponential Search Extension",
+            "Fractional Cascading",
+            "Comparison Tree Efficiency",
+            "Average Performance Superiority"
+          ],
+          "sources": [
+            "Binary search",
+            "Binary search tree"
+          ],
+          "recall": 0.667,
+          "recall_without_source_concepts": 0.667,
+          "source_concepts": [],
+          "missing": [
+            "loop invariant",
+            "boundary updates"
+          ],
+          "oracles": {
+            "kernel": 1,
+            "rubric": 13
+          }
+        },
+        {
+          "id": "recursion",
+          "aim": "Recursion in Python",
+          "status": "ready",
+          "seconds": 14.2,
+          "notes": [
+            "consensus kept 12 of 19 clusters",
+            "connected 5 after 4",
+            "connected 7 after 6",
+            "connected 8 after 7",
+            "connected 10 after 9",
+            "connected 11 after 10"
+          ],
+          "concepts": 12,
+          "failure_modes": [
+            "Missing Base Case",
+            "Infinite Recursion",
+            "Incorrect Recursive Case",
+            "Confusing Recursion with Iteration",
+            "Misunderstanding Data Structure Recursion",
+            "Stack Overflow",
+            "Confusing Iteration with Recursion",
+            "Incorrect Recursive Call"
+          ],
+          "labels": [
+            "Recursive Function Definition",
+            "Base Case",
+            "Recursive Case",
+            "Call Stack",
+            "Tail Recursion",
+            "Recursive Data Structures",
+            "Structural Recursion",
+            "Inductive Definitions",
+            "Anonymous Recursion",
+            "Recursion vs Iteration",
+            "Recursive Algorithms",
+            "Turing Completeness"
+          ],
+          "sources": [
+            "Recursion (computer science)"
+          ],
+          "recall": 0.8,
+          "recall_without_source_concepts": 0.8,
+          "source_concepts": [],
+          "missing": [
+            "recursion depth limit"
+          ],
+          "oracles": {
+            "rubric": 12
+          }
+        },
+        {
+          "id": "compound-interest",
+          "aim": "How compound interest works",
+          "status": "ready",
+          "seconds": 4.5,
+          "notes": [
+            "consensus kept 13 of 20 clusters",
+            "connected 4 after 3",
+            "connected 5 after 4",
+            "connected 6 after 5",
+            "connected 9 after 8"
+          ],
+          "concepts": 13,
+          "failure_modes": [
+            "Confusing Simple and Compound Interest",
+            "Misapplying Compounding Frequency",
+            "Incorrect Use of Nominal vs Effective Rate",
+            "Misunderstanding Accumulation Function",
+            "Ignoring Time Units in Formula",
+            "Incorrectly Applying Rule of 72",
+            "Confusing principal with interest",
+            "Misapplying the compounding frequency"
+          ],
+          "labels": [
+            "Principal Sum",
+            "Simple Interest",
+            "Compound Interest Definition",
+            "Compounding Frequency",
+            "Compound Interest Formula",
+            "Accumulation Function",
+            "Periodic Compounding Formula",
+            "Force of Interest",
+            "Continuous Compounding",
+            "Compounding Basis Conversion",
+            "Historical Use of Compound Interest",
+            "Rule of 72",
+            "Compound Interest Treasury Notes"
+          ],
+          "sources": [
+            "Compound interest treasury note",
+            "Compound interest"
+          ],
+          "recall": 0.8,
+          "recall_without_source_concepts": 0.8,
+          "source_concepts": [],
+          "missing": [
+            "exponential growth"
+          ],
+          "oracles": {
+            "kernel": 11,
+            "rubric": 2
+          }
+        },
+        {
+          "id": "quadratics",
+          "aim": "Solving quadratic equations",
+          "status": "ready",
+          "seconds": 11.7,
+          "notes": [
+            "consensus kept 13 of 19 clusters",
+            "connected 6 after 5",
+            "connected 9 after 8",
+            "connected 11 after 10",
+            "connected 12 after 11"
+          ],
+          "concepts": 13,
+          "failure_modes": [
+            "Misapplying the Zero Factor Property",
+            "Ignoring the Discriminant Sign",
+            "Incorrectly Factoring by Inspection",
+            "Forgetting the ± in Quadratic Formula",
+            "Confusing Real and Complex Roots",
+            "Using Wrong Parameterization",
+            "Incorrect Sign in Quadratic Formula",
+            "Misidentifying the Discriminant"
+          ],
+          "labels": [
+            "Quadratic Equation Form",
+            "Factoring by Inspection",
+            "Zero Factor Property",
+            "Discriminant Concept",
+            "Quadratic Formula",
+            "Derivation via Completing the Square",
+            "Historical Geometric Methods",
+            "Diophantus' Algebraic Method",
+            "Brahmagupta's Root Method",
+            "Alternative Parameterizations",
+            "Applications in Geometry",
+            "Applications in Trigonometry",
+            "Applications in Circle Geometry"
+          ],
+          "sources": [
+            "Quadratic equation",
+            "Quadratic formula"
+          ],
+          "recall": 0.833,
+          "recall_without_source_concepts": 0.833,
+          "source_concepts": [],
+          "missing": [
+            "roots"
+          ],
+          "oracles": {
+            "kernel": 6,
+            "rubric": 7
+          }
+        },
+        {
+          "id": "newton-2",
+          "aim": "Newton's second law of motion",
+          "status": "ready",
+          "seconds": 10.2,
+          "notes": [
+            "consensus kept 9 of 22 clusters",
+            "connected 4 after 3",
+            "connected 7 after 6",
+            "connected 8 after 7"
+          ],
+          "concepts": 9,
+          "failure_modes": [
+            "Confusing Force with Mass",
+            "Misapplying the Harmonic Equation",
+            "Using F = ma Without Mass Constancy",
+            "Confusing Mass and Weight",
+            "Ignoring Direction in Force",
+            "Assuming Constant Mass Always",
+            "Misapplying Harmonic Equation",
+            "Equating Force with Acceleration"
+          ],
+          "labels": [
+            "Definition of Force",
+            "Momentum as Motion",
+            "Newton's Second Law Statement",
+            "Force and Acceleration Relationship",
+            "Harmonic Motion Equation",
+            "Harmonic Motion Solution",
+            "Euler Momentum Equation",
+            "Relativistic Momentum",
+            "Speed Limit in Relativity"
+          ],
+          "sources": [
+            "Newton's laws of motion"
+          ],
+          "recall": 0.6,
+          "recall_without_source_concepts": 0.6,
+          "source_concepts": [],
+          "missing": [
+            "mass",
+            "free-body diagram"
+          ],
+          "oracles": {
+            "kernel": 3,
+            "rubric": 6
+          }
+        },
+        {
+          "id": "supply-demand",
+          "aim": "Supply and demand",
+          "status": "ready",
+          "seconds": 6.7,
+          "notes": [
+            "consensus kept 14 of 24 clusters",
+            "connected 7 after 6",
+            "connected 9 after 8",
+            "connected 12 after 11",
+            "connected 13 after 12"
+          ],
+          "concepts": 14,
+          "failure_modes": [
+            "Confusing Supply and Demand with Income",
+            "Misunderstanding Curve Shifts as Price Changes",
+            "Assuming Labor Supply is Always Forward-Bending",
+            "Believing Equilibrium Always Exists in Real Markets",
+            "Equating Aggregate Demand with Individual Demand",
+            "Ignoring External Factors in Market Shifts",
+            "Misinterpreting Demand as Quantity",
+            "Assuming Supply and Demand Always Apply to Labor"
+          ],
+          "labels": [
+            "Market Equilibrium",
+            "Supply Curve",
+            "Demand Curve",
+            "Price Determination",
+            "Market Power",
+            "Labor Market Supply",
+            "Aggregate Demand",
+            "Shift in Demand",
+            "Aggregate Supply",
+            "Labor Market Demand",
+            "Labor Supply Curve",
+            "Money Market Supply",
+            "Wage Rate as Price",
+            "Scarcity and Value"
+          ],
+          "sources": [
+            "Supply and demand",
+            "Supply and Demand (disambiguation)"
+          ],
+          "recall": 0.667,
+          "recall_without_source_concepts": 0.667,
+          "source_concepts": [],
+          "missing": [
+            "shift of a curve versus movement along it",
+            "shortage and surplus"
+          ],
+          "oracles": {
+            "kernel": 1,
+            "rubric": 13
+          }
+        },
+        {
+          "id": "photosynthesis",
+          "aim": "How photosynthesis works",
+          "status": "ready",
+          "seconds": 13.5,
+          "notes": [
+            "consensus kept 12 of 18 clusters",
+            "connected 4 after 3",
+            "connected 5 after 4",
+            "connected 7 after 6",
+            "connected 8 after 7",
+            "connected 9 after 8",
+            "connected 10 after 9"
+          ],
+          "concepts": 12,
+          "failure_modes": [
+            "Confusing Photosynthesis with Respiration",
+            "Misidentifying Water as a Product Only",
+            "Believing All Photosynthesis Produces Oxygen",
+            "Thinking Carbon Dioxide is the Only Input",
+            "Ignoring Energy Conversion Steps",
+            "Ignoring Carbon Dioxide Input",
+            "Believing Oxygen is Always Produced",
+            "Believing All Photosynthesis Releases Oxygen"
+          ],
+          "labels": [
+            "Light Energy Capture",
+            "Water Splitting Reaction",
+            "Carbon Dioxide Fixation",
+            "Carbohydrate Formation",
+            "Photosynthesis vs Respiration",
+            "Redox Reactions in Photosynthesis",
+            "Photosynthesis Equation",
+            "Anoxygenic Photosynthesis",
+            "Artificial Photosynthesis",
+            "Photosynthetic Chain",
+            "Proton-Coupled Electron Transfer",
+            "Redox Catalysis in Artificial Systems"
+          ],
+          "sources": [
+            "Artificial photosynthesis",
+            "Photosynthesis"
+          ],
+          "recall": 0.167,
+          "recall_without_source_concepts": 0.167,
+          "source_concepts": [],
+          "missing": [
+            "chlorophyll",
+            "light-dependent reactions",
+            "Calvin cycle",
+            "glucose",
+            "oxygen release"
+          ],
+          "oracles": {
+            "kernel": 1,
+            "rubric": 11
+          }
+        },
+        {
+          "id": "le-chatelier",
+          "aim": "Chemical equilibrium and Le Chatelier's principle",
+          "status": "ready",
+          "seconds": 7.1,
+          "notes": [
+            "consensus kept 12 of 16 clusters",
+            "connected 6 after 5",
+            "connected 7 after 6",
+            "connected 9 after 8",
+            "connected 11 after 10"
+          ],
+          "concepts": 12,
+          "failure_modes": [
+            "Confusing temperature change with pressure change",
+            "Misapplying pressure changes to reactions with no gaseous components",
+            "Thinking concentration changes affect equilibrium position only in closed systems",
+            "Believing catalysts shift equilibrium toward products or reactants",
+            "Incorrectly assuming all reactions shift toward fewer gas molecules under pressure",
+            "Misunderstanding Catalyst Effects",
+            "Incorrect Pressure Prediction",
+            "Confusing Exothermic and Endothermic"
+          ],
+          "labels": [
+            "Chemical Equilibrium",
+            "Le Chatelier's Principle",
+            "Concentration Change",
+            "Temperature Change",
+            "Pressure Change",
+            "Volume Change",
+            "Gas Mole Count",
+            "Thermodynamic Equilibrium",
+            "Disturbance Response",
+            "Endothermic Reaction",
+            "Exothermic Reaction",
+            "Metastable State"
+          ],
+          "sources": [
+            "Henry Louis Le Chatelier",
+            "Le Chatelier's principle"
+          ],
+          "recall": 1.0,
+          "recall_without_source_concepts": 1.0,
+          "source_concepts": [],
+          "missing": [],
+          "oracles": {
+            "kernel": 3,
+            "rubric": 9
+          }
+        },
+        {
+          "id": "linear-regression",
+          "aim": "Linear regression",
+          "status": "ready",
+          "seconds": 11.1,
+          "notes": [
+            "consensus kept 15 of 22 clusters",
+            "connected 9 after 8",
+            "connected 12 after 11",
+            "connected 13 after 12",
+            "connected 14 after 13"
+          ],
+          "concepts": 15,
+          "failure_modes": [
+            "Confusing Dependent and Explanatory Variables",
+            "Assuming All Variables Are Linearly Related",
+            "Misusing Correlation as Causation",
+            "Ignoring Residuals in Model Evaluation",
+            "Using OLS Without Checking Assumptions",
+            "Believing a High R-Squared Always Means Valid Model",
+            "Misunderstanding Linear Relationship",
+            "Incorrect Use of OLS Method"
+          ],
+          "labels": [
+            "Dependent Variable",
+            "Explanatory Variable",
+            "Linear Relationship",
+            "Simple Linear Regression",
+            "Multiple Linear Regression",
+            "Affine Function",
+            "Ordinary Least Squares",
+            "Slope of Fitted Line",
+            "Correlation and Slope",
+            "Prediction in Regression",
+            "Residuals",
+            "Explaining Variation",
+            "Model Fit",
+            "Nonlinear Regression",
+            "Statistical Properties"
+          ],
+          "sources": [
+            "Linear regression",
+            "Simple linear regression"
+          ],
+          "recall": 0.5,
+          "recall_without_source_concepts": 0.5,
+          "source_concepts": [],
+          "missing": [
+            "line of best fit",
+            "intercept",
+            "coefficient of determination"
+          ],
+          "oracles": {
+            "kernel": 5,
+            "rubric": 10
+          }
+        },
+        {
+          "id": "big-o",
+          "aim": "Big-O notation",
+          "status": "ready",
+          "seconds": 9.0,
+          "notes": [
+            "consensus kept 12 of 25 clusters",
+            "connected 3 after 2",
+            "connected 5 after 4",
+            "connected 6 after 5",
+            "connected 7 after 6",
+            "connected 9 after 8",
+            "connected 11 after 10"
+          ],
+          "concepts": 12,
+          "failure_modes": [
+            "Confusing Big O with Big Theta",
+            "Misapplying Big O as Exact Growth",
+            "Ignoring Asymptotic Behavior",
+            "Equating Big O with Function Equality",
+            "Misinterpreting Big O as Exact",
+            "Ignoring Constants and Lower Terms",
+            "Using Big O for Tight Bounds Without Context",
+            "Assuming All Functions with Same Growth Use Same Notation"
+          ],
+          "labels": [
+            "Definition of Big O",
+            "Bachmann-Landau Notation",
+            "Mathematical Growth Rates",
+            "Set Interpretation of Big O",
+            "Asymptotic Behavior",
+            "Upper Bound Property",
+            "Limit Notation in Big O",
+            "Related Notations",
+            "Big Theta for Tight Bounds",
+            "Applications in Computer Science",
+            "Applications in Number Theory",
+            "Big O in Probability"
+          ],
+          "sources": [
+            "Big O in probability notation",
+            "Big O notation"
+          ],
+          "recall": 0.167,
+          "recall_without_source_concepts": 0.167,
+          "source_concepts": [],
+          "missing": [
+            "worst case",
+            "dropping constant factors",
+            "linear time",
+            "quadratic time",
+            "logarithmic time"
+          ],
+          "oracles": {
+            "kernel": 3,
+            "rubric": 9
+          }
+        },
+        {
+          "id": "pythagoras",
+          "aim": "The Pythagorean theorem",
+          "status": "ready",
+          "seconds": 11.2,
+          "notes": [
+            "consensus kept 10 of 17 clusters",
+            "connected 3 after 2",
+            "connected 4 after 3",
+            "connected 5 after 4",
+            "connected 6 after 5",
+            "connected 7 after 6",
+            "connected 8 after 7",
+            "connected 9 after 8"
+          ],
+          "concepts": 10,
+          "failure_modes": [
+            "Misapplying to Non-Right Triangles",
+            "Confusing Hypotenuse with Other Sides",
+            "Incorrectly Using Square Roots in Construction",
+            "Ignoring Angle Requirement in Law of Cosines",
+            "Confusing Hypotenuse with Other Side",
+            "Applying Pythagorean Theorem to Non-Right Triangles",
+            "Ignoring the Angle Requirement",
+            "Incorrectly Generalizing to Non-Euclidean Spaces"
+          ],
+          "labels": [
+            "Right Triangle Definition",
+            "Pythagorean Equation",
+            "Hypotenuse Concept",
+            "Law of Cosines",
+            "Non-Euclidean Geometry",
+            "Incommensurable Lengths",
+            "De Gua's Theorem",
+            "Generalized Pythagorean Theorem",
+            "Measure of m-Dimensional Sets",
+            "Euclidean Distance in Coordinates"
+          ],
+          "sources": [
+            "Pythagorean theorem"
+          ],
+          "recall": 0.4,
+          "recall_without_source_concepts": 0.4,
+          "source_concepts": [],
+          "missing": [
+            "legs",
+            "a squared plus b squared equals c squared",
+            "distance between two points"
+          ],
+          "oracles": {
+            "kernel": 6,
+            "rubric": 4
+          }
+        },
+        {
+          "id": "hash-tables",
+          "aim": "How hash tables work",
+          "status": "ready",
+          "seconds": 8.7,
+          "notes": [
+            "consensus kept 14 of 19 clusters",
+            "dropped duplicate or empty concept 6",
+            "connected 5 after 4",
+            "connected 6 after 5",
+            "connected 7 after 6",
+            "connected 9 after 8",
+            "connected 10 after 9",
+            "connected 11 after 10",
+            "connected 12 after 11"
+          ],
+          "concepts": 13,
+          "failure_modes": [
+            "Confusing collision with hash function output equality",
+            "Misunderstanding chaining versus open addressing",
+            "Believing hash functions can perfectly avoid collisions in practice",
+            "Thinking dynamic resizing only occurs during insertions",
+            "Assuming hash tables can always achieve O(1) lookup regardless of data",
+            "Misunderstands Hash Function Output",
+            "Ignores Collision Resolution",
+            "Believes Hash Tables Have O(1) for All Cases"
+          ],
+          "labels": [
+            "Hash Function",
+            "Hash Collision",
+            "Chaining Method",
+            "Hash Table as Set",
+            "Open Addressing",
+            "Hash Table as Cache",
+            "Time Complexity",
+            "Load Factor",
+            "Dynamic Resizing",
+            "Space-Time Tradeoff",
+            "Collision Resolution",
+            "Insertion and Deletion",
+            "Associative Array"
+          ],
+          "sources": [
+            "Hash table"
+          ],
+          "recall": 0.5,
+          "recall_without_source_concepts": 0.5,
+          "source_concepts": [],
+          "missing": [
+            "buckets",
+            "collisions",
+            "average constant-time lookup"
+          ],
+          "oracles": {
+            "kernel": 3,
+            "rubric": 10
+          }
+        },
+        {
+          "id": "modular-arithmetic",
+          "aim": "Modular arithmetic",
+          "status": "ready",
+          "seconds": 10.6,
+          "notes": [
+            "consensus kept 16 of 31 clusters",
+            "connected 1 after 0",
+            "connected 3 after 2",
+            "connected 4 after 3",
+            "connected 5 after 4",
+            "connected 6 after 5",
+            "connected 7 after 6",
+            "connected 8 after 7",
+            "connected 9 after 8",
+            "connected 10 after 9",
+            "connected 11 after 10",
+            "connected 12 after 11",
+            "connected 13 after 12",
+            "connected 14 after 13",
+            "connected 15 after 14"
+          ],
+          "concepts": 16,
+          "failure_modes": [
+            "Confusing Modulus with Base",
+            "Misapplying Operation Order",
+            "Incorrect Check Digit Calculation",
+            "Assuming All Operations Are Easy",
+            "Mixing Modular and Real Arithmetic",
+            "Incorrectly Applying Modular Subtraction",
+            "Misunderstanding Congruence",
+            "Believing All Modular Equations Are Solvable"
+          ],
+          "labels": [
+            "Modulus in Arithmetic",
+            "Modular Arithmetic Definition",
+            "Remainder Operation",
+            "Operation Independence",
+            "Applications in Number Theory",
+            "CAS Registry Check Digit",
+            "Modular Exponentiation",
+            "Linear Congruence",
+            "Polynomial GCD over Integers",
+            "Cryptography Applications",
+            "Cryptography and Diffie-Hellman",
+            "Discrete Logarithm",
+            "Finite Fields in Elliptic Curves",
+            "Computational Complexity",
+            "Montgomery Reduction",
+            "NP-Completeness in Non-Linear Systems"
+          ],
+          "sources": [
+            "Modular arithmetic",
+            "Modular multiplicative inverse"
+          ],
+          "recall": 1.0,
+          "recall_without_source_concepts": 1.0,
+          "source_concepts": [],
+          "missing": [],
+          "oracles": {
+            "kernel": 7,
+            "rubric": 9
+          }
+        },
+        {
+          "id": "vaccines",
+          "aim": "How vaccines train the immune system",
+          "status": "ready",
+          "seconds": 9.6,
+          "notes": [
+            "consensus kept 10 of 20 clusters",
+            "connected 4 after 3",
+            "connected 5 after 4",
+            "connected 7 after 6",
+            "connected 9 after 8"
+          ],
+          "concepts": 10,
+          "failure_modes": [
+            "Misunderstanding Antigen Specificity",
+            "Confusing Prophylactic and Therapeutic Vaccines",
+            "Believing All Vaccines Are Effective Against All Cancers",
+            "Thinking Dendritic Cells Are the Only Antigen-Presenting Cells",
+            "Assuming Plasmid Vaccines Work in Humans",
+            "Believing All Vaccines Prevent Infection",
+            "Assuming Cancer Vaccines Are Widely Effective",
+            "Overestimating Plasmid Vaccine Efficacy"
+          ],
+          "labels": [
+            "Antigen Recognition",
+            "Antigen-Presenting Cells",
+            "T-Cell Activation",
+            "Cancer Antigens",
+            "Oncolytic Virus Vaccines",
+            "Recombinant Vector Vaccines",
+            "T-Cell Receptor Peptide Vaccines",
+            "Bacterial Vector Vaccines",
+            "Plasmid DNA Vaccines",
+            "Virus-Like Particles"
+          ],
+          "sources": [
+            "Vaccine",
+            "Cancer vaccine"
+          ],
+          "recall": 0.667,
+          "recall_without_source_concepts": 0.667,
+          "source_concepts": [],
+          "missing": [
+            "antibody",
+            "herd immunity"
+          ],
+          "oracles": {
+            "rubric": 10
+          }
+        }
+      ],
+      "wall_seconds": 149.1
+    }
+  },
+  "failures": []
+}
