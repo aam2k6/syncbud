@@ -298,3 +298,20 @@ describe("FR-PROF-1/2 hobby drawer", () => {
     await waitFor(() => expect(screen.getByTestId("home-hobbies").textContent).toContain("Among Us"));
   });
 });
+
+describe("live stream reconnects with a fresh ticket", () => {
+  it("goes offline on error and comes back live", async () => {
+    mocked(api.listAims).mockResolvedValue({ aims: [] } as never);
+    const { default: HomePage } = await import("@/app/home/page");
+    wrap(<HomePage />);
+    const status = () => screen.getByTestId("stream-status").textContent ?? "";
+    await waitFor(() => expect(status()).toContain("live"));
+    const first = FakeEventSource.last!;
+    act(() => first.onerror?.());
+    expect(status()).toContain("offline");
+    expect(first.closed).toBe(true);
+    await waitFor(() => expect(FakeEventSource.last).not.toBe(first), { timeout: 3000 });
+    await waitFor(() => expect(status()).toContain("live"));
+    expect(api.createStreamTicket).toHaveBeenCalledTimes(2);
+  });
+});
