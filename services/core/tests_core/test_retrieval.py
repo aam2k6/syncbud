@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import uuid
 
 import httpx
@@ -204,3 +205,79 @@ async def test_FR_AIM_1_wikipedia_retries_once_after_429(monkeypatch: pytest.Mon
     async with wikipedia.client(httpx.MockTransport(always)) as http:
         with pytest.raises(httpx.HTTPStatusError):
             await wikipedia.search(http, "bayes")
+
+
+async def test_FR_AIM_1_wikipedia_retries_once_after_a_network_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[str] = []
+    slept: list[float] = []
+
+    async def fake_sleep(s: float) -> None:
+        slept.append(s)
+
+    monkeypatch.setattr("syncbud_core.retrieval.wikipedia.asyncio.sleep", fake_sleep)
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        calls.append(str(req.url))
+        if len(calls) == 1:
+            raise httpx.ConnectTimeout("timed out", request=req)
+        return httpx.Response(200, json={"query": {"search": [{"title": "Big O notation"}]}})
+
+    async with wikipedia.client(httpx.MockTransport(handler)) as http:
+        assert await wikipedia.search(http, "Big-O notation") == ["Big O notation"]
+    assert len(calls) == 2 and slept == [wikipedia.NETWORK_RETRY_S]
+
+    def down(req: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("unreachable", request=req)
+
+    async with wikipedia.client(httpx.MockTransport(down)) as http:
+        with pytest.raises(httpx.ConnectError):
+            await wikipedia.search(http, "Big-O notation")
+
+
+BUSY = {"error": {"code": "cirrussearch-too-busy-error", "info": "Search is currently too busy."}}
+
+
+async def test_FR_AIM_1_wikipedia_busy_error_in_a_200_is_retried_then_raised(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # photosynthesis and linear-regression (2026-12-21): a 200 with this body was read as
+    # "no results" and the aims compiled with no sources, silently.
+    slept: list[float] = []
+
+    async def fake_sleep(s: float) -> None:
+        slept.append(s)
+
+    monkeypatch.setattr("syncbud_core.retrieval.wikipedia.asyncio.sleep", fake_sleep)
+    replies = [BUSY, {"query": {"search": [{"title": "Photosynthesis"}]}}]
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=replies.pop(0))
+
+    async with wikipedia.client(httpx.MockTransport(handler)) as http:
+        assert await wikipedia.search(http, "photosynthesis") == ["Photosynthesis"]
+    assert slept == [5.0]
+
+    def busy(req: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=BUSY)
+
+    async with wikipedia.client(httpx.MockTransport(busy)) as http:
+        with pytest.raises(wikipedia.WikipediaAPIError, match="too-busy"):
+            await wikipedia.search(http, "photosynthesis")
+
+    def other(req: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"error": {"code": "badvalue"}})
+
+    slept.clear()
+    async with wikipedia.client(httpx.MockTransport(other)) as http:
+        with pytest.raises(ValueError):  # grounding degrades on ValueError and logs it
+            await wikipedia.search(http, "photosynthesis")
+    assert slept == []  # not a busy code: no retry
+
+
+def test_FR_AIM_1_cassettes_never_record_api_errors() -> None:
+    assert wikipedia.recordable(200, '{"query": {"search": []}}')
+    assert not wikipedia.recordable(200, json.dumps(BUSY))
+    assert not wikipedia.recordable(429, "")
+    assert not wikipedia.recordable(200, "<html>")

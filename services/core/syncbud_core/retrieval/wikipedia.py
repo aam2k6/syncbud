@@ -8,6 +8,7 @@ Tests and `make eval-smoke` use an HTTP cassette instead of the network.
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import re
 
@@ -51,21 +52,69 @@ _FILLER = re.compile(
 
 
 RETRY_AFTER_MAX_S = 30.0  # compiles are background work; one polite wait, then degrade
+NETWORK_RETRY_S = 2.0  # one short wait after a connect/read error, then degrade
+
+
+# MediaWiki reports API errors in the JSON body with HTTP 200 (API:Errors_and_warnings). These
+# codes mean "busy, try later"; seen: cirrussearch-too-busy-error while recording (2026-12-21).
+BUSY_CODES = frozenset({"maxlag", "ratelimited", "cirrussearch-too-busy-error", "readonly"})
+
+
+class WikipediaAPIError(ValueError):
+    """An error object in a MediaWiki API reply (grounding degrades on ValueError)."""
+
+
+def api_error(status: int, body: str) -> str | None:
+    """The MediaWiki error code of a reply, or None for a usable reply."""
+    if status != 200:
+        return f"http-{status}"
+    try:
+        data = json.loads(body)
+    except ValueError:
+        return "invalid-json"
+    err = data.get("error") if isinstance(data, dict) else None
+    return str(err.get("code", "unknown")) if isinstance(err, dict) else None
+
+
+def recordable(status: int, body: str) -> bool:
+    """Only usable replies go into an HTTP cassette; a busy error would replay forever."""
+    return api_error(status, body) is None
+
+
+def _wait_s(r: httpx.Response, default: float) -> float:
+    try:
+        wait = float(r.headers.get("retry-after", default))
+    except ValueError:
+        wait = default
+    return min(max(wait, 1.0), RETRY_AFTER_MAX_S)
 
 
 async def _get(http: httpx.AsyncClient, params: dict[str, str]) -> httpx.Response:
-    """GET with one retry after HTTP 429 or 503, honouring Retry-After (Wikimedia's API
-    etiquette). A second refusal raises, and grounding degrades to uploads only."""
-    r = await http.get(API, params=params)
-    if r.status_code in (429, 503):
+    """GET with one retry, Wikimedia's API etiquette: after HTTP 429/503 or a busy error in
+    the body (honouring Retry-After), or after a network error such as a connect timeout (seen
+    while recording big-o). A second failure, or any other API error, raises: grounding then
+    degrades to uploads only and logs it, never a silent empty result."""
+    for attempt in range(2):
+        last = attempt == 1
         try:
-            wait = float(r.headers.get("retry-after", "5"))
-        except ValueError:
-            wait = 5.0
-        await asyncio.sleep(min(max(wait, 1.0), RETRY_AFTER_MAX_S))
-        r = await http.get(API, params=params)
-    r.raise_for_status()
-    return r
+            r = await http.get(API, params=params)
+        except httpx.TransportError:
+            if last:
+                raise
+            await asyncio.sleep(NETWORK_RETRY_S)
+            continue
+        if r.status_code in (429, 503) and not last:
+            await asyncio.sleep(_wait_s(r, 5.0))
+            continue
+        r.raise_for_status()
+        code = api_error(r.status_code, r.text)
+        if code in BUSY_CODES and not last:
+            await asyncio.sleep(_wait_s(r, 5.0))
+            continue
+        if code is not None:
+            raise WikipediaAPIError(code)
+        return r
+    raise AssertionError("unreachable")
 
 
 def search_query(aim: str) -> str:

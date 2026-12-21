@@ -151,6 +151,22 @@ async def test_http_cassette(tmp_path: pathlib.Path) -> None:
             await c.get("https://example.test/s", params={"q": "b"})
 
 
+async def test_http_cassette_keep_filter_skips_error_replies(tmp_path: pathlib.Path) -> None:
+    path = tmp_path / "h.json"
+    live = httpx.MockTransport(lambda req: httpx.Response(200, json={"error": {"code": "busy"}}))
+    cassette = Cassette(path, "auto")
+    keep = lambda status, body: "error" not in body  # noqa: E731
+    async with httpx.AsyncClient(transport=CassetteHTTPTransport(cassette, live, keep)) as c:
+        await c.get("https://example.test/s")
+    assert cassette.get(_key_for("https://example.test/s")) is None and not path.exists()
+
+
+def _key_for(url: str) -> str:
+    from syncbud_core.llm.cassette import _key
+
+    return _key({"method": "GET", "url": url})
+
+
 async def test_memory_usage_store() -> None:
     s = MemoryUsageStore()
     assert await s.incr("k", 10) == 1 and await s.get("k") == 1

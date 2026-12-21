@@ -125,3 +125,16 @@ the root cause, and the rule that prevents it. Newest milestone first.
   over a long run (many distinct prompts), not one call; read the server's own cache limits
   in its startup log. Local calls retry once after 5xx/connection loss; any `llm.error` in an
   eval log is investigated, even when the aim still passes.
+
+### Wikipedia errors hidden in HTTP 200 replies (2026-12-21)
+- **What:** 3 golden aims compiled with no sources. photosynthesis and linear-regression got
+  HTTP 200 with `{"error": {"code": "cirrussearch-too-busy-error"}}`, read as "no results"
+  with no log line; big-o got a connect timeout, then the compile continued ungrounded. The
+  eval still scored them, and the recorder saved the error bodies.
+- **Root cause:** the client checked only HTTP status; MediaWiki reports API errors in the
+  JSON body with HTTP 200 (API:Errors_and_warnings). The client did not retry network
+  errors, and the harness did not check that a compile had sources.
+- **Rule:** check the API's own error format, not only the status code. Busy codes and network
+  errors get one retry; other API errors raise, so grounding logs `wikipedia_failed`. HTTP
+  cassettes record only usable replies (`keep=wikipedia.recordable`). The eval counts a golden
+  aim with no sources as an error.

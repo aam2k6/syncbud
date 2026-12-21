@@ -194,7 +194,11 @@ async def suite_aims(
     reranker = FastEmbedReranker(cache_dir=cache_dir)
     http_cassette = Cassette(CASSETTES / "http.json", "replay" if mode == "replay" else "auto")
     inner = None if mode == "replay" else httpx.AsyncHTTPTransport()
-    http = wikipedia.client(CassetteHTTPTransport(http_cassette, inner) if mode != "live" else None)
+    http = wikipedia.client(
+        CassetteHTTPTransport(http_cassette, inner, keep=wikipedia.recordable)
+        if mode != "live"
+        else None
+    )
     kernels = HttpKernelClient(os.environ.get("KERNELS_URL", "http://localhost:8001"))
     store = InMemoryLearningStore()
     user = uuid.uuid4()
@@ -218,6 +222,10 @@ async def suite_aims(
             except Exception as e:
                 status, graph, notes = "error", None, [f"{type(e).__name__}: {e}"[:300]]
             secs = round(time.perf_counter() - t0, 1)
+            if graph and not graph.get("sources"):
+                # A golden aim compiled without sources (Wikipedia down mid-recording) is not a
+                # valid recall measurement, and replay cannot reproduce it: count it as an error.
+                status, notes = "error", [*notes, "ungrounded: no sources (retrieval failed)"]
             row: dict[str, Any] = {
                 "id": r["id"],
                 "aim": r["aim"],

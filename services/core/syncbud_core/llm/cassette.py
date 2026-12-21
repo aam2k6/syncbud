@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import pathlib
+from collections.abc import Callable
 from typing import Any, Literal
 
 import httpx
@@ -99,9 +100,15 @@ class CassetteTransport:
 class CassetteHTTPTransport(httpx.AsyncBaseTransport):
     """httpx transport for Wikipedia and other HTTP sources. Only GET is recorded."""
 
-    def __init__(self, cassette: Cassette, inner: httpx.AsyncBaseTransport | None = None) -> None:
+    def __init__(
+        self,
+        cassette: Cassette,
+        inner: httpx.AsyncBaseTransport | None = None,
+        keep: Callable[[int, str], bool] | None = None,
+    ) -> None:
         self.cassette = cassette
         self.inner = inner
+        self.keep = keep  # which replies to record; an API's "busy" error must not be replayed
 
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
         key = _key({"method": request.method, "url": str(request.url)})
@@ -115,11 +122,17 @@ class CassetteHTTPTransport(httpx.AsyncBaseTransport):
         resp = await self.inner.handle_async_request(request)
         body = (await resp.aread()).decode("utf-8", "replace")
         headers = {"content-type": resp.headers.get("content-type", "application/json")}
-        self.cassette.put(
-            key,
-            {"url": str(request.url), "status": resp.status_code, "headers": headers, "body": body},
-        )
-        self.cassette.save()
+        if self.keep is None or self.keep(resp.status_code, body):
+            self.cassette.put(
+                key,
+                {
+                    "url": str(request.url),
+                    "status": resp.status_code,
+                    "headers": headers,
+                    "body": body,
+                },
+            )
+            self.cassette.save()
         return httpx.Response(
             resp.status_code, headers=headers, content=body.encode(), request=request
         )
