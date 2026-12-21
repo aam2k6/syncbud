@@ -50,6 +50,8 @@ make test-e2e                       Playwright + axe against the running stack (
 make kernels-smoke                  nsjail limits inside the kernels container
 make eval-smoke                     DRAFT golden sets from recorded cassettes (CI)
 make eval / eval-record             golden sets against the live local model / re-record
+make eval-hosted                    golden aims with the free hosted tier first (keys in .env; ADR-002)
+make seed-aims                      pre-compile the common aims into the shared cache (ADR-009)
 ```
 
 `make replay bench load seed prewarm` are stubs for later milestones and fail on purpose. `bench` and `load` refuse to run while the GPU override is active: latency
