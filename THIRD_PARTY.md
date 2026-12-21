@@ -3,7 +3,7 @@
 Every dependency must be OSI-licensed or otherwise free, and recorded here (Akul, M0 answer 5).
 Ask before adding anything not in the approved list of the current milestone plan.
 
-All licenses below were read from installed package metadata on 2026-12-20 (JavaScript list refreshed 2026-12-21). Regenerate the
+All licenses below were read from installed package metadata on 2026-12-20 (both full lists refreshed 2026-12-21 for M1). Regenerate the
 full lists at the bottom when the lockfiles change.
 
 ## Python (direct)
@@ -23,6 +23,14 @@ full lists at the bottom when the lockfiles change.
 | structlog | 26.1.0 | MIT OR Apache-2.0 | JSON logs |
 | prometheus_client | 0.27.0 | Apache-2.0 AND BSD-2-Clause | metrics |
 | ag-ui-protocol | 1.0.0 | MIT | AG-UI events |
+| litellm | 1.114.2 | MIT | LLM router transport (M1) |
+| langgraph | 1.3.5 | MIT | compiler state graph (M1) |
+| fastembed | 0.10.0 | Apache-2.0 | ONNX embeddings + reranker (M1) |
+| pypdf | 7.4.2 | BSD-3-Clause | PDF uploads (M1) |
+| networkx | 3.7 | BSD-3-Clause | graph checks and repair (M1) |
+| numpy | 2.5.5 | BSD-3-Clause (+ 0BSD, MIT, Zlib, CC0-1.0 parts) | vectors (M1) |
+| sympy | 1.14.0 | BSD-3-Clause | math kernel (M1) |
+| httpx | 0.29.0 | BSD-3-Clause | Wikipedia client, kernels client (M1, was test-only) |
 
 ### Python dev and test
 
@@ -37,6 +45,8 @@ full lists at the bottom when the lockfiles change.
 | fakeredis | 2.41.0 | BSD-3-Clause | Redis in unit tests |
 | jsonschema | 4.26.0 | MIT | schema round-trip tests |
 | datamodel-code-generator | 0.114.0 | MIT | JSON Schema to Pydantic |
+| hypothesis | 6.177.1 | MPL-2.0 | property tests (kernels contract) |
+| pytest-benchmark | 5.3.1 | BSD-2-Clause | kernel and selector benchmarks |
 
 ## JavaScript (direct)
 
@@ -76,6 +86,7 @@ full lists at the bottom when the lockfiles change.
 | @types/node | 24.19.5 | MIT | types |
 | @types/react | 19.3.4 | MIT | types |
 | @types/react-dom | 19.3.0 | MIT | types |
+| fast-check | 5.0.1 | MIT | fuzzing the A2UI validation gate (FR-UI-8) |
 
 ## Container images
 
@@ -87,9 +98,27 @@ full lists at the bottom when the lockfiles change.
 | node:24-trixie-slim | MIT + Debian packages | web image |
 | pgvector/pgvector:pg16-trixie | PostgreSQL License + pgvector (PostgreSQL License) | database |
 | valkey/valkey:9-alpine | BSD-3-Clause | Redis-compatible cache/queue |
-| ollama/ollama | MIT | local LLM serving (no model pulled in M0) |
+| ollama/ollama | MIT | local LLM serving |
+| curlimages/curl | curl (MIT-style) | DuckDNS updater CronJob (prod) |
+| rhysd/actionlint | MIT | workflow lint in CI (bundles shellcheck, GPL-3.0, run as a tool only) |
 | mcr.microsoft.com/playwright | Apache-2.0 | running e2e without host browsers |
 | ghcr.io/gitleaks/gitleaks | MIT | secret scanning |
+
+## Models
+
+| Model | License | Used for |
+|---|---|---|
+| BAAI/bge-small-en-v1.5 (ONNX via Qdrant/fastembed) | MIT | embeddings (baked into the worker image) |
+| Xenova/ms-marco-MiniLM-L-6-v2 (from cross-encoder/ms-marco-MiniLM-L-6-v2) | Apache-2.0 | reranker (baked into the worker image) |
+| qwen3:4b-instruct-2507 (Q4_K_M, Ollama) | Apache-2.0 | local LLM candidate (ADR-002) |
+| phi4-mini:3.8b (Ollama) | MIT | local LLM candidate (ADR-002) |
+| granite4:3b (Ollama) | Apache-2.0 | local LLM candidate (ADR-002) |
+
+## Vendored files
+
+| File | Source | License |
+|---|---|---|
+| infra/security/docker-default-seccomp.json | moby/profiles @ 8c7b0d245fcc96dcb12ded02e1c2a976933cda90 | Apache-2.0 |
 
 ## Built from source
 
@@ -106,22 +135,29 @@ full lists at the bottom when the lockfiles change.
 | pnpm (via corepack) | MIT | JS packaging |
 | Docker Engine | Apache-2.0 | containers |
 | NVIDIA Container Toolkit | Apache-2.0 | optional local GPU (ADR-005); the NVIDIA driver itself is proprietary but free to use, and only used locally |
+| OpenTofu 1.13.12 | MPL-2.0 | infra code (Akul runs apply; CI validates) |
+| OCI Terraform provider (oracle/oci ~> 10.0) | MPL-2.0 | OCI resources |
+| kubeconform 0.8.0 | Apache-2.0 | manifest validation in CI (checksum-pinned binary) |
+| k3s v1.37.4+k3s1, cert-manager v1.22.0 | Apache-2.0 | production cluster (installed by cloud-init) |
 | GitHub Actions (pinned by SHA): actions/checkout, actions/setup-node, actions/upload-artifact, astral-sh/setup-uv, docker/setup-buildx-action, docker/build-push-action | MIT / Apache-2.0 | CI |
 
 ## Notes on non-permissive or unusual licenses
 
-- **MPL-2.0** (axe-core, @axe-core/playwright, lightningcss, certifi, pathspec): file-level copyleft; used unmodified.
+- **MPL-2.0** (axe-core, @axe-core/playwright, lightningcss, certifi, pathspec, hypothesis, OpenTofu, dompurify dual-licensed): file-level copyleft; used unmodified.
 - **LGPL-3.0-or-later** (@img/sharp-libvips-linux-x64, optional Next.js image dependency): dynamically linked, unmodified.
 - **CC-BY-4.0** (caniuse-lite data), **CC0-1.0** (language-subtag-registry), **BlueOak-1.0.0**, **0BSD**, **Python-2.0**: all free.
 - **GPL-3.0** (fnm): a local developer tool only, never distributed with SyncBud.
 
 ## Full lists (all transitive dependencies)
 
-<details><summary>Python: 65 packages</summary>
+<details><summary>Python: 139 packages</summary>
 
 | Package | Version | License |
 |---|---|---|
 | ag-ui-protocol | 1.0.0 | MIT |
+| aiohappyeyeballs | 2.7.1 | Python Software Foundation License |
+| aiohttp | 3.14.5 | Apache-2.0 AND MIT |
+| aiosignal | 1.4.0 | Apache Software License |
 | alembic | 1.20.1 | MIT |
 | annotated-doc | 0.0.7 | MIT |
 | annotated-types | 0.8.0 | MIT |
@@ -132,64 +168,135 @@ full lists at the bottom when the lockfiles change.
 | asyncpg | 0.32.0 | Apache-2.0 |
 | attrs | 26.1.0 | MIT |
 | black | 26.12.0 | MIT |
+| boto3 | 1.45.5 | Apache-2.0 |
+| botocore | 1.45.5 | Apache-2.0 |
+| cachetools | 7.3.6 | MIT |
 | certifi | 2026.11.20 | Mozilla Public License 2.0 (MPL 2.0) |
+| charset-normalizer | 3.5.3 | MIT |
 | click | 8.5.1 | BSD-3-Clause |
 | coverage | 7.18.0 | Apache-2.0 |
 | datamodel-code-generator | 0.114.0 | MIT |
+| distro | 1.9.0 | Apache Software License |
 | fakeredis | 2.41.0 | BSD-3-Clause |
 | fastapi | 0.168.3 | MIT |
+| fastembed | 0.10.0 | Apache-2.0 |
+| fastuuid | 0.14.0 | BSD License |
+| filelock | 4.7.0 | MIT |
+| flatbuffers | 26.12.11 | Apache 2.0 |
+| frozenlist | 1.8.0 | Apache-2.0 |
+| fsspec | 2026.9.0 | BSD-3-Clause |
 | genson | 1.4.0 | MIT License |
 | greenlet | 3.5.6 | MIT AND PSF-2.0 |
 | h11 | 0.16.0 | MIT License |
+| h2 | 4.4.1 | MIT |
+| hf-xet | 1.8.2 | Apache-2.0 |
 | hiredis | 3.5.0 | MIT License |
+| hpack | 4.2.0 | MIT |
 | httpcore | 1.0.9 | BSD-3-Clause |
+| httpcore2 | 2.18.1 | BSD-3-Clause |
 | httpx | 0.29.0 | BSD-3-Clause |
+| httpx2 | 2.18.1 | BSD-3-Clause |
+| huggingface_hub | 2.8.0 | Apache Software License |
+| hyperframe | 6.2.0 | MIT |
+| hypothesis | 6.177.1 | MPL-2.0 |
 | idna | 3.22 | BSD-3-Clause |
+| importlib_metadata | 8.9.0 | Apache-2.0 |
 | inflect | 7.6.0 | MIT |
 | iniconfig | 2.3.1 | MIT |
 | isort | 8.0.1 | MIT |
 | jaraco.functools | 4.6.0 | MIT |
 | Jinja2 | 3.1.6 | BSD License |
+| jiter | 0.21.0 | MIT |
+| jmespath | 1.1.0 | MIT License |
+| jsonpatch | 1.49 | BSD-3-Clause |
+| jsonpointer | 3.12 | BSD-3-Clause |
 | jsonschema | 4.26.0 | MIT |
 | jsonschema-specifications | 2025.9.1 | MIT |
+| langchain-core | 1.9.6 | MIT License |
+| langchain-protocol | 0.0.22 | MIT License |
+| langgraph | 1.3.5 | MIT |
+| langgraph-checkpoint | 4.4.1 | MIT |
+| langgraph-prebuilt | 1.2.0 | MIT |
+| langgraph-sdk | 0.4.17 | MIT |
+| langsmith | 0.18.0 | MIT |
 | librt | 0.17.0 | MIT |
+| litellm | 1.114.2 | MIT |
+| loguru | 0.8.0 | MIT License |
 | Mako | 1.4.3 | MIT |
 | MarkupSafe | 3.0.4 | BSD-3-Clause |
+| meteorjson | 3.13.0 | MPL-2.0 AND (Apache-2.0 OR MIT) |
+| mmh3 | 5.3.2 | MIT License |
 | more-itertools | 11.2.1 | MIT |
+| mpmath | 1.3.0 | BSD License |
+| multidict | 7.3.0 | Apache-2.0 |
 | mypy | 2.5.0 | MIT |
 | mypy_extensions | 1.2.0 | MIT |
+| networkx | 3.7 | BSD-3-Clause |
+| numpy | 2.5.5 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 |
+| onnxruntime | 1.32.0 | MIT License |
+| openai | 3.74.1 | Apache-2.0 |
 | opentelemetry-api | 1.46.2 | Apache-2.0 |
+| ormsgpack | 1.13.1 | Apache-2.0 OR MIT |
 | packaging | 26.4 | Apache-2.0 OR BSD-2-Clause |
 | pathspec | 1.1.1 | Mozilla Public License 2.0 (MPL 2.0) |
+| pillow | 13.0.0 | MIT-CMU |
 | platformdirs | 4.16.0 | MIT |
 | pluggy | 1.7.0 | MIT License |
 | prometheus_client | 0.27.0 | Apache-2.0 AND BSD-2-Clause |
+| propcache | 0.5.4 | Apache-2.0 |
+| protobuf | 7.37.1 | BSD-3-Clause |
+| py-cpuinfo2 | 10.1.1 | MIT |
+| py_rust_stemmers | 0.1.8 | MIT (license file) |
 | pydantic | 2.14.4 | MIT |
+| pydantic-settings | 2.16.4 | MIT |
 | pydantic_core | 2.50.5 | MIT |
 | Pygments | 2.21.0 | BSD-2-Clause |
 | PyJWT | 2.15.1 | MIT |
+| pypdf | 7.4.2 | BSD-3-Clause |
 | pytest | 9.2.0 | MIT |
 | pytest-asyncio | 1.5.0 | Apache-2.0 |
+| pytest-benchmark | 5.3.1 | BSD-2-Clause |
 | pytest-cov | 7.1.0 | MIT |
+| python-dateutil | 4.0.0 | BSD-3-Clause |
+| python-dotenv | 1.2.4 | BSD-3-Clause |
 | pytokens | 0.4.1 | MIT License |
 | PyYAML | 6.0.5 | MIT License |
 | redis | 5.3.1 | MIT License |
 | referencing | 0.37.0 | MIT |
+| regex | 2026.12.19 | Apache-2.0 AND CNRI-Python |
+| requests | 2.34.2 | Apache Software License |
+| requests-toolbelt | 1.0.0 | Apache Software License |
 | rpds-py | 2026.9.1 | MIT |
 | ruff | 0.17.8 | MIT |
+| s3transfer | 0.19.4 | Apache Software License |
+| sniffio | 1.3.1 | MIT License / Apache Software License |
 | sortedcontainers | 2.4.0 | Apache Software License |
 | SQLAlchemy | 2.1.10 | MIT |
 | sse-starlette | 4.0.1 | BSD-3-Clause |
 | starlette | 1.11.2 | BSD-3-Clause |
 | structlog | 26.1.0 | MIT OR Apache-2.0 |
+| sympy | 1.14.0 | BSD License |
+| tenacity | 9.2.1 | Apache-2.0 |
+| tiktoken | 0.14.0 | MIT License |
+| tokenizers | 0.23.3 | Apache Software License |
+| tqdm | 4.70.2 | MPL-2.0 AND MIT |
+| truststore | 0.10.5 | MIT |
 | typeguard | 4.7.0 | MIT |
 | typing-inspection | 0.4.5 | MIT |
 | typing_extensions | 4.16.0 | PSF-2.0 |
+| tzdata | 2026.6 | Apache-2.0 |
+| urllib3 | 2.8.1 | MIT |
+| uuid_utils | 1.3.0 | BSD-3-Clause |
 | uvicorn | 0.58.0 | BSD-3-Clause |
+| websockets | 17.4 | BSD-3-Clause |
+| xxhash | 4.1.0 | BSD-2-Clause |
+| yarl | 1.25.1 | Apache-2.0 |
+| zipp | 4.1.2 | MIT |
+| zstandard | 0.26.0 | BSD-3-Clause |
 
 </details>
 
-<details><summary>JavaScript: 464 packages</summary>
+<details><summary>JavaScript: 466 packages</summary>
 
 | Package | Version | License |
 |---|---|---|
@@ -403,6 +510,7 @@ full lists at the bottom when the lockfiles change.
 | estree-walker | 3.0.3 | MIT |
 | esutils | 2.0.3 | BSD-2-Clause |
 | expect-type | 1.4.0 | Apache-2.0 |
+| fast-check | 5.0.1 | MIT |
 | fast-deep-equal | 3.1.3 | MIT |
 | fast-glob | 3.3.1 | MIT |
 | fast-json-stable-stringify | 2.1.0 | MIT |
@@ -563,6 +671,7 @@ full lists at the bottom when the lockfiles change.
 | prop-types | 15.8.1 | MIT |
 | punycode | 2.3.1 | MIT |
 | punycode.js | 2.3.1 | MIT |
+| pure-rand | 8.4.2 | MIT |
 | queue-microtask | 1.2.3 | MIT |
 | react | 19.3.1 | MIT |
 | react-dom | 19.3.1 | MIT |

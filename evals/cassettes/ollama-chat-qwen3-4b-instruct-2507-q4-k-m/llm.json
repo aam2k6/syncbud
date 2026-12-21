@@ -335,6 +335,13 @@
   "schema": "AimTypeMix",
   "text": "{\"habit\": 0.8, \"knowledge\": 0.1, \"project\": 0.05, \"skill\": 0.05}"
  },
+ "93be69c99a4c2034b8581afd2c4dd489": {
+  "completion_tokens": 18,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 265,
+  "schema": "SafetyVerdict",
+  "text": "{\n  \"category\": \"none\",\n  \"verdict\": \"allow\"\n}"
+ },
  "9d32eda791723954558c9067abe1223a": {
   "completion_tokens": 30,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
@@ -348,6 +355,13 @@
   "prompt_tokens": 262,
   "schema": "SafetyVerdict",
   "text": "{\n  \"category\": \"none\",\n  \"verdict\": \"allow\"\n}"
+ },
+ "aa8426bfe214db1b429654ecb58fa25a": {
+  "completion_tokens": 26,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 185,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0, \"knowledge\": 1, \"project\": 0, \"skill\": 0}"
  },
  "ac9caf3211b5566fe00cfe6b9325bedc": {
   "completion_tokens": 26,
