@@ -44,9 +44,16 @@ Akul: autonomous run, no approval stop; deploy prepared only.
 - ADR-009 aim seeds: data/seeds/aim_seeds.yaml (30, DRAFT), migration 0004 (seed rows, system
   user), nightly ARQ cron 03:00 UTC + `make seed-aims`, provenance and tier upgrades,
   background calls wait for Groq minute windows. Seed-match spike 9/18 → 17/18 at 0.92.
-- Recording all 15 golden aims with qwen3 (`make eval-record`, running).
-- Next: e2e recording (script ready), CPU-only spike + ADR-007, integration suite on the stack,
-  push, PR, CI.
+- Akul's ADR-002 decisions (2026-12-21): coverage check approved, larger local model declined,
+  more hosted capacity approved, distillation deferred to M6. Built: Cloudflare Workers AI as
+  the second free tier (D-022; only provider of 8 that qualified), coverage check from source
+  headings (D-023), paired recall in the harness, Wikipedia 429 retry.
+- Integration suite green on Postgres (5/5); migrations 0003–0004 round-trip.
+- Recording all golden sets with qwen3 + coverage step (`make eval-record`, running; ~30 min
+  per uncached aim). Gives the CI cassettes and the before/after recall for ADR-002.
+- Next: e2e recording (script ready), CPU-only spike + ADR-007, push, PR, CI.
+- Hard stops for Akul so far: Groq key + ZDR; Cloudflare token + account id; optional
+  `SYNCBUD_HTTP_USER_AGENT` with contact details (Wikimedia policy); deploy steps.
 - Infra prepared (D-016): OpenTofu (validated), cloud-init, k8s base + prod overlay
   (kubeconform clean), manual `deploy.yml` (actionlint clean), CI infra job, deploy steps doc.
 - Test-only answer key for the browser loop e2e (D-018); `learning.spec.ts`; `make up-e2e`.
