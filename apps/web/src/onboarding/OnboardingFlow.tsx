@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { postProgress } from "@/lib/api";
+import { createAim, postProgress } from "@/lib/api";
 import { useCategories } from "@/lib/categories";
 import { useProfile } from "@/lib/profile-store";
 import { useSession } from "@/lib/session";
@@ -56,7 +56,14 @@ export function OnboardingFlow() {
         completed: true,
       });
       await refresh();
-      router.push("/home");
+      // The Aim step submits for real from M1: compile it and show its progress.
+      const aimText = flow.aim.trim();
+      if (aimText.length >= 3) {
+        const aim = await createAim(session.token, aimText);
+        router.push(`/aims/${aim.aim_id}`);
+      } else {
+        router.push("/home");
+      }
     } catch {
       setError("Could not save your progress. Please try again.");
     }

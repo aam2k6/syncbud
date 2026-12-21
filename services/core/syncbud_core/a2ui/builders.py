@@ -92,8 +92,8 @@ def scenario(
 ) -> list[dict[str, Any]]:
     components: list[dict[str, Any]] = []
     media: list[str] = []
-    if tex:
-        components.append({"id": "math", "component": "MathBlock", "tex": tex[:2000]})
+    if tex and len(tex) <= 280 and "://" not in tex:  # MathBlock limits; never cut a formula
+        components.append({"id": "math", "component": "MathBlock", "tex": tex})
         media.append("math")
     if code:
         components.append(

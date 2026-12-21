@@ -13,8 +13,8 @@ export default defineConfig({
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],
       reporter: ["text-summary", "text"],
-      // M0 floor (no regressions). M1 raises this to the PROMPT.md section 7 gate: 70%.
-      thresholds: { lines: 25, statements: 25, branches: 20, functions: 15 },
+      // NFR-MAINT-1 / PROMPT.md section 7: at least 70% line coverage on the web app (M1).
+      thresholds: { lines: 70, statements: 70, branches: 60, functions: 60 },
     },
   },
 });

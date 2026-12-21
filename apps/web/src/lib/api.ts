@@ -1,10 +1,17 @@
 // Typed client for the SyncBud API. Every response is validated with the generated
 // zod schemas (SRS 9.2). Auth is a guest bearer token kept in localStorage (FR-ONB-2).
 import {
+  ActionResult,
+  AimList,
+  AimMap,
+  AimSummary,
+  ConceptView,
   Me,
   OnboardingCategories,
   SessionCreated,
   StreamTicket,
+  UploadCreated,
+  type ActionRequestType,
   type OnboardingProgressType,
 } from "@syncbud/schemas";
 import type { ZodType } from "zod/v4";
@@ -27,9 +34,19 @@ async function request<T>(path: string, schema: ZodType<T> | null, init: Request
     headers: { "Content-Type": "application/json", ...(init.headers ?? {}) },
     credentials: "omit",
   });
-  if (!res.ok) throw new ApiError(res.status, `${init.method ?? "GET"} ${path} -> ${res.status}`);
+  if (!res.ok) throw new ApiError(res.status, await errorMessage(res, `${init.method ?? "GET"} ${path} -> ${res.status}`));
   if (schema === null) return undefined as T;
   return schema.parse(await res.json());
+}
+
+/** The API's `detail` text is safe, learner-facing copy (for example a rate-limit message). */
+async function errorMessage(res: Response, fallback: string): Promise<string> {
+  try {
+    const body = (await res.json()) as { detail?: unknown };
+    return typeof body.detail === "string" ? body.detail : fallback;
+  } catch {
+    return fallback;
+  }
 }
 
 const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
@@ -71,3 +88,44 @@ export const postProgress = (token: string, body: OnboardingProgressType) =>
 
 export const createStreamTicket = (token: string) =>
   request("/v1/stream-tickets", StreamTicket, { method: "POST", headers: auth(token) });
+
+// ---- M1: aims, concept map, learning loop ---------------------------------------------
+
+export const createAim = (token: string, text: string, uploadIds: string[] = []) =>
+  request("/v1/aims", AimSummary, {
+    method: "POST",
+    headers: auth(token),
+    body: JSON.stringify({ text, upload_ids: uploadIds }),
+  });
+
+export const listAims = (token: string) => request("/v1/aims", AimList, { headers: auth(token) });
+
+export const getAim = (token: string, aimId: string) =>
+  request(`/v1/aims/${encodeURIComponent(aimId)}`, AimSummary, { headers: auth(token) });
+
+export const getAimMap = (token: string, aimId: string) =>
+  request(`/v1/aims/${encodeURIComponent(aimId)}/map`, AimMap, { headers: auth(token) });
+
+export const getConcept = (token: string, conceptId: string) =>
+  request(`/v1/concepts/${encodeURIComponent(conceptId)}`, ConceptView, { headers: auth(token) });
+
+export const startConcept = (token: string, conceptId: string) =>
+  request(`/v1/concepts/${encodeURIComponent(conceptId)}/start`, ConceptView, {
+    method: "POST",
+    headers: auth(token),
+  });
+
+export const postAction = (token: string, body: ActionRequestType) =>
+  request("/v1/actions", ActionResult, { method: "POST", headers: auth(token), body: JSON.stringify(body) });
+
+/** The file is sent as the raw body (D-013); the API sniffs its type, never trusts the name. */
+export async function uploadFile(token: string, file: File) {
+  const res = await fetch(`${API_URL}/v1/uploads?filename=${encodeURIComponent(file.name.slice(0, 200))}`, {
+    method: "POST",
+    headers: { ...auth(token), "Content-Type": "application/octet-stream" },
+    body: file,
+    credentials: "omit",
+  });
+  if (!res.ok) throw new ApiError(res.status, await errorMessage(res, "Upload failed"));
+  return UploadCreated.parse(await res.json());
+}

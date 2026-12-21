@@ -36,8 +36,13 @@ test.describe("FR-HOB-1 onboarding", () => {
     await expectNoAxeViolations(page);
 
     await page.getByRole("button", { name: "Start" }).click();
+    // M1: an aim typed in onboarding is compiled; its page opens.
+    await page.waitForURL("**/aims/**");
+    await expect(page.getByTestId("aim-title")).toContainText("Bayes' theorem");
+    await page.getByRole("link", { name: "← All aims" }).click();
     await page.waitForURL("**/home");
     await expect(page.getByTestId("home-hobbies")).toContainText("Among Us");
+    await expect(page.getByTestId("aim-list")).toContainText("Bayes' theorem");
     await expect(page.getByTestId("stream-status")).toContainText("live");
     await expectNoAxeViolations(page);
   });
@@ -107,7 +112,7 @@ test.describe("FR-HOB-1 onboarding", () => {
     await page.keyboard.press("ArrowLeft");
     await expect(page.getByTestId("step-preview")).toBeVisible();
     await press("Start");
-    await page.waitForURL("**/home");
+    await page.waitForURL("**/aims/**");
   });
 
   test("a returning learner lands on Home (FR-ONB-1)", async ({ page }) => {

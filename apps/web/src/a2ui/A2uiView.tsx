@@ -2,12 +2,33 @@
 
 import { A2uiSurface } from "@a2ui/react";
 import { useEffect, useMemo, useState } from "react";
-import { applyMessages, createLearningProcessor } from "./adapter";
+import { applyMessages, createLearningProcessor, type LearningAction } from "./adapter";
 
 /** Renders every surface created by a batch of A2UI messages. */
-export function A2uiView({ messages }: { messages: readonly unknown[] }) {
+export function A2uiView({
+  messages,
+  onAction,
+}: {
+  messages: readonly unknown[];
+  onAction?: (action: LearningAction) => void;
+}) {
   const [errors, setErrors] = useState<string[]>([]);
-  const processor = useMemo(() => createLearningProcessor((e) => setErrors((x) => [...x, e])), []);
+  // Actions go through a stable event bus, so a new callback never rebuilds the processor.
+  const [bus] = useState(() => new EventTarget());
+  useEffect(() => {
+    if (!onAction) return;
+    const listen = (e: Event) => onAction((e as CustomEvent<LearningAction>).detail);
+    bus.addEventListener("action", listen);
+    return () => bus.removeEventListener("action", listen);
+  }, [bus, onAction]);
+  const processor = useMemo(
+    () =>
+      createLearningProcessor(
+        (e) => setErrors((x) => [...x, e]),
+        (a) => bus.dispatchEvent(new CustomEvent("action", { detail: a })),
+      ),
+    [bus],
+  );
   const [surfaces, setSurfaces] = useState(() => Array.from(processor.model.surfacesMap.values()));
 
   useEffect(() => {

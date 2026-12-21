@@ -1,0 +1,343 @@
+"use client";
+
+// M1 learning components (SRS 8.2): ConceptGraph, ScenarioCard, TraceStepper, CodeBlock.
+// All text is plain React text (FR-UI-6). Components never compute truths or call the API
+// (FR-UI-4): they dispatch A2UI actions and the page decides what to do.
+import { createComponentImplementation } from "@a2ui/react";
+import { CommonSchemas } from "@a2ui/web_core/v1_0";
+import { useId, useMemo, useState, type ReactNode } from "react";
+import { z } from "zod";
+
+type Dispatch = { dispatchAction: (a: { event: { name: string; context: Record<string, unknown> } }) => unknown };
+
+function send(context: unknown, name: string, payload: Record<string, unknown>) {
+  void (context as Dispatch).dispatchAction({ event: { name, context: payload } });
+}
+
+// ---- CodeBlock -------------------------------------------------------------------------
+
+const CodeBlockApi = {
+  name: "CodeBlock",
+  schema: z.object({ code: z.string(), language: z.string(), label: z.string().optional() }),
+};
+
+export const CodeBlockView = createComponentImplementation(CodeBlockApi, ({ props }) => (
+  <figure className="overflow-hidden rounded-xl bg-ink-900 text-sm text-ink-50 shadow-sm">
+    {props.label ? <figcaption className="px-4 pt-3 text-xs text-ink-300">{props.label}</figcaption> : null}
+    <pre className="overflow-x-auto p-4 font-mono leading-6" tabIndex={0} aria-label={props.label ?? "Code"}>
+      <code>{props.code}</code>
+    </pre>
+  </figure>
+));
+
+// ---- ConceptGraph (D-003: SVG + an accessible list, no graph library) -------------------
+
+type GNode = { id: string; label: string; kind: string; state: string };
+type GEdge = { source: string; target: string; kind: string };
+
+type StateStyle = { fill: string; stroke: string; text: string; word: string };
+const LOCKED: StateStyle = { fill: "#eceef2", stroke: "#b9bfcb", text: "#4a5263", word: "Needs earlier concepts" };
+const STATE_STYLE: Record<string, StateStyle> = {
+  understood: { fill: "#e9f7ef", stroke: "#17663a", text: "#17663a", word: "Understood" },
+  in_progress: { fill: "#dbe7ff", stroke: "#2443ad", text: "#2443ad", word: "In progress" },
+  available: { fill: "#ffffff", stroke: "#2f55d4", text: "#151922", word: "Ready to start" },
+  locked: LOCKED,
+  pending: { fill: "#fff4e5", stroke: "#8a4b00", text: "#8a4b00", word: "Pending" },
+};
+
+/** Layer = longest prerequisite chain before the node; order inside a layer is stable. */
+export function layout(nodes: GNode[], edges: GEdge[]) {
+  const ids = new Set(nodes.map((n) => n.id));
+  const preds = new Map<string, string[]>(nodes.map((n) => [n.id, []]));
+  for (const e of edges) if (ids.has(e.source) && ids.has(e.target)) preds.get(e.target)!.push(e.source);
+  const layer = new Map<string, number>();
+  const visit = (id: string, seen: Set<string>): number => {
+    if (layer.has(id)) return layer.get(id)!;
+    if (seen.has(id)) return 0; // defensive: the server only sends DAGs
+    seen.add(id);
+    const l = Math.max(-1, ...preds.get(id)!.map((p) => visit(p, seen))) + 1;
+    layer.set(id, l);
+    return l;
+  };
+  nodes.forEach((n) => visit(n.id, new Set()));
+  const columns: string[][] = [];
+  for (const n of nodes) (columns[layer.get(n.id)!] ??= []).push(n.id);
+  const pos = new Map<string, { x: number; y: number }>();
+  columns.forEach((col, x) => col.forEach((id, y) => pos.set(id, { x, y })));
+  return { pos, width: columns.length, height: Math.max(1, ...columns.map((c) => c.length)) };
+}
+
+const ConceptGraphApi = {
+  name: "ConceptGraph",
+  schema: z.object({
+    title: z.string().optional(),
+    nodes: z.array(z.any()),
+    edges: z.array(z.any()),
+    selected: z.string().nullable().optional(),
+  }),
+};
+
+const W = 176;
+const H = 56;
+const GX = 64;
+const GY = 24;
+
+export const ConceptGraphView = createComponentImplementation(ConceptGraphApi, ({ props, context }) => {
+  const nodes = props.nodes as GNode[];
+  const edges = props.edges as GEdge[];
+  const { pos, width, height } = useMemo(() => layout(nodes, edges), [nodes, edges]);
+  const titleId = useId();
+  const open = (id: string) => send(context, "open_concept", { node_id: id });
+  const vbW = width * (W + GX) - GX + 16;
+  const vbH = height * (H + GY) - GY + 16;
+  const at = (id: string) => {
+    const p = pos.get(id) ?? { x: 0, y: 0 };
+    return { x: 8 + p.x * (W + GX), y: 8 + p.y * (H + GY) };
+  };
+  return (
+    <figure className="rounded-2xl bg-white p-4 shadow-sm" aria-labelledby={titleId}>
+      <figcaption id={titleId} className="mb-3 text-base font-bold">
+        {props.title ?? "Concept map"}
+      </figcaption>
+      <div className="overflow-x-auto" aria-hidden="true">
+        <svg viewBox={`0 0 ${vbW} ${vbH}`} width={vbW} height={vbH} className="max-w-none" data-testid="concept-graph-svg">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0,0 L10,5 L0,10 z" fill="#b9bfcb" />
+            </marker>
+          </defs>
+          {edges.map((e) => {
+            const a = at(e.source);
+            const b = at(e.target);
+            return (
+              <path
+                key={`${e.source}-${e.target}`}
+                d={`M${a.x + W},${a.y + H / 2} C${a.x + W + GX / 2},${a.y + H / 2} ${b.x - GX / 2},${b.y + H / 2} ${b.x},${b.y + H / 2}`}
+                fill="none"
+                stroke="#b9bfcb"
+                strokeWidth={2}
+                markerEnd="url(#arrow)"
+              />
+            );
+          })}
+          {nodes.map((n) => {
+            const p = at(n.id);
+            const st = STATE_STYLE[n.state] ?? LOCKED;
+            const selected = props.selected === n.id;
+            return (
+              <g key={n.id} transform={`translate(${p.x},${p.y})`} className="cursor-pointer" onClick={() => open(n.id)}>
+                <rect width={W} height={H} rx={14} fill={st.fill} stroke={selected ? "#151922" : st.stroke} strokeWidth={selected ? 3 : 2} />
+                <text x={W / 2} y={H / 2 + 5} textAnchor="middle" fontSize={13} fontWeight={600} fill={st.text}>
+                  {n.label.length > 24 ? `${n.label.slice(0, 23)}…` : n.label}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+      <ol className="mt-4 grid gap-2 sm:grid-cols-2" data-testid="concept-list">
+        {nodes.map((n, i) => {
+          const st = STATE_STYLE[n.state] ?? LOCKED;
+          return (
+            <li key={n.id}>
+              <button
+                type="button"
+                onClick={() => open(n.id)}
+                aria-current={props.selected === n.id ? "step" : undefined}
+                className="flex w-full items-center justify-between gap-2 rounded-xl border border-ink-100 px-3 py-2 text-left text-sm hover:border-brand-600"
+              >
+                <span>
+                  <span className="mr-2 text-ink-600">{i + 1}.</span>
+                  {n.label}
+                </span>
+                <span className="shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold" style={{ background: st.fill, color: st.text }}>
+                  {st.word}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </figure>
+  );
+});
+
+// ---- ScenarioCard -----------------------------------------------------------------------
+
+type Answer = { kind: string; options?: { id: string; label: string }[]; placeholder?: string };
+type Feedback = { correct: boolean; message: string; expected: string } | null | undefined;
+
+const ScenarioCardApi = {
+  name: "ScenarioCard",
+  schema: z.object({
+    item_id: z.string(),
+    title: z.string().optional(),
+    prompt: z.string(),
+    // Declared as a ChildList: the binder only resolves child ids in child-list properties.
+    media: CommonSchemas.ChildList.optional(),
+    answer: z.any(),
+    judged: z.boolean().optional(),
+    feedback: z.any().optional(),
+  }),
+};
+
+function FeedbackPanel({ feedback }: { feedback: NonNullable<Feedback> }) {
+  return (
+    <div
+      role="status"
+      className={`mt-4 rounded-xl p-3 text-sm ${feedback.correct ? "bg-ok-50 text-ok-700" : "bg-bad-50 text-bad-700"}`}
+    >
+      <p className="font-semibold">{feedback.correct ? "Correct" : "Not quite"}</p>
+      {feedback.message ? <p>{feedback.message}</p> : null}
+      {!feedback.correct && feedback.expected ? <p className="mt-1">Answer: {feedback.expected}</p> : null}
+    </div>
+  );
+}
+
+export const ScenarioCardView = createComponentImplementation(ScenarioCardApi, ({ props, buildChild, context }) => {
+  const answer = props.answer as Answer;
+  const media = (Array.isArray(props.media) ? props.media : []) as (string | { id: string; basePath: string })[];
+  const feedback = props.feedback as Feedback;
+  const done = feedback != null;
+  const [value, setValue] = useState("");
+  const inputId = useId();
+  const submit = () => {
+    if (!value.trim() || done) return;
+    send(context, "submit_answer", { item_id: props.item_id, answer: value.trim() });
+  };
+  let input: ReactNode;
+  if (answer.kind === "choice") {
+    input = (
+      <fieldset className="mt-4" disabled={done}>
+        <legend className="sr-only">Choices</legend>
+        <div className="grid gap-2">
+          {(answer.options ?? []).map((o) => (
+            <label
+              key={o.id}
+              className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm ${value === o.id ? "border-brand-600 bg-brand-50" : "border-ink-100"}`}
+            >
+              <input type="radio" name={`choice-${props.item_id}`} value={o.id} checked={value === o.id} onChange={() => setValue(o.id)} />
+              {o.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    );
+  } else {
+    input = (
+      <div className="mt-4">
+        <label htmlFor={inputId} className="sr-only">
+          Your answer
+        </label>
+        <input
+          id={inputId}
+          type="text"
+          inputMode={answer.kind === "integer" || answer.kind === "rational" ? "decimal" : "text"}
+          autoComplete="off"
+          maxLength={500}
+          disabled={done}
+          value={value}
+          placeholder={answer.placeholder ?? ""}
+          onChange={(e) => setValue(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && submit()}
+          className="w-full rounded-xl border border-ink-300 px-3 py-2 font-mono"
+        />
+      </div>
+    );
+  }
+  return (
+    <article className="rounded-2xl bg-white p-5 shadow-sm" aria-label={props.title ?? "Question"} data-testid="scenario-card">
+      <header className="flex items-center justify-between gap-2">
+        <h3 className="text-sm font-bold uppercase tracking-wide text-ink-600">{props.title ?? "Question"}</h3>
+        {props.judged ? (
+          <span className="rounded-full bg-warn-50 px-2 py-0.5 text-xs font-semibold text-warn-700" title="Checked against a rubric, not proven by a kernel">
+            judged, not proven
+          </span>
+        ) : (
+          <span className="rounded-full bg-ok-50 px-2 py-0.5 text-xs font-semibold text-ok-700">checked exactly</span>
+        )}
+      </header>
+      <p className="mt-2 text-lg">{props.prompt}</p>
+      {media.length > 0 ? (
+        <div className="mt-3 space-y-3">
+          {media.map((child) => {
+            const id = typeof child === "string" ? child : child.id;
+            return <div key={id}>{buildChild(id, typeof child === "string" ? undefined : child.basePath)}</div>;
+          })}
+        </div>
+      ) : null}
+      {input}
+      {done ? (
+        <FeedbackPanel feedback={feedback} />
+      ) : (
+        <div className="mt-4 flex justify-end gap-2">
+          <button type="button" className="rounded-full px-4 py-2 text-sm font-semibold text-ink-700" onClick={() => send(context, "skip", { item_id: props.item_id })}>
+            Skip
+          </button>
+          <button
+            type="button"
+            className="rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold text-white disabled:bg-ink-300"
+            disabled={!value.trim()}
+            onClick={submit}
+          >
+            Check
+          </button>
+        </div>
+      )}
+    </article>
+  );
+});
+
+// ---- TraceStepper -----------------------------------------------------------------------
+
+type Step = { line: number; note?: string; vars?: { name: string; value: string }[] };
+
+const TraceStepperApi = {
+  name: "TraceStepper",
+  schema: z.object({ title: z.string().optional(), code: z.string(), steps: z.array(z.any()) }),
+};
+
+export const TraceStepperView = createComponentImplementation(TraceStepperApi, ({ props }) => {
+  const steps = props.steps as Step[];
+  const [i, setI] = useState(0);
+  const step = steps[Math.min(i, steps.length - 1)];
+  const lines = props.code.split("\n");
+  return (
+    <section className="rounded-xl border border-ink-100 p-3" aria-label={props.title ?? "Traced run"}>
+      <div className="flex items-center justify-between gap-2">
+        <h4 className="text-sm font-bold">{props.title ?? "Traced run"}</h4>
+        <div className="flex items-center gap-2 text-sm">
+          <button type="button" className="rounded-full border px-3 py-1 disabled:opacity-40" disabled={i === 0} onClick={() => setI(i - 1)}>
+            Back
+          </button>
+          <span aria-live="polite">
+            Step {i + 1} of {steps.length}
+          </span>
+          <button type="button" className="rounded-full border px-3 py-1 disabled:opacity-40" disabled={i >= steps.length - 1} onClick={() => setI(i + 1)}>
+            Next
+          </button>
+        </div>
+      </div>
+      <pre className="mt-2 overflow-x-auto rounded-lg bg-ink-900 p-3 font-mono text-xs leading-5 text-ink-50" tabIndex={0}>
+        {lines.map((l, n) => (
+          <div key={n} className={n + 1 === step?.line ? "bg-brand-700" : undefined} aria-current={n + 1 === step?.line ? "true" : undefined}>
+            <span className="mr-3 inline-block w-6 text-right text-ink-300">{n + 1}</span>
+            {l || " "}
+          </div>
+        ))}
+      </pre>
+      {step ? (
+        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
+          <dt className="text-ink-600">event</dt>
+          <dd>{step.note}</dd>
+          {(step.vars ?? []).map((v) => (
+            <div key={v.name} className="contents">
+              <dt className="font-mono text-ink-600">{v.name}</dt>
+              <dd className="font-mono">{v.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+    </section>
+  );
+});

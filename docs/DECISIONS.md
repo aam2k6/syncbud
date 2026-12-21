@@ -90,3 +90,15 @@ the last 6 outcomes; UNDERSTOOD at >= 0.8 after at least 4 answers. Answer keys 
 server. After an answer the response shows the answered card with feedback and the next card.
 Rate limits are Redis fixed windows per user and per IP (20 aims/day, 60 LLM calls/hour, 20
 uploads/day). The SSE stream subscribes before sending "ready", so no event is missed.
+
+**D-015 Web: components dispatch A2UI actions, pages call the API.** ScenarioCard and
+ConceptGraph only dispatch `submit_answer`, `skip` and `open_concept`; the adapter forwards
+them to the page through a stable event bus, and the page posts to `/v1/actions` (FR-UI-4:
+components compute nothing and hold no tokens). ScenarioCard `media` is declared as an A2UI
+`ChildList`, because the v1.0 binder resolves child ids only in child-list properties (a plain
+string array rendered nothing). ConceptGraph is a layered SVG (longest prerequisite chain) plus
+an ordered button list for screen readers (D-003). The aim page uses the SSE progress events
+and falls back to polling every 4 s when the stream is offline. Rejected: a graph library
+(new dependency, and no accessible list), components calling `fetch` directly (tokens in the
+catalog, harder to test). Web coverage gate raised to 70% lines (NFR-MAINT-1); fast-check
+(MIT) fuzzes the validation gate.
