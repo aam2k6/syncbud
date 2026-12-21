@@ -8,7 +8,7 @@ Plan: [docs/plans/M1.md](docs/plans/M1.md) · decisions: [docs/DECISIONS.md](doc
 Akul: autonomous run, no approval stop; deploy prepared only.
 
 ### Done
-- Plan and decision log written (D-001 to D-010).
+- Plan and decision log written (D-001 to D-015 so far).
 - Schemas: 45 JSON Schemas; source schemas also ship in the Python package (`load_schema`).
 - Kernels: `math` (12 families x 3 surfaces, SymPy/Fraction, safe answer parsing), `code`
   (nsjail harness, settrace trace, differential FR-KER-6), `POST /run`. Seccomp profile =
@@ -21,11 +21,18 @@ Akul: autonomous run, no approval stop; deploy prepared only.
   embedder/reranker (lazy), hybrid search with RRF; in-memory store (Postgres in step 6).
 - Compiler: LangGraph pipeline, consensus, deterministic repair, heading coverage, code
   differential, cache (D-011 source kinds, D-012 compiler shape).
+- API + store: migration 0002 (13 tables, HNSW + tsvector), Postgres learning store, uploads
+  (raw body, D-013), aims, map, concepts, actions, rate limits, SSE compile progress (D-014).
+  Worker roles wired in compose (`worker`, `worker-retrieval`); `make test-integration` 3 pass.
+- Web: ScenarioCard, ConceptGraph, TraceStepper, CodeBlock in the zod gate + catalog; aim
+  composer with notes upload, Home aims list, aim page (live progress, map, sources), concept
+  page (teach card + loop); onboarding submits the aim. 44 vitest (fast-check fuzz), line
+  coverage 90.8% (gate 70%), `next build` ok (D-015). e2e spec updated, not yet run on stack.
 
 ### Next (in order)
 1. ~~Schemas~~  2. ~~Kernels + seccomp~~  3. ~~Router + prompts + cassettes~~ (ADR-002 with
    evals in step 8)  4. ~~Retrieval~~
-5. ~~Compiler~~  6. API + migration  7. Web  8. Golden sets, evals, ADR-002/007
+5. ~~Compiler~~  6. ~~API + migration~~  7. ~~Web~~ (e2e on stack pending)  8. Golden sets, evals, ADR-002/007
 9. Infra (prepared)  10. Docs, PR, CI
 
 ## M0 review fixes (merged, PR #2)
