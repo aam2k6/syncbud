@@ -245,3 +245,20 @@ async def test_json_mode_repair_retry_uses_the_grammar() -> None:
         SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS
     )
     assert res.repaired and [c.json_mode for c in t.calls] == ["object", "schema"]
+
+
+async def test_long_local_reply_is_repaired_afresh_without_echo() -> None:
+    from syncbud_core.llm.router import REPAIR_ECHO_MAX
+
+    long_bad = json.dumps({"verdict": "allow", "category": "x" * REPAIR_ECHO_MAX})
+    t = Scripted({"ollama_chat/test": [long_bad, OK]})
+    sys_msgs = [{"role": "system", "content": "Gate."}, *MSGS]
+    res = await Router(RouterConfig(LOCAL), t).structured(
+        SafetyVerdict, "SafetyVerdict", SCHEMA, sys_msgs
+    )
+    retry = t.calls[1]
+    assert res.repaired and retry.json_mode == "schema"
+    assert all(m["role"] != "assistant" for m in retry.messages)
+    assert retry.messages[0]["content"] == "Gate." and "category" in retry.messages[-1]["content"]
+    first_system = t.calls[0].messages[0]["content"]
+    assert '"description"' not in first_system.split("JSON Schema", 1)[1][:40]

@@ -162,3 +162,8 @@ GPU run was OOM-killed at the 3 GB limit (SRS 13.4); with these settings it peak
   for a llama.cpp detail); grammar only (wrong order); JSON mode only (no enum guarantee: the
   repair repeated the invalid value); an aim_type v2 prompt with a skill-vs-habit rule (tried:
   no gain under the grammar, because the order was the cause).
+- D-019 follow-up (same day): the first full run failed every qwen3 compile. The model copied
+  the schema's root `description` in as a field, and the repair turn (long reply + schema)
+  left 256 output tokens, so repairs were cut off. Now the root description is left out of
+  the prompt, and a long local reply (> 1200 chars) is repaired by a fresh call under the
+  grammar that names the errors without echoing the reply.

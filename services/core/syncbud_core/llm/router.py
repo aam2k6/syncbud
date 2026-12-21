@@ -37,10 +37,11 @@ class StructuredResult[T: BaseModel]:
     attempts: list[str] = field(default_factory=list)
 
 
-def _repair_message(errors: str) -> dict[str, str]:
+def _repair_message(errors: str, echoed: bool = True) -> dict[str, str]:
+    lead = "Your reply did not match" if echoed else "A previous reply to this did not match"
     return {
         "role": "user",
-        "content": "Your reply did not match the JSON Schema. Errors:\n"
+        "content": f"{lead} the JSON Schema. Errors:\n"
         + errors[:1500]
         + "\nReply again with only one JSON object that matches the schema.",
     }
@@ -80,6 +81,7 @@ def grammar_schema(schema: Any) -> Any:
 
 
 PROMPT_DROP = frozenset({"pattern", "$schema", "$id", "title"})
+REPAIR_ECHO_MAX = 1200  # chars of a local reply worth echoing back in the repair turn
 
 
 def prompt_schema(schema: Any) -> Any:
@@ -99,7 +101,12 @@ def with_schema(
     hint = (
         "\n\nOutput format: one JSON object that matches this JSON Schema, with the keys in "
         "the order shown and nothing else:\n"
-        + json.dumps(prompt_schema(json_schema), ensure_ascii=False, separators=(",", ":"))
+        + json.dumps(
+            # the root description is about the schema; models copied it in as a field
+            {k: v for k, v in prompt_schema(json_schema).items() if k != "description"},
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
     )
     out = [dict(m) for m in messages]
     for m in out:
@@ -242,11 +249,16 @@ class Router:
                 return model.model_validate(_parse_json(reply.text)), attempt == 1
             except (ValidationError, ValueError) as exc:
                 log.info("llm.invalid", provider=p.name, schema=schema_name, attempt=attempt)
-                msgs = [
-                    *msgs,
-                    {"role": "assistant", "content": reply.text[:4000]},
-                    _repair_message(_errors(exc)),
-                ]
+                if p.hosted or len(reply.text) <= REPAIR_ECHO_MAX:
+                    msgs = [
+                        *msgs,
+                        {"role": "assistant", "content": reply.text[:4000]},
+                        _repair_message(_errors(exc)),
+                    ]
+                else:
+                    # A long local reply plus the schema would leave no room in the context
+                    # (seen: repairs cut off at 256 tokens). Ask afresh under the grammar.
+                    msgs = [*messages, _repair_message(_errors(exc), echoed=False)]
         return None
 
 
