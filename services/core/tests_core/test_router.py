@@ -153,3 +153,19 @@ async def test_http_cassette(tmp_path: pathlib.Path) -> None:
 async def test_memory_usage_store() -> None:
     s = MemoryUsageStore()
     assert await s.incr("k", 10) == 1 and await s.get("k") == 1
+
+
+async def test_local_calls_fit_the_context_window() -> None:
+    t = Scripted({"ollama_chat/test": [OK, OK]})
+    r = Router(RouterConfig(LOCAL, local_ctx=4096), t)
+    await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS, max_tokens=2048)
+    long = [{"role": "user", "content": "x" * 9000}]  # ~3000 tokens of prompt
+    await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, long, max_tokens=4096)
+    first, second = t.calls
+    assert first.max_tokens == 2048 and first.extra == {"num_ctx": 4096}
+    assert 256 <= second.max_tokens < 4096 - 3000
+
+
+def test_local_ctx_from_env() -> None:
+    assert from_env({"SYNCBUD_LLM_LOCAL_CTX": "8192"}).local_ctx == 8192
+    assert from_env({}).local_ctx == 4096

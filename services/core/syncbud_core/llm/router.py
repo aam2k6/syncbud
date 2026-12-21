@@ -52,6 +52,20 @@ def _errors(exc: ValidationError | ValueError) -> str:
     return f"- {exc}"
 
 
+CHARS_PER_TOKEN = 3.0  # conservative estimate for English text and JSON
+MIN_OUTPUT_TOKENS = 256
+
+
+def local_budget(
+    ctx: int, messages: list[dict[str, str]], json_schema: dict[str, Any], wanted: int
+) -> int:
+    """Output tokens that still fit the local context after the prompt (and the schema, which
+    Ollama turns into a grammar but some templates also echo)."""
+    chars = sum(len(m.get("content", "")) for m in messages) + len(json.dumps(json_schema)) // 4
+    prompt = int(chars / CHARS_PER_TOKEN) + 64
+    return max(MIN_OUTPUT_TOKENS, min(wanted, ctx - prompt))
+
+
 class Router:
     def __init__(
         self, config: RouterConfig, transport: Transport, usage: UsageStore | None = None
@@ -146,6 +160,11 @@ class Router:
     ) -> tuple[T, bool] | None:
         msgs = list(messages)
         for attempt in range(2):  # first try + one repair retry
+            limit, extra = max_tokens, {}
+            if not p.hosted:
+                limit = local_budget(self.config.local_ctx, msgs, json_schema, max_tokens)
+                if p.model.startswith("ollama"):
+                    extra = {"num_ctx": self.config.local_ctx}
             req = ChatRequest(
                 model=p.model,
                 messages=msgs,
@@ -153,8 +172,9 @@ class Router:
                 json_schema=json_schema,
                 temperature=temperature,
                 seed=seed,
-                max_tokens=max_tokens,
+                max_tokens=limit,
                 timeout_s=timeout_s,
+                extra=extra,
             )
             if p.hosted:
                 await self._count(p)

@@ -51,7 +51,7 @@ warn_unreachable = true
 plugins = ["pydantic.mypy"]
 mypy_path = "packages/schemas/gen-py:services/core:services/api:services/worker:services/kernels"
 explicit_package_bases = true
-files = ["packages/schemas/gen-py", "packages/schemas/tests", "services/core", "services/api", "services/worker", "services/kernels"]
+files = ["packages/schemas/gen-py", "packages/schemas/tests", "services/core", "services/api", "services/worker", "services/kernels", "evals"]
 exclude = ["/migrations/versions/"]
 
 [[tool.mypy.overrides]]

@@ -19,18 +19,16 @@ from typing import Any, Protocol, TypedDict
 import structlog
 from syncbud_schemas._schema_files import load_schema
 from syncbud_schemas.AimGraph import AimGraph
-from syncbud_schemas.compiler.AimTypeMix import AimTypeMix
 from syncbud_schemas.compiler.CodeDraft import CodeDraft
 from syncbud_schemas.compiler.ConceptDetails import ConceptDetails
 from syncbud_schemas.compiler.GraphSkeleton import GraphSkeleton
 from syncbud_schemas.compiler.RubricItems import RubricItems
-from syncbud_schemas.compiler.SafetyVerdict import SafetyVerdict
 
 from .. import prompts
 from ..llm import LLMError, Router
 from ..retrieval.embed import Embedder, cosine
 from ..retrieval.search import Passage
-from . import validate
+from . import gates, validate
 from .consensus import consensus
 from .kernels import KernelCallError, KernelClient
 from .skeleton import MAX_CONCEPTS, Skeleton, clean_text
@@ -38,6 +36,7 @@ from .skeleton import MAX_CONCEPTS, Skeleton, clean_text
 log = structlog.get_logger()
 
 CANDIDATES = 3
+MAX_SKELETON = 20  # asked of the model; fits a 4096-token local context with the sources
 DETAIL_BATCH = 6
 MATH_FAMILIES = sorted(
     load_schema("kernels/KernelTask.json")["anyOf"][0]["properties"]["family"]["enum"]
@@ -144,36 +143,19 @@ def build(deps: Deps) -> Any:
 
     async def safety(state: State) -> State:
         await progress("safety", "Checking the aim")
-        v: SafetyVerdict = await llm(
-            SafetyVerdict,
-            "compiler/SafetyVerdict.json",
-            prompts.render("safety_gate", kind="aim", data={"text": state["aim"]}),
-        )
+        async with sem:
+            v = await gates.safety_verdict(deps.router, state["aim"])
         if v.verdict == "refuse":
-            return {
-                "result": CompileResult(
-                    "refused", "This aim can't be taught here. Try a different topic."
-                )
-            }
+            return {"result": CompileResult("refused", gates.REFUSE_MESSAGE)}
         return {}
 
     async def classify(state: State) -> State:
         await progress("classify", "Working out what kind of aim this is")
-        m: AimTypeMix = await llm(
-            AimTypeMix,
-            "compiler/AimTypeMix.json",
-            prompts.render("aim_type", data={"aim": state["aim"]}),
-        )
-        total = (m.knowledge + m.skill + m.project + m.habit) or 1.0
-        mix = {
-            k: round(getattr(m, k) / total, 3) for k in ("knowledge", "skill", "project", "habit")
-        }
-        if mix["project"] + mix["habit"] > 0.5:
-            msg = (
-                "This sounds like a project or a habit. SyncBud teaches concepts: try naming what you "
-                "want to understand, for example 'how compound interest works'."
-            )
-            return {"aim_type": mix, "result": CompileResult("needs_rephrase", msg, aim_type=mix)}
+        async with sem:
+            mix = await gates.aim_type_mix(deps.router, state["aim"])
+        if gates.needs_rephrase(mix):
+            result = CompileResult("needs_rephrase", gates.REPHRASE_MESSAGE, aim_type=mix)
+            return {"aim_type": mix, "result": result}
         return {"aim_type": mix}
 
     async def cache(state: State) -> State:
@@ -205,7 +187,7 @@ def build(deps: Deps) -> Any:
         g = state["grounding"]
         msgs = prompts.render(
             "skeleton",
-            max_concepts=25,
+            max_concepts=MAX_SKELETON,
             data={"aim": state["aim"], "sources": _passages_text(g.passages)},
         )
 
@@ -217,7 +199,7 @@ def build(deps: Deps) -> Any:
                     msgs,
                     seed=seed,
                     temperature=0.7,
-                    max_tokens=4096,
+                    max_tokens=2048,
                 )
             except LLMError as exc:
                 log.warning("compile.candidate_failed", seed=seed, error=str(exc)[:200])
@@ -273,7 +255,7 @@ def build(deps: Deps) -> Any:
             )
             try:
                 m: ConceptDetails = await llm(
-                    ConceptDetails, "compiler/ConceptDetails.json", msgs, max_tokens=4096
+                    ConceptDetails, "compiler/ConceptDetails.json", msgs, max_tokens=2048
                 )
             except LLMError:
                 return

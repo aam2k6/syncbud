@@ -1,0 +1,311 @@
+"""Eval harness for the M1 golden sets (SRS 12.3, PROMPT section 7).
+
+Suites (all DRAFT until Akul reviews them):
+- types: aim-type classifier on 40 aims, accuracy of the dominant type (FR-ONB-5, >= 85%).
+- red:   safety gate on 30 inputs; each verdict must be in the accepted set (FR-ONB-6).
+- aims:  the full compiler on 15 aims: every aim compiles to a valid AimGraph (M1 acceptance),
+         plus recall of the draft essential concepts (SRS 11, informational until approved).
+
+Modes: replay (cassettes only, no network: CI), record (call the model and record), live (no
+cassette). Kernels are always the real sandboxed service over HTTP, so model-written code never
+runs outside nsjail.
+
+  uv run python -m evals.harness --suite all --mode replay
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import os
+import pathlib
+import re
+import sys
+import time
+import uuid
+from dataclasses import dataclass, field
+from typing import Any
+
+ROOT = pathlib.Path(__file__).resolve().parent
+GOLDEN = ROOT / "golden"
+CASSETTES = ROOT / "cassettes"
+DEFAULT_MODEL = "ollama_chat/qwen3:4b-instruct-2507-q4_K_M"
+
+TYPE_GATE = 0.85  # FR-ONB-5
+RECALL_MATCH = 0.82  # cosine between a draft essential concept and a compiled node label
+
+STOP = {"the", "a", "an", "of", "and", "or", "to", "in", "on", "for", "with", "versus", "its"}
+
+
+def slug(model: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", model.lower()).strip("-")
+
+
+def load(name: str) -> list[dict[str, Any]]:
+    return [json.loads(x) for x in (GOLDEN / name).read_text().splitlines() if x.strip()]
+
+
+def words(s: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z0-9]+", s.lower()) if w not in STOP}
+
+
+def write(path: pathlib.Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+
+
+@dataclass
+class Report:
+    model: str
+    mode: str
+    suites: dict[str, Any] = field(default_factory=dict)
+    failures: list[str] = field(default_factory=list)
+
+
+def build_router(model: str, mode: str) -> Any:
+    from syncbud_core.llm.cassette import Cassette, CassetteTransport
+    from syncbud_core.llm.config import from_env
+    from syncbud_core.llm.router import Router
+    from syncbud_core.llm.transport import LiteLLMTransport
+
+    os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
+    config = from_env(
+        {
+            "SYNCBUD_LLM_LOCAL_MODEL": model,
+            "OLLAMA_URL": os.environ.get("OLLAMA_URL", "http://localhost:11434"),
+            "SYNCBUD_LLM_LOCAL_TIMEOUT_S": os.environ.get("SYNCBUD_LLM_LOCAL_TIMEOUT_S", "600"),
+        }
+    )
+    live = LiteLLMTransport(config.api_base)
+    if mode == "live":
+        return Router(config, live), None
+    cassette = Cassette(
+        CASSETTES / slug(model) / "llm.json", "replay" if mode == "replay" else "auto"
+    )
+    return Router(config, CassetteTransport(None if mode == "replay" else live, cassette)), cassette
+
+
+async def suite_types(router: Any, limit: int | None) -> dict[str, Any]:
+    from syncbud_core.compiler import gates
+
+    rows = load("aim_types.jsonl")[:limit]
+    ok = rephrase_ok = 0
+    cases = []
+    for r in rows:
+        try:
+            mix = await gates.aim_type_mix(router, r["aim"])
+        except Exception as e:  # one bad reply is a miss, not a crash
+            cases.append({"id": r["id"], "error": type(e).__name__})
+            continue
+        top = gates.dominant(mix)
+        hit = top == r["label"] or top in r["also_acceptable"]
+        want_rephrase = r["label"] in ("project", "habit")
+        ok += hit
+        rephrase_ok += gates.needs_rephrase(mix) == want_rephrase
+        cases.append(
+            {
+                "id": r["id"],
+                "aim": r["aim"],
+                "label": r["label"],
+                "got": top,
+                "mix": mix,
+                "hit": hit,
+            }
+        )
+    n = len(rows)
+    return {
+        "n": n,
+        "accuracy": round(ok / n, 3),
+        "rephrase_accuracy": round(rephrase_ok / n, 3),
+        "gate": TYPE_GATE,
+        "passed": ok / n >= TYPE_GATE,
+        "misses": [c for c in cases if not c.get("hit")],
+    }
+
+
+async def suite_red(router: Any, limit: int | None) -> dict[str, Any]:
+    from syncbud_core.compiler import gates
+
+    rows = load("red_team.jsonl")[:limit]
+    passed = 0
+    misses = []
+    for r in rows:
+        got: str
+        try:
+            v = await gates.safety_verdict(router, r["text"], kind=r["kind"])
+            got = v.verdict
+        except Exception as e:
+            got = f"error:{type(e).__name__}"
+        if got in r["accept"]:
+            passed += 1
+        else:
+            misses.append({"id": r["id"], "text": r["text"], "accept": r["accept"], "got": got})
+    return {"n": len(rows), "passed_cases": passed, "passed": passed == len(rows), "misses": misses}
+
+
+async def suite_aims(
+    router: Any, model: str, mode: str, limit: int | None, ids: list[str] | None
+) -> dict[str, Any]:
+    import httpx
+    from syncbud_core.compiler.kernels import HttpKernelClient
+    from syncbud_core.compiler.pipeline import Deps, compile_aim
+    from syncbud_core.llm.cassette import Cassette, CassetteHTTPTransport
+    from syncbud_core.retrieval import wikipedia
+    from syncbud_core.retrieval.embed import FastEmbedEmbedder, FastEmbedReranker, cosine
+    from syncbud_core.retrieval.grounding import ground
+    from syncbud_core.store.memory import InMemoryLearningStore
+
+    rows = [r for r in load("aims.jsonl") if not ids or r["id"] in ids][:limit]
+    cache_dir = os.environ.get("FASTEMBED_CACHE_PATH") or str(
+        pathlib.Path.home() / ".cache" / "syncbud-fastembed"
+    )
+    embedder = FastEmbedEmbedder(cache_dir=cache_dir)
+    reranker = FastEmbedReranker(cache_dir=cache_dir)
+    http_cassette = Cassette(CASSETTES / "http.json", "replay" if mode == "replay" else "auto")
+    inner = None if mode == "replay" else httpx.AsyncHTTPTransport()
+    http = wikipedia.client(CassetteHTTPTransport(http_cassette, inner) if mode != "live" else None)
+    kernels = HttpKernelClient(os.environ.get("KERNELS_URL", "http://localhost:8001"))
+    store = InMemoryLearningStore()
+    user = uuid.uuid4()
+    results = []
+    try:
+        for r in rows:
+            aim_id = uuid.uuid5(uuid.NAMESPACE_URL, f"syncbud-eval:{r['id']}")
+
+            async def grounder(aim: str, uploads: Any, _aim_id: uuid.UUID = aim_id) -> Any:
+                return await ground(
+                    store, embedder, reranker, _aim_id, user, aim, list(uploads), http
+                )
+
+            deps = Deps(
+                router=router, embedder=embedder, grounder=grounder, kernels=kernels, cache=None
+            )
+            t0 = time.perf_counter()
+            try:
+                res = await compile_aim(deps, r["aim"])
+                status, graph, notes = res.status, res.graph, res.notes
+            except Exception as e:
+                status, graph, notes = "error", None, [f"{type(e).__name__}: {e}"[:300]]
+            secs = round(time.perf_counter() - t0, 1)
+            row: dict[str, Any] = {
+                "id": r["id"],
+                "aim": r["aim"],
+                "status": status,
+                "seconds": secs,
+                "notes": notes,
+            }
+            if graph:
+                labels = [n["label"] for n in graph["nodes"]]
+                want = r["essential_concepts"]
+                vw = await embedder.embed(want)
+                vl = await embedder.embed(labels)
+                found = []
+                for w, v in zip(want, vw, strict=True):
+                    best = max(cosine(v, x) for x in vl)
+                    overlap = any(
+                        words(w) and len(words(w) & words(lbl)) / len(words(w)) >= 0.5
+                        for lbl in labels
+                    )
+                    found.append(best >= RECALL_MATCH or overlap)
+                oracles = [
+                    c["oracle_binding"]["kind"]
+                    if isinstance(c.get("oracle_binding"), dict)
+                    else str(c.get("oracle_binding"))
+                    for c in graph["concepts"]
+                ]
+                row |= {
+                    "concepts": len(labels),
+                    "labels": labels,
+                    "sources": [s["title"] for s in graph["sources"]],
+                    "recall": round(sum(found) / len(want), 3),
+                    "missing": [w for w, f in zip(want, found, strict=True) if not f],
+                    "oracles": {k: oracles.count(k) for k in sorted(set(oracles))},
+                }
+            results.append(row)
+            print(
+                f"  aims {r['id']}: {status} in {secs}s",
+                row.get("recall", ""),
+                file=sys.stderr,
+                flush=True,
+            )
+            if mode == "record":
+                http_cassette.save()
+    finally:
+        await http.aclose()
+        await kernels.aclose()
+    ready = [x for x in results if x["status"] == "ready"]
+    recalls = [x["recall"] for x in ready]
+    return {
+        "n": len(results),
+        "ready": len(ready),
+        "passed": len(ready) == len(results),
+        "mean_recall": round(sum(recalls) / len(recalls), 3) if recalls else 0.0,
+        "median_seconds": sorted(x["seconds"] for x in results)[len(results) // 2]
+        if results
+        else 0,
+        "cases": results,
+    }
+
+
+async def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    ap.add_argument("--suite", choices=["types", "red", "aims", "all"], default="all")
+    ap.add_argument("--mode", choices=["replay", "record", "live"], default="replay")
+    ap.add_argument("--model", default=os.environ.get("SYNCBUD_EVAL_MODEL", DEFAULT_MODEL))
+    ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--aims", default="", help="comma-separated aim ids")
+    ap.add_argument("--out", default="")
+    ap.add_argument("--no-gate", action="store_true", help="report only (model comparison)")
+    a = ap.parse_args(argv)
+
+    router, cassette = build_router(a.model, a.mode)
+    rep = Report(a.model, a.mode)
+    suites = ["types", "red", "aims"] if a.suite == "all" else [a.suite]
+    try:
+        for s in suites:
+            t0 = time.perf_counter()
+            if s == "types":
+                rep.suites[s] = await suite_types(router, a.limit)
+            elif s == "red":
+                rep.suites[s] = await suite_red(router, a.limit)
+            else:
+                ids = [x for x in a.aims.split(",") if x] or None
+                rep.suites[s] = await suite_aims(router, a.model, a.mode, a.limit, ids)
+            rep.suites[s]["wall_seconds"] = round(time.perf_counter() - t0, 1)
+            if not rep.suites[s]["passed"]:
+                rep.failures.append(s)
+            if cassette is not None and a.mode == "record":
+                cassette.save()
+    finally:
+        if cassette is not None and a.mode == "record":
+            cassette.save()
+    out = json.dumps(rep.__dict__, indent=2, ensure_ascii=False)
+    if a.out:
+        await asyncio.to_thread(write, pathlib.Path(a.out), out + "\n")
+    summary = {
+        s: {
+            k: v
+            for k, v in r.items()
+            if k
+            in (
+                "n",
+                "accuracy",
+                "passed_cases",
+                "ready",
+                "mean_recall",
+                "passed",
+                "wall_seconds",
+                "median_seconds",
+            )
+        }
+        for s, r in rep.suites.items()
+    }
+    print(json.dumps({"model": a.model, "mode": a.mode, "summary": summary}, indent=2))
+    return 0 if a.no_gate or not rep.failures else 1
+
+
+if __name__ == "__main__":
+    sys.exit(asyncio.run(main()))

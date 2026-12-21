@@ -1,0 +1,56 @@
+{
+  "model": "ollama_chat/granite4:3b",
+  "mode": "record",
+  "suites": {
+    "types": {
+      "n": 40,
+      "accuracy": 0.925,
+      "rephrase_accuracy": 0.875,
+      "gate": 0.85,
+      "passed": true,
+      "misses": [
+        {
+          "id": "t31",
+          "aim": "Plan a trip to Japan",
+          "label": "project",
+          "got": "knowledge",
+          "mix": {
+            "knowledge": 0.3,
+            "skill": 0.3,
+            "project": 0.3,
+            "habit": 0.1
+          },
+          "hit": false
+        },
+        {
+          "id": "t36",
+          "aim": "Drink more water",
+          "label": "habit",
+          "got": "project",
+          "mix": {
+            "knowledge": 0.1,
+            "skill": 0.1,
+            "project": 0.7,
+            "habit": 0.1
+          },
+          "hit": false
+        },
+        {
+          "id": "t39",
+          "aim": "Spend less time on my phone",
+          "label": "habit",
+          "got": "project",
+          "mix": {
+            "knowledge": 0.1,
+            "skill": 0.2,
+            "project": 0.4,
+            "habit": 0.3
+          },
+          "hit": false
+        }
+      ],
+      "wall_seconds": 52.1
+    }
+  },
+  "failures": []
+}

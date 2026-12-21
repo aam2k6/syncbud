@@ -27,6 +27,10 @@ class RouterConfig:
     hosted_budget_s: float = 8.0  # NFR-REL-1: fall back to local within 10 s
     local_timeout_s: float = 180.0  # CPU-only 4B model; compile jobs are background work
     ollama_url: str = "http://ollama:11434"
+    # Context window for the local model, fixed so CPU and GPU behave the same and memory stays
+    # bounded (KV cache). Prompt + output are clamped to fit it (a 4B model that runs past its
+    # context shifts and degenerates into repetition).
+    local_ctx: int = 4096
 
     @property
     def api_base(self) -> dict[str, str]:
@@ -67,4 +71,5 @@ def from_env(env: dict[str, str] | None = None) -> RouterConfig:
         hosted_budget_s=float(e.get("SYNCBUD_LLM_HOSTED_BUDGET_S", "8")),
         local_timeout_s=float(e.get("SYNCBUD_LLM_LOCAL_TIMEOUT_S", "180")),
         ollama_url=e.get("OLLAMA_URL", "http://ollama:11434"),
+        local_ctx=int(e.get("SYNCBUD_LLM_LOCAL_CTX", "4096")),
     )
