@@ -81,7 +81,20 @@ async def _found(embedder: Any, want: list[str], labels: list[str]) -> list[bool
     return out
 
 
+def load_env_file(path: str) -> None:
+    """Variables from a .env file, without overriding the environment and without printing
+    values (keys and the User-Agent are private). Parses like docker compose: an unquoted
+    value runs to the end of the line, spaces and parentheses included."""
+    from dotenv import dotenv_values
+
+    for k, v in dotenv_values(path).items():
+        if v is not None and k not in os.environ:
+            os.environ[k] = v
+
+
 def build_router(model: str, mode: str, hosted: str = "") -> Any:
+    if hosted == "env":  # `make eval-hosted`: SYNCBUD_LLM_HOSTED from .env, else the default chain
+        hosted = os.environ.get("SYNCBUD_LLM_HOSTED", "").strip() or "default"
     from syncbud_core.llm.cassette import Cassette, CassetteTransport
     from syncbud_core.llm.config import DEFAULT_HOSTED, from_env
     from syncbud_core.llm.router import Router
@@ -306,12 +319,19 @@ async def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default="")
     ap.add_argument("--no-gate", action="store_true", help="report only (model comparison)")
     ap.add_argument(
+        "--env-file",
+        default="",
+        help="read keys from this .env (python-dotenv, as compose does); never printed",
+    )
+    ap.add_argument(
         "--hosted",
         default="",  # explicit only: evals are local unless asked
         help="hosted provider spec tried before the local model, or 'default' for the ADR-002 "
         "chain (Groq, then Cloudflare); providers without their keys are skipped",
     )
     a = ap.parse_args(argv)
+    if a.env_file:
+        load_env_file(a.env_file)
 
     router, cassette = build_router(a.model, a.mode, a.hosted)
     rep = Report(a.model + (" + hosted" if a.hosted else ""), a.mode)

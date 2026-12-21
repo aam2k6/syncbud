@@ -101,8 +101,9 @@ seed-aims: env ## Pre-compile the aim seeds into the shared cache now (ADR-009; 
 
 eval-hosted: env ## Golden aims with the free hosted tiers first (keys in .env: GROQ_API_KEY and/or CLOUDFLARE_*; ADR-002)
 	$(COMPOSE_EVAL) up -d --wait kernels ollama
-	@set -a; . ./.env; set +a; \
-	$(UV) run python -m evals.harness --suite aims --mode record --no-gate --hosted "$${SYNCBUD_LLM_HOSTED:-default}" --out evals/reports/eval-hosted.json
+	@# The harness reads .env with python-dotenv, like compose: unquoted values with spaces or
+	@# parentheses (a User-Agent) break both `. ./.env` and `uv run --env-file`.
+	$(UV) run python -m evals.harness --env-file .env --suite aims --mode record --no-gate --hosted env --out evals/reports/eval-hosted.json
 
 # ---- Stubs for later milestones. They fail so nobody mistakes them for passing. ----
 replay seed prewarm:
