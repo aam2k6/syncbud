@@ -27,3 +27,4 @@ apps/web/blob-report/
 .idea/
 .vscode/
 .DS_Store
+coverage/
