@@ -10,7 +10,7 @@ PNPM        := pnpm
 UV          := uv
 PLAYWRIGHT_IMAGE := mcr.microsoft.com/playwright:v1.66.1-noble
 
-.PHONY: help env up up-gpu up-e2e up-lite down logs ps codegen lint typecheck test test-py test-web \
+.PHONY: help env model up up-gpu up-e2e up-lite down logs ps codegen lint typecheck test test-py test-web \
 	test-e2e test-integration kernels-smoke gpu-check eval-smoke eval eval-record replay bench load seed prewarm
 
 help: ## List the commands
@@ -25,6 +25,11 @@ up: env ## Start the full stack, CPU only (default; production has no GPU)
 up-gpu: env ## LOCAL ONLY: start the stack with the NVIDIA GPU for Ollama and the worker (ADR-005)
 	$(COMPOSE_GPU) up -d --build --wait
 	@$(MAKE) --no-print-directory gpu-check
+
+model: env ## Pull the configured local model into Ollama (SYNCBUD_LLM_LOCAL_MODEL, ADR-002)
+	@m="$${SYNCBUD_LLM_LOCAL_MODEL:-$$(grep -E '^SYNCBUD_LLM_LOCAL_MODEL=' .env | cut -d= -f2-)}"; \
+	m="$${m:-ollama_chat/qwen3:4b-instruct-2507-q4_K_M}"; m="$${m#ollama_chat/}"; \
+	echo "pulling $$m"; $(COMPOSE) up -d --wait ollama && $(COMPOSE) exec ollama ollama pull "$$m"
 
 up-e2e: env ## up-lite with recorded model/Wikipedia replies and the test answer key (CI e2e)
 	$(COMPOSE_E2E) up -d --build --wait postgres redis api worker worker-retrieval kernels web
