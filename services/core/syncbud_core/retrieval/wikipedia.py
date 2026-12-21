@@ -33,6 +33,26 @@ def client(transport: httpx.AsyncBaseTransport | None = None) -> httpx.AsyncClie
     )
 
 
+_INTENT = re.compile(
+    r"^(?:i\s+want\s+to\s+|help\s+me\s+|teach\s+me\s+)?"
+    r"(?:(?:really\s+)?understand(?:ing)?|learn(?:ing)?(?:\s+about)?|get\s+better\s+at|"
+    r"the\s+basics\s+of|introduction\s+to|intro\s+to|explain|"
+    r"what\s+(?:is|are)|why\s+(?:is|are|do|does)|how(?:\s+(?:do|does|to))?)\s+",
+    re.IGNORECASE,
+)
+_TRAIL = re.compile(r"\s+(?:works?|work\s+together|happens?)\s*[?.!]*$", re.IGNORECASE)
+
+
+def search_query(aim: str) -> str:
+    """The topic of an aim, for the search box: "How binary search works" -> "binary search".
+    Leaves the aim unchanged when stripping would leave too little."""
+    q = " ".join(aim.split()).strip(" ?.!")
+    for _ in range(2):  # "I want to understand how X works"
+        q = _INTENT.sub("", q)
+    q = _TRAIL.sub("", q).strip(" ?.!")
+    return q if len(q) >= 3 else aim
+
+
 async def search(http: httpx.AsyncClient, query: str, limit: int = 3) -> list[str]:
     r = await http.get(
         API,

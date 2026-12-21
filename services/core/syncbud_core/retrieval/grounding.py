@@ -67,7 +67,7 @@ async def ground(
         await _index(store, embedder, aim_id, doc, "upload", refs)
     if http is not None:
         try:
-            titles = await wikipedia.search(http, aim, limit=3)
+            titles = await wikipedia.search(http, wikipedia.search_query(aim), limit=3)
             for doc in await wikipedia.extracts(http, titles[:WIKI_PAGES]):
                 await _index(store, embedder, aim_id, doc, "wikipedia", refs)
         except (httpx.HTTPError, ValueError, KeyError) as exc:  # degrade: uploads only

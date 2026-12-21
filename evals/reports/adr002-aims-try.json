@@ -1,0 +1,63 @@
+{
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "mode": "record",
+  "suites": {
+    "aims": {
+      "n": 1,
+      "ready": 1,
+      "passed": true,
+      "mean_recall": 0.833,
+      "median_seconds": 876.5,
+      "cases": [
+        {
+          "id": "bayes",
+          "aim": "Understand Bayes' theorem",
+          "status": "ready",
+          "seconds": 876.5,
+          "notes": [
+            "consensus kept 13 of 21 clusters",
+            "connected 8 after 7",
+            "connected 12 after 11"
+          ],
+          "concepts": 21,
+          "labels": [
+            "Bayes' Theorem Statement",
+            "Prior Probability",
+            "Likelihood Function",
+            "Posterior Probability",
+            "Conditional Dependence",
+            "Directed Acyclic Graph",
+            "Probabilistic Inference",
+            "Clique Tree Propagation",
+            "Bayesian Network",
+            "Variable Elimination",
+            "Hierarchical Bayes Model",
+            "Dynamic Bayesian Network",
+            "Sparsity in Dependencies",
+            "Confusing prior with likelihood",
+            "Misapplying posterior as a final probability without evidence",
+            "Incorrectly assuming all variables are independent",
+            "Using variable elimination without proper ordering",
+            "Treating hierarchical priors as simple priors",
+            "Misapplying posterior as final answer without evidence",
+            "Treating DAGs as causal chains without considering evidential paths",
+            "Failing to recognize hierarchical priors in multi-level models"
+          ],
+          "sources": [
+            "Bayesian network"
+          ],
+          "recall": 0.833,
+          "missing": [
+            "base rate"
+          ],
+          "oracles": {
+            "kernel": 7,
+            "rubric": 6
+          }
+        }
+      ],
+      "wall_seconds": 877.9
+    }
+  },
+  "failures": []
+}

@@ -158,3 +158,22 @@ async def test_FR_AIM_1_wikipedia_client() -> None:
 def test_D_005_user_agent_is_configurable(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("SYNCBUD_HTTP_USER_AGENT", "SyncBud/1 (ops contact)")
     assert wikipedia.user_agent() == "SyncBud/1 (ops contact)"
+
+
+@pytest.mark.parametrize(
+    ("aim", "query"),
+    [
+        ("Understand Bayes' theorem", "Bayes' theorem"),
+        ("How binary search works", "binary search"),
+        ("How does compound interest work?", "compound interest"),
+        ("I want to understand how vaccines work", "vaccines"),
+        ("What is entropy", "entropy"),
+        ("Learn about supply and demand", "supply and demand"),
+        ("Recursion in Python", "Recursion in Python"),
+        ("How to", "How to"),
+    ],
+)
+def test_FR_AIM_1_search_query_keeps_the_topic(aim: str, query: str) -> None:
+    from syncbud_core.retrieval.wikipedia import search_query
+
+    assert search_query(aim) == query

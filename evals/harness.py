@@ -196,7 +196,10 @@ async def suite_aims(
                 "notes": notes,
             }
             if graph:
-                labels = [n["label"] for n in graph["nodes"]]
+                labels = [n["label"] for n in graph["nodes"] if n.get("kind") == "Concept"]
+                failure_modes = [
+                    n["label"] for n in graph["nodes"] if n.get("kind") == "FailureMode"
+                ]
                 want = r["essential_concepts"]
                 vw = await embedder.embed(want)
                 vl = await embedder.embed(labels)
@@ -216,6 +219,7 @@ async def suite_aims(
                 ]
                 row |= {
                     "concepts": len(labels),
+                    "failure_modes": failure_modes,
                     "labels": labels,
                     "sources": [s["title"] for s in graph["sources"]],
                     "recall": round(sum(found) / len(want), 3),
