@@ -72,8 +72,10 @@
 - Two worker roles from one image (D-010): `worker` (compile, LLM) and `worker-retrieval`
   (embeddings, reranker, Wikipedia). They talk over separate ARQ queues.
 - The SSE route subscribes to Redis before sending "ready"; keep that order or events are lost.
-- Ollama grammar: never send `pattern` to a model (HTTP 500); the router strips it and
-  validates the full schema afterwards (D-017). Keep prompt + max_tokens inside `num_ctx`.
+- Ollama grammar: never send `pattern` or string lengths (HTTP 500 / 1.4 tok/s), and it
+  writes keys alphabetically. Local calls use JSON mode with the schema in the prompt, and the
+  grammar only on the repair retry (D-017, D-019). Keep prompt + max_tokens inside `num_ctx`.
+- Changing a prompt: add `name.vN+1.txt` and bump VERSIONS; then re-record cassettes.
 - A2UI v1.0 child ids resolve only in `ChildList` props (`CommonSchemas.ChildList`).
 - Evals: `docker compose -f docker-compose.yml -f docker-compose.eval.yml up -d kernels` before
   `uv run python -m evals.harness`; model-written code only runs in the kernels sandbox.

@@ -32,8 +32,9 @@ Akul: autonomous run, no approval stop; deploy prepared only.
   replay/record/live; kernels via the real sandbox), shared gates module. First run found two
   real bugs, both fixed (D-017): Ollama 500s on regex `pattern` grammars; output budget larger
   than the 4096 context made the 4B model loop. `make eval-smoke / eval / eval-record`.
-- ADR-002 first pass (types/red, old grammar): granite4 92.5%/30, qwen3 82.5%/30, phi4 77.5%/27.
-  Aim-compile comparison on 3 aims per model running (~12 min per aim even on GPU).
+- ADR-002 runs exposed: string lengths in grammars (1.4 tok/s), Ollama OOM at 3 GB (q8 KV fix),
+  Wikipedia query = whole aim (topic extraction), one-line model code (clean-up), and grammar
+  keys in alphabetical order (D-019: JSON mode + schema in prompt). Final comparison running.
 - Infra prepared (D-016): OpenTofu (validated), cloud-init, k8s base + prod overlay
   (kubeconform clean), manual `deploy.yml` (actionlint clean), CI infra job, deploy steps doc.
 - Test-only answer key for the browser loop e2e (D-018); `learning.spec.ts`; `make up-e2e`.
