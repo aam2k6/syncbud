@@ -208,7 +208,12 @@ async def test_FR_AIM_5_cache_hit_skips_compilation() -> None:
 
 
 def test_canonical_key() -> None:
-    assert canonical_key("  Understand   Bayes' Theorem!! ") == "understand bayes' theorem"
+    assert canonical_key("  Understand   Bayes' Theorem!! ") == "bayes' theorem"
+    # ADR-009: intent words and filler go, so phrasings of one topic share a key
+    assert canonical_key("Explain binary search with examples") == "binary search"
+    assert canonical_key("How does binary search work?") == "binary search"
+    assert canonical_key("what is pH") == "ph"
+    assert canonical_key("Binary search trees") == "binary search trees"
 
 
 async def test_llm_outage_fails_cleanly() -> None:

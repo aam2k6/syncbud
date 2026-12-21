@@ -37,7 +37,7 @@ seeds:
   - id: hash-tables
     domain: data structures
     aim: How hash tables work
-    aliases: [hash tables, hash maps, hashing and collisions]
+    aliases: [hash tables, hash maps, hashmap, hashing and collisions, hash collisions]
   - id: binary-search-trees
     domain: data structures
     aim: Binary search trees
@@ -57,7 +57,7 @@ seeds:
   - id: dynamic-programming
     domain: algorithms
     aim: Dynamic programming
-    aliases: [dynamic programming problems, memoization and tabulation]
+    aliases: [dynamic programming problems, memoization, memoization and tabulation]
   # ---- probability ---------------------------------------------------------------------
   - id: bayes
     domain: probability
@@ -87,7 +87,7 @@ seeds:
   - id: virtual-memory
     domain: operating systems
     aim: Virtual memory and paging
-    aliases: [paging, page tables and page faults]
+    aliases: [paging, virtual memory, page tables and page faults]
   - id: deadlocks
     domain: operating systems
     aim: Deadlocks
@@ -104,7 +104,7 @@ seeds:
   - id: sql-joins
     domain: databases
     aim: SQL joins
-    aliases: [inner and outer joins, how SQL joins work]
+    aliases: [inner and outer joins, left join vs inner join, how SQL joins work]
   - id: indexes
     domain: databases
     aim: Database indexes and B-trees
@@ -134,4 +134,4 @@ seeds:
   - id: acids-bases
     domain: chemistry
     aim: Acids, bases and pH
-    aliases: [pH scale, acid-base reactions]
+    aliases: [pH, pH scale, acid-base reactions]

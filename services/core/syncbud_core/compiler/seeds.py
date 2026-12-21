@@ -58,9 +58,10 @@ def parse_seeds(doc: Any) -> list[AimSeed]:
         if not isinstance(aliases, list):
             raise SeedFileError(f"{sid}: aliases must be a list")
         texts = [aim, *(str(a).strip() for a in aliases)]
-        for t in texts:
-            if not 3 <= len(t) <= 200 or "://" in t:
-                raise SeedFileError(f"{sid}: text must be 3-200 characters without URLs: {t!r}")
+        for n, t in enumerate(texts):
+            low = 3 if n == 0 else 2  # an alias is only a cache key ("what is pH" -> "ph")
+            if not low <= len(t) <= 200 or "://" in t:
+                raise SeedFileError(f"{sid}: text must be {low}-200 characters without URLs: {t!r}")
         ids.add(sid)
         out.append(AimSeed(sid, aim, str(row.get("domain", "")), tuple(texts[1:])))
     return out

@@ -128,7 +128,12 @@ def code_text(code: str) -> str:
 
 
 def canonical_key(aim: str) -> str:
-    s = re.sub(r"[^\w\s'+-]", " ", aim.lower())
+    """The aim's topic, normalised, for the shared cache (FR-AIM-5): intent words and filler
+    are dropped ("Explain binary search with examples" -> "binary search"), so phrasings of
+    one topic meet the fixed 0.92 cosine threshold (ADR-009 spike)."""
+    from ..retrieval.wikipedia import search_query
+
+    s = re.sub(r"[^\w\s'+-]", " ", search_query(aim).lower())
     return " ".join(s.split())[:200] or "aim"
 
 

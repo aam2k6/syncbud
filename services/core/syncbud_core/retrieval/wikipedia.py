@@ -41,6 +41,12 @@ _INTENT = re.compile(
     re.IGNORECASE,
 )
 _TRAIL = re.compile(r"\s+(?:works?|work\s+together|happens?)\s*[?.!]*$", re.IGNORECASE)
+_STOP = frozenset({"to", "do", "is", "it", "an", "the", "of", "in", "on", "at", "be", "me"})
+_FILLER = re.compile(
+    r"\s+(?:with\s+(?:an?\s+)?examples?|for\s+(?:beginners|dummies|kids)|step\s+by\s+step|"
+    r"in\s+(?:simple|plain)\s+(?:terms|english|words)|in\s+detail|explained|simply)\s*[?.!]*$",
+    re.IGNORECASE,
+)
 
 
 def search_query(aim: str) -> str:
@@ -49,8 +55,9 @@ def search_query(aim: str) -> str:
     q = " ".join(aim.split()).strip(" ?.!")
     for _ in range(2):  # "I want to understand how X works"
         q = _INTENT.sub("", q)
+    q = _FILLER.sub("", q).strip(" ?.!")
     q = _TRAIL.sub("", q).strip(" ?.!")
-    return q if len(q) >= 3 else aim
+    return q if len(q) >= 2 and q.lower() not in _STOP else aim
 
 
 async def search(http: httpx.AsyncClient, query: str, limit: int = 3) -> list[str]:
