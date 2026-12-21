@@ -1,0 +1,11 @@
+{
+  "hobby_id": "00000000-0000-4000-8000-000000000001",
+  "coverage": 0.8,
+  "systematicity": 0.6,
+  "verifier": 0.5,
+  "preference": 1.0,
+  "fit": 0.71,
+  "fit_band": "good",
+  "verified": null,
+  "mapping_id": null
+}

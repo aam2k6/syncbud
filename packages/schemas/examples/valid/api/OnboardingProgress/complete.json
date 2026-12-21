@@ -1,0 +1,15 @@
+{
+  "step_timings": {
+    "aim": 9000,
+    "categories": 8000,
+    "favourites": 31000,
+    "versus": 12000,
+    "preview": 6000
+  },
+  "skipped_steps": [
+    "versus"
+  ],
+  "hobby_count": 3,
+  "teach_plain": false,
+  "completed": true
+}

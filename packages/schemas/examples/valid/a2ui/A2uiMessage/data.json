@@ -1,0 +1,10 @@
+{
+  "version": "1.0",
+  "updateDataModel": {
+    "surfaceId": "teach-1",
+    "path": "/",
+    "value": {
+      "title": "Hi"
+    }
+  }
+}

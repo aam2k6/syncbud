@@ -1,0 +1,7 @@
+{
+  "version": "1.0",
+  "createSurface": {
+    "surfaceId": "teach-1",
+    "catalogId": "https://evil.example/catalog.json"
+  }
+}

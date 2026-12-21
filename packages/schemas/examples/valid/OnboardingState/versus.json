@@ -1,0 +1,18 @@
+{
+  "step": "versus",
+  "aim_text": "Bayes' theorem",
+  "categories": [
+    "games",
+    "sports"
+  ],
+  "hobbies": [
+    {
+      "label": "Among Us",
+      "category": "games",
+      "node_id": null
+    }
+  ],
+  "teach_plain": false,
+  "versus_rounds": 0,
+  "skipped_steps": []
+}

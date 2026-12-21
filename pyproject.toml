@@ -1,0 +1,61 @@
+[project]
+name = "syncbud"
+version = "0.0.0"
+description = "SyncBud monorepo (workspace root; not a package)"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "ruff==0.17.8",
+  "mypy==2.5.0",
+  "pytest==9.2.0",
+  "pytest-asyncio==1.5.0",
+  "pytest-cov==7.1.0",
+  "httpx==0.29.0",
+  "fakeredis==2.41.0",
+  "jsonschema==4.26.0",
+  "datamodel-code-generator==0.114.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/schemas", "services/core", "services/api", "services/worker", "services/kernels"]
+
+[tool.uv.sources]
+syncbud-schemas = { workspace = true }
+syncbud-core = { workspace = true }
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["*.md", "packages/schemas/gen-py", "services/api/syncbud_api/migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC", "RUF", "N", "SIM"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S105", "S106", "N802"]  # test names carry requirement ids, e.g. test_FR_KER_2_...
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+plugins = ["pydantic.mypy"]
+mypy_path = "packages/schemas/gen-py:services/core:services/api:services/worker:services/kernels"
+explicit_package_bases = true
+files = ["packages/schemas/gen-py", "packages/schemas/tests", "services/core", "services/api", "services/worker", "services/kernels"]
+exclude = ["/migrations/versions/"]
+
+[[tool.mypy.overrides]]
+module = ["arq.*", "fakeredis.*", "jsonschema.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-q --import-mode=importlib"
+testpaths = ["packages/schemas/tests", "services/core/tests", "services/api/tests", "services/worker/tests", "services/kernels/tests"]

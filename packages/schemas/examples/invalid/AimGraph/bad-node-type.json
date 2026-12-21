@@ -1,0 +1,15 @@
+{
+  "canonical_key": "x",
+  "version": 1,
+  "nodes": [
+    {
+      "id": "c1",
+      "type": "Goal",
+      "label": "x",
+      "description": null
+    }
+  ],
+  "edges": [],
+  "concepts": [],
+  "sources": []
+}

@@ -1,0 +1,145 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { postProgress } from "@/lib/api";
+import { useCategories } from "@/lib/categories";
+import { useProfile } from "@/lib/profile-store";
+import { useSession } from "@/lib/session";
+import { STEPS, canAdvance, canSkip, flowReducer, initialFlow } from "./flow";
+import { LoadoutBar } from "./LoadoutBar";
+import { PreviewStep } from "./PreviewStep";
+import { AimStep, CategoriesStep, FavouritesStep } from "./steps";
+import { VersusStep } from "./VersusStep";
+import { initVersus, nextPair, ranking, recordChoice } from "./versus";
+
+const TITLES = { aim: "Aim", categories: "Categories", favourites: "Favourites", versus: "Versus", preview: "Preview" };
+
+export function OnboardingFlow() {
+  const router = useRouter();
+  const { session, refresh } = useSession();
+  const categories = useCategories();
+  const { hobbies } = useProfile();
+  const [flow, dispatch] = useReducer(flowReducer, 0, initialFlow);
+  const [error, setError] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  const ids = useMemo(() => hobbies.map((h) => h.id), [hobbies]);
+  const idsKey = ids.join(",");
+  // Versus restarts whenever the set of hobbies changes.
+  const [versusState, setVersusState] = useState(() => ({ key: "", state: initVersus([]) }));
+  const versus = versusState.key === idsKey ? versusState.state : initVersus(ids);
+  const choose = (winner: string, loser: string) =>
+    setVersusState({ key: idsKey, state: recordChoice(versus, winner, loser) });
+  const pair = nextPair(versus, ids);
+  const top = hobbies.find((h) => h.id === ranking(versus, ids)[0]) ?? null;
+
+  const now = () => performance.now();
+  const n = hobbies.length;
+  useEffect(() => heading.current?.focus(), [flow.step]);
+
+  // Versus ends after 4 rounds or when no pair is left.
+  useEffect(() => {
+    if (flow.step === "versus" && !pair) dispatch({ type: "next", now: now(), hobbyCount: n });
+  }, [flow.step, pair, n]);
+
+  const finish = useCallback(async () => {
+    if (session.status !== "ready") return;
+    const final = flowReducer(flow, { type: "next", now: now(), hobbyCount: n });
+    const timings = { ...final.timings, preview: Math.round(now() - flow.enteredAt) };
+    try {
+      await postProgress(session.token, {
+        step_timings: timings,
+        skipped_steps: flow.skipped,
+        hobby_count: n,
+        teach_plain: flow.teachPlain && n === 0,
+        completed: true,
+      });
+      await refresh();
+      router.push("/home");
+    } catch {
+      setError("Could not save your progress. Please try again.");
+    }
+  }, [session, flow, n, refresh, router]);
+
+  const stepIndex = STEPS.indexOf(flow.step);
+  return (
+    <div className="mx-auto max-w-5xl px-4 pb-40 pt-6">
+      <nav aria-label="Onboarding progress">
+        <ol className="flex gap-2 text-xs">
+          {STEPS.map((s, i) => (
+            <li
+              key={s}
+              aria-current={s === flow.step ? "step" : undefined}
+              className={`flex-1 rounded-full py-1 text-center ${i <= stepIndex ? "bg-brand-600 text-white" : "bg-ink-100 text-ink-700"}`}
+            >
+              {TITLES[s]}
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <h1 ref={heading} tabIndex={-1} className="sr-only">
+        Onboarding step {stepIndex + 1} of 5: {TITLES[flow.step]}
+      </h1>
+
+      <main className="mt-6" data-testid={`step-${flow.step}`}>
+        {flow.step === "aim" ? <AimStep aim={flow.aim} onChange={(aim) => dispatch({ type: "setAim", aim })} /> : null}
+        {flow.step === "categories" && categories ? (
+          <CategoriesStep categories={categories} selected={flow.categories} onToggle={(id) => dispatch({ type: "toggleCategory", id })} />
+        ) : null}
+        {flow.step === "favourites" && categories ? (
+          <FavouritesStep
+            categories={categories}
+            selected={flow.categories}
+            teachPlain={flow.teachPlain}
+            onTeachPlain={(value) => dispatch({ type: "setTeachPlain", value })}
+          />
+        ) : null}
+        {flow.step === "versus" && pair ? (
+          <VersusStep
+            pair={[hobbies.find((h) => h.id === pair[0])!, hobbies.find((h) => h.id === pair[1])!]}
+            round={versus.rounds + 1}
+            onChoose={(w, l) => choose(w.id, l.id)}
+          />
+        ) : null}
+        {flow.step === "preview" ? <PreviewStep top={top} aim={flow.aim} teachPlain={flow.teachPlain && n === 0} /> : null}
+        {!categories && (flow.step === "categories" || flow.step === "favourites") ? <p>Loading…</p> : null}
+      </main>
+
+      <div className="mt-8 flex flex-wrap items-center gap-3">
+        {stepIndex > 0 ? (
+          <button type="button" className="rounded-full px-4 py-2 text-ink-700 hover:bg-ink-100" onClick={() => dispatch({ type: "back", now: now(), hobbyCount: n })}>
+            Back
+          </button>
+        ) : null}
+        <div className="flex-1" />
+        {canSkip(flow.step) && flow.step !== "preview" ? (
+          <button type="button" className="rounded-full px-4 py-2 text-ink-700 underline" onClick={() => dispatch({ type: "skip", now: now(), hobbyCount: n })}>
+            {flow.step === "aim" ? "Decide later" : "Skip"}
+          </button>
+        ) : null}
+        {flow.step === "preview" ? (
+          <button type="button" className="rounded-full bg-brand-600 px-6 py-2 font-semibold text-white" onClick={finish} disabled={session.status !== "ready"}>
+            Start
+          </button>
+        ) : flow.step !== "versus" ? (
+          <button
+            type="button"
+            className="rounded-full bg-brand-600 px-6 py-2 font-semibold text-white disabled:bg-ink-300"
+            disabled={!canAdvance(flow, n)}
+            onClick={() => dispatch({ type: "next", now: now(), hobbyCount: n })}
+          >
+            Next
+          </button>
+        ) : null}
+      </div>
+      {flow.step === "favourites" && !canAdvance(flow, n) ? (
+        <p className="mt-2 text-right text-sm text-ink-600">Pick at least one hobby, or choose “Teach me plain”.</p>
+      ) : null}
+      <p role="alert" className="mt-2 text-sm text-bad-700">
+        {error}
+      </p>
+      <LoadoutBar />
+    </div>
+  );
+}

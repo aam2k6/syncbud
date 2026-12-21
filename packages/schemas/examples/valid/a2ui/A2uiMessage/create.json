@@ -1,0 +1,7 @@
+{
+  "version": "1.0",
+  "createSurface": {
+    "surfaceId": "teach-1",
+    "catalogId": "https://syncbud.dev/catalogs/learning/v1.json"
+  }
+}

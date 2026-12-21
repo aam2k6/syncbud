@@ -1,0 +1,110 @@
+"use client";
+
+// Shared picker for onboarding Favourites and the drawer's Add (FR-PROF-2).
+// M0 searches the mock suggestion chips locally; M2 adds the Wikidata typeahead (FR-HOB-3).
+import type { OnboardingCategoriesType } from "@syncbud/schemas";
+import { useId, useMemo, useState } from "react";
+
+type Category = OnboardingCategoriesType["categories"][number];
+
+export interface Pick {
+  label: string;
+  category: string;
+  categoryLabel: string;
+  seed: boolean;
+}
+
+export function HobbyPicker({
+  categories,
+  onlyCategories,
+  chosen,
+  onPick,
+  disabled,
+}: {
+  categories: Category[];
+  onlyCategories?: string[];
+  chosen: string[];
+  onPick: (p: Pick) => void;
+  disabled?: boolean;
+}) {
+  const [q, setQ] = useState("");
+  const inputId = useId();
+  const shown = onlyCategories?.length ? categories.filter((c) => onlyCategories.includes(c.id)) : categories;
+  const query = q.trim().toLowerCase();
+  const matches = useMemo(
+    () =>
+      query.length < 2
+        ? []
+        : categories.flatMap((c) =>
+            c.suggestions.filter((s) => s.label.toLowerCase().includes(query)).map((s) => ({ c, s })),
+          ),
+    [categories, query],
+  );
+  const lower = chosen.map((x) => x.toLowerCase());
+
+  const chip = (c: Category, label: string, key: string) => {
+    const picked = lower.includes(label.toLowerCase());
+    return (
+      <button
+        key={key}
+        type="button"
+        disabled={disabled && !picked}
+        aria-pressed={picked}
+        onClick={() => !picked && onPick({ label, category: c.id, categoryLabel: c.label, seed: true })}
+        className={`rounded-full border px-3 py-1.5 text-sm transition ${
+          picked
+            ? "border-brand-600 bg-brand-600 text-white"
+            : "border-ink-300 bg-white text-ink-900 hover:border-brand-600 disabled:opacity-50"
+        }`}
+      >
+        {label}
+      </button>
+    );
+  };
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <label htmlFor={inputId} className="block text-sm font-medium text-ink-700">
+          Search for any hobby
+        </label>
+        <div className="mt-1 flex gap-2">
+          <input
+            id={inputId}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            maxLength={80}
+            placeholder="e.g. badminton, One Piece, sourdough"
+            className="w-full rounded-lg border border-ink-300 bg-white px-3 py-2"
+          />
+        </div>
+        {query.length >= 2 ? (
+          <div className="mt-3 flex flex-wrap gap-2" aria-live="polite">
+            {matches.map(({ c, s }) => chip(c, s.label, `m-${s.id}`))}
+            {!matches.some(({ s }) => s.label.toLowerCase() === query) ? (
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => {
+                  onPick({ label: q.trim(), category: "something_else", categoryLabel: "Something else", seed: false });
+                  setQ("");
+                }}
+                className="rounded-full border border-dashed border-brand-600 px-3 py-1.5 text-sm text-brand-700 disabled:opacity-50"
+              >
+                Add “{q.trim()}”
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+      {shown.map((c) => (
+        <section key={c.id} aria-labelledby={`${inputId}-${c.id}`}>
+          <h3 id={`${inputId}-${c.id}`} className="mb-2 text-sm font-semibold text-ink-700">
+            {c.label}
+          </h3>
+          <div className="flex flex-wrap gap-2">{c.suggestions.map((s) => chip(c, s.label, s.id))}</div>
+        </section>
+      ))}
+    </div>
+  );
+}

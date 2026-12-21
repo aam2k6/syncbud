@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/api/StreamTicket.json",
+  "title": "StreamTicket",
+  "description": "Response of POST /v1/stream-tickets: single use, 60 s.",
+  "type": "object",
+  "properties": {
+    "ticket": {
+      "type": "string",
+      "minLength": 20
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "ticket",
+    "expires_at"
+  ],
+  "additionalProperties": false
+}

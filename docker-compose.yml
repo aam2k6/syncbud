@@ -1,0 +1,102 @@
+# SyncBud local stack (SRS 13.3 "local"). CPU-only by default: production has no GPU.
+# GPU for local development only: `make up-gpu` adds docker-compose.gpu.yml (ADR-005).
+# Memory limits mirror SRS 13.4 for the services that run on the VM.
+name: syncbud
+
+x-api-env: &api-env
+  SYNCBUD_ENV: ${SYNCBUD_ENV:-local}
+  DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-syncbud}:${POSTGRES_PASSWORD:-syncbud}@postgres:5432/${POSTGRES_DB:-syncbud}
+  REDIS_URL: redis://redis:6379/0
+  GUEST_TOKEN_SECRET: ${GUEST_TOKEN_SECRET:-dev-only-insecure-secret-change-me-0123456789}
+  WEB_ORIGINS: ${WEB_ORIGINS:-http://localhost:3000}
+  KERNELS_URL: http://kernels:8001
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16-trixie@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-syncbud}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-syncbud}
+      POSTGRES_DB: ${POSTGRES_DB:-syncbud}
+    command: ["postgres", "-c", "shared_buffers=384MB"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    ports: ["127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 1536m
+
+  redis:
+    image: valkey/valkey:9-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a
+    command: ["valkey-server", "--save", "", "--appendonly", "no", "--maxmemory", "200mb"]
+    # Internal only: no host port (6379 is often taken on a dev machine).
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 256m
+
+  api:
+    build: { context: ., dockerfile: docker/python.Dockerfile, target: api, args: { SERVICE: api } }
+    image: ghcr.io/aam2k6/syncbud-api:dev
+    environment: *api-env
+    ports: ["127.0.0.1:${API_HOST_PORT:-8000}:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    mem_limit: 400m
+
+  worker:
+    build: { context: ., dockerfile: docker/python.Dockerfile, target: worker, args: { SERVICE: worker } }
+    image: ghcr.io/aam2k6/syncbud-worker:dev
+    environment:
+      <<: *api-env
+      SYNCBUD_ACCELERATOR: cpu
+    depends_on:
+      redis: { condition: service_healthy }
+    mem_limit: 600m
+
+  kernels:
+    build: { context: ., dockerfile: docker/python.Dockerfile, target: kernels, args: { SERVICE: kernels } }
+    image: ghcr.io/aam2k6/syncbud-kernels:dev
+    # Cluster-internal: no published port (SRS 10.2).
+    read_only: true
+    # nsjail needs to create namespaces (M0 spike). No extra capabilities; M1 replaces
+    # seccomp=unconfined with a dedicated profile (plans/M0.md, R3).
+    security_opt: ["seccomp=unconfined", "apparmor=unconfined"]
+    mem_limit: 512m
+
+  ollama:
+    image: ollama/ollama:0.40.25@sha256:d77166071334b4e4f1047054cbf9492e444b2d34dcd4b4dea571ef3aeeed896d
+    environment:
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_KEEP_ALIVE: 10m
+      SYNCBUD_ACCELERATOR: cpu
+    volumes: [ollama:/root/.ollama]
+    ports: ["127.0.0.1:${OLLAMA_HOST_PORT:-11434}:11434"]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 3g
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+      target: web
+      args: { NEXT_PUBLIC_API_URL: "${NEXT_PUBLIC_API_URL:-http://localhost:8000}" }
+    image: ghcr.io/aam2k6/syncbud-web:dev
+    ports: ["127.0.0.1:${WEB_HOST_PORT:-3000}:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+    mem_limit: 512m
+
+volumes:
+  pgdata:
+  ollama:

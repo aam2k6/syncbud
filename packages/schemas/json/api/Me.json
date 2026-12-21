@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/api/Me.json",
+  "title": "Me",
+  "description": "Response of GET /v1/me.",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "kind": {
+      "enum": [
+        "guest",
+        "oauth"
+      ]
+    },
+    "onboarding_completed": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "user_id",
+    "kind",
+    "onboarding_completed"
+  ],
+  "additionalProperties": false
+}

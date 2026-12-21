@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/HobbyCandidate.json",
+  "title": "HobbyCandidate",
+  "description": "One hobby scored by the Best-Fit Hobby Selector (FR-SEL-9).",
+  "type": "object",
+  "properties": {
+    "hobby_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "coverage": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "systematicity": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "verifier": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "preference": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "fit": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "fit_band": {
+      "enum": [
+        "great",
+        "good",
+        "stretch"
+      ]
+    },
+    "verified": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "null = not fully verified yet"
+    },
+    "mapping_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "hobby_id",
+    "coverage",
+    "systematicity",
+    "verifier",
+    "preference",
+    "fit",
+    "fit_band",
+    "verified",
+    "mapping_id"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,42 @@
+{
+  "step": "favourites",
+  "aim_text": null,
+  "categories": [
+    "games"
+  ],
+  "hobbies": [
+    {
+      "label": "h0",
+      "category": "games",
+      "node_id": null
+    },
+    {
+      "label": "h1",
+      "category": "games",
+      "node_id": null
+    },
+    {
+      "label": "h2",
+      "category": "games",
+      "node_id": null
+    },
+    {
+      "label": "h3",
+      "category": "games",
+      "node_id": null
+    },
+    {
+      "label": "h4",
+      "category": "games",
+      "node_id": null
+    },
+    {
+      "label": "h5",
+      "category": "games",
+      "node_id": null
+    }
+  ],
+  "teach_plain": false,
+  "versus_rounds": 0,
+  "skipped_steps": []
+}

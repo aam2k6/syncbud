@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+/* SyncBud theme tokens. Hobby skins (FR-UI-5) override --skin-* only; they never change
+   layout or behaviour. All text/background pairs below meet 4.5:1 contrast. */
+@theme {
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --color-ink-50: #f6f7f9;
+  --color-ink-100: #eceef2;
+  --color-ink-300: #b9bfcb;
+  --color-ink-600: #4a5263;
+  --color-ink-700: #363c4a;
+  --color-ink-900: #151922;
+  --color-brand-50: #eef4ff;
+  --color-brand-100: #dbe7ff;
+  --color-brand-600: #2f55d4;
+  --color-brand-700: #2443ad;
+  --color-ok-700: #17663a;
+  --color-ok-50: #e9f7ef;
+  --color-warn-700: #8a4b00;
+  --color-warn-50: #fff4e5;
+  --color-bad-700: #a1222b;
+  --color-bad-50: #fdecee;
+}
+
+:root {
+  --skin-hue: 226;
+  --skin-accent: hsl(var(--skin-hue) 64% 42%);
+  --skin-soft: hsl(var(--skin-hue) 80% 96%);
+}
+
+html {
+  color: var(--color-ink-900);
+  background: var(--color-ink-50);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

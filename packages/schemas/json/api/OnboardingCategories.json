@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/api/OnboardingCategories.json",
+  "title": "OnboardingCategories",
+  "description": "Response of GET /v1/onboarding/categories.",
+  "type": "object",
+  "properties": {
+    "categories": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "$ref": "#/$defs/Category"
+      }
+    }
+  },
+  "required": [
+    "categories"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Suggestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "description"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 280,
+              "pattern": "^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Category": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "suggestions"
+      ],
+      "properties": {
+        "id": {
+          "enum": [
+            "tv_film",
+            "anime_manga",
+            "sports",
+            "music",
+            "games",
+            "books_stories",
+            "cooking_food",
+            "fitness_outdoors",
+            "art_craft",
+            "tech_making",
+            "science_nature",
+            "something_else"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$"
+        },
+        "suggestions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Suggestion"
+          },
+          "maxItems": 12
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/LearnerState.json",
+  "title": "LearnerState",
+  "description": "One row of concept_state: a learner's progress on one concept (SRS 9.1, 7).",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "concept_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "stage": {
+      "enum": [
+        "NEW",
+        "TEACH",
+        "BUILD",
+        "PROBE",
+        "TRANSFER",
+        "UNDERSTOOD",
+        "RETAINED"
+      ]
+    },
+    "ladder_level": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "selected_hobby_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "alpha": {
+      "type": "number",
+      "minimum": 1
+    },
+    "beta": {
+      "type": "number",
+      "minimum": 1
+    },
+    "level": {
+      "enum": [
+        "not_yet",
+        "intuition",
+        "can_explain",
+        "can_apply",
+        "retained"
+      ]
+    },
+    "fsrs_stability": {
+      "anyOf": [
+        {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "fsrs_difficulty": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "next_review_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "user_id",
+    "concept_id",
+    "stage",
+    "ladder_level",
+    "selected_hobby_id",
+    "alpha",
+    "beta",
+    "level",
+    "fsrs_stability",
+    "fsrs_difficulty",
+    "next_review_at"
+  ],
+  "additionalProperties": false
+}

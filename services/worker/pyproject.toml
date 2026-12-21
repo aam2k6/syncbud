@@ -1,0 +1,17 @@
+[project]
+name = "syncbud-worker"
+version = "0.0.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "syncbud-core",
+  "arq==0.28.0",
+  "redis>=5.2,<6",
+  "structlog==26.1.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/FitWeights.json",
+  "title": "FitWeights",
+  "description": "Weights of the fit score (SRS 4.4.1, ADR-000).",
+  "type": "object",
+  "properties": {
+    "coverage": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 0.35
+    },
+    "systematicity": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 0.3
+    },
+    "verifier": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 0.2
+    },
+    "preference": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 0.15
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

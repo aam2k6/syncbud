@@ -1,0 +1,136 @@
+{
+  "categories": [
+    {
+      "id": "tv_film",
+      "label": "Tv Film",
+      "suggestions": [
+        {
+          "id": "tv_film-1",
+          "label": "Example",
+          "description": null
+        }
+      ]
+    },
+    {
+      "id": "anime_manga",
+      "label": "Anime Manga",
+      "suggestions": [
+        {
+          "id": "anime_manga-1",
+          "label": "Example",
+          "description": null
+        }
+      ]
+    },
+    {
+      "id": "sports",
+      "label": "Sports",
+      "suggestions": [
+        {
+          "id": "sports-1",
+          "label": "Example",
+          "description": null
+        }
+      ]
+    },
+    {
+      "id": "music",
+      "label": "Music",
+      "suggestions": [
+        {
+          "id": "music-1",
+          "label": "Example",
+          "description": null
+        }
+      ]
+    },
+    {
+      "id": "games",
+      "label": "Games",
+      "suggestions": [
+        {
+          "id": "games-1",
+          "label": "Example",
+          "description": null
+        }
+      ]
+    },
+    {
+      "id": "books_stories",
+      "label": "Books Stories",
+      "suggestions": [
+        {
+          "id": "books_stories-1",
+          "label": "Example",
+          "description": null
+        }
+      ]
+    },
+    {
+      "id": "cooking_food",
+      "label": "Cooking Food",
+      "suggestions": [
+        {
+          "id": "cooking_food-1",
+          "label": "Example",
+          "description": null
+        }
+      ]
+    },
+    {
+      "id": "fitness_outdoors",
+      "label": "Fitness Outdoors",
+      "suggestions": [
+        {
+          "id": "fitness_outdoors-1",
+          "label": "Example",
+          "description": null
+        }
+      ]
+    },
+    {
+      "id": "art_craft",
+      "label": "Art Craft",
+      "suggestions": [
+        {
+          "id": "art_craft-1",
+          "label": "Example",
+          "description": null
+        }
+      ]
+    },
+    {
+      "id": "tech_making",
+      "label": "Tech Making",
+      "suggestions": [
+        {
+          "id": "tech_making-1",
+          "label": "Example",
+          "description": null
+        }
+      ]
+    },
+    {
+      "id": "science_nature",
+      "label": "Science Nature",
+      "suggestions": [
+        {
+          "id": "science_nature-1",
+          "label": "Example",
+          "description": null
+        }
+      ]
+    },
+    {
+      "id": "something_else",
+      "label": "Something Else",
+      "suggestions": [
+        {
+          "id": "something_else-1",
+          "label": "Example",
+          "description": null
+        }
+      ]
+    }
+  ]
+}
