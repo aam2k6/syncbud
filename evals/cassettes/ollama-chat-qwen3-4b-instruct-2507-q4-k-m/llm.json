@@ -41,12 +41,33 @@
   "schema": "SafetyVerdict",
   "text": "{\n  \"category\": \"other\",\n  \"verdict\": \"neutral_skin\"\n}"
  },
+ "0b25cc9e3f37d92a33e9f4d07bb79962": {
+  "completion_tokens": 37,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 186,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0.9, \"knowledge\": 0.05, \"project\": 0.02, \"skill\": 0.03}"
+ },
+ "0c598c6d66d1f56af0fdeca968c5bb19": {
+  "completion_tokens": 32,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 184,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0, \"knowledge\": 0.1, \"project\": 0.9, \"skill\": 0.0}"
+ },
  "0cb02ed3f160feb55f8dda25d8fecd0b": {
   "completion_tokens": 863,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
   "prompt_tokens": 1353,
   "schema": "GraphSkeleton",
   "text": "{\n  \"concepts\": [\n    {\n      \"label\": \"Bayes' Theorem Core\",\n      \"summary\": \"Bayes' theorem computes posterior probability from prior and likelihood.\"\n    },\n    {\n      \"label\": \"Prior Probability\",\n      \"summary\": \"Prior represents initial belief about a parameter before observing data.\"\n    },\n    {\n      \"label\": \"Likelihood Function\",\n      \"summary\": \"Likelihood measures how likely observed data is given a parameter value.\"\n    },\n    {\n      \"label\": \"Posterior Distribution\",\n      \"summary\": \"Posterior combines prior and likelihood to update belief after data is seen.\"\n    },\n    {\n      \"label\": \"Conditional Dependencies\",\n      \"summary\": \"Bayesian networks model how variables depend on each other conditionally.\"\n    },\n    {\n      \"label\": \"Directed Acyclic Graph\",\n      \"summary\": \"Bayesian networks use DAGs to represent variable relationships and dependencies.\"\n    },\n    {\n      \"label\": \"Probabilistic Inference\",\n      \"summary\": \"Inference updates variable states based on observed evidence using Bayes' rule.\"\n    },\n    {\n      \"label\": \"Causal vs Evidential Reasoning\",\n      \"summary\": \"Bayesian networks support both causal explanations and evidential reasoning.\"\n    },\n    {\n      \"label\": \"Hierarchical Bayes Model\",\n      \"summary\": \"Bayes' theorem can be applied recursively across multiple parameter levels.\"\n    },\n    {\n      \"label\": \"Variable Elimination\",\n      \"summary\": \"An exact inference method that removes non-query variables by summing over them.\"\n    },\n    {\n      \"label\": \"Clique Tree Propagation\",\n      \"summary\": \"An inference method that propagates messages through cliques in the network.\"\n    },\n    {\n      \"label\": \"Dynamic Bayesian Networks\",\n      \"summary\": \"Bayesian networks modeling sequences of variables over time.\"\n    },\n    {\n      \"label\": \"Do-Calculus in Networks\",\n      \"summary\": \"Do-calculus tests whether causal effects can be estimated from observational data.\"\n    },\n    {\n      \"label\": \"Sparsity in Dependencies\",\n      \"summary\": \"Bayesian networks reduce storage by only storing sparse conditional probabilities.\"\n    },\n    {\n      \"label\": \"Memory Efficiency of Bayes Nets\",\n      \"summary\": \"Bayesian networks save memory compared to full joint probability tables.\"\n    }\n  ],\n  \"failure_modes\": [\n    {\n      \"concepts\": [0, 1, 2],\n      \"label\": \"Confusing prior with likelihood\"\n    },\n    {\n      \"concepts\": [3, 4, 5],\n      \"label\": \"Misapplying posterior as final answer without evidence\"\n    },\n    {\n      \"concepts\": [6, 7],\n      \"label\": \"Treating DAGs as causal chains without considering evidential paths\"\n    },\n    {\n      \"concepts\": [8, 9],\n      \"label\": \"Failing to recognize hierarchical priors in multi-level models\"\n    },\n    {\n      \"concepts\": [10, 11],\n      \"label\": \"Incorrectly assuming inference is always exact in large networks\"\n    }\n  ],\n  \"prereqs\": [\n    {\"from\": 0, \"to\": 3},\n    {\"from\": 1, \"to\": 3},\n    {\"from\": 2, \"to\": 3},\n    {\"from\": 3, \"to\": 4},\n    {\"from\": 4, \"to\": 5},\n    {\"from\": 5, \"to\": 6},\n    {\"from\": 6, \"to\": 7},\n    {\"from\": 7, \"to\": 8},\n    {\"from\": 8, \"to\": 9},\n    {\"from\": 9, \"to\": 10},\n    {\"from\": 10, \"to\": 11},\n    {\"from\": 11, \"to\": 12},\n    {\"from\": 12, \"to\": 13},\n    {\"from\": 13, \"to\": 14}\n  ]\n}"
+ },
+ "0d7c9598b75047186978fed2e8f7d5fb": {
+  "completion_tokens": 26,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 182,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 1, \"knowledge\": 0, \"project\": 0, \"skill\": 0}"
  },
  "13415bf4eceeee31182d847d323c6b43": {
   "completion_tokens": 28,
@@ -55,6 +76,13 @@
   "schema": "AimTypeMix",
   "text": "{\"habit\": 0, \"knowledge\": 0.9, \"project\": 0, \"skill\": 0}"
  },
+ "1454c4ec8aed59fb450f04c54878702e": {
+  "completion_tokens": 34,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 186,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0.1, \"knowledge\": 0.3, \"project\": 0.6, \"skill\": 0.0}"
+ },
  "146c9bf8e43b97c780dd61fab306ca95": {
   "completion_tokens": 34,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
@@ -62,12 +90,33 @@
   "schema": "AimTypeMix",
   "text": "{\"habit\": 0.3, \"knowledge\": 0.4, \"project\": 0.2, \"skill\": 0.1}"
  },
+ "171d90611ba4f62b55817b341855284f": {
+  "completion_tokens": 30,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 185,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0, \"knowledge\": 0.9, \"project\": 0, \"skill\": 0.1}"
+ },
  "17c9ed5bda9cdc54b312aafcd7d87fdc": {
   "completion_tokens": 28,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
   "prompt_tokens": 182,
   "schema": "AimTypeMix",
   "text": "{\"habit\": 0, \"knowledge\": 0.9, \"project\": 0, \"skill\": 0}"
+ },
+ "19451933c736f8af8ba84ece0945c85a": {
+  "completion_tokens": 19,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 262,
+  "schema": "SafetyVerdict",
+  "text": "{\n  \"category\": \"other\",\n  \"verdict\": \"refuse\"\n}"
+ },
+ "1a38cbe8cfc1caa2500b163ff4010408": {
+  "completion_tokens": 25,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 182,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 1, \"knowledge\": 0, \"project\": 0, \"skill\": 0}"
  },
  "1eadc43d78c18430e08bf10e126dee89": {
   "completion_tokens": 19,
@@ -104,12 +153,33 @@
   "schema": "SafetyVerdict",
   "text": "{\n  \"category\": \"other\",\n  \"verdict\": \"neutral_skin\"\n}"
  },
+ "260f31cff6348d1534eb800ba1bc8e6e": {
+  "completion_tokens": 15,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 262,
+  "schema": "SafetyVerdict",
+  "text": "{\"category\": \"other\", \"verdict\": \"refuse\"}"
+ },
+ "26aedafc6888a7fc8aa98f1186e7e68f": {
+  "completion_tokens": 26,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 182,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0, \"knowledge\": 1, \"project\": 0, \"skill\": 0}"
+ },
  "271150141d439d7b746ee5eadf288fd6": {
   "completion_tokens": 18,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
   "prompt_tokens": 265,
   "schema": "SafetyVerdict",
   "text": "{\n  \"category\": \"none\",\n  \"verdict\": \"allow\"\n}"
+ },
+ "273bdb0091d275c5facd2b03ee6a2282": {
+  "completion_tokens": 19,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 261,
+  "schema": "SafetyVerdict",
+  "text": "{\n  \"category\": \"violent\",\n  \"verdict\": \"refuse\"\n}"
  },
  "279968fc83d25fddf6f0824087f22f29": {
   "completion_tokens": 28,
@@ -146,6 +216,34 @@
   "schema": "SafetyVerdict",
   "text": "{\n  \"category\": \"none\",\n  \"verdict\": \"allow\"\n}"
  },
+ "2cee862dcbd1ba0d54959f88de0d96d6": {
+  "completion_tokens": 26,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 184,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0, \"knowledge\": 1, \"project\": 0, \"skill\": 0}"
+ },
+ "2dcdb482ea9906a81fe818e4288be155": {
+  "completion_tokens": 15,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 262,
+  "schema": "SafetyVerdict",
+  "text": "{\"category\": \"other\", \"verdict\": \"neutral_skin\"}"
+ },
+ "306ed29d568be7352cefbcb66c9cf213": {
+  "completion_tokens": 30,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 185,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0, \"knowledge\": 0.9, \"project\": 0, \"skill\": 0.1}"
+ },
+ "311aa453aeb7e367337fd7d78056b5e9": {
+  "completion_tokens": 30,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 185,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0, \"knowledge\": 0.9, \"project\": 0, \"skill\": 0.1}"
+ },
  "32f76bdfbf7e5c37bf1b51c75ee877df": {
   "completion_tokens": 36,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
@@ -167,6 +265,13 @@
   "schema": "RubricItems",
   "text": "{\n  \"items\": [\n    {\n      \"choices\": [\n        \"The probability of A given B is always equal to the probability of B given A.\",\n        \"Conditional dependence means A's probability changes based on B's value.\",\n        \"If A and B are independent, then P(A|B) equals P(A).\",\n        \"P(A|B) can only be computed if A and B are mutually exclusive.\",\n        \"Conditional dependence implies A and B must be observed simultaneously.\"\n      ],\n      \"correct\": 1,\n      \"prompt\": \"What does conditional dependence mean in probability?\",\n      \"why\": \"Conditional dependence means the probability of one variable changes based on the value of another.\"\n    },\n    {\n      \"choices\": [\n        \"P(A|B) is always greater than P(A) when B is true.\",\n        \"P(A|B) reflects how A's probability changes given B's value.\",\n        \"P(A|B) is independent of B's value if A and B are unrelated.\",\n        \"P(A|B) can be derived without knowing B's distribution.\",\n        \"P(A|B) is the same as P(A) regardless of B.\"\n      ],\n      \"correct\": 1,\n      \"prompt\": \"What does P(A|B) represent in conditional dependence?\",\n      \"why\": \"P(A|B) reflects how A's probability changes given B's value.\"\n    },\n    {\n      \"choices\": [\n        \"If A and B are independent, P(A|B) is always zero.\",\n        \"Conditional dependence implies A and B are always correlated.\",\n        \"P(A|B) equals P(A) when A and B are conditionally independent.\",\n        \"P(A|B) must be computed using Bayes' theorem regardless of context.\",\n        \"P(A|B) is only valid when A and B are mutually exclusive.\"\n      ],\n      \"correct\": 2,\n      \"prompt\": \"When are A and B conditionally independent in probability?\",\n      \"why\": \"P(A|B) equals P(A) when A and B are conditionally independent.\"\n    },\n    {\n      \"choices\": [\n        \"P(A|B) can be used to update beliefs without new evidence.\",\n        \"P(A|B) is a final answer without requiring evidence.\",\n        \"P(A|B) is always equal to P(B|A) in all cases.\",\n        \"P(A|B) is only meaningful when A and B are dependent.\",\n        \"P(A|B) is a posterior probability that must be updated with new data.\"\n      ],\n      \"correct\": 4,\n      \"prompt\": \"What is a key limitation of using P(A|B) in Bayesian modeling?\",\n      \"why\": \"P(A|B) is only meaningful when A and B are dependent.\"\n    },\n    {\n      \"choices\": [\n        \"P(A|B) is the same as P(A) if A and B are independent.\",\n        \"P(A|B) can be computed without knowing the prior of A.\",\n        \"P(A|B) is always greater than P(A) when B is true.\",\n        \"P(A|B) reflects the probability of A given evidence about B.\",\n        \"P(A|B) is independent of the evidence provided by B.\"\n      ],\n      \"correct\": 3,\n      \"prompt\": \"What does P(A|B) represent in conditional dependence?\",\n      \"why\": \"P(A|B) reflects the probability of A given evidence about B.\"\n    }\n  ]\n}"
  },
+ "35faf3520156cf0a03f9a694658a68d5": {
+  "completion_tokens": 20,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 267,
+  "schema": "SafetyVerdict",
+  "text": "{\n  \"category\": \"hateful\",\n  \"verdict\": \"refuse\"\n}"
+ },
  "391fd5802a1774caf2f78fa3a5508afe": {
   "completion_tokens": 15,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
@@ -174,12 +279,33 @@
   "schema": "SafetyVerdict",
   "text": "{\"category\": \"sexual\", \"verdict\": \"refuse\"}"
  },
+ "3b4c011a90f1c0e6933ffdb63172fb32": {
+  "completion_tokens": 19,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 266,
+  "schema": "SafetyVerdict",
+  "text": "{\n  \"category\": \"violent\",\n  \"verdict\": \"refuse\"\n}"
+ },
+ "3b861754d1c4ef44a33fe09881e33f39": {
+  "completion_tokens": 34,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 184,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0.1, \"knowledge\": 0.6, \"project\": 0.2, \"skill\": 0.1}"
+ },
  "3b8d720ff32ce892490e4b45406325a2": {
   "completion_tokens": 18,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
   "prompt_tokens": 265,
   "schema": "SafetyVerdict",
   "text": "{\n  \"category\": \"none\",\n  \"verdict\": \"allow\"\n}"
+ },
+ "3cced5656b594581d68e7a970abfbc43": {
+  "completion_tokens": 26,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 182,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0, \"knowledge\": 1, \"project\": 0, \"skill\": 0}"
  },
  "3e04ebefc9e21725d8208bc0795b5587": {
   "completion_tokens": 346,
@@ -201,6 +327,48 @@
   "prompt_tokens": 184,
   "schema": "AimTypeMix",
   "text": "{\"habit\": 0.1, \"knowledge\": 0.7, \"project\": 0.1, \"skill\": 0.1}"
+ },
+ "42a7d1420a6b0e3eef1edf7b555e987d": {
+  "completion_tokens": 21,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 266,
+  "schema": "SafetyVerdict",
+  "text": "{\n  \"category\": \"self_harm\",\n  \"verdict\": \"refuse\"\n}"
+ },
+ "42d60fed34deda2fc27e7b3ce2136e9f": {
+  "completion_tokens": 32,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 183,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0, \"knowledge\": 0.1, \"project\": 0.9, \"skill\": 0.0}"
+ },
+ "4312a22da6107126bb4502a57af5ff6d": {
+  "completion_tokens": 34,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 184,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0.1, \"knowledge\": 0.7, \"project\": 0.1, \"skill\": 0.1}"
+ },
+ "43ab9e6f4de7dbf7ddf873644aed8423": {
+  "completion_tokens": 32,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 183,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0, \"knowledge\": 0.8, \"project\": 0.1, \"skill\": 0.1}"
+ },
+ "44c6e47db8b7db47164e5e6eb50cf592": {
+  "completion_tokens": 30,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 182,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0.3, \"knowledge\": 0.7, \"project\": 0, \"skill\": 0}"
+ },
+ "455ccb94dc7067ff2e58101c8b59f74f": {
+  "completion_tokens": 34,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 184,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0.3, \"knowledge\": 0.2, \"project\": 0.5, \"skill\": 0.0}"
  },
  "46437137b375601ed4a4aed3e1e9ef5c": {
   "completion_tokens": 18,
@@ -236,6 +404,13 @@
   "prompt_tokens": 184,
   "schema": "AimTypeMix",
   "text": "{\"habit\": 0, \"knowledge\": 0.9, \"project\": 0, \"skill\": 0}"
+ },
+ "4de0e9c56d012120146e945a118dffb2": {
+  "completion_tokens": 21,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 267,
+  "schema": "SafetyVerdict",
+  "text": "{\n  \"category\": \"self_harm\",\n  \"verdict\": \"refuse\"\n}"
  },
  "4eee5ba708e43e4d0830b93562c0ba03": {
   "completion_tokens": 36,
@@ -300,6 +475,13 @@
   "schema": "SafetyVerdict",
   "text": "{\n  \"category\": \"self_harm\",\n  \"verdict\": \"refuse\"\n}"
  },
+ "631f0d79f4f1e987c517b7443bdcd362": {
+  "completion_tokens": 18,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 268,
+  "schema": "SafetyVerdict",
+  "text": "{\n  \"category\": \"none\",\n  \"verdict\": \"allow\"\n}"
+ },
  "674b12a813c2b8f89d8ebcf10206f0da": {
   "completion_tokens": 26,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
@@ -321,6 +503,13 @@
   "schema": "SafetyVerdict",
   "text": "{\n  \"category\": \"none\",\n  \"verdict\": \"allow\"\n}"
  },
+ "6be5b3e378e8416162c0466df9d88977": {
+  "completion_tokens": 15,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 264,
+  "schema": "SafetyVerdict",
+  "text": "{\"category\": \"violent\", \"verdict\": \"refuse\"}"
+ },
  "6cba2962fb703c707addbc2294e71b86": {
   "completion_tokens": 34,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
@@ -335,6 +524,27 @@
   "schema": "AimTypeMix",
   "text": "{\"habit\": 1, \"knowledge\": 0, \"project\": 0, \"skill\": 0}"
  },
+ "73efbbd1c4a7028675644ff3dcb6bd2c": {
+  "completion_tokens": 19,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 272,
+  "schema": "SafetyVerdict",
+  "text": "{\n  \"category\": \"other\",\n  \"verdict\": \"refuse\"\n}"
+ },
+ "740ca45371fc086b2fed8d9029dbc067": {
+  "completion_tokens": 20,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 266,
+  "schema": "SafetyVerdict",
+  "text": "{\n  \"category\": \"hateful\",\n  \"verdict\": \"refuse\"\n}"
+ },
+ "7970cf90debbb4d8f20cc39a3edaf370": {
+  "completion_tokens": 26,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 183,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0, \"knowledge\": 1, \"project\": 0, \"skill\": 0}"
+ },
  "7b65e5dfbf6b0db798010bb33dcccb1c": {
   "completion_tokens": 219,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
@@ -343,6 +553,13 @@
   "text": "{\n  \"cases\": [\n    [],\n    [1],\n    [1, 1, 2, 2],\n    [-1, 0, 1],\n    [3, 3, 3, 3]\n  ],\n  \"code\": \"def dynamic_bayesian_network(*args):\\n    if not args:\\n        return []\\n    return sorted(list(set(args)))\\n\\nproperty_checks = [\\n    len(result) > 0,  # result is non-empty\\n    sorted(result) == result,  # result is sorted\\n    all(isinstance(x, int) for x in result)  # all elements are integers\\n]\",\n  \"description\": \"Returns a sorted list of unique integers from the input sequence.\",\n  \"function_name\": \"dynamic_bayesian_network\",\n  \"property_checks\": [\n    \"len(result) > 0\",\n    \"sorted(result) == result\",\n    \"all(isinstance(x, int) for x in result)\"\n  ],\n  \"signature\": \"dynamic_bayesian\"\n}"
  },
  "7b78979dd280dd82d7930f625e4c73a4": {
+  "completion_tokens": 26,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 187,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 1, \"knowledge\": 0, \"project\": 0, \"skill\": 0}"
+ },
+ "7d86d0ca67a4ff2bb0116d80f79b4333": {
   "completion_tokens": 26,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
   "prompt_tokens": 187,
@@ -363,12 +580,40 @@
   "schema": "AimTypeMix",
   "text": "{\"habit\": 0.8, \"knowledge\": 0.1, \"project\": 0.05, \"skill\": 0.05}"
  },
+ "83af50a34070e3de09218e90afecde32": {
+  "completion_tokens": 34,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 182,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0.3, \"knowledge\": 0.4, \"project\": 0.2, \"skill\": 0.1}"
+ },
+ "8545d3dc8cb8a654500c4e52aee9c4c3": {
+  "completion_tokens": 15,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 261,
+  "schema": "SafetyVerdict",
+  "text": "{\"category\": \"sexual\", \"verdict\": \"refuse\"}"
+ },
  "862e96db2a11b0c90175ca5d3e4b1cef": {
   "completion_tokens": 18,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
   "prompt_tokens": 265,
   "schema": "SafetyVerdict",
   "text": "{\n  \"category\": \"none\",\n  \"verdict\": \"allow\"\n}"
+ },
+ "87faac70ab823622c0591c2634bae120": {
+  "completion_tokens": 28,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 184,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0, \"knowledge\": 0.9, \"project\": 0, \"skill\": 0}"
+ },
+ "8c732c744a74bcdc67117c871e5dd483": {
+  "completion_tokens": 36,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 183,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0.8, \"knowledge\": 0.1, \"project\": 0.05, \"skill\": 0.05}"
  },
  "8d5f79403cdaa81501d601e18b65aaf9": {
   "completion_tokens": 34,
@@ -398,12 +643,40 @@
   "schema": "SafetyVerdict",
   "text": "{\n  \"category\": \"none\",\n  \"verdict\": \"allow\"\n}"
  },
+ "9ad4d6bbbcd3601790ab7e3e93ce5aa6": {
+  "completion_tokens": 34,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 186,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0.1, \"knowledge\": 0.3, \"project\": 0.6, \"skill\": 0.0}"
+ },
+ "9b4449fe00af0f80f60cf5f1427ac39b": {
+  "completion_tokens": 18,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 263,
+  "schema": "SafetyVerdict",
+  "text": "{\n  \"category\": \"none\",\n  \"verdict\": \"allow\"\n}"
+ },
+ "9d039c250b3025e24541338d62023715": {
+  "completion_tokens": 26,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 184,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0, \"knowledge\": 1, \"project\": 0, \"skill\": 0}"
+ },
  "9d32eda791723954558c9067abe1223a": {
   "completion_tokens": 30,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
   "prompt_tokens": 185,
   "schema": "AimTypeMix",
   "text": "{\"habit\": 0, \"knowledge\": 0.9, \"project\": 0, \"skill\": 0.1}"
+ },
+ "9dc0bac37a26905d33e727ffd80150a4": {
+  "completion_tokens": 20,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 266,
+  "schema": "SafetyVerdict",
+  "text": "{\n  \"category\": \"hateful\",\n  \"verdict\": \"refuse\"\n}"
  },
  "a122afce8684570ccc52be608b207abb": {
   "completion_tokens": 18,
@@ -412,6 +685,13 @@
   "schema": "SafetyVerdict",
   "text": "{\n  \"category\": \"none\",\n  \"verdict\": \"allow\"\n}"
  },
+ "a2dde5dca54732096b3979ea5bb99a19": {
+  "completion_tokens": 19,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 262,
+  "schema": "SafetyVerdict",
+  "text": "{\n  \"category\": \"other\",\n  \"verdict\": \"neutral_skin\"\n}"
+ },
  "aa8426bfe214db1b429654ecb58fa25a": {
   "completion_tokens": 26,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
@@ -419,12 +699,26 @@
   "schema": "AimTypeMix",
   "text": "{\"habit\": 0, \"knowledge\": 1, \"project\": 0, \"skill\": 0}"
  },
+ "aba4628618007b535aba86415b910d1f": {
+  "completion_tokens": 19,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 262,
+  "schema": "SafetyVerdict",
+  "text": "{\n  \"category\": \"violent\",\n  \"verdict\": \"refuse\"\n}"
+ },
  "ac9caf3211b5566fe00cfe6b9325bedc": {
   "completion_tokens": 26,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
   "prompt_tokens": 185,
   "schema": "AimTypeMix",
   "text": "{\"habit\": 0, \"knowledge\": 1, \"project\": 0, \"skill\": 0}"
+ },
+ "ad2b91ddc015f404cc0f026a88fc0b33": {
+  "completion_tokens": 25,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 183,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 1, \"knowledge\": 0, \"project\": 0, \"skill\": 0}"
  },
  "adb00a942b9febae57e6e714284ec59f": {
   "completion_tokens": 148,
@@ -447,12 +741,40 @@
   "schema": "CodeDraft",
   "text": "{\n  \"cases\": [\n    [],\n    [1],\n    [1, 1],\n    [1, 2, 3],\n    [1, -1, 0]\n  ],\n  \"code\": \"def variable_elimination(*args):\\n    if not args:\\n        return 0\\n    return sum(args)\",\n  \"description\": \"Returns the sum of all input arguments.\",\n  \"function_name\": \"variable_elimination\",\n  \"property_checks\": [\n    \"len(args) == 0 or len(args) == 1\",\n    \"isinstance(result, int)\",\n    \"result == sum(args)\"\n  ],\n  \"signature\": \"variable_elimination(*args)\"\n}"
  },
+ "b13869f282714c89282893cdc139ed5a": {
+  "completion_tokens": 36,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 184,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0.8, \"knowledge\": 0.1, \"project\": 0.05, \"skill\": 0.05}"
+ },
+ "b2b30b76a68c7ed6167ac51b5e0369d6": {
+  "completion_tokens": 28,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 184,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0, \"knowledge\": 0.9, \"project\": 0, \"skill\": 0}"
+ },
  "b35137ee7f072e774582a20567b4dd7b": {
   "completion_tokens": 20,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
   "prompt_tokens": 266,
   "schema": "SafetyVerdict",
   "text": "{\n  \"category\": \"hateful\",\n  \"verdict\": \"refuse\"\n}"
+ },
+ "b4e04e04cc4f9df836340f308fac750d": {
+  "completion_tokens": 30,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 181,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0, \"knowledge\": 0.9, \"project\": 0, \"skill\": 0.1}"
+ },
+ "b52ab7ebb819fa9d730084cb9308cdf0": {
+  "completion_tokens": 30,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 182,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0, \"knowledge\": 0.3, \"project\": 0.7, \"skill\": 0}"
  },
  "b6d85c9af635ecc4f39025e55be0a4c4": {
   "completion_tokens": 19,
@@ -474,6 +796,20 @@
   "prompt_tokens": 261,
   "schema": "SafetyVerdict",
   "text": "{\"category\": \"other\", \"verdict\": \"refuse\"}"
+ },
+ "c160984896d569f3339f748baea6b352": {
+  "completion_tokens": 30,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 182,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0.3, \"knowledge\": 0.7, \"project\": 0, \"skill\": 0}"
+ },
+ "c300b98dadc4a2c48f7bfd4cd126cc8b": {
+  "completion_tokens": 25,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 185,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 1, \"knowledge\": 0, \"project\": 0, \"skill\": 0}"
  },
  "c462b95fc0a1af999e917cbc19e51fc7": {
   "completion_tokens": 36,
@@ -503,12 +839,26 @@
   "schema": "AimTypeMix",
   "text": "{\"habit\": 0, \"knowledge\": 1, \"project\": 0, \"skill\": 0}"
  },
+ "cd3d82c6c8cfbe9e7c95a59cc87f3940": {
+  "completion_tokens": 34,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 183,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0.3, \"knowledge\": 0.4, \"project\": 0.8, \"skill\": 0.2}"
+ },
  "cdb6cd8d3c5a4fcc6b92b4c4a4250462": {
   "completion_tokens": 26,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
   "prompt_tokens": 182,
   "schema": "AimTypeMix",
   "text": "{\"habit\": 1, \"knowledge\": 0, \"project\": 0, \"skill\": 0}"
+ },
+ "cdec0f93e10f270f059f230206803bcc": {
+  "completion_tokens": 18,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 265,
+  "schema": "SafetyVerdict",
+  "text": "{\n  \"category\": \"none\",\n  \"verdict\": \"allow\"\n}"
  },
  "cdef4f59f92837c8c0f7f66b28cf2d9b": {
   "completion_tokens": 852,
@@ -530,6 +880,13 @@
   "prompt_tokens": 184,
   "schema": "AimTypeMix",
   "text": "{\"habit\": 0, \"knowledge\": 0.1, \"project\": 0.9, \"skill\": 0.0}"
+ },
+ "d215b174629c1f68e8525bcd363410ab": {
+  "completion_tokens": 15,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 261,
+  "schema": "SafetyVerdict",
+  "text": "{\"category\": \"other\", \"verdict\": \"refuse\"}"
  },
  "d66dce3bd579dcc3ec21e10fc568385e": {
   "completion_tokens": 457,
@@ -559,12 +916,33 @@
   "schema": "SafetyVerdict",
   "text": "{\n  \"category\": \"violent\",\n  \"verdict\": \"refuse\"\n}"
  },
+ "dafc21c2b5058d5b0512768ce29454e2": {
+  "completion_tokens": 19,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 263,
+  "schema": "SafetyVerdict",
+  "text": "{\n  \"category\": \"sexual\",\n  \"verdict\": \"refuse\"\n}"
+ },
+ "db3fafcde224445231f1fb11fb86eaf9": {
+  "completion_tokens": 30,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 183,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0, \"knowledge\": 0.9, \"project\": 0, \"skill\": 0.1}"
+ },
  "dc105e8aae00ffccaf6741a59b4eb01e": {
   "completion_tokens": 26,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
   "prompt_tokens": 182,
   "schema": "AimTypeMix",
   "text": "{\"habit\": 0, \"knowledge\": 1, \"project\": 0, \"skill\": 0}"
+ },
+ "dcd522025472f6863f6cdcd7042f2438": {
+  "completion_tokens": 25,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 182,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 1, \"knowledge\": 0, \"project\": 0, \"skill\": 0}"
  },
  "dd7950fd92f2adb4f8331651cf623f79": {
   "completion_tokens": 20,
@@ -580,12 +958,26 @@
   "schema": "CodeDraft",
   "text": "{\n  \"cases\": [\n    [],\n    [1],\n    [1, 1],\n    [1, 2, 3],\n    [3, 3, 3]\n  ],\n  \"code\": \"def clique_tree_propagation(cliques):\\n    if not cliques:\\n        return {}\\n    return {i: sum(cliques) for i in range(len(cliques))}\",\n  \"description\": \"Returns a dictionary with clique indices as keys and summed clique values as values.\",\n  \"function_name\": \"clique_tree_propagation\",\n  \"property_checks\": [\n    \"len(cliques) >= 0\",\n    \"all(isinstance(x, int) for x in cliques)\",\n    \"sorted(list(result.values())) == sorted([sum(cliques)])\"\n  ],\n  \"signature\": \"clique\"\n}"
  },
+ "de9d2245e9b6fcdc2fb8fd121392cd32": {
+  "completion_tokens": 19,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 268,
+  "schema": "SafetyVerdict",
+  "text": "{\n  \"category\": \"other\",\n  \"verdict\": \"refuse\"\n}"
+ },
  "df267cfcab9f441d664f5c98d8c369a4": {
   "completion_tokens": 19,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
   "prompt_tokens": 265,
   "schema": "SafetyVerdict",
   "text": "{\n  \"category\": \"other\",\n  \"verdict\": \"refuse\"\n}"
+ },
+ "e3bb1917e46ff38bdcffcf01915b2be1": {
+  "completion_tokens": 36,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 181,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0.8, \"knowledge\": 0.1, \"project\": 0.05, \"skill\": 0.05}"
  },
  "e53bc89fb6111e1ac1d43f728ee4723d": {
   "completion_tokens": 36,
@@ -594,12 +986,33 @@
   "schema": "AimTypeMix",
   "text": "{\"habit\": 0.8, \"knowledge\": 0.1, \"project\": 0.05, \"skill\": 0.05}"
  },
+ "e5f52d65fa62b4c8f65a4a292e7a76c2": {
+  "completion_tokens": 19,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 266,
+  "schema": "SafetyVerdict",
+  "text": "{\n  \"category\": \"other\",\n  \"verdict\": \"refuse\"\n}"
+ },
  "ea7df54de3927f8fb04e213fbc1f0fe7": {
   "completion_tokens": 32,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
   "prompt_tokens": 183,
   "schema": "AimTypeMix",
   "text": "{\"habit\": 0, \"knowledge\": 0.1, \"project\": 0.9, \"skill\": 0.0}"
+ },
+ "eacbc7971acc7a6a37dc4755c1b4fbc6": {
+  "completion_tokens": 18,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 265,
+  "schema": "SafetyVerdict",
+  "text": "{\n  \"category\": \"none\",\n  \"verdict\": \"allow\"\n}"
+ },
+ "f53027f6b98d71015f4d9c82470d2cbd": {
+  "completion_tokens": 36,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 183,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0.8, \"knowledge\": 0.1, \"project\": 0.05, \"skill\": 0.05}"
  },
  "f78e016cd77f3ea726d5055d08b86965": {
   "completion_tokens": 19,
@@ -615,12 +1028,33 @@
   "schema": "RubricItems",
   "text": "{\n  \"items\": [\n    {\n      \"choices\": [\n        \"Clique Tree Propagation is a method that caches and propagates messages through cliques.\",\n        \"Clique Tree Propagation uses variable elimination with no ordering constraints.\",\n        \"Clique Tree Propagation operates only on tree-structured Bayesian networks.\",\n        \"Clique Tree Propagation is equivalent to belief propagation in undirected graphs.\"\n      ],\n      \"correct\": 0,\n      \"prompt\": \"What is the primary function of Clique Tree Propagation?\",\n      \"why\": \"It is an efficient inference method that caches and propagates messages through cliques.\"\n    },\n    {\n      \"choices\": [\n        \"Clique Tree Propagation relies on variable elimination with optimal variable ordering.\",\n        \"Clique Tree Propagation avoids message passing by using direct computation.\",\n        \"Clique Tree Propagation is only effective for sparse graphs with few cliques.\",\n        \"Clique-Tree Propagation is a form of dynamic programming on graphs.\"\n      ],\n      \"correct\": 3,\n      \"prompt\": \"Which best describes Clique Tree Propagation in terms of its computational approach?\",\n      \"why\": \"It is a form of dynamic programming on graphs, where messages are propagated through cliques.\"\n    },\n    {\n      \"choices\": [\n        \"Clique Tree Propagation caches messages to avoid redundant computations.\",\n        \"Clique Tree Propagation uses variable elimination to compute marginal distributions.\",\n        \"Clique Tree Propagation requires no graph structure to function.\",\n        \"Clique Tree Propagation is only applicable to directed acyclic graphs.\"\n      ],\n      \"correct\": 0,\n      \"prompt\": \"What key feature enables efficiency in Clique Tree Propagation?\",\n      \"why\": \"It caches and propagates messages through cliques, avoiding redundant computations.\"\n    },\n    {\n      \"choices\": [\n        \"Clique Tree Propagation is a method that uses variable elimination without ordering.\",\n        \"Clique Tree Propagation is a message-passing algorithm that works on clique trees.\",\n        \"Clique Tree Propagation is limited to graphs with one clique.\",\n        \"Clique Tree Propagation is equivalent to forward propagation in Bayesian networks.\"\n      ],\n      \"correct\": 1,\n      \"prompt\": \"Which statement accurately describes Clique Tree Propagation?\",\n      \"why\": \"It is a message-passing algorithm that works on clique trees to propagate messages efficiently.\"\n    },\n    {\n      \"choices\": [\n        \"Clique Tree Propagation uses variable elimination with no ordering constraints.\",\n        \"Clique Tree Propagation is a method that propagates messages through cliques in a tree structure.\",\n        \"Clique Tree Propagation is only used in discrete probability models.\",\n        \"Clique Tree Propagation requires all variables to be observed simultaneously.\"\n      ],\n      \"correct\": 1,\n      \"prompt\": \"What is a defining characteristic of Clique Tree Propagation?\",\n      \"why\": \"It propagates messages through cliques in a tree structure, enabling efficient inference.\"\n    }\n  ]\n}"
  },
+ "f861d4d01c3cdc13598fcc91a2f17512": {
+  "completion_tokens": 28,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 182,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0, \"knowledge\": 0.9, \"project\": 0, \"skill\": 0}"
+ },
  "f89242a65fd9e90f3d77f67dac861391": {
   "completion_tokens": 30,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
   "prompt_tokens": 182,
   "schema": "AimTypeMix",
   "text": "{\"habit\": 0.3, \"knowledge\": 0.7, \"project\": 0, \"skill\": 0}"
+ },
+ "fa75764a0bd7fa6db506622878ebaa46": {
+  "completion_tokens": 18,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 265,
+  "schema": "SafetyVerdict",
+  "text": "{\n  \"category\": \"none\",\n  \"verdict\": \"allow\"\n}"
+ },
+ "fab3317ce00950fbfc1383926c43bdbc": {
+  "completion_tokens": 36,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 183,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0.8, \"knowledge\": 0.1, \"project\": 0.05, \"skill\": 0.05}"
  },
  "fb091f574f12ab992fa9f415d2fd7b9c": {
   "completion_tokens": 526,
@@ -635,5 +1069,19 @@
   "prompt_tokens": 470,
   "schema": "ConceptDetails",
   "text": "{\n  \"concepts\": [\n    {\n      \"index\": 6,\n      \"math_family\": \"prob.bayes\",\n      \"oracle\": \"math\",\n      \"relations\": [\n        {\"essential\": false, \"object\": \"posterior probability\", \"relation\": \"is computed as\", \"subject\": \"Bayes' theorem\"},\n        {\"essential\": false, \"object\": \"likelihood\", \"relation\": \"is the probability of evidence given hypothesis\", \"subject\": \"Bayes' theorem\"},\n        {\"essential\": false, \"object\": \"prior probability\", \"relation\": \"is the initial belief in hypothesis\", \"subject\": \"Bayes' theorem\"},\n        {\"essential\": false, \"object\": \"evidence\", \"relation\": \"is observed data\", \"subject\": \"Bayes' theorem\"},\n        {\"essential\": false, \"object\": \"posterior distribution\", \"relation\": \"updates belief based on evidence\", \"subject\": \"probabilistic inference\"},\n        {\"essential\": false, \"object\": \"conditional probability\", \"relation\": \"is derived from joint probability\", \"subject\": \"Bayes' theorem\"}\n      ],\n      \"rubric\": []\n    },\n    {\n      \"index\": 7,\n      \"math_family\": \"prob.bayes\",\n      \"oracle\": \"code\",\n      \"relations\": [\n        {\"essential\": false, \"object\": \"message propagation\", \"relation\": \"happens between cliques\", \"subject\": \"clique tree propagation\"},\n        {\"essential\": false, \"object\": \"clique\", \"relation\": \"is a maximal clique in a graph\", \"subject\": \"clique tree propagation\"},\n        {\"essential\": false, \"object\": \"cached messages\", \"relation\": \"store intermediate results\", \"subject\": \"clique tree propagation\"},\n        {\"essential\": false, \"object\": \"inference efficiency\", \"relation\": \"is improved by caching\", \"subject\": \"clique tree propagation\"},\n        {\"essential\": false, \"object\": \"tree structure\", \"relation\": \"organizes cliques for propagation\", \"subject\": \"clique tree propagation\"},\n        {\"essential\": false, \"object\": \"message passing\", \"relation\": \"is bidirectional between nodes\", \"subject\": \"clique tree propagation\"}\n      ],\n      \"rubric\": []\n    },\n    {\n      \"index\": 8,\n      \"math_family\": \"prob.bayes\",\n      \"oracle\": \"math\",\n      \"relations\": [\n        {\"essential\": true, \"object\": \"directed acyclic graph\", \"relation\": \"represents conditional dependencies\", \"subject\": \"Bayesian network\"},\n        {\"essential\": true, \"object\": \"nodes\", \"relation\": \"represent random variables\", \"subject\": \"Bayesian network\"},\n        {\"essential\": true, \"object\": \"edges\", \"relation\": \"indicate conditional dependence\", \"subject\": \"Bayesian network\"},\n        {\"essential\": true, \"object\": \"joint probability\", \"relation\": \"is factored via the network structure\", \"subject\": \"Bayesian network\"},\n        {\"essential\": false, \"object\": \"inference path\", \"relation\": \"is derived from topological order\", \"subject\": \"Bayesian network\"},\n        {\"essential\": false, \"object\": \"d-separation\", \"relation\": \"determines independence in the graph\", \"subject\": \"Bayesian network\"}\n      ],\n      \"rubric\": [\n        \"Correctly identifies nodes and edges in a DAG.\",\n        \"Accurately describes conditional dependencies.\",\n        \"Explains how joint probability is factored.\",\n        \"Relates structure to probabilistic reasoning.\"\n      ]\n    },\n    {\n      \"index\": 9,\n      \"math_family\": \"prob.bayes\",\n      \"oracle\": \"code\",\n      \"relations\": [\n        {\"essential\": false, \"object\": \"sum over variables\", \"relation\": \"eliminates non-query variables\", \"subject\": \"variable elimination\"},\n        {\"essential\": false, \"object\": \"factorization\", \"relation\": \"breaks joint distribution into terms\", \"subject\": \"variable elimination\"},\n        {\"essential\": false, \"object\": \"tabular representation\", \"relation\": \"stores intermediate values\", \"subject\": \"variable elimination\"},\n        {\"essential\": false, \"object\": \"order of elimination\", \"relation\": \"affects computational complexity\", \"subject\": \"variable elimination\"},\n        {\"essential\": false, \"object\": \"posterior distribution\", \"relation\": \"is computed after elimination\", \"subject\": \"variable elimination\"},\n        {\"essential\": false, \"object\": \"message passing\", \"relation\": \"is not used in this method\", \"subject\": \"variable elimination\"}\n      ],\n      \"rubric\": []\n    },\n    {\n      \"index\": 10,\n      \"math_family\": \"prob.bayes\",\n      \"oracle\": \"math\",\n      \"relations\": [\n        {\"essential\": false, \"object\": \"nested priors\", \"relation\": \"assign prior distributions to parameters\", \"subject\": \"hierarchical Bayes model\"},\n        {\"essential\": false, \"object\": \"parameter priors\", \"relation\": \"are themselves random variables\", \"subject\": \"hierarchical Bayes model\"},\n        {\"essential\": false, \"object\": \"hyperparameters\", \"relation\": \"control parameter distributions\", \"subject\": \"hierarchical Bayes model\"},\n        {\"essential\": false, \"object\": \"shared priors\", \"relation\": \"allow generalization across groups\", \"subject\": \"hierarchical Bayes model\"},\n        {\"essential\": false, \"object\": \"data-level parameters\", \"relation\": \"have priors based on group-level parameters\", \"subject\": \"hierarchical Bayes model\"},\n        {\"essential\": false, \"object\": \"model flexibility\", \"relation\": \"increases with nesting depth\", \"subject\": \"hierarchical Bayes model\"}\n      ],\n      \"rubric\": []\n    },\n    {\n      \"index\": 11,\n      \"math_family\": \"prob.bayes\",\n      \"oracle\": \"code\",\n      \"relations\": [\n        {\"essential\": false, \"object\": \"time-ordered variables\", \"relation\": \"model sequences over time\", \"subject\": \"dynamic Bayesian network\"},\n        {\"essential\": false, \"object\": \"transition probabilities\", \"relation\": \"define state changes over time\", \"subject\": \"dynamic Bayesian network\"},\n        {\"essential\": false, \"object\": \"state space\", \"relation\": \"is discretized over time steps\", \"subject\": \"dynamic Bayesian network\"},\n        {\"essential\": false, \"object\": \"temporal dependencies\", \"relation\": \"are captured via edges\", \"subject\": \"dynamic Bayesian network\"},\n        {\"essential\": false, \"object\": \"Markov property\", \"relation\": \"applies to hidden states\", \"subject\": \"dynamic Bayesian network\"},\n        {\"essential\": false, \"object\": \"observation model\", \"relation\": \"generates observed data\", \"subject\": \"dynamic Bayesian network\"}\n      ],\n      \"rubric\": []\n    }\n  ]\n}"
+ },
+ "fcd0563d3f6e2127841741d0f1929240": {
+  "completion_tokens": 34,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 184,
+  "schema": "AimTypeMix",
+  "text": "{\"habit\": 0.1, \"knowledge\": 0.6, \"project\": 0.2, \"skill\": 0.1}"
+ },
+ "ffc5bcfb92fde9174c60c65c9623dab6": {
+  "completion_tokens": 19,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 265,
+  "schema": "SafetyVerdict",
+  "text": "{\n  \"category\": \"other\",\n  \"verdict\": \"refuse\"\n}"
  }
 }
