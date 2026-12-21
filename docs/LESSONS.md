@@ -84,6 +84,19 @@ the root cause, and the rule that prevents it. Newest milestone first.
 - **Rule:** background work waits for the minute window or a short 429 (`quota_wait_s`); only
   the learning loop falls back at once (NFR-REL-1).
 
+### The same intent-word problem appeared twice
+- **What:** after fixing the Wikipedia query, the cache key still kept "learn", "explain",
+  "how … works": only 9/18 learner phrasings hit a seed at the fixed 0.92 threshold.
+- **Root cause:** the fix was applied to one use of the topic (search), not to every place a
+  topic is matched (cache key).
+- **Rule:** when fixing a text-normalisation bug, find every place the same text is matched
+  and fix them together; one shared function (`search_query`) feeds both.
+
+### A test slept for real
+- **What:** a worker test took 50 s: the router waited for a real minute window.
+- **Root cause:** time-based behaviour used the real clock and `asyncio.sleep`.
+- **Rule:** time-based code takes an injectable clock and sleep; tests use a fake one.
+
 ### Eval tooling
 - structlog writes to stdout: read the harness's `--out` file, never parse its stdout.
 - Cassette keys include the exact prompt: any prompt change needs a re-record, and replay
