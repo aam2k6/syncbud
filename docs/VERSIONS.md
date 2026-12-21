@@ -44,6 +44,23 @@ The runbook (PROMPT.md 1.2) requires checking fast-moving APIs against their off
 | @xyflow/react | 13.1.0 | Graph editor in M4. |
 | py-fsrs | — | Published on PyPI as `fsrs`; checked in M5. |
 
+## Checked and pinned in M1 (2026-12-21)
+
+| Item | Pinned | Finding / note |
+| --- | --- | --- |
+| litellm | 1.114.2 | `ollama_chat` maps `response_format: json_schema` to Ollama `format` (checked in the installed source). Imported lazily; `LITELLM_LOCAL_MODEL_COST_MAP=True` avoids a network fetch on import. |
+| Ollama | 0.40.25 (image digest pinned) | Structured outputs work, but the grammar compiler fails (HTTP 500) on our no-URL regex `pattern`s, so patterns are left out of the grammar and checked afterwards (D-017). Default context 4096; we set `num_ctx` explicitly. |
+| langgraph | 1.3.5 | StateGraph used directly; the AG-UI adapter (`ag-ui-langgraph` 0.1.0) was evaluated and not used: SyncBud emits its own `syncbud.compile_progress` CUSTOM events (D-006, D-012). |
+| fastembed | 0.10.0 | `BAAI/bge-small-en-v1.5` (384-d) and `Xenova/ms-marco-MiniLM-L-6-v2`, baked into the worker image. |
+| @a2ui/web_core | 0.18.0 | v1.0 binder resolves child ids **only** in properties declared as `ChildList` (`CommonSchemas.ChildList` from `@a2ui/web_core/v1_0`); a plain string array renders nothing (D-015). |
+| fast-check | 5.0.1 | No default export: `import * as fc from "fast-check"`. |
+| OpenTofu | 1.13.12 | CI and docs use the checksum-verified release binary. |
+| oracle/oci provider | 10.0.0 (lock file) | `~> 10.0`; `tofu validate` passes. |
+| k3s | v1.37.4+k3s1 | Installed by cloud-init (pinned). `appArmorProfile` pod field (k8s >= 1.30) used for kernels. |
+| cert-manager | v1.22.0 | Installed through k3s's HelmChart CRD. |
+| kubeconform | 0.8.0 | CI manifest validation. |
+| Local model candidates | qwen3:4b-instruct-2507-q4_K_M, phi4-mini:3.8b, granite4:3b | See ADR-002 for the choice. |
+
 ## Toolchain (local, WSL2)
 
 Recorded at the end of M0 (2026-12-20). Setup: `docs/plans/M0.md`, section 2.

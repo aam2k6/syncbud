@@ -67,3 +67,14 @@
 - Host port 6379 may be taken on the dev machine; redis has no host port.
 - The ollama image has no curl/wget; its healthcheck is `ollama list`.
 - Starlette warns that httpx is deprecated for TestClient ("httpx2"); not acted on yet.
+- Service test folders are `tests_core`, `tests_worker`, `tests_kernels` (api keeps `tests`):
+  same-named `tests` packages break mypy (D-009).
+- Two worker roles from one image (D-010): `worker` (compile, LLM) and `worker-retrieval`
+  (embeddings, reranker, Wikipedia). They talk over separate ARQ queues.
+- The SSE route subscribes to Redis before sending "ready"; keep that order or events are lost.
+- Ollama grammar: never send `pattern` to a model (HTTP 500); the router strips it and
+  validates the full schema afterwards (D-017). Keep prompt + max_tokens inside `num_ctx`.
+- A2UI v1.0 child ids resolve only in `ChildList` props (`CommonSchemas.ChildList`).
+- Evals: `docker compose -f docker-compose.yml -f docker-compose.eval.yml up -d kernels` before
+  `uv run python -m evals.harness`; model-written code only runs in the kernels sandbox.
+- structlog prints to stdout: don't pipe harness stdout into a JSON parser; use `--out`.
