@@ -4,6 +4,17 @@
 - Akul: product owner and reviewer. Stop at every milestone gate for Akul's approval.
 - Akul approves via numbered lists. Raise extras as questions, don't just add them.
 
+## Working rules (permanent; PROMPT.md 1.7)
+1. Targets are fixed: never lower or skip one (quality, latency, coverage) without Akul's
+   explicit approval and an ADR. If one is missed, first propose at least two concrete ways to
+   reach it, with effort estimates.
+2. Risk first: each milestone plan starts with a pre-mortem (3–5 riskiest assumptions), each
+   tested by a fast spike (minutes) before building on it; results go in the plan.
+3. Research before coding: official docs and known benchmarks first; proven patterns.
+4. Measure early: run the milestone's quality gates on a small sample early.
+5. Learn once: read docs/LESSONS.md at the start of every milestone; add each real mistake or
+   surprise with its root cause and the rule that prevents it.
+
 ## Source of truth
 - docs/SRS.md (requirements, IDs) > PROMPT.md (runbook) > this file.
 - docs/adr/ADR-000-revision-2.md records Akul's decisions on upfront onboarding and the selector.

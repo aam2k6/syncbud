@@ -1,0 +1,91 @@
+# Lessons
+
+Read this at the start of every milestone (PROMPT.md 1.7, rule 5). Each entry: what happened,
+the root cause, and the rule that prevents it. Newest milestone first.
+
+## M1
+
+### Local-model quality was measured late
+- **What:** the 3–4B model's quality against the 0.90 recall target was first measured after
+  the compiler was built, and fell short (best 0.72, ADR-002).
+- **Root cause:** no early spike tested the riskiest assumption ("a 3–4B local model can reach
+  0.90 recall") on a small sample.
+- **Rule:** pre-mortem plus fast spikes at milestone start; run the quality gates on 2–3 cases
+  in the first days (rules 2 and 4).
+
+### Ollama grammars: regex patterns crash, string lengths crawl
+- **What:** HTTP 500 on schemas with `pattern`; with `minLength`/`maxLength` sampling dropped to
+  1.4 tok/s (19–20 tok/s without), and calls hit the 600 s timeout.
+- **Root cause:** llama.cpp turns JSON Schema into a GBNF grammar; regexes are unsupported, and
+  `{1,280}` length bounds expand into hundreds of grammar states.
+- **Rule:** never send `pattern` or string lengths to a local grammar; validate the full
+  schema after the reply (D-017). Time one structured call per new schema in a spike.
+
+### Grammar keys come out in alphabetical order
+- **What:** AimTypeMix wrote `habit` first, so half the skill aims read as habits; RubricItems
+  wrote `choices` and `correct` before `prompt` (the answer before the question).
+- **Root cause:** the grammar conversion orders object keys alphabetically, not as declared.
+- **Rule:** local first attempts use JSON mode with the schema in the prompt; the grammar only
+  on the repair retry (D-019). Look at the raw output of a constrained call, not only at
+  whether it validates.
+
+### Repair turns ran out of context
+- **What:** repairs were cut off at 256 output tokens, so long replies never got repaired.
+- **Root cause:** the repair turn resent the whole first reply plus the schema inside the fixed
+  4096-token context.
+- **Rule:** budget prompt + output against `num_ctx` for every call, including retries; a long
+  local reply is repaired by a fresh call naming the errors, without echoing the reply.
+
+### The model copied the schema's own description into its reply
+- **What:** JSON-mode replies carried an extra `description` field and failed validation.
+- **Root cause:** the schema shown in the prompt kept its root `description`, which the model
+  treated as a field to fill.
+- **Rule:** show the model only the structural schema (no root title or description).
+
+### Output budget larger than the context
+- **What:** skeleton calls asked for 4096 output tokens with a 4096 context; the model shifted
+  context and looped into repetition.
+- **Root cause:** `max_tokens` was not clamped to what is left after the prompt.
+- **Rule:** clamp local `max_tokens` to `num_ctx - prompt` and send `num_ctx` explicitly.
+
+### Ollama OOM-killed at the 3 GB limit
+- **What:** the runner was killed mid-call ("signal: killed").
+- **Root cause:** the default f16 KV cache plus a larger default context exceeded 3 GB.
+- **Rule:** fixed 4096 context, flash attention, `q8_0` KV cache; check `memory.events` for
+  `oom_kill` whenever a local call returns 500.
+
+### Wikipedia searched the learner's intent words
+- **What:** "Understand Bayes' theorem" found only "Bayesian network".
+- **Root cause:** the whole aim, including "understand", "how … works", was the search query.
+- **Rule:** search for the topic (strip intent words) and test retrieval on several real aims.
+
+### Small models write code on one line or in fences
+- **What:** the code differential failed with SyntaxError on literal `\n` and on Markdown fences.
+- **Root cause:** double-escaped newlines and fences in the model's JSON string.
+- **Rule:** deterministic clean-up before the sandbox judges code; the differential still
+  decides correctness.
+
+### Prompt examples leaked into the golden sets
+- **What:** "Understand Bayes' theorem", "Write SQL joins", "Horror films" are both prompt
+  examples and golden rows, which flatters the gate scores.
+- **Root cause:** prompts and golden sets were written from the same mental list.
+- **Rule:** prompt examples must not appear in any golden set; check with a grep.
+
+### A prompt named an example with no valid answer
+- **What:** the safety prompt listed "horror films" as neutral_skin, but no allowed category fitted;
+  the model invented "horror".
+- **Root cause:** the instruction and the enum were written separately.
+- **Rule:** every example in a prompt must have a valid output under the schema.
+
+### Free hosted tiers are rate-limited per minute
+- **What:** Groq's free tier allows 10 requests/minute; with the 80% cutoff, a compile fell back to
+  the local model after 8 calls and every compile became "mixed".
+- **Root cause:** the router treated a minute-window cutoff like a hard failure.
+- **Rule:** background work waits for the minute window or a short 429 (`quota_wait_s`); only
+  the learning loop falls back at once (NFR-REL-1).
+
+### Eval tooling
+- structlog writes to stdout: read the harness's `--out` file, never parse its stdout.
+- Cassette keys include the exact prompt: any prompt change needs a re-record, and replay
+  fails loudly on a miss. Delete stale cassettes after prompt changes.
+- `fakeredis`: share one `FakeServer` between async and sync clients.

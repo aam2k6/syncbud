@@ -108,6 +108,13 @@ Ask Akul first before:
 - Project and habit aims (thesis, gym, job applications): detect them and explain v1 handles concepts.
 - World-simulation mode, native mobile apps, payments, teacher features, non-English UI.
 
+### 1.7 Working rules (Akul, 2026-12-21; permanent)
+1. **Targets are fixed.** Never lower or skip a target (quality, latency, coverage) without Akul's explicit approval and an ADR. If a target is missed, propose at least two concrete ways to reach it, with effort estimates, before suggesting any change to the target.
+2. **Risk first.** At the start of every milestone, write a short pre-mortem in the plan: the 3–5 riskiest assumptions (for example "a 3–4B local model can reach 0.90 recall"). Test each with a small, fast spike (minutes, not hours) **before** building on it, and report the spike results in the plan.
+3. **Research before coding.** For any library, model or API decision, check the official docs and known benchmarks first. Pick proven patterns over experiments.
+4. **Measure early.** Run the milestone's quality gates on a small sample early in the milestone, not only at the end.
+5. **Learn once.** Keep `docs/LESSONS.md`: each real mistake or surprise, its root cause, and the rule that prevents it. Read it at the start of every milestone.
+
 ---
 
 ## 2. Product summary (what "good" looks like)

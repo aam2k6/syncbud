@@ -69,6 +69,30 @@ What the earlier runs found (all fixed before the final run):
    `make eval-hosted` runs it once `GROQ_API_KEY` is in `.env`. Until then the ≥ 0.90 target
    is **unverified**.
 
+## Ways to reach the 0.90 target (PROMPT.md 1.7, rule 1)
+
+The target is not lowered. Options, with effort estimates:
+
+1. **Hosted tier for compilation (built).** Groq's free plan with strict JSON Schema; the
+   router falls back to local. Effort left: about 10 minutes for Akul (key, ZDR setting),
+   then about 30 minutes to run `make eval-hosted` and record the numbers here.
+2. **Aim seeds (built, ADR-009).** Common aims are pre-compiled with the best available model
+   and served from the cache, so they reach hosted quality even when a learner's own compile
+   would be local. Covers popular aims only. Effort left: Akul's review of the seed list.
+3. **Retrieval-anchored coverage (not built).** Extract candidate concepts from the Wikipedia
+   pages' section headings and bold or glossary terms, and require the map to cover them, as
+   FR-AIM-3 already does for upload headings. This targets the observed misses ("base rate",
+   "loop invariant"). Effort: about 1 day plus a re-run of the aims suite (about 1 hour on the
+   GPU).
+4. **A larger local model (not built; needs Akul's approval).** A 7–8B 4-bit model would likely
+   recall more, but breaks the 3 GB memory limit (SRS 13.4) and the 3–4B rule, and is slower
+   on CPU. Effort: half a day to evaluate.
+5. **Distillation (later, SRS risk table).** Fine-tune the 3–4B model on hosted-compiled maps.
+   Effort: weeks; not in M1.
+
+Recommendation: 1 and 2 now (done); 3 next if `make eval-hosted` shows the local fallback is
+used often.
+
 ## Alternatives rejected
 
 - **granite4:3b as the local model:** about 3× faster and good on gates, but the smallest
