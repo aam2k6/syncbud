@@ -79,7 +79,7 @@ The target is not lowered. Options, with effort estimates:
 2. **Aim seeds (built, ADR-009).** Common aims are pre-compiled with the best available model
    and served from the cache, so they reach hosted quality even when a learner's own compile
    would be local. Covers popular aims only. Effort left: Akul's review of the seed list.
-3. **Retrieval-anchored coverage (not built).** Extract candidate concepts from the Wikipedia
+3. **Retrieval-anchored coverage (built, D-023; no gain with the local model).** Extract candidate concepts from the Wikipedia
    pages' section headings and bold or glossary terms, and require the map to cover them, as
    FR-AIM-3 already does for upload headings. This targets the observed misses ("base rate",
    "loop invariant"). Effort: about 1 day plus a re-run of the aims suite (about 1 hour on the
@@ -93,6 +93,19 @@ The target is not lowered. Options, with effort estimates:
 Akul's decisions (2026-12-21): option 3 is approved for M1, after the recordings, measured
 before and after on the golden aims, and it also uses the learner's uploads when present.
 Option 5 is approved instead of option 4.
+
+### Coverage check, measured (local model, 2026-12-21)
+
+Recording of all 15 golden aims with the coverage step (qwen3 4B, local only; report
+`evals/reports/eval-record.json`): 14 ready, big-o failed by an infrastructure fault (fixed in
+D-024 and re-recorded). Mean recall **0.733**, and **0.733 without the source-added concepts**:
+the step added nothing. The model ran 11 coverage calls and answered `{"additions": []}` every
+time; the other 3 aims had no candidate headings left after filtering. This matches the spike
+in docs/plans/M1.md: the missed concepts ("base rate", "loop invariant", "price elasticity")
+never appear as Wikipedia section headings, so a heading-based list cannot offer them. The step
+stays (it costs one call, is best effort, and helps when uploads carry the missing headings);
+the gap is the model's own knowledge, so the levers are the hosted tier (option 1/5, measured
+below) and seeds (option 2).
 
 ## More hosted capacity (researched 2026-12-21 on each provider's own pages)
 
