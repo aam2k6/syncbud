@@ -28,12 +28,23 @@ Akul: autonomous run, no approval stop; deploy prepared only.
   composer with notes upload, Home aims list, aim page (live progress, map, sources), concept
   page (teach card + loop); onboarding submits the aim. 44 vitest (fast-check fuzz), line
   coverage 90.8% (gate 70%), `next build` ok (D-015). e2e spec updated, not yet run on stack.
+- Evals: DRAFT golden sets (15 aims / 40 aim types / 30 red team), harness (`evals/harness.py`,
+  replay/record/live; kernels via the real sandbox), shared gates module. First run found two
+  real bugs, both fixed (D-017): Ollama 500s on regex `pattern` grammars; output budget larger
+  than the 4096 context made the 4B model loop. `make eval-smoke / eval / eval-record`.
+- ADR-002 first pass (types/red, old grammar): granite4 92.5%/30, qwen3 82.5%/30, phi4 77.5%/27.
+  Aim-compile comparison on 3 aims per model running (~12 min per aim even on GPU).
+- Infra prepared (D-016): OpenTofu (validated), cloud-init, k8s base + prod overlay
+  (kubeconform clean), manual `deploy.yml` (actionlint clean), CI infra job, deploy steps doc.
+- Test-only answer key for the browser loop e2e (D-018); `learning.spec.ts`; `make up-e2e`.
+- Docs: THIRD_PARTY (139 py / 466 js, all free), VERSIONS, CLAUDE gotchas, README, `make model`.
 
 ### Next (in order)
 1. ~~Schemas~~  2. ~~Kernels + seccomp~~  3. ~~Router + prompts + cassettes~~ (ADR-002 with
    evals in step 8)  4. ~~Retrieval~~
-5. ~~Compiler~~  6. ~~API + migration~~  7. ~~Web~~ (e2e on stack pending)  8. Golden sets, evals, ADR-002/007
-9. Infra (prepared)  10. Docs, PR, CI
+5. ~~Compiler~~  6. ~~API + migration~~  7. ~~Web~~  8. Evals: finish ADR-002 comparison →
+   record 15 aims with the winner → record e2e cassettes via the stack → ADR-007 CPU timing
+9. ~~Infra (prepared)~~  10. Run e2e on stack, docs/demos/M1.md, push, PR, CI green, report
 
 ## M0 review fixes (merged, PR #2)
 
