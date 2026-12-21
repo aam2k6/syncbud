@@ -49,13 +49,41 @@ services:
       redis: { condition: service_healthy }
     mem_limit: 400m
 
+  # Compile role (D-010): LLM router + LangGraph; reaches the models via worker-retrieval.
   worker:
     build: { context: ., dockerfile: docker/python.Dockerfile, target: worker, args: { SERVICE: worker } }
     image: ghcr.io/aam2k6/syncbud-worker:dev
     environment:
       <<: *api-env
       SYNCBUD_ACCELERATOR: cpu
+      OLLAMA_URL: http://ollama:11434
+      SYNCBUD_LLM_LOCAL_MODEL: ${SYNCBUD_LLM_LOCAL_MODEL:-ollama_chat/qwen3:4b-instruct-2507-q4_K_M}
+      SYNCBUD_LLM_HOSTED: ${SYNCBUD_LLM_HOSTED:-}
+      SYNCBUD_LLM_CASSETTE: ${SYNCBUD_LLM_CASSETTE:-}
+      SYNCBUD_LLM_CASSETTE_MODE: ${SYNCBUD_LLM_CASSETTE_MODE:-replay}
     depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    mem_limit: 600m
+
+  # Retrieval role (D-010): embeddings, reranker, uploads, Wikipedia. Same image.
+  worker-retrieval:
+    image: ghcr.io/aam2k6/syncbud-worker:dev
+    command: ["arq", "syncbud_worker.retrieval.RetrievalWorkerSettings"]
+    healthcheck:
+      test: ["CMD", "arq", "--check", "syncbud_worker.retrieval.RetrievalWorkerSettings"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    environment:
+      <<: *api-env
+      SYNCBUD_HTTP_USER_AGENT: ${SYNCBUD_HTTP_USER_AGENT:-}
+      SYNCBUD_HTTP_CASSETTE: ${SYNCBUD_HTTP_CASSETTE:-}
+      SYNCBUD_HTTP_CASSETTE_MODE: ${SYNCBUD_HTTP_CASSETTE_MODE:-replay}
+    depends_on:
+      worker: { condition: service_started }
+      postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
     mem_limit: 600m
 

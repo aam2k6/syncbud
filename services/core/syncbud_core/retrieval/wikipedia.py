@@ -21,7 +21,7 @@ MAX_EXTRACT_CHARS = 60_000
 
 
 def user_agent() -> str:
-    return os.environ.get("SYNCBUD_HTTP_USER_AGENT", DEFAULT_UA)
+    return os.environ.get("SYNCBUD_HTTP_USER_AGENT") or DEFAULT_UA
 
 
 def client(transport: httpx.AsyncBaseTransport | None = None) -> httpx.AsyncClient:

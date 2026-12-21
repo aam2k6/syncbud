@@ -7,6 +7,7 @@ import hashlib
 import json
 import uuid
 from collections.abc import Sequence
+from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import text
@@ -240,8 +241,7 @@ class PostgresLearningStore:
             await c.execute(
                 text(
                     "INSERT INTO compile_jobs (id, aim_id, stage, status, error, notes, started_at, finished_at) "
-                    "VALUES (:id, :a, :st, :s, :e, CAST(:n AS jsonb), now(), "
-                    "CASE WHEN :s IN ('done', 'failed') THEN now() END)"
+                    "VALUES (:id, :a, :st, :s, :e, CAST(:n AS jsonb), now(), :fin)"
                 ),
                 {
                     "id": uuid.uuid4(),
@@ -250,6 +250,7 @@ class PostgresLearningStore:
                     "s": status,
                     "e": (error or None) and error[:500],
                     "n": _j(notes[:50]),
+                    "fin": datetime.now(UTC) if status in ("done", "failed") else None,
                 },
             )
 

@@ -25,7 +25,7 @@ up-gpu: env ## LOCAL ONLY: start the stack with the NVIDIA GPU for Ollama and th
 	@$(MAKE) --no-print-directory gpu-check
 
 up-lite: env ## Start without Ollama (smaller footprint; used by CI e2e)
-	$(COMPOSE) up -d --build --wait postgres redis api worker kernels web
+	$(COMPOSE) up -d --build --wait postgres redis api worker worker-retrieval kernels web
 
 down: ## Stop the stack (volumes are kept)
 	$(COMPOSE_GPU) down --remove-orphans

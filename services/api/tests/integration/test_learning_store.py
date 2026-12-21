@@ -1,0 +1,111 @@
+"""PostgresLearningStore against the migrated database (migration 0002). Run by
+`make test-integration`; skipped without SYNCBUD_INTEGRATION_DATABASE_URL."""
+
+from __future__ import annotations
+
+import os
+import uuid
+
+import pytest
+from syncbud_api.db import PostgresUserRepository
+from syncbud_core.compiler.pipeline import Deps, compile_aim
+from syncbud_core.llm import Router
+from syncbud_core.llm.config import Provider, RouterConfig
+from syncbud_core.retrieval.chunking import chunk_document
+from syncbud_core.retrieval.documents import Document, Section
+from syncbud_core.retrieval.embed import HashEmbedder
+from syncbud_core.retrieval.search import StoredChunk, hybrid_search
+from syncbud_core.store import ConceptState, InMemoryLearningStore, Item, PostgresLearningStore
+from syncbud_core.testing import FakeKernels, FakeLLM, ground
+
+URL = os.environ.get("SYNCBUD_INTEGRATION_DATABASE_URL")
+pytestmark = pytest.mark.skipif(not URL, reason="SYNCBUD_INTEGRATION_DATABASE_URL not set")
+
+
+async def test_compiled_aim_roundtrip_cache_and_learning_rows() -> None:
+    assert URL
+    users = PostgresUserRepository.from_url(URL)
+    store = PostgresLearningStore.from_url(URL)
+    try:
+        user = await users.create_guest()
+        aim = await store.create_aim(user.id, "Understand Bayes' theorem", [])
+        router = Router(RouterConfig(local=Provider("local", "m", hosted=False)), FakeLLM())
+        # No cache lookup here (the database outlives test runs); the cache is checked below.
+        res = await compile_aim(Deps(router, HashEmbedder(), ground, FakeKernels(), None), aim.text)
+        assert res.graph is not None and res.key_vector is not None
+        concepts = await store.save_compiled(
+            aim.id,
+            {"graph": res.graph, "items": res.items, "aim_type": res.aim_type},
+            res.key_vector,
+        )
+        got = await store.get_aim(aim.id)
+        assert got is not None and got.status == "ready" and got.concept_count == len(concepts) == 6
+        assert (await store.graph_sources(aim.id))[0]["kind"] == "wikipedia"
+        loaded = await store.concepts(aim.id)
+        assert [c.node_id for c in loaded] == [f"c{i}" for i in range(6)] and loaded[1].mcq
+        # FR-AIM-5: cosine >= 0.92 hits the cache, an unrelated aim does not
+        (same,) = await HashEmbedder().embed(["understand bayes' theorem"])
+        (other,) = await HashEmbedder().embed(["photosynthesis in green plants"])
+        assert (await store.lookup(same)) is not None and await store.lookup(other) is None
+        # items, single answer, evidence, state
+        c = loaded[4]
+        item = Item(uuid.uuid4(), user.id, c.id, "math", 1, 0, {"x": 1})
+        await store.add_item(item)
+        assert (await store.open_item(user.id, c.id)) is not None
+        assert await store.answer_item(item.id) and not await store.answer_item(item.id)
+        await store.add_evidence(user.id, c.id, item.id, "transfer", 1.0, 3.0, False)
+        assert [e.weight for e in await store.evidence(user.id, c.id, 6)] == [3.0]
+        await store.put_state(user.id, c.id, ConceptState("UNDERSTOOD", 0.9, 4, 4))
+        await store.put_state(user.id, c.id, ConceptState("UNDERSTOOD", 1.0, 5, 5))
+        assert (await store.states(user.id, [c.id]))[c.id].answered == 5
+        await store.record_job(aim.id, "done", "ready", None, ["note"])
+        assert [a.id for a in await store.list_aims(user.id)] == [aim.id]
+    finally:
+        await store.dispose()
+        await users.dispose()
+
+
+async def test_FR_AIM_1_hybrid_search_with_pgvector_and_fts() -> None:
+    assert URL
+    users = PostgresUserRepository.from_url(URL)
+    store = PostgresLearningStore.from_url(URL)
+    try:
+        user = await users.create_guest()
+        aim = await store.create_aim(user.id, "Bayes", [])
+        up = await store.create_upload(user.id, "notes.md", "md", b"# Priors\nA prior.\n")
+        assert [u.id for u in await store.get_uploads(user.id, [str(up.id)])] == [up.id]
+        assert await store.get_uploads(uuid.uuid4(), [str(up.id)]) == []
+        doc = Document(
+            "Bayes",
+            "wikipedia",
+            [
+                Section("Intro", "Bayes theorem relates a prior and a likelihood to a posterior."),
+                Section("History", "Thomas Bayes was an English minister."),
+                Section("Cooking", "Pasta is boiled in salted water."),
+            ],
+            url="https://en.wikipedia.org/wiki/Bayes",
+        )
+        doc_id = await store.add_document(aim.id, "wikipedia", doc.title, doc.url, ["Intro"])
+        chunks = chunk_document(doc)
+        emb = HashEmbedder()
+        vecs = await emb.embed([c.text for c in chunks])
+        items = [StoredChunk(c, str(doc_id), doc.title, doc.url) for c in chunks]
+        await store.add(aim.id, items, vecs)
+        await store.add(aim.id, items, vecs)  # idempotent
+        hits = await hybrid_search(
+            store, emb, None, aim.id, "posterior from prior and likelihood", k=2
+        )
+        assert hits[0].heading == "Intro" and hits[0].source_url == doc.url
+        assert (
+            await store.by_text(aim.id, "pasta", 5)
+            and await store.by_text(uuid.uuid4(), "pasta", 5) == []
+        )
+        # same results as the in-memory store's ranking for the top hit
+        mem = InMemoryLearningStore()
+        await mem.add(aim.id, items, vecs)
+        assert (
+            await hybrid_search(mem, emb, None, aim.id, "posterior from prior and likelihood", k=1)
+        )[0].heading == "Intro"
+    finally:
+        await store.dispose()
+        await users.dispose()
