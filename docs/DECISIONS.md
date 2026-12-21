@@ -118,3 +118,13 @@ exposing the k8s API (6443) to Actions, a reserved IP (more Tofu for no gain wit
 Argo CD (memory; SRS says optional), storing the DuckDNS token in cloud-init (it would land in
 instance metadata and tofu state). CI validates with `tofu validate`, kubeconform 0.8.0
 (Apache-2.0, CI-only binary, checksum-pinned) and actionlint.
+
+**D-017 Output grammar without regex patterns; full schema validation after.** Ollama's
+grammar compiler returns HTTP 500 (or crawls) on our no-URL `pattern` regexes, and a small
+model with no enforced grammar writes prose after the JSON. The router now sends models the
+schema minus `pattern`/`$id`/`$schema` as the grammar, and validates every reply against the
+full schema with Pydantic; a violation gets the one repair retry. Local calls also get an
+explicit `num_ctx` (4096, `SYNCBUD_LLM_LOCAL_CTX`) and `max_tokens` clamped so prompt +
+output fit it; the skeleton asks for at most 20 concepts. Rejected: simpler patterns (the
+lookaround-free no-URL rule is already minimal), dropping patterns from the schemas (they
+are the FR-UI-6 guarantee), a larger context (KV cache memory on the 12 GB VM).

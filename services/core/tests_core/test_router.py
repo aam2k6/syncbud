@@ -16,6 +16,7 @@ from syncbud_core.llm.cassette import (
     CassetteTransport,
 )
 from syncbud_core.llm.config import Provider, RouterConfig, from_env, parse_hosted
+from syncbud_core.llm.router import grammar_schema
 from syncbud_core.llm.transport import ChatReply, ChatRequest
 from syncbud_core.llm.usage import MemoryUsageStore, window_key
 from syncbud_schemas._schema_files import load_schema
@@ -55,7 +56,7 @@ async def test_structured_output_is_validated() -> None:
     r, t = router({"groq/test": [OK]})
     res = await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS)
     assert res.value.verdict == "allow" and res.provider == "hosted" and not res.repaired
-    assert t.calls[0].json_schema == SCHEMA
+    assert t.calls[0].json_schema == grammar_schema(SCHEMA)
 
 
 async def test_one_repair_retry_with_errors() -> None:
@@ -169,3 +170,24 @@ async def test_local_calls_fit_the_context_window() -> None:
 def test_local_ctx_from_env() -> None:
     assert from_env({"SYNCBUD_LLM_LOCAL_CTX": "8192"}).local_ctx == 8192
     assert from_env({}).local_ctx == 4096
+
+
+async def test_grammar_drops_patterns_but_replies_are_still_validated() -> None:
+    from syncbud_schemas.compiler.GraphSkeleton import GraphSkeleton
+
+    full = load_schema("compiler/GraphSkeleton.json")
+    g = grammar_schema(full)
+    assert "pattern" not in json.dumps(g) and "pattern" in json.dumps(full)
+    assert g["properties"]["concepts"]["maxItems"] == 40
+
+    def reply(label: str) -> str:
+        concepts = [{"label": f"{label} {i}", "summary": "s"} for i in range(3)]
+        return json.dumps({"concepts": concepts, "failure_modes": [], "prereqs": []})
+
+    # The grammar omits patterns, yet a URL in a label fails validation and gets repaired.
+    t = Scripted({"ollama_chat/test": [reply("see http://evil.example"), reply("Prior")]})
+    res = await Router(RouterConfig(LOCAL), t).structured(
+        GraphSkeleton, "GraphSkeleton", full, MSGS
+    )
+    assert "pattern" not in json.dumps(t.calls[0].json_schema)
+    assert res.repaired and res.value.concepts[0].label == "Prior 0"

@@ -56,6 +56,21 @@ CHARS_PER_TOKEN = 3.0  # conservative estimate for English text and JSON
 MIN_OUTPUT_TOKENS = 256
 
 
+GRAMMAR_DROP = frozenset({"pattern", "$schema", "$id"})
+
+
+def grammar_schema(schema: Any) -> Any:
+    """The schema sent to the model as its output grammar. `pattern` is dropped: Ollama's
+    grammar compiler fails (HTTP 500) or crawls on our regexes, and hosted strict modes vary.
+    Replies are still validated against the FULL schema afterwards (patterns included), and a
+    violation gets the repair retry (D-017)."""
+    if isinstance(schema, dict):
+        return {k: grammar_schema(v) for k, v in schema.items() if k not in GRAMMAR_DROP}
+    if isinstance(schema, list):
+        return [grammar_schema(v) for v in schema]
+    return schema
+
+
 def local_budget(
     ctx: int, messages: list[dict[str, str]], json_schema: dict[str, Any], wanted: int
 ) -> int:
@@ -159,6 +174,7 @@ class Router:
         timeout_s: float,
     ) -> tuple[T, bool] | None:
         msgs = list(messages)
+        grammar = grammar_schema(json_schema)
         for attempt in range(2):  # first try + one repair retry
             limit, extra = max_tokens, {}
             if not p.hosted:
@@ -169,7 +185,7 @@ class Router:
                 model=p.model,
                 messages=msgs,
                 schema_name=schema_name,
-                json_schema=json_schema,
+                json_schema=grammar,
                 temperature=temperature,
                 seed=seed,
                 max_tokens=limit,
