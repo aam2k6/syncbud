@@ -108,6 +108,11 @@ services:
       OLLAMA_MAX_LOADED_MODELS: "1"
       OLLAMA_NUM_PARALLEL: "1"
       OLLAMA_KEEP_ALIVE: 10m
+      # Fits the 3 GB limit (SRS 13.4): fixed 4096 context, flash attention + q8_0 KV cache
+      # halve the cache (ADR-002 measures peak memory per model).
+      OLLAMA_CONTEXT_LENGTH: "4096"
+      OLLAMA_FLASH_ATTENTION: "1"
+      OLLAMA_KV_CACHE_TYPE: q8_0
       SYNCBUD_ACCELERATOR: cpu
     volumes: [ollama:/root/.ollama]
     ports: ["127.0.0.1:${OLLAMA_HOST_PORT:-11434}:11434"]

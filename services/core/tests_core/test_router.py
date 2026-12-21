@@ -178,6 +178,7 @@ async def test_grammar_drops_patterns_but_replies_are_still_validated() -> None:
     full = load_schema("compiler/GraphSkeleton.json")
     g = grammar_schema(full)
     assert "pattern" not in json.dumps(g) and "pattern" in json.dumps(full)
+    assert "maxLength" not in json.dumps(g) and "maxLength" in json.dumps(full)
     assert g["properties"]["concepts"]["maxItems"] == 40
 
     def reply(label: str) -> str:

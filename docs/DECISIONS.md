@@ -137,3 +137,7 @@ API refuses to start with that flag unless `SYNCBUD_ENV` is local, test or ci; o
 compose override sets it; the k8s manifests never do. Rejected: reading Postgres from the
 Playwright container (no client, couples tests to the schema), solving in the test (would
 duplicate the kernels and break "kernels decide correctness").
+D-017 addendum: string `minLength`/`maxLength` are also left out of the grammar (llama.cpp
+expanded them into a grammar that sampled at 1.4 tok/s; without them 19–20 tok/s, same
+output). Ollama runs with a fixed 4096 context, flash attention and a q8_0 KV cache: the first
+GPU run was OOM-killed at the 3 GB limit (SRS 13.4); with these settings it peaked at 1.5 GB.

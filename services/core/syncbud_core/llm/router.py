@@ -57,15 +57,23 @@ MIN_OUTPUT_TOKENS = 256
 
 
 GRAMMAR_DROP = frozenset({"pattern", "$schema", "$id"})
+STRING_LENGTH = frozenset({"minLength", "maxLength"})
 
 
 def grammar_schema(schema: Any) -> Any:
     """The schema sent to the model as its output grammar. `pattern` is dropped: Ollama's
     grammar compiler fails (HTTP 500) or crawls on our regexes, and hosted strict modes vary.
-    Replies are still validated against the FULL schema afterwards (patterns included), and a
-    violation gets the repair retry (D-017)."""
+    String `minLength`/`maxLength` are dropped too: llama.cpp expands `{1,280}` into hundreds
+    of grammar states and sampling slows to minutes per call. Array bounds stay (structure).
+    Replies are still validated against the FULL schema afterwards (patterns and lengths
+    included), and a violation gets the repair retry (D-017)."""
     if isinstance(schema, dict):
-        return {k: grammar_schema(v) for k, v in schema.items() if k not in GRAMMAR_DROP}
+        is_string = schema.get("type") == "string"
+        return {
+            k: grammar_schema(v)
+            for k, v in schema.items()
+            if k not in GRAMMAR_DROP and not (is_string and k in STRING_LENGTH)
+        }
     if isinstance(schema, list):
         return [grammar_schema(v) for v in schema]
     return schema
