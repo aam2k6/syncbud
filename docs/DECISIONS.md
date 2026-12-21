@@ -195,3 +195,24 @@ NFR-PRIV-2 were updated accordingly.
 - **Rejected:** Mistral free (trains by default), Gemini free (trains), SambaNova (not strict,
   20 requests a day, preview only), Cerebras (no permanent free tier), Cohere trial (no
   production use), GitHub Models (retired).
+
+## D-023 Retrieval-anchored coverage check (ADR-002 option 3, approved by Akul)
+- **Decision:** after consensus and the FR-AIM-3 upload-heading check, the section headings of
+  the aim's Wikipedia pages and uploads become candidate topics. Generic headings (History,
+  Examples, Proof…) are dropped; topics already matched by a concept (cosine ≥ 0.6, the
+  FR-AIM-3 threshold) are dropped. If any remain, one model call (`coverage.v1`, schema
+  `CoverageAdditions`) picks at most 5 that are essential for the aim; each is added after its
+  nearest concept unless it duplicates one (cosine ≥ 0.85, the FR-AIM-4 threshold). Best
+  effort: a failed call keeps the map. Uploads without opt-in stay local (ADR-008).
+- **Why:** the local model's misses are concepts named in the sources' structure ("base rate",
+  "loop invariant"). Choosing from a list is easier for a 3–4B model than unaided recall.
+- **Spike (rule 2):** on 3 golden aims, headings and bold terms of the top Wikipedia pages
+  matched 13 of 17 essential concepts (cosine ≥ 0.75); the rest of the spike was stopped by
+  Wikipedia throttling (LESSONS.md). Headings only are used, so no extra requests are made and
+  recorded HTTP cassettes stay valid.
+- **Rejected:** adding every uncovered heading without the model (adds noise such as section
+  names of biography pages); fetching HTML extracts for bold terms (more requests, cassettes
+  re-recorded, throttling risk; revisit if headings alone fall short); asking the model to
+  "list what is missing" with no candidates (that is the recall the model already lacks).
+- **Measure:** golden-aim recall before (the current recording) and after (re-record with the
+  new call) go into ADR-002.

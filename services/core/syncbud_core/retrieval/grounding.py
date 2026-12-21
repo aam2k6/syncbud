@@ -57,6 +57,7 @@ async def ground(
 ) -> Grounding:
     refs: dict[str, SourceRef] = {}
     headings: list[str] = []
+    topics: list[str] = []
     for up in await store.get_uploads(user_id, upload_ids):
         try:
             doc = parse_upload(up.filename, up.content)
@@ -64,22 +65,25 @@ async def ground(
             log.warning("ground.upload_unreadable", upload=str(up.id), error=str(exc))
             continue
         headings.extend(doc.headings)
+        topics.extend(doc.headings)
         await _index(store, embedder, aim_id, doc, "upload", refs)
     if http is not None:
         try:
             titles = await wikipedia.search(http, wikipedia.search_query(aim), limit=3)
             for doc in await wikipedia.extracts(http, titles[:WIKI_PAGES]):
+                topics.extend(doc.headings)
                 await _index(store, embedder, aim_id, doc, "wikipedia", refs)
         except (httpx.HTTPError, ValueError, KeyError) as exc:  # degrade: uploads only
             log.warning("ground.wikipedia_failed", error=type(exc).__name__)
     passages = await hybrid_search(store, embedder, reranker, aim_id, aim, k=PASSAGES)
-    return Grounding(passages, headings, refs)
+    return Grounding(passages, headings, refs, topics)
 
 
 def to_wire(g: Grounding) -> dict[str, Any]:
     return {
         "passages": [asdict(p) for p in g.passages],
         "headings": g.headings,
+        "topics": g.topics,
         "sources": {
             k: {"kind": v.kind, "title": v.title, "url": v.url} for k, v in g.sources.items()
         },
@@ -91,4 +95,5 @@ def from_wire(d: dict[str, Any]) -> Grounding:
         [Passage(**p) for p in d["passages"]],
         list(d["headings"]),
         {k: SourceRef(v["kind"], v["title"], v["url"]) for k, v in d["sources"].items()},
+        list(d.get("topics", [])),  # absent in jobs queued before D-023
     )

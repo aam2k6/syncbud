@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/compiler/CoverageAdditions.json",
+  "title": "CoverageAdditions",
+  "description": "Essential concepts missing from a concept map, picked from numbered source topics (ADR-002 option 3, D-023).",
+  "type": "object",
+  "properties": {
+    "additions": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 39
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 280,
+            "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+          }
+        },
+        "required": [
+          "topic",
+          "label",
+          "summary"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "additions"
+  ],
+  "additionalProperties": false
+}

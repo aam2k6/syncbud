@@ -21,6 +21,7 @@ from syncbud_schemas._schema_files import load_schema
 from syncbud_schemas.AimGraph import AimGraph
 from syncbud_schemas.compiler.CodeDraft import CodeDraft
 from syncbud_schemas.compiler.ConceptDetails import ConceptDetails
+from syncbud_schemas.compiler.CoverageAdditions import CoverageAdditions
 from syncbud_schemas.compiler.GraphSkeleton import GraphSkeleton
 from syncbud_schemas.compiler.RubricItems import RubricItems
 
@@ -30,6 +31,7 @@ from ..retrieval.embed import Embedder, cosine
 from ..retrieval.search import Passage
 from . import gates, validate
 from .consensus import consensus
+from .coverage import MAX_ADDITIONS, cover_topics
 from .kernels import KernelCallError, KernelClient
 from .skeleton import MAX_CONCEPTS, Skeleton, clean_text
 
@@ -57,6 +59,9 @@ class Grounding:
     passages: list[Passage]
     headings: list[str]  # upload headings only (FR-AIM-3)
     sources: dict[str, SourceRef]  # source_id -> ref
+    # Section headings of the Wikipedia pages and uploads: candidate concepts for the coverage
+    # check (ADR-002 option 3, D-023).
+    topics: list[str] = field(default_factory=list)
 
 
 class Grounder(Protocol):
@@ -262,6 +267,29 @@ def build(deps: Deps) -> Any:
         await progress("validate", "Checking the map")
         sk = validate.repair(state["skeleton"])
         sk = await validate.cover_headings(sk, state["grounding"].headings, deps.embedder)
+        sk = validate.repair(sk)
+
+        async def ask(concepts: list[str], topics: list[str]) -> Any:
+            return await llm(
+                CoverageAdditions,
+                "compiler/CoverageAdditions.json",
+                prompts.render(
+                    "coverage",
+                    max_additions=MAX_ADDITIONS,
+                    data={
+                        "aim": state["aim"],
+                        "concepts": "\n".join(concepts),
+                        "topics": "\n".join(f"{i}. {t}" for i, t in enumerate(topics)),
+                    },
+                ),
+                temperature=0.0,
+                max_tokens=768,
+            )
+
+        try:  # ADR-002 option 3 (D-023): best effort; the map stands without it
+            sk = await cover_topics(sk, state["grounding"].topics, state["aim"], deps.embedder, ask)
+        except LLMError as exc:
+            log.warning("compile.coverage_failed", error=str(exc)[:200])
         sk = validate.repair(sk)
         report = validate.check(sk)
         if not report.ok:

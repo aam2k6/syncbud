@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Sequence
 from typing import Any
 
@@ -39,8 +40,9 @@ CASES = [[["H", "T"]], [[]], [["H"]], [["T", "T"]], [["H", "H", "T"]]]
 def details_reply(req: ChatRequest) -> dict[str, Any]:
     text = req.messages[1]["content"]
     out = []
-    for i, lab in enumerate(LABELS):
-        if f"{i}: {lab}" not in text:
+    for m in re.finditer(r"^(\d+): (.+?)(?: - |$)", text, re.MULTILINE):
+        i, lab = int(m.group(1)), m.group(2)
+        if i >= len(LABELS) and lab != "Base rate":
             continue
         oracle = {0: "code", 4: "math"}.get(i, "rubric")
         out.append(
@@ -96,6 +98,16 @@ class FakeLLM:
                     "code": code,
                     "cases": CASES,
                     "property_checks": ["result >= 0"],
+                }
+            case "CoverageAdditions":
+                reply = {
+                    "additions": [
+                        {
+                            "topic": 0,
+                            "label": "Base rate",
+                            "summary": "How common the condition is before any evidence.",
+                        }
+                    ]
                 }
             case "RubricItems":
                 reply = {

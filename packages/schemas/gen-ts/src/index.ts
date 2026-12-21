@@ -63,6 +63,8 @@ export { CodeDraft } from "./compiler/CodeDraft";
 export type { CodeDraft as CodeDraftType } from "./compiler/CodeDraft";
 export { ConceptDetails } from "./compiler/ConceptDetails";
 export type { ConceptDetails as ConceptDetailsType } from "./compiler/ConceptDetails";
+export { CoverageAdditions } from "./compiler/CoverageAdditions";
+export type { CoverageAdditions as CoverageAdditionsType } from "./compiler/CoverageAdditions";
 export { GraphSkeleton } from "./compiler/GraphSkeleton";
 export type { GraphSkeleton as GraphSkeletonType } from "./compiler/GraphSkeleton";
 export { RubricItems } from "./compiler/RubricItems";
