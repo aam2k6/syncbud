@@ -39,12 +39,21 @@ The three validators only agree on a subset of JSON Schema. Stay inside it:
 
 Every object sets `additionalProperties: false`.
 
-### Text that can reach the screen
+### Text that can reach the screen (FR-UI-6)
 
-Free text shown to learners uses the shared "safe text" pattern
-`^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$` with a `maxLength` (280 for component text): no
-`<`, `>` or `://`. This blocks markup and links at the schema level (FR-UI-6). TeX uses a
-variant that allows `<` and `>` but still forbids `://`.
+All text is rendered as **plain, React-escaped text**; raw HTML is never rendered (lint rule
+`react/no-danger`; the one reviewed exception is MathBlock's KaTeX output). So `<`, `>` and
+`->` are allowed everywhere: maths and code need them, and they show literally.
+
+URLs are blocked by a schema rule on **specific fields**, using the no-URL pattern
+`^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$` (no `://`):
+- every text prop of an A2UI catalog component (and its `@accessibility` label/description);
+- short names and labels (hobby, category, suggestion, Aim Graph node, hobby-schema element).
+
+Longer prose fields (descriptions, the learner's aim, the selector's reason) have a length
+limit only. They are still only ever rendered as plain text, never as links.
+
+Code and formulas go in their own components (CodeBlock from M1, MathBlock), not in prose.
 
 ## Generated code notes
 

@@ -1,0 +1,5 @@
+{
+  "id": "fb2",
+  "component": "FallbackCard",
+  "message": "If x > y and a < b, then f(x) -> y. In code: if (x > y) { return a <= b; } <b>not bold</b>"
+}

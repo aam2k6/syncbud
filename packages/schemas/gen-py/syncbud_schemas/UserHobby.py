@@ -19,11 +19,7 @@ class UserHobby(BaseModel):
     id: UUID
     label: Annotated[
         str,
-        Field(
-            max_length=80,
-            min_length=1,
-            pattern='^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$',
-        ),
+        Field(max_length=80, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'),
     ]
     node_path: Annotated[
         list[UUID],

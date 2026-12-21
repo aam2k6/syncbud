@@ -98,12 +98,27 @@ def test_invalid_example_is_rejected(key: str, name: str, path: Path) -> None:
         _model(key).model_validate(data)
 
 
-def test_FR_UI_6_component_text_rejects_urls_and_html() -> None:
+def test_FR_UI_6_component_text_rejects_urls() -> None:
     v = _validator("components/FallbackCard")
     base = {"id": "x", "component": "FallbackCard"}
-    for bad in ["<b>hi</b>", "go to https://evil.example", "javascript://x", "a > b"]:
+    for bad in ["go to https://evil.example", "javascript://x", "ftp://host/file"]:
         assert list(v.iter_errors({**base, "message": bad})), bad
-    for ok in ["Ratio: 3 to 1", "Time: 10:30", "plain text", "ends with colon:"]:
+
+
+def test_FR_UI_6_component_text_allows_math_and_code() -> None:
+    # Spec text is rendered as plain, escaped text, so markup-looking characters are safe
+    # and needed for maths and code (Akul, M0 review point 6).
+    v = _validator("components/FallbackCard")
+    base = {"id": "x", "component": "FallbackCard"}
+    for ok in [
+        "a < b",
+        "if x > y",
+        "f: A -> B",
+        "x <= y && y >= z",
+        "<b>shown literally</b>",
+        "Time: 10:30",
+        "ends with colon:",
+    ]:
         v.validate({**base, "message": ok})
 
 

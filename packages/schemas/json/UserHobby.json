@@ -13,7 +13,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 80,
-      "pattern": "^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$"
+      "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
     },
     "node_path": {
       "type": "array",

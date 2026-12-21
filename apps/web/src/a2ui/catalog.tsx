@@ -27,7 +27,8 @@ const MathBlockView = createComponentImplementation(MathBlockApi, ({ props }) =>
   const html = katex.renderToString(props.tex, { throwOnError: false, trust: false, strict: "ignore" });
   return (
     <figure className="rounded-xl bg-white p-4 shadow-sm">
-      {/* KaTeX output with trust:false (no \\href, \\url or HTML extensions). */}
+      {/* The only raw-HTML sink: KaTeX output with trust:false (no \\href, \\url or HTML extensions). */}
+      {/* eslint-disable-next-line react/no-danger -- reviewed: KaTeX-generated markup only (FR-UI-6) */}
       <div className="overflow-x-auto text-lg" dangerouslySetInnerHTML={{ __html: html }} />
       {props.label ? <figcaption className="mt-2 text-sm text-ink-600">{props.label}</figcaption> : null}
     </figure>

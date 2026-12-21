@@ -478,7 +478,7 @@ Backend agents emit declarative A2UI messages that reference only a fixed catalo
 | FR-UI-3 | Must | Each component’s props have a JSON Schema in the schemas package. Specs are validated by Pydantic before sending and by zod before rendering. An invalid spec is logged and replaced with a generic fallback card; it never crashes the page. | Fuzz test (FR-UI-8). |
 | FR-UI-4 | Must | Components that compute (ParamSim, PredictionCheck, IconArray) call kernel endpoints. The client never computes a truth itself. | Code review checklist plus a lint rule banning math libraries in those components. |
 | FR-UI-5 | Must | Hobby theme tokens: a palette checked for contrast of at least 4.5:1, icons from bundled sets (game-icons.net CC-BY 3.0, OpenMoji CC-BY-SA 4.0, Lucide ISC), CC0 sound cues muted by default, and a vocabulary map taken from the mapping. Tokens never change layout or behaviour. An attributions page lists all icon and sound sources. | Contrast unit test; attribution page e2e. |
-| FR-UI-6 | Must | Specs may not contain external URLs, raw HTML or scripts. Images come only from bundled icon sets. | Schema forbids them; test with malicious specs. |
+| FR-UI-6 | Must | All spec text is rendered as plain text: React escaping, never raw HTML, so characters such as `<`, `>` and `->` are allowed and shown literally (maths and code need them). External URLs are forbidden by schema rules on specific fields (component text props and short names/labels). Code and formulas live in their own components (CodeBlock, MathBlock); MathBlock's KaTeX output is the only HTML sink, with `trust: false`. Images come only from bundled icon sets. | Schema tests: URLs rejected on those fields; maths and code text accepted. Lint forbids raw-HTML sinks except the reviewed KaTeX one. Malicious specs render as literal text. |
 | FR-UI-7 | Must | Text budget: any single text block in a spec is at most 280 characters. Longer explanations are split across interaction steps. | Schema maxLength. |
 | FR-UI-8 | Must | fast-check generates random valid specs for every component, and the renderer never throws. Playwright runs visual regression on golden specs. | CI jobs. |
 | FR-UI-9 | Must | Every component is keyboard operable, has ARIA labels, respects reduced motion and captions its audio cues. | axe-core in Playwright, zero serious violations. |
@@ -504,6 +504,7 @@ Backend agents emit declarative A2UI messages that reference only a fixed catalo
 | ReportPanel | Understanding Report for a concept or an aim | Learner model |
 | EvolutionReplay | Morphing replay of analogy versions | Mapping versions |
 | MathBlock | KaTeX-rendered formula | Spec text |
+| CodeBlock | Monospace code shown as plain text (no execution, no HTML) | Spec text |
 
 ### 8.3 Hand-written screens
 
@@ -771,7 +772,7 @@ There are nine milestones, each ending in a demo and an automated acceptance sui
 2. **M1 Aim Compiler and plain loop**: grounding, Aim Graph compilation and validation, concept map, `code` and `math` kernels, unskinned Transfer items, A2UI renderer with ConceptGraph, TraceStepper, ScenarioCard and MathBlock. First deployment to OCI and Vercel.
    - All 15 golden aims compile and validate.
    - A learner can complete Transfer items for a concept on the live deployment.
-3. **M2 Interest Profiler, upfront onboarding and hobby drawer**: entity linking, L0 to L3 trees, cited Hobby Schemas, caching, archetype fallback, seed file and nightly pre-warming, async profiler jobs with `hobby_status` events, the five-step onboarding wired end to end (the preview shows the theme and concept map), versus choices and Bradley-Terry weights, the “+ Add / Edit Hobbies” drawer, and guest-to-account profile merge.
+3. **M2 Interest Profiler, upfront onboarding and hobby drawer**: entity linking, L0 to L3 trees, cited Hobby Schemas, caching, archetype fallback, seed file and nightly pre-warming, async profiler jobs with `hobby_status` events, the five-step onboarding wired end to end (the preview shows the theme and concept map), versus choices and Bradley-Terry weights, the “+ Add / Edit Hobbies” drawer, and guest-to-account profile merge. Before the onboarding work, a small design system (`docs/design/DESIGN.md` plus Tailwind theme tokens: colours for light and dark, typography, spacing, and styles for cards, buttons, the drawer and chips); onboarding, drawer and Home are built to it and should feel like a polished, game-style app rather than a default template. Screenshots of the key screens go to Akul for approval at the end of M2.
    - Linking accuracy of at least 85% on the 60-string set, and 100% of schema elements cited.
    - Seed picks are Ready on pick at least 95% of the time.
    - Onboarding e2e passes for guests and new accounts; a 5-person usability test shows a median at or under 90 s.
@@ -792,7 +793,7 @@ There are nine milestones, each ending in a demo and an automated acceptance sui
 8. **M7 Mechanics**: Speed-Teach (text and voice), Break the Analogy, Probe Combo, Pair-Map, Analogy Evolution.
    - Each mechanic has an end-to-end test.
    - A contract test confirms no response contains another learner’s data.
-9. **M8 Analytics, observability and hardening**: event pipeline, dbt marts (including the onboarding funnel and selection quality), Grafana dashboards, MLflow traces, load test, accessibility audit, security checks, backups and a restore drill, documentation.
+9. **M8 Analytics, observability and hardening**: event pipeline, dbt marts (including the onboarding funnel and selection quality), Grafana dashboards, MLflow traces, load test, accessibility audit, security checks, backups and a restore drill, documentation, and a full visual polish pass across every screen, checked on desktop and mobile with screenshots.
    - k6 with 25 learners meets every latency target.
    - axe reports zero serious violations.
    - A restore drill completes within 60 minutes.

@@ -27,19 +27,10 @@ class Element(BaseModel):
     name: Annotated[
         str,
         Field(
-            max_length=120,
-            min_length=1,
-            pattern='^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$',
+            max_length=120, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
         ),
     ]
-    description: Annotated[
-        str,
-        Field(
-            max_length=280,
-            min_length=0,
-            pattern='^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$',
-        ),
-    ]
+    description: Annotated[str, Field(max_length=280, min_length=0)]
     citations: Annotated[list[Citation], Field(min_length=1)]
 
 
@@ -66,9 +57,7 @@ class HobbySchema(BaseModel):
     label: Annotated[
         str,
         Field(
-            max_length=120,
-            min_length=1,
-            pattern='^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$',
+            max_length=120, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
         ),
     ]
     elements: list[Element]

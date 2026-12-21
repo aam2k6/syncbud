@@ -8,14 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 class Description(RootModel[str]):
-    root: Annotated[
-        str,
-        Field(
-            max_length=280,
-            min_length=0,
-            pattern='^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$',
-        ),
-    ]
+    root: Annotated[str, Field(max_length=280, min_length=0)]
 
 
 class Suggestion(BaseModel):
@@ -25,11 +18,7 @@ class Suggestion(BaseModel):
     id: str
     label: Annotated[
         str,
-        Field(
-            max_length=80,
-            min_length=1,
-            pattern='^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$',
-        ),
+        Field(max_length=80, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'),
     ]
     description: Description | None
 
@@ -54,11 +43,7 @@ class Category(BaseModel):
     ]
     label: Annotated[
         str,
-        Field(
-            max_length=40,
-            min_length=1,
-            pattern='^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$',
-        ),
+        Field(max_length=40, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'),
     ]
     suggestions: Annotated[list[Suggestion], Field(max_length=12)]
 

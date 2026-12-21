@@ -11,14 +11,7 @@ from .HobbyCandidate import HobbyCandidate
 
 
 class Reason(RootModel[str]):
-    root: Annotated[
-        str,
-        Field(
-            max_length=280,
-            min_length=0,
-            pattern='^(?:[^<>:]|:[^/<>]|:/[^/<>])*(?::|:/)?$',
-        ),
-    ]
+    root: Annotated[str, Field(max_length=280, min_length=0)]
 
 
 class HobbySelection(BaseModel):

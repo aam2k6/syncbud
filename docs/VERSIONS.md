@@ -70,8 +70,10 @@ Exact versions live in `uv.lock` and `pnpm-lock.yaml`; licenses in `THIRD_PARTY.
 | json-schema-to-zod | 2.8.1 | emits zod v4 API |
 | datamodel-code-generator | 0.114.0 | Pydantic v2 output with `--formatters builtin` |
 | next / react | 16.5.3 / 19.3.1 | |
-| typescript | 6.0.3 | TS 7 is not yet supported by typescript-eslint / eslint-config-next |
-| eslint | 9.39.5 | deprecated, but Next's plugins do not support ESLint 10 yet |
+| typescript | 6.0.3 | TS 7 is not yet supported by typescript-eslint / eslint-config-next. Accepted in M0 review; upgrade when Next supports it. |
+| eslint | 9.39.5 | deprecated, but Next's plugins do not support ESLint 10 yet. Accepted in M0 review; upgrade when Next supports it. |
+| @vitest/coverage-v8 | 5.1.2 | must match vitest exactly |
+| httpx | 0.29.0 | Starlette's TestClient warns it is deprecated (suggests httpx2). Kept for now (M0 review); revisit later. |
 | redis (Python) | 5.3.1 | arq 0.28.0 requires redis < 6 |
 | fastapi / pydantic | 0.168.3 / 2.14.4 | |
 | @playwright/test | 1.66.1 | must match the `mcr.microsoft.com/playwright:v1.66.1-noble` image |

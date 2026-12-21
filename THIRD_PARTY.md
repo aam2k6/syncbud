@@ -3,7 +3,7 @@
 Every dependency must be OSI-licensed or otherwise free, and recorded here (Akul, M0 answer 5).
 Ask before adding anything not in the approved list of the current milestone plan.
 
-All licenses below were read from installed package metadata on 2026-12-20. Regenerate the
+All licenses below were read from installed package metadata on 2026-12-20 (JavaScript list refreshed 2026-12-21). Regenerate the
 full lists at the bottom when the lockfiles change.
 
 ## Python (direct)
@@ -64,6 +64,7 @@ full lists at the bottom when the lockfiles change.
 | eslint-config-next | 16.5.3 | MIT | Next lint rules |
 | prettier | 3.10.3 | MIT | formatting |
 | vitest | 5.1.2 | MIT | unit tests |
+| @vitest/coverage-v8 | 5.1.2 | MIT | web coverage gate (approved in M0 review) |
 | @vitejs/plugin-react | 6.3.1 | MIT | vitest JSX |
 | jsdom | 31.3.0 | MIT | vitest DOM |
 | @testing-library/react | 16.3.3 | MIT | component tests |
@@ -188,7 +189,7 @@ full lists at the bottom when the lockfiles change.
 
 </details>
 
-<details><summary>JavaScript: 456 packages</summary>
+<details><summary>JavaScript: 464 packages</summary>
 
 | Package | Version | License |
 |---|---|---|
@@ -215,6 +216,7 @@ full lists at the bottom when the lockfiles change.
 | @babel/template | 7.29.17 | MIT |
 | @babel/traverse | 7.29.20 | MIT |
 | @babel/types | 7.29.20 | MIT |
+| @bcoe/v8-coverage | 1.0.2 | MIT |
 | @dnd-kit/accessibility | 3.1.1 | MIT |
 | @dnd-kit/core | 6.3.1 | MIT |
 | @dnd-kit/sortable | 10.0.0 | MIT |
@@ -292,6 +294,9 @@ full lists at the bottom when the lockfiles change.
 | @typescript-eslint/visitor-keys | 8.76.0 | MIT |
 | @unrs/resolver-binding-linux-x64-gnu | 1.13.0 | MIT |
 | @vitejs/plugin-react | 6.3.1 | MIT |
+| @vitest/coverage-v8 | 5.1.2 | MIT |
+| @vitest/istanbul-lib-coverage | 2.2.0 | MIT |
+| @vitest/istanbul-lib-report | 2.2.0 | MIT |
 | @vitest/mocker | 5.1.2 | MIT |
 | @vitest/spy | 5.1.2 | MIT |
 | acorn | 8.19.2 | MIT |
@@ -313,6 +318,7 @@ full lists at the bottom when the lockfiles change.
 | arraybuffer.prototype.slice | 1.0.4 | MIT |
 | assertion-error | 2.0.1 | MIT |
 | ast-types-flow | 0.0.8 | MIT |
+| ast-v8-to-istanbul | 1.1.1 | MIT |
 | async-function | 1.0.0 | MIT |
 | available-typed-arrays | 1.0.7 | MIT |
 | axe-core | 4.14.1 | MPL-2.0 |
@@ -476,6 +482,7 @@ full lists at the bottom when the lockfiles change.
 | isexe | 2.0.0 | ISC |
 | iterator.prototype | 1.1.5 | MIT |
 | jiti | 2.7.0 | MIT |
+| js-tokens | 10.0.3 | MIT |
 | js-tokens | 4.0.0 | MIT |
 | js-yaml | 4.3.3 | MIT |
 | jsdom | 31.3.0 | MIT |
@@ -505,6 +512,7 @@ full lists at the bottom when the lockfiles change.
 | lru-cache | 5.1.1 | ISC |
 | lz-string | 1.5.0 | MIT |
 | magic-string | 1.5.1 | MIT |
+| magicast | 0.5.5 | MIT |
 | markdown-it | 14.3.4 | MIT |
 | math-intrinsics | 1.1.0 | MIT |
 | mdurl | 2.1.0 | MIT |
@@ -605,6 +613,7 @@ full lists at the bottom when the lockfiles change.
 | tinybench | 6.2.5 | MIT |
 | tinyexec | 1.6.0 | MIT |
 | tinyglobby | 0.2.17 | MIT |
+| tinyrainbow | 3.2.1 | MIT |
 | tldts | 7.6.9 | MIT |
 | tldts-core | 7.6.9 | MIT |
 | to-regex-range | 5.0.1 | MIT |

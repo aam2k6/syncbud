@@ -470,13 +470,17 @@ Each milestone ends with: acceptance suite green in CI, `docs/demos/M<n>.md`, `P
 - Aim Compiler with self-consistency, validation, caching, aim-type classifier (FR-ONB-5), content safety for aims and hobbies (FR-ONB-6).
 - Model router (LiteLLM → Ollama + optional hosted tiers), structured output + repair retry. Write **ADR-002** for the local model choice after evaluating 2–3 candidates.
 - Kernels `code` and `math` with sandbox and differential checks.
+- Kernel sandbox hardening: replace the M0 `seccomp=unconfined` / `apparmor=unconfined` with dedicated seccomp and AppArmor profiles for the kernels container. Propose the production host setup (for example the Ubuntu 24.04 user-namespace restriction) in an ADR and **get Akul's approval before applying anything** on a host.
+- Raise the web coverage gate from the M0 floor to the section 7 target (≥ 70%).
 - Unskinned Transfer items; Understanding evidence recorded for them.
-- Catalog components: ConceptGraph (read-only), TraceStepper, ScenarioCard, MathBlock.
+- Catalog components: ConceptGraph (read-only), TraceStepper, ScenarioCard, MathBlock, CodeBlock (plain-text code; FR-UI-6).
 - Draft golden sets: 15 aims, 40 aim-type labels, red-team list. **Mark them "DRAFT — needs Akul's review".**
 - Infra: OpenTofu for OCI (VCN, subnet, A1 instance 2 OCPU/12 GB, block volume, bucket), cloud-init installing k3s, Kustomize manifests, deploy workflow. **Ask Akul before `tofu apply`.** Give Akul exact steps for creating OCI API keys, the DuckDNS domain and GHCR access.
 - **Accept**: 15 golden aims compile and validate; a learner completes Transfer items on the live deployment.
 
 ### M2 — Interest Profiler, upfront onboarding and hobby drawer
+- **Design system first, before any onboarding UI work**: `docs/design/DESIGN.md` plus Tailwind theme tokens. Colours (light and dark), typography, spacing, and component styles for cards, buttons, the drawer and chips. Contrast meets WCAG 2.2 AA in both themes.
+- Build onboarding, the drawer and Home to that design. They should feel like a **polished, game-style app**, not a default template. Hobby skins (FR-UI-5) only change the skin tokens.
 - Profiler: entity linking, L0–L3 tree, cited Hobby Schema extraction, global cache, archetype fallback, schema patches (FR-INT-7), async jobs with concurrency 2 and `hobby_status` SSE events (FR-INT-10).
 - `data/seeds/hobby_seeds.yaml` (≥ 30 per category, DRAFT) + `make prewarm` + nightly pre-warm job.
 - Profile service: `user_hobbies` CRUD, caps (5 onboarding / 10 profile / 20 adds per day), soft delete with optional history purge, profile hash, Bradley-Terry fitting from `pairwise_choices`.
@@ -484,7 +488,7 @@ Each milestone ends with: acceptance suite green in CI, `docs/demos/M<n>.md`, `P
 - Hobby drawer wired end to end (5.10) with reorder → pairwise choices.
 - Draft the 60-string hobby linking set (DRAFT). Prompt-injection fixture in a fake wiki page.
 - Run a 5-person usability test of onboarding; record timings and notes in `docs/demos/M2.md`.
-- **Accept**: linking top-1 ≥ 85%; 100% citations; seed picks Ready-on-pick ≥ 95%; onboarding e2e passes for guest and new-account paths; drawer e2e passes; usability median ≤ 90 s; injection fixture changes nothing.
+- **Accept** (also: screenshots of the key screens, desktop and mobile, light and dark, in `docs/demos/M2.md` for **Akul to approve the look**): linking top-1 ≥ 85%; 100% citations; seed picks Ready-on-pick ≥ 95%; onboarding e2e passes for guest and new-account paths; drawer e2e passes; usability median ≤ 90 s; injection fixture changes nothing.
 
 ### M3 — Mapper, Verifier, Teach and Best-Fit Hobby Selector
 - Hypothesis generation, compatibility table, CP-SAT generate mode with alternatives, boundary card.
@@ -527,6 +531,7 @@ Each milestone ends with: acceptance suite green in CI, `docs/demos/M<n>.md`, `P
 - OpenTelemetry tracing, MLflow tracing and eval logging, nightly full eval with release gate.
 - Memory limits per SRS 13.4 (total ≤ 10 GB), k6 load test (25 learners, including onboarding traffic), axe audit, security checks, backups with rclone, restore drill, `infra/scripts/rebuild.md`.
 - Data export and deletion endpoints verified (including hobby profile, pairwise choices and selections).
+- **Visual polish pass** across every screen, to `docs/design/DESIGN.md`, checked on desktop and mobile with Playwright screenshots in `docs/demos/M8.md`.
 - **Accept**: k6 meets latency targets (SRS 11 and 11.1); axe zero serious; restore drill ≤ 60 min; all NFRs checked off in `PROGRESS.md`.
 
 ---

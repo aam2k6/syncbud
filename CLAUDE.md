@@ -28,6 +28,10 @@
 - No social features. No paid services. arm64 + amd64 images.
 - Conventional commits; branch per milestone; stop at milestone gates. No attribution lines
   in commits or PR descriptions. Never push to main directly; never force-push.
+- main is protected (PR required, no force pushes). Work on milestone branches, open PRs;
+  Akul merges them. Never merge a PR yourself. A follow-up after a merge gets a new branch.
+- Visual design: build UI to docs/design/DESIGN.md (from M2) and its Tailwind tokens;
+  polished, game-style, not a default template.
 - Every new dependency: OSI/free license, recorded in THIRD_PARTY.md, and approved if not in
   the milestone plan.
 - Pages import A2UI only via apps/web/src/a2ui (the adapter); never @a2ui/* directly.
@@ -47,6 +51,9 @@
   real validation. Don't remove it.
 - Schema subset rules (no oneOf / propertyNames / format: uri / lookaround): see
   packages/schemas/README.md.
+- FR-UI-6: text is plain React-escaped text, so `<`, `>`, `->` are allowed. URLs are blocked
+  per field (no-URL pattern). Never add dangerouslySetInnerHTML (lint error); KaTeX is the only
+  exception.
 - Generated zod imports `zod/v4` (zod 3.25.76 is pinned for @a2ui/react).
 - `ruff format` reformats Python code blocks inside Markdown; Markdown is excluded in
   pyproject.toml. Keep it that way (PROMPT.md was reformatted once by accident).
