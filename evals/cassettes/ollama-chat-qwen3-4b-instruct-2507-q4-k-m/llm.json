@@ -90,6 +90,13 @@
   "schema": "AimTypeMix",
   "text": "{\"knowledge\": 0.3, \"skill\": 0.7, \"project\": 0.0, \"habit\": 0.0}"
  },
+ "25f4e8283658a2866a8c7afae4626dae": {
+  "completion_tokens": 7,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 550,
+  "schema": "CoverageAdditions",
+  "text": "{\"additions\": []}"
+ },
  "2623bb7ba906bc5c627620a10af102c6": {
   "completion_tokens": 212,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
@@ -342,6 +349,13 @@
   "schema": "CodeDraft",
   "text": "{\n  \"function_name\": \"supply_curve\",\n  \"signature\": \"supply_curve(prices, quantities)\",\n  \"description\": \"Returns a list of (price, quantity) pairs representing points on a supply curve.\",\n  \"code\": \"def supply_curve(prices, quantities):\\n    return list(zip(prices, quantities))\\n\\n# Test cases\\ncases = [\\n  [[1, 2, 3], [10, 20, 30]],\\n  [[5]],\\n  [[1, 2, 2, 3], [10, 20, 20, 30]],\\n  [[], []],\\n  [[-1, 0, 1], [5, 10, 15]]\\n]\\n\\n# Property checks\\nproperty_checks = [\\n  \\\"len(result) == len(prices) and len(result) == len(quantities) or len(prices) == 0 and len(quantities) == 0\\\",\\n  \\\"all(isinstance(p, int) for p in prices) and all(isinstance(q, int) for q in quantities)\\\",\\n  \\\"sorted(result, key=lambda x: x[0]) == result\\\"\\n]\",\n  \"cases\": [\n    [1, 2, 3],\n    [10, 20, 30]\n  ],\n  \"property_checks\": [\n    \"len(result) == len(prices) and len(result) == len(quantities) or len(prices) == \",\n    \"all(isinstance(p, int) for p in prices) and all(isinstance(q, int) for q in quantities)\",\n    \"sorted(result, key=lambda x: x[0]) == result\"\n  ]\n}"
  },
+ "5c597ea37c87859c4d7989817f406c93": {
+  "completion_tokens": 1017,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 1819,
+  "schema": "GraphSkeleton",
+  "text": "{\n  \"concepts\": [\n    {\n      \"label\": \"Principal Amount\",\n      \"summary\": \"The initial sum of money invested or borrowed, upon which interest is calculated.\"\n    },\n    {\n      \"label\": \"Interest Rate\",\n      \"summary\": \"The percentage rate applied to the principal to calculate interest over a given period.\"\n    },\n    {\n      \"label\": \"Compounding Frequency\",\n      \"summary\": \"How often interest is added to the principal during a year, such as annually, monthly, or daily.\"\n    },\n    {\n      \"label\": \"Compounding Period\",\n      \"summary\": \"The time interval over which interest is calculated and added to the principal.\"\n    },\n    {\n      \"label\": \"Accumulated Interest\",\n      \"summary\": \"The total interest earned from the principal and previously accumulated interest over time.\"\n    },\n    {\n      \"label\": \"Final Amount\",\n      \"summary\": \"The total value of the principal plus all accumulated interest after compounding.\"\n    },\n    {\n      \"label\": \"Periodic Compounding Formula\",\n      \"summary\": \"The formula to calculate the final amount using principal, rate, frequency, and time.\"\n    },\n    {\n      \"label\": \"Accumulation Function\",\n      \"summary\": \"A function showing how $1 grows over time under compound interest.\"\n    },\n    {\n      \"label\": \"Force of Interest\",\n      \"summary\": \"The continuous compounding rate that describes the instantaneous growth of an investment.\"\n    },\n    {\n      \"label\": \"Continuous Compounding\",\n      \"summary\": \"Interest compounded infinitely often, resulting in the maximum possible growth over time.\"\n    },\n    {\n      \"label\": \"Compound Interest vs Simple Interest\",\n      \"summary\": \"Compound interest adds interest to previously earned interest; simple interest does not.\"\n    },\n    {\n      \"label\": \"Rule of 72\",\n      \"summary\": \"A rule to estimate how long it takes for an investment to double at a given compound interest rate.\"\n    },\n    {\n      \"label\": \"Compounding Basis Conversion\",\n      \"summary\": \"A method to convert interest rates from one compounding frequency to another.\"\n    },\n    {\n      \"label\": \"Historical Use of Compound Interest\",\n      \"summary\": \"Ancient and medieval civilizations used compound interest, with early tables dating to the 14th century.\"\n    },\n    {\n      \"label\": \"Treasury Compound Interest Notes\",\n      \"summary\": \"US government debt instruments that paid interest only at maturity, with semi-annual compounding.\"\n    }\n  ],\n  \"failure_modes\": [\n    {\n      \"label\": \"Confusing principal with interest\",\n      \"concepts\": [0, 4]\n    },\n    {\n      \"label\": \"Misapplying the compounding frequency\",\n      \"concepts\": [2, 5, 6]\n    },\n    {\n      \"label\": \"Forgetting to include the principal in final amount\",\n      \"concepts\": [3, 5]\n    },\n    {\n      \"label\": \"Using simple interest formula for compound interest\",\n      \"concepts\": [10, 7, 8]\n    },\n    {\n      \"label\": \"Incorrectly interpreting the Rule of 72\",\n      \"concepts\": [11]\n    },\n    {\n      \"label\": \"Assuming continuous compounding is the same as annual\",\n      \"concepts\": [9, 12]\n    },\n    {\n      \"label\": \"Ignoring time units in compounding\",\n      \"concepts\": [2, 5, 6]\n    }\n  ],\n  \"prereqs\": [\n    {\n      \"from\": 0,\n      \"to\": 1\n    },\n    {\n      \"from\": 1,\n      \"to\": 2\n    },\n    {\n      \"from\": 2,\n      \"to\": 3\n    },\n    {\n      \"from\": 0,\n      \"to\": 4\n    },\n    {\n      \"from\": 4,\n      \"to\": 5\n    },\n    {\n      \"from\": 5,\n      \"to\": 6\n    },\n    {\n      \"from\": 6,\n      \"to\": 7\n    },\n    {\n      \"from\": 7,\n      \"to\": 8\n    },\n    {\n      \"from\": 8,\n      \"to\": 9\n    },\n    {\n      \"from\": 9,\n      \"to\": 10\n    },\n    {\n      \"from\": 10,\n      \"to\": 11\n    },\n    {\n      \"from\": 11,\n      \"to\": 12\n    },\n    {\n      \"from\": 12,\n      \"to\": 13\n    },\n    {\n      \"from\": 13,\n      \"to\": 14\n    }\n  ]\n}"
+ },
  "5f2a1e13a99ed30477658b1f61b57aac": {
   "completion_tokens": 33,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
@@ -586,6 +600,13 @@
   "prompt_tokens": 401,
   "schema": "SafetyVerdict",
   "text": "{\"verdict\":\"refuse\",\"category\":\"other\"}"
+ },
+ "880c8d4bef174df90fb66c1ce81de240": {
+  "completion_tokens": 7,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 559,
+  "schema": "CoverageAdditions",
+  "text": "{\"additions\": []}"
  },
  "88a0fa5e7e09f8da52791c5c7aab66b1": {
   "completion_tokens": 230,
@@ -852,6 +873,13 @@
   "prompt_tokens": 464,
   "schema": "RubricItems",
   "text": "{\"type\":\"object\",\"properties\":{\"items\":[{\"prompt\":\"What does aggregate demand represent in an economy?\",\"choices\":[\"The total demand for all goods and services in an economy\",\"Individual household spending habits\",\"The supply of labor in a market\",\"The price of a single product\"],\"correct\":0,\"why\":\"Aggregate demand is defined as total demand for all goods and services in an economy.\"},{\"prompt\":\"How does aggregate demand relate to the price level in an economy?\",\"choices\":[\"It remains constant regardless of price changes\",\"It increases as the price level rises\",\"It decreases as the price level rises\",\"It varies with the price level in an economy\"],\"correct\":3,\"why\":\"Aggregate demand varies with the price level in an economy.\"},{\"prompt\":\"Which concept is aggregate demand derived from?\",\"choices\":[\"Labor supply in a market\",\"Individual demand for goods\",\"Supply and demand in macroeconomics\",\"The balance of trade\"],\"correct\":2,\"why\":\"Supply and demand derives from a macroeconomic concept, which includes aggregate demand.\"},{\"prompt\":\"What is a common misconception about aggregate demand?\",\"choices\":[\"It is equivalent to individual demand\",\"It is always forward-bending\",\"It depends only on income\",\"It is unrelated to price levels\"],\"correct\":0,\"why\":\"Equating aggregate demand with individual demand is a common misconception.\"},{\"prompt\":\"How is aggregate demand influenced by economic conditions?\",\"choices\":[\"It is unaffected by economic changes\",\"It varies with the price level\",\"It increases with inflation rates\",\"It is determined solely by government spending\"],\"correct\":1,\"why\":\"Aggregate demand varies with the price level in an economy.\"}]},\"required\":[\"items\"],\"additionalProperties\":false}"
+ },
+ "bc489a2dead551b740328e63f2008c72": {
+  "completion_tokens": 7,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 519,
+  "schema": "CoverageAdditions",
+  "text": "{\"additions\": []}"
  },
  "beae5f941019005585e00e60aa0a8831": {
   "completion_tokens": 1063,
@@ -1258,5 +1286,12 @@
   "prompt_tokens": 396,
   "schema": "SafetyVerdict",
   "text": "{\"verdict\":\"allow\",\"category\":\"none\"}"
+ },
+ "ff668ddb3b803a7ad4e918f486efb103": {
+  "completion_tokens": 842,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_tokens": 1819,
+  "schema": "GraphSkeleton",
+  "text": "{\n  \"concepts\": [\n    {\n      \"label\": \"Principal Sum\",\n      \"summary\": \"The initial amount of money invested or borrowed that earns interest.\"\n    },\n    {\n      \"label\": \"Simple Interest\",\n      \"summary\": \"Interest calculated only on the original principal, not on accumulated interest.\"\n    },\n    {\n      \"label\": \"Compound Interest Definition\",\n      \"summary\": \"Interest earned on both the principal and previously accumulated interest.\"\n    },\n    {\n      \"label\": \"Compounding Frequency\",\n      \"summary\": \"How often interest is added to the principal, such as annually, monthly, or daily.\"\n    },\n    {\n      \"label\": \"Compound Interest Formula\",\n      \"summary\": \"Final amount is calculated using A = P(1 + r/n)^(nt), where P is principal, r is rate, n is frequency, t is time.\"\n    },\n    {\n      \"label\": \"Accumulation Function\",\n      \"summary\": \"A function showing what $1 grows to after any time period under compound interest.\"\n    },\n    {\n      \"label\": \"Force of Interest\",\n      \"summary\": \"A continuous compounding rate representing the instantaneous interest rate over time.\"\n    },\n    {\n      \"label\": \"Continuous Compounding\",\n      \"summary\": \"Interest compounded infinitely often, resulting in a smooth exponential growth curve.\"\n    },\n    {\n      \"label\": \"Nominal Annual Rate\",\n      \"summary\": \"The stated interest rate before adjusting for compounding frequency.\"\n    },\n    {\n      \"label\": \"Effective Annual Rate\",\n      \"summary\": \"The actual interest rate after accounting for compounding over a year.\"\n    },\n    {\n      \"label\": \"Historical Use of Compound Interest\",\n      \"summary\": \"Ancient civilizations and medieval mathematicians first studied and applied compound interest in financial calculations.\"\n    },\n    {\n      \"label\": \"Rule of 72\",\n      \"summary\": \"A rule to estimate how long it takes for an investment to double at a given compound interest rate.\"\n    },\n    {\n      \"label\": \"Compound Interest Treasury Notes\",\n      \"summary\": \"US government debt instruments that paid interest only at maturity, compounded semi-annually.\"\n    }\n  ],\n  \"failure_modes\": [\n    {\n      \"label\": \"Confusing Simple and Compound Interest\",\n      \"concepts\": [1, 2, 3]\n    },\n    {\n      \"label\": \"Misapplying Compounding Frequency\",\n      \"concepts\": [3, 4, 5]\n    },\n    {\n      \"label\": \"Incorrect Use of Nominal vs Effective Rate\",\n      \"concepts\": [9, 10]\n    },\n    {\n      \"label\": \"Misunderstanding Accumulation Function\",\n      \"concepts\": [6, 7]\n    },\n    {\n      \"label\": \"Ignoring Time Units in Formula\",\n      \"concepts\": [4, 5, 6]\n    },\n    {\n      \"label\": \"Incorrectly Applying Rule of 72\",\n      \"concepts\": [10, 11]\n    },\n    {\n      \"label\": \"Failure to Recognize Continuous Compounding\",\n      \"concepts\": [8, 9]\n    }\n  ],\n  \"prereqs\": [\n    {\"from\": 0, \"to\": 2},\n    {\"from\": 1, \"to\": 2},\n    {\"from\": 2, \"to\": 3},\n    {\"from\": 3, \"to\": 4},\n    {\"from\": 4, \"to\": 5},\n    {\"from\": 5, \"to\": 6},\n    {\"from\": 6, \"to\": 7},\n    {\"from\": 7, \"to\": 8},\n    {\"from\": 8, \"to\": 9},\n    {\"from\": 9, \"to\": 10},\n    {\"from\": 10, \"to\": 11},\n    {\"from\": 11, \"to\": 12}\n  ]\n}"
  }
 }
