@@ -105,6 +105,20 @@ class State(TypedDict, total=False):
     result: CompileResult
 
 
+_FENCE = re.compile(r"^\s*```[a-zA-Z0-9]*\s*\n?|\n?\s*```\s*$")
+
+
+def code_text(code: str) -> str:
+    """Deterministic clean-up of model-written code before the sandboxed differential judges it:
+    strip Markdown fences, and undo double-escaped newlines (small models often emit the whole
+    program on one line with literal backslash-n). It never makes wrong code pass: the
+    differential still runs both versions."""
+    c = _FENCE.sub("", code)
+    if "\n" not in c and "\\n" in c:
+        c = c.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\t", "\t")
+    return c.strip("\n") + "\n"
+
+
 def canonical_key(aim: str) -> str:
     s = re.sub(r"[^\w\s'+-]", " ", aim.lower())
     return " ".join(s.split())[:200] or "aim"
@@ -334,6 +348,7 @@ def build(deps: Deps) -> Any:
                 )
             except LLMError:
                 return None
+            code_a, code_b = code_text(a.code), code_text(b.code)
             cases = [list(c.root) for c in a.cases]
             checks = [str(p.root) for p in a.property_checks]
             try:
@@ -341,8 +356,8 @@ def build(deps: Deps) -> Any:
                     "code",
                     "differential",
                     {
-                        "code_a": a.code,
-                        "code_b": b.code,
+                        "code_a": code_a,
+                        "code_b": code_b,
                         "function": a.function_name,
                         "signature": a.signature,
                         "cases": cases,
@@ -359,7 +374,7 @@ def build(deps: Deps) -> Any:
                 "function_name": a.function_name,
                 "signature": a.signature,
                 "description": a.description,
-                "reference_impl": a.code,
+                "reference_impl": code_a,
                 "cases": cases,
                 "property_checks": checks,
             }

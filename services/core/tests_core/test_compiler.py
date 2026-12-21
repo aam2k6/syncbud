@@ -219,3 +219,15 @@ async def test_llm_outage_fails_cleanly() -> None:
     router = Router(RouterConfig(local=Provider("local", "m", hosted=False)), Down())
     res = await compile_aim(Deps(router, HashEmbedder(), ground, FakeKernels()), "Bayes")
     assert isinstance(res, CompileResult) and res.status == "failed"
+
+
+def test_code_text_undoes_fences_and_escaped_newlines() -> None:
+    from syncbud_core.compiler.pipeline import code_text
+
+    one_line = "def f(x):\\n    return x + 1"
+    assert code_text(one_line) == "def f(x):\n    return x + 1\n"
+    assert (
+        code_text("```python\ndef f(x):\n    return '\\n'\n```") == "def f(x):\n    return '\\n'\n"
+    )
+    # real newlines present: escaped sequences inside strings are left alone
+    assert code_text("def f():\n    return 'a\\nb'\n") == "def f():\n    return 'a\\nb'\n"
