@@ -2,7 +2,19 @@
 
 Updated after every working step, so work can resume from here.
 
-## Current milestone: M0 Foundations (branch `m0-foundations`)
+## Current: M0 review fixes (branch `m0-review-fixes`, PR #2)
+
+M0 was merged as PR #1 on 2026-12-21. Review answers: docs/plans/M0.md, "Review outcome".
+
+### Done
+- FR-UI-6 reworked: plain-text rendering, per-field URL ban, `react/no-danger` lint, new schema examples and tests.
+- `@vitest/coverage-v8` added, with a floor at the M0 level; THIRD_PARTY.md and VERSIONS.md updated.
+- PROMPT.md and SRS milestones updated: M1 sandbox profiles + ADR, M1 coverage gate 70%, CodeBlock; design system before M2, M2 screenshots for approval, M8 polish pass.
+
+### Waiting
+- CI green on PR #2, then Akul's review and merge. M1 starts only after Akul says so.
+
+## M0 Foundations (merged, PR #1)
 
 Plan: [docs/plans/M0.md](docs/plans/M0.md)
 
