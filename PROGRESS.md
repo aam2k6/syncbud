@@ -17,11 +17,15 @@ Akul: autonomous run, no approval stop; deploy prepared only.
 - Router: LiteLLM transport (lazy import), hosted budget 8 s then local (NFR-REL-1), 80% cut-off
   (NFR-COST-1), one repair retry, LLM + HTTP cassettes, 6 versioned prompts with `<data>` wrapping.
 - Worker split in two roles (D-010): compile ~310 MB, retrieval ~370 MB (measured).
+- Retrieval: uploads (magic-byte sniffing, pypdf), Wikipedia client, chunking, fastembed
+  embedder/reranker (lazy), hybrid search with RRF; in-memory store (Postgres in step 6).
+- Compiler: LangGraph pipeline, consensus, deterministic repair, heading coverage, code
+  differential, cache (D-011 source kinds, D-012 compiler shape).
 
 ### Next (in order)
 1. ~~Schemas~~  2. ~~Kernels + seccomp~~  3. ~~Router + prompts + cassettes~~ (ADR-002 with
-   evals in step 8)  4. Retrieval
-5. Compiler  6. API + migration  7. Web  8. Golden sets, evals, ADR-002/007
+   evals in step 8)  4. ~~Retrieval~~
+5. ~~Compiler~~  6. API + migration  7. Web  8. Golden sets, evals, ADR-002/007
 9. Infra (prepared)  10. Docs, PR, CI
 
 ## M0 review fixes (merged, PR #2)
