@@ -138,3 +138,14 @@ the root cause, and the rule that prevents it. Newest milestone first.
   errors get one retry; other API errors raise, so grounding logs `wikipedia_failed`. HTTP
   cassettes record only usable replies (`keep=wikipedia.recordable`). The eval counts a golden
   aim with no sources as an error.
+
+### `.env` parsed three different ways (2026-12-21)
+- **What:** `make eval-hosted` sourced `.env` with the shell; an unquoted User-Agent with
+  parentheses stopped the shell at that line ("syntax error near unexpected token `('"), so
+  the variable was silently missing. Testing `uv run --env-file` instead printed part of the
+  private value in uv's parse warning.
+- **Root cause:** compose, the shell and uv each parse `.env` differently; only compose accepts
+  an unquoted value with spaces. Parser warnings can echo the offending value.
+- **Rule:** tools read `.env` with python-dotenv (same rules as compose), never `. ./.env`;
+  `.env.example` shows quoted values. Never test a parser on a secrets file in a way that can
+  echo values: report only set/unset and lengths, and filter stderr.
