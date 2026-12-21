@@ -5,16 +5,12 @@ import subprocess
 
 import pytest
 from fastapi.testclient import TestClient
-from syncbud_kernels.main import app
+from syncbud_kernels.main import create_app
 from syncbud_kernels.sandbox import NSJAIL, Limits, nsjail_argv
 
 
 def test_healthz() -> None:
-    assert TestClient(app).get("/healthz").json()["status"] == "ok"
-
-
-def test_run_not_implemented_until_m1() -> None:
-    assert TestClient(app).post("/run").status_code == 501
+    assert TestClient(create_app()).get("/healthz").json()["status"] == "ok"
 
 
 def test_FR_KER_2_argv_applies_srs_limits() -> None:

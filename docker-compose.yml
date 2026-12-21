@@ -64,9 +64,14 @@ services:
     image: ghcr.io/aam2k6/syncbud-kernels:dev
     # Cluster-internal: no published port (SRS 10.2).
     read_only: true
-    # nsjail needs to create namespaces (M0 spike). No extra capabilities; M1 replaces
-    # seccomp=unconfined with a dedicated profile (plans/M0.md, R3).
-    security_opt: ["seccomp=unconfined", "apparmor=unconfined"]
+    # nsjail creates namespaces without capabilities. Seccomp: Docker's default profile plus
+    # only the namespace syscalls (infra/security, ADR-006). AppArmor: WSL2 has no AppArmor, so
+    # the local stack stays unconfined; production loads infra/security/apparmor (ADR-006).
+    cap_drop: ["ALL"]
+    security_opt:
+      - "seccomp=./infra/security/kernels-seccomp.json"
+      - "apparmor=unconfined"
+      - "no-new-privileges:true"
     mem_limit: 512m
 
   ollama:

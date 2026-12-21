@@ -25,3 +25,24 @@ PROMPT section 3, would need approval). Why: we only need to key LLM calls and t
 Rejected: hard-coding the repository URL or a contact address. Why: no personal or project
 details are sent to outside services by default; Akul sets a contact for production (deploy
 steps doc), as Wikimedia's policy asks.
+
+**D-006 A2UI delivery: HTTP snapshots plus live SSE updates.** Endpoints that open a surface
+(aim map, concept start, actions) return the validated A2UI messages in the response, and the
+same builders publish live updates on the session's SSE stream. Rejected: SSE-only delivery.
+Why: stream tickets are single use and a dropped stream would lose a surface; a snapshot makes
+every page reload correct. All messages are A2UI v1.0 and validated on both sides (FR-UI-1/3).
+
+**D-007 Ruff ignores E501 (line length) and S311 (non-crypto random).** The formatter already
+wraps code at 100 characters; what remains are long prompt strings. `random` is only used for
+deterministic, seeded item generation. Rejected: splitting every prompt string; `secrets`
+(not deterministic).
+
+**D-008 Code-kernel tests on hosts without nsjail use a test-only trusted subprocess runner.**
+The real jail is tested by `make kernels-smoke` inside the container (CI e2e job), which now
+also covers execute, trace and the differential check. Rejected: skipping code-kernel tests
+when nsjail is missing (logic untested in CI's python job); installing nsjail on CI runners
+(builds from source, needs sudo).
+
+**D-009 Test folders are `services/<svc>/tests_<svc>` (api keeps `tests`).** mypy maps every
+service's `tests/conftest.py` to the same module name. Rejected: excluding tests from mypy
+(tests stay typed), separate mypy runs per service (slower, easy to forget).
