@@ -1,0 +1,542 @@
+"""Postgres implementation (migration 0002). pgvector values are passed as text literals
+(`'[0.1,...]'::vector`), so no extra client library is needed."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import uuid
+from collections.abc import Sequence
+from typing import Any
+
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
+
+from ..retrieval.chunking import Chunk
+from ..retrieval.search import StoredChunk
+from .models import Aim, Concept, ConceptState, Evidence, Item, Upload, concepts_from_graph
+
+CACHE_MATCH = 0.92
+
+
+def vec(v: Sequence[float]) -> str:
+    return "[" + ",".join(f"{float(x):.6f}" for x in v) + "]"
+
+
+def _j(v: Any) -> str:
+    return json.dumps(v, ensure_ascii=False)
+
+
+class PostgresLearningStore:
+    def __init__(self, engine: AsyncEngine) -> None:
+        self._engine = engine
+
+    @classmethod
+    def from_url(cls, url: str, pool_size: int = 5) -> PostgresLearningStore:
+        return cls(
+            create_async_engine(url, pool_size=pool_size, max_overflow=5, pool_pre_ping=True)
+        )
+
+    async def dispose(self) -> None:
+        await self._engine.dispose()
+
+    async def ping(self) -> bool:
+        try:
+            async with self._engine.connect() as c:
+                await c.execute(text("SELECT 1"))
+        except Exception:
+            return False
+        return True
+
+    # ---- uploads ----------------------------------------------------------------------
+    async def create_upload(
+        self, user_id: uuid.UUID, filename: str, kind: str, content: bytes
+    ) -> Upload:
+        u = Upload(
+            uuid.uuid4(),
+            user_id,
+            filename,
+            kind,
+            len(content),
+            content,
+            hashlib.sha256(content).hexdigest(),
+        )
+        async with self._engine.begin() as c:
+            await c.execute(
+                text(
+                    "INSERT INTO uploads (id, user_id, filename, kind, size, content, sha256) "
+                    "VALUES (:id, :u, :f, :k, :s, :c, :h)"
+                ),
+                {
+                    "id": u.id,
+                    "u": user_id,
+                    "f": filename,
+                    "k": kind,
+                    "s": u.size,
+                    "c": content,
+                    "h": u.sha256,
+                },
+            )
+        return u
+
+    async def get_uploads(self, user_id: uuid.UUID, ids: Sequence[str]) -> list[Upload]:
+        if not ids:
+            return []
+        async with self._engine.connect() as c:
+            rows = (
+                await c.execute(
+                    text(
+                        "SELECT id, user_id, filename, kind, size, content, sha256 FROM uploads "
+                        "WHERE user_id = :u AND id = ANY(:ids) ORDER BY created_at"
+                    ),
+                    {"u": user_id, "ids": [uuid.UUID(i) for i in ids]},
+                )
+            ).all()
+        return [
+            Upload(r.id, r.user_id, r.filename, r.kind, r.size, bytes(r.content), r.sha256)
+            for r in rows
+        ]
+
+    # ---- aims --------------------------------------------------------------------------
+    _AIM = (
+        "SELECT a.id, a.user_id, a.text, a.upload_ids, a.status, a.message, a.aim_type, a.graph_id, a.created_at, "
+        "(SELECT count(*) FROM concepts c WHERE c.aim_id = a.id) AS n FROM aims a "
+    )
+
+    @staticmethod
+    def _aim(r: Any) -> Aim:
+        return Aim(
+            r.id,
+            r.user_id,
+            r.text,
+            list(r.upload_ids),
+            r.status,
+            r.message,
+            r.aim_type,
+            r.graph_id,
+            r.created_at,
+            r.n,
+        )
+
+    async def create_aim(self, user_id: uuid.UUID, text_: str, upload_ids: Sequence[str]) -> Aim:
+        aim_id = uuid.uuid4()
+        async with self._engine.begin() as c:
+            await c.execute(
+                text(
+                    "INSERT INTO aims (id, user_id, text, upload_ids, status) VALUES (:id, :u, :t, CAST(:up AS jsonb), 'queued')"
+                ),
+                {"id": aim_id, "u": user_id, "t": text_, "up": _j(list(upload_ids))},
+            )
+        aim = await self.get_aim(aim_id)
+        assert aim is not None
+        return aim
+
+    async def get_aim(self, aim_id: uuid.UUID) -> Aim | None:
+        async with self._engine.connect() as c:
+            r = (await c.execute(text(self._AIM + "WHERE a.id = :id"), {"id": aim_id})).first()
+        return self._aim(r) if r is not None else None
+
+    async def list_aims(self, user_id: uuid.UUID) -> list[Aim]:
+        async with self._engine.connect() as c:
+            rows = (
+                await c.execute(
+                    text(self._AIM + "WHERE a.user_id = :u ORDER BY a.created_at DESC LIMIT 100"),
+                    {"u": user_id},
+                )
+            ).all()
+        return [self._aim(r) for r in rows]
+
+    async def set_aim_status(
+        self,
+        aim_id: uuid.UUID,
+        status: str,
+        message: str | None = None,
+        aim_type: dict[str, float] | None = None,
+    ) -> None:
+        async with self._engine.begin() as c:
+            await c.execute(
+                text(
+                    "UPDATE aims SET status = :s, message = :m, aim_type = COALESCE(CAST(:t AS jsonb), aim_type), "
+                    "updated_at = now() WHERE id = :id"
+                ),
+                {
+                    "s": status,
+                    "m": message,
+                    "t": _j(aim_type) if aim_type is not None else None,
+                    "id": aim_id,
+                },
+            )
+
+    async def save_compiled(
+        self, aim_id: uuid.UUID, result: dict[str, Any], key_vector: Sequence[float] | None
+    ) -> list[Concept]:
+        graph = result["graph"]
+        concepts = concepts_from_graph(aim_id, graph, result.get("items") or {})
+        graph_id = uuid.uuid4()
+        async with self._engine.begin() as c:
+            await c.execute(
+                text(
+                    "INSERT INTO aim_graphs (id, canonical_key, graph, items, aim_type, key_embedding, cacheable) "
+                    "VALUES (:id, :k, CAST(:g AS jsonb), CAST(:i AS jsonb), CAST(:t AS jsonb), CAST(:e AS vector), :cache)"
+                ),
+                {
+                    "id": graph_id,
+                    "k": graph["canonical_key"],
+                    "g": _j(graph),
+                    "i": _j(result.get("items") or {}),
+                    "t": _j(result.get("aim_type")),
+                    "e": vec(key_vector) if key_vector is not None else None,
+                    "cache": key_vector is not None,
+                },
+            )
+            await self._insert_concepts(c, concepts)
+            await c.execute(
+                text(
+                    "UPDATE aims SET status = 'ready', message = NULL, graph_id = :g, "
+                    "aim_type = CAST(:t AS jsonb), updated_at = now() WHERE id = :id"
+                ),
+                {"g": graph_id, "t": _j(result.get("aim_type")), "id": aim_id},
+            )
+        return concepts
+
+    @staticmethod
+    async def _insert_concepts(c: AsyncConnection, concepts: Sequence[Concept]) -> None:
+        for k in concepts:
+            await c.execute(
+                text(
+                    "INSERT INTO concepts (id, aim_id, node_id, position, label, summary, oracle, kernel_task, "
+                    "relations, prereqs, mcq) VALUES (:id, :a, :n, :p, :l, :s, :o, CAST(:kt AS jsonb), "
+                    "CAST(:r AS jsonb), CAST(:pr AS jsonb), CAST(:mcq AS jsonb))"
+                ),
+                {
+                    "id": k.id,
+                    "a": k.aim_id,
+                    "n": k.node_id,
+                    "p": k.position,
+                    "l": k.label,
+                    "s": k.summary,
+                    "o": k.oracle,
+                    "kt": _j(k.kernel_task),
+                    "r": _j(k.relations),
+                    "pr": _j(k.prereqs),
+                    "mcq": _j(k.mcq),
+                },
+            )
+
+    async def record_job(
+        self, aim_id: uuid.UUID, status: str, stage: str, error: str | None, notes: list[str]
+    ) -> None:
+        async with self._engine.begin() as c:
+            await c.execute(
+                text(
+                    "INSERT INTO compile_jobs (id, aim_id, stage, status, error, notes, started_at, finished_at) "
+                    "VALUES (:id, :a, :st, :s, :e, CAST(:n AS jsonb), now(), "
+                    "CASE WHEN :s IN ('done', 'failed') THEN now() END)"
+                ),
+                {
+                    "id": uuid.uuid4(),
+                    "a": aim_id,
+                    "st": stage,
+                    "s": status,
+                    "e": (error or None) and error[:500],
+                    "n": _j(notes[:50]),
+                },
+            )
+
+    # ---- compile cache (FR-AIM-5) -------------------------------------------------------
+    async def lookup(self, vector: Sequence[float]) -> dict[str, Any] | None:
+        async with self._engine.connect() as c:
+            r = (
+                await c.execute(
+                    text(
+                        "SELECT graph, items, aim_type, 1 - (key_embedding <=> CAST(:v AS vector)) AS sim "
+                        "FROM aim_graphs WHERE cacheable ORDER BY key_embedding <=> CAST(:v AS vector), id LIMIT 1"
+                    ),
+                    {"v": vec(vector)},
+                )
+            ).first()
+        if r is None or float(r.sim) < CACHE_MATCH:
+            return None
+        return {
+            "status": "ready",
+            "message": None,
+            "graph": r.graph,
+            "items": r.items,
+            "aim_type": r.aim_type,
+        }
+
+    async def store(self, key: str, vector: Sequence[float], result: dict[str, Any]) -> None:
+        return None  # written by save_compiled together with the aim's concepts
+
+    # ---- concepts and learning ----------------------------------------------------------
+    _CONCEPT = "SELECT id, aim_id, node_id, position, label, summary, oracle, kernel_task, relations, prereqs, mcq FROM concepts "
+
+    @staticmethod
+    def _concept(r: Any) -> Concept:
+        return Concept(
+            r.id,
+            r.aim_id,
+            r.node_id,
+            r.position,
+            r.label,
+            r.summary,
+            r.oracle,
+            r.kernel_task,
+            r.relations,
+            r.prereqs,
+            r.mcq,
+        )
+
+    async def concepts(self, aim_id: uuid.UUID) -> list[Concept]:
+        async with self._engine.connect() as c:
+            rows = (
+                await c.execute(
+                    text(self._CONCEPT + "WHERE aim_id = :a ORDER BY position"), {"a": aim_id}
+                )
+            ).all()
+        return [self._concept(r) for r in rows]
+
+    async def get_concept(self, concept_id: uuid.UUID) -> Concept | None:
+        async with self._engine.connect() as c:
+            r = (
+                await c.execute(text(self._CONCEPT + "WHERE id = :id"), {"id": concept_id})
+            ).first()
+        return self._concept(r) if r is not None else None
+
+    async def states(
+        self, user_id: uuid.UUID, concept_ids: Sequence[uuid.UUID]
+    ) -> dict[uuid.UUID, ConceptState]:
+        if not concept_ids:
+            return {}
+        async with self._engine.connect() as c:
+            rows = (
+                await c.execute(
+                    text(
+                        "SELECT concept_id, stage, score, answered, correct FROM concept_state "
+                        "WHERE user_id = :u AND concept_id = ANY(:ids)"
+                    ),
+                    {"u": user_id, "ids": list(concept_ids)},
+                )
+            ).all()
+        return {
+            r.concept_id: ConceptState(r.stage, float(r.score), r.answered, r.correct) for r in rows
+        }
+
+    async def put_state(
+        self, user_id: uuid.UUID, concept_id: uuid.UUID, state: ConceptState
+    ) -> None:
+        async with self._engine.begin() as c:
+            await c.execute(
+                text(
+                    "INSERT INTO concept_state (user_id, concept_id, stage, score, answered, correct) "
+                    "VALUES (:u, :c, :s, :sc, :a, :k) ON CONFLICT (user_id, concept_id) DO UPDATE SET "
+                    "stage = EXCLUDED.stage, score = EXCLUDED.score, answered = EXCLUDED.answered, "
+                    "correct = EXCLUDED.correct, updated_at = now()"
+                ),
+                {
+                    "u": user_id,
+                    "c": concept_id,
+                    "s": state.stage,
+                    "sc": state.score,
+                    "a": state.answered,
+                    "k": state.correct,
+                },
+            )
+
+    _ITEM = "SELECT id, user_id, concept_id, kind, seed, surface, payload, answered_at, created_at FROM items "
+
+    @staticmethod
+    def _item(r: Any) -> Item:
+        return Item(
+            r.id,
+            r.user_id,
+            r.concept_id,
+            r.kind,
+            r.seed,
+            r.surface,
+            r.payload,
+            r.answered_at,
+            r.created_at,
+        )
+
+    async def add_item(self, item: Item) -> None:
+        async with self._engine.begin() as c:
+            await c.execute(
+                text(
+                    "INSERT INTO items (id, user_id, concept_id, kind, seed, surface, payload) "
+                    "VALUES (:id, :u, :c, :k, :seed, :s, CAST(:p AS jsonb))"
+                ),
+                {
+                    "id": item.id,
+                    "u": item.user_id,
+                    "c": item.concept_id,
+                    "k": item.kind,
+                    "seed": item.seed,
+                    "s": item.surface,
+                    "p": _j(item.payload),
+                },
+            )
+
+    async def get_item(self, item_id: uuid.UUID) -> Item | None:
+        async with self._engine.connect() as c:
+            r = (await c.execute(text(self._ITEM + "WHERE id = :id"), {"id": item_id})).first()
+        return self._item(r) if r is not None else None
+
+    async def open_item(self, user_id: uuid.UUID, concept_id: uuid.UUID) -> Item | None:
+        async with self._engine.connect() as c:
+            r = (
+                await c.execute(
+                    text(
+                        self._ITEM
+                        + "WHERE user_id = :u AND concept_id = :c AND answered_at IS NULL ORDER BY created_at DESC LIMIT 1"
+                    ),
+                    {"u": user_id, "c": concept_id},
+                )
+            ).first()
+        return self._item(r) if r is not None else None
+
+    async def count_items(self, user_id: uuid.UUID, concept_id: uuid.UUID) -> int:
+        async with self._engine.connect() as c:
+            n = await c.scalar(
+                text("SELECT count(*) FROM items WHERE user_id = :u AND concept_id = :c"),
+                {"u": user_id, "c": concept_id},
+            )
+        return int(n or 0)
+
+    async def answer_item(self, item_id: uuid.UUID) -> bool:
+        """Mark answered once; False if it already was (a double submit)."""
+        async with self._engine.begin() as c:
+            r = await c.execute(
+                text(
+                    "UPDATE items SET answered_at = now() WHERE id = :id AND answered_at IS NULL RETURNING id"
+                ),
+                {"id": item_id},
+            )
+            return r.first() is not None
+
+    async def add_evidence(
+        self,
+        user_id: uuid.UUID,
+        concept_id: uuid.UUID,
+        item_id: uuid.UUID | None,
+        type_: str,
+        outcome: float,
+        weight: float,
+        judged: bool,
+    ) -> None:
+        async with self._engine.begin() as c:
+            await c.execute(
+                text(
+                    "INSERT INTO evidence (id, user_id, concept_id, item_id, type, outcome, weight, judged) "
+                    "VALUES (:id, :u, :c, :i, :t, :o, :w, :j)"
+                ),
+                {
+                    "id": uuid.uuid4(),
+                    "u": user_id,
+                    "c": concept_id,
+                    "i": item_id,
+                    "t": type_,
+                    "o": outcome,
+                    "w": weight,
+                    "j": judged,
+                },
+            )
+
+    async def evidence(
+        self, user_id: uuid.UUID, concept_id: uuid.UUID, limit: int
+    ) -> list[Evidence]:
+        async with self._engine.connect() as c:
+            rows = (
+                await c.execute(
+                    text(
+                        "SELECT concept_id, outcome, weight, judged, created_at FROM evidence "
+                        "WHERE user_id = :u AND concept_id = :c ORDER BY created_at DESC, id LIMIT :n"
+                    ),
+                    {"u": user_id, "c": concept_id, "n": limit},
+                )
+            ).all()
+        return [
+            Evidence(r.concept_id, float(r.outcome), float(r.weight), r.judged, r.created_at)
+            for r in reversed(rows)
+        ]
+
+    # ---- retrieval -----------------------------------------------------------------------
+    async def add_document(
+        self, aim_id: uuid.UUID, kind: str, title: str, url: str | None, headings: Sequence[str]
+    ) -> uuid.UUID:
+        doc_id = uuid.uuid4()
+        async with self._engine.begin() as c:
+            await c.execute(
+                text(
+                    "INSERT INTO documents (id, aim_id, kind, title, url, headings) "
+                    "VALUES (:id, :a, :k, :t, :u, CAST(:h AS jsonb))"
+                ),
+                {
+                    "id": doc_id,
+                    "a": aim_id,
+                    "k": kind,
+                    "t": title[:300],
+                    "u": url,
+                    "h": _j(list(headings)),
+                },
+            )
+        return doc_id
+
+    async def add(
+        self, scope: uuid.UUID, items: Sequence[StoredChunk], vectors: Sequence[Sequence[float]]
+    ) -> None:
+        async with self._engine.begin() as c:
+            for sc, v in zip(items, vectors, strict=True):
+                await c.execute(
+                    text(
+                        "INSERT INTO chunks (id, aim_id, document_id, heading, text, ordinal, embedding) "
+                        "VALUES (:id, :a, :d, :h, :t, :o, CAST(:e AS vector)) ON CONFLICT DO NOTHING"
+                    ),
+                    {
+                        "id": sc.chunk.id,
+                        "a": scope,
+                        "d": uuid.UUID(sc.source_id),
+                        "h": sc.chunk.heading[:300],
+                        "t": sc.chunk.text,
+                        "o": sc.chunk.ordinal,
+                        "e": vec(v),
+                    },
+                )
+
+    _CHUNK = (
+        "SELECT ch.id, ch.heading, ch.text, ch.ordinal, d.id AS doc_id, d.title, d.url FROM chunks ch "
+        "JOIN documents d ON d.id = ch.document_id "
+    )
+
+    @staticmethod
+    def _chunk(r: Any) -> StoredChunk:
+        return StoredChunk(Chunk(r.id, r.heading, r.text, r.ordinal), str(r.doc_id), r.title, r.url)
+
+    async def by_vector(
+        self, scope: uuid.UUID, vector: Sequence[float], k: int
+    ) -> list[StoredChunk]:
+        async with self._engine.connect() as c:
+            rows = (
+                await c.execute(
+                    text(
+                        self._CHUNK
+                        + "WHERE ch.aim_id = :a ORDER BY ch.embedding <=> CAST(:v AS vector), ch.id LIMIT :k"
+                    ),
+                    {"a": scope, "v": vec(vector), "k": k},
+                )
+            ).all()
+        return [self._chunk(r) for r in rows]
+
+    async def by_text(self, scope: uuid.UUID, query: str, k: int) -> list[StoredChunk]:
+        async with self._engine.connect() as c:
+            rows = (
+                await c.execute(
+                    text(
+                        self._CHUNK
+                        + "WHERE ch.aim_id = :a AND ch.tsv @@ websearch_to_tsquery('english', :q) "
+                        "ORDER BY ts_rank(ch.tsv, websearch_to_tsquery('english', :q)) DESC, ch.id LIMIT :k"
+                    ),
+                    {"a": scope, "q": query[:300], "k": k},
+                )
+            ).all()
+        return [self._chunk(r) for r in rows]

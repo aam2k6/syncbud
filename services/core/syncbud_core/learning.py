@@ -1,0 +1,331 @@
+"""The plain learning loop for M1 (no hobby skin yet).
+
+Start a concept -> items from its oracle (math/code kernels, or rubric check questions)
+-> each answer is checked by the kernel (never by an LLM where a kernel exists) and stored as
+evidence (kernel weight 3.0, rubric 1.5, "judged, not proven") -> score = weighted mean of the
+last 6 outcomes -> UNDERSTOOD at >= 0.8 once at least 4 items were answered.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import uuid
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Any
+
+import structlog
+
+from .a2ui import builders
+from .compiler.kernels import KernelCallError, KernelClient
+from .store import Concept, ConceptState, Item, LearningStore
+
+log = structlog.get_logger()
+
+ROUND = 4
+WINDOW = 6
+UNDERSTOOD_AT = 0.8
+WEIGHT_KERNEL = 3.0
+WEIGHT_RUBRIC = 1.5
+PLACEHOLDER = {
+    "rational": "for example 3/7 or 0.43",
+    "integer": "a whole number",
+    "json": "a Python value, for example [1, 2] or 3",
+}
+
+
+class LoopError(LookupError):
+    """Unknown or foreign concept/item (maps to 404)."""
+
+
+def node_states(
+    concepts: Sequence[Concept], states: dict[uuid.UUID, ConceptState]
+) -> dict[str, str]:
+    understood = {
+        c.node_id for c in concepts if (s := states.get(c.id)) and s.stage == "UNDERSTOOD"
+    }
+    out = {}
+    for c in concepts:
+        s = states.get(c.id)
+        if s is not None and s.stage == "UNDERSTOOD":
+            out[c.node_id] = "understood"
+        elif s is not None and s.stage == "TRANSFER":
+            out[c.node_id] = "in_progress"
+        elif all(p in understood for p in c.prereqs):
+            out[c.node_id] = "available"
+        else:
+            out[c.node_id] = "locked"
+    return out
+
+
+def start_concept(
+    concepts: Sequence[Concept], states: dict[uuid.UUID, ConceptState]
+) -> Concept | None:
+    """FR-AIM-7 default: the first concept whose prerequisites are understood."""
+    ns = node_states(concepts, states)
+    for want in ("in_progress", "available"):
+        for c in concepts:
+            if ns[c.node_id] == want:
+                return c
+    return next(
+        (c for c in concepts if ns[c.node_id] != "understood"), concepts[0] if concepts else None
+    )
+
+
+def _seed(user_id: uuid.UUID, concept_id: uuid.UUID, n: int) -> int:
+    return (
+        int(hashlib.sha256(f"{user_id}:{concept_id}:{n}".encode()).hexdigest()[:8], 16)
+        % 2_000_000_000
+    )
+
+
+def _fallback_mcq(concept: Concept, others: Sequence[Concept], n: int) -> dict[str, Any] | None:
+    """A check question built only from the graph: which statement belongs to this concept?"""
+
+    def stmt(r: dict[str, Any]) -> str:
+        return f"{r['subject']} {r['relation']} {r['object']}"[:120]
+
+    mine = [stmt(r) for r in concept.relations if r.get("essential")] or [
+        stmt(r) for r in concept.relations
+    ]
+    pool = [
+        stmt(r) for o in others if o.id != concept.id for r in o.relations if r.get("essential")
+    ]
+    pool = [p for p in dict.fromkeys(pool) if p not in mine]
+    if not mine or len(pool) < 2:
+        return None
+    right = mine[n % len(mine)]
+    wrong = [pool[(n + k) % len(pool)] for k in range(min(3, len(pool)))]
+    choices = list(dict.fromkeys([*wrong, right]))
+    pos = n % len(choices)
+    choices.remove(right)
+    choices.insert(pos, right)
+    return {
+        "prompt": f"Which statement is a key idea of {concept.label}?",
+        "choices": choices,
+        "correct": pos,
+        "why": f"It is one of the essential relations of {concept.label}.",
+    }
+
+
+@dataclass
+class Loop:
+    store: LearningStore
+    kernels: KernelClient
+
+    async def _new_item(self, user_id: uuid.UUID, concept: Concept) -> Item:
+        n = await self.store.count_items(user_id, concept.id)
+        seed, surface = _seed(user_id, concept.id, n), n % 3
+        task = concept.kernel_task
+        payload: dict[str, Any] | None = None
+        kind = concept.oracle
+        try:
+            if kind == "math":
+                payload = await self.kernels.run(
+                    "math", "generate", {"family": task["family"], "seed": seed, "surface": surface}
+                )
+            elif kind == "code":
+                payload = await self.kernels.run(
+                    "code", "generate", {"spec": task["spec"], "seed": seed, "surface": surface}
+                )
+        except (KernelCallError, OSError) as exc:
+            log.warning(
+                "loop.kernel_generate_failed", concept=str(concept.id), error=str(exc)[:200]
+            )
+            payload = None
+        if payload is None:
+            kind = "rubric"
+            mcq = concept.mcq[n % len(concept.mcq)] if concept.mcq else None
+            if mcq is None:
+                others = await self.store.concepts(concept.aim_id)
+                mcq = _fallback_mcq(concept, others, n)
+            payload = {"mcq": mcq} if mcq is not None else {"mcq": None}
+        item = Item(uuid.uuid4(), user_id, concept.id, kind, seed, surface, payload)
+        await self.store.add_item(item)
+        return item
+
+    def _render(
+        self, item: Item, n: int, feedback: dict[str, Any] | None = None
+    ) -> list[dict[str, Any]]:
+        sid = f"item_{item.id.hex}"
+        title = f"Question {n}"
+        p = item.payload
+        if item.kind == "rubric":
+            mcq = p.get("mcq")
+            if mcq is None:
+                return builders.surface(
+                    sid,
+                    [
+                        {
+                            "id": "root",
+                            "component": "FallbackCard",
+                            "message": "No check question is available for this concept yet.",
+                        }
+                    ],
+                )
+            options = [
+                {"id": f"o{k}", "label": builders.plain(c, 120) or "-"}
+                for k, c in enumerate(mcq["choices"])
+            ]
+            return builders.scenario(
+                sid,
+                str(item.id),
+                title,
+                mcq["prompt"],
+                {"kind": "choice", "options": options},
+                judged=True,
+                feedback=feedback,
+            )
+        kind = p["answer_kind"]
+        answer = {
+            "kind": kind if kind in PLACEHOLDER else "text",
+            "placeholder": PLACEHOLDER.get(kind, "your answer"),
+        }
+        trace = None
+        params = p.get("params") or {}
+        if item.kind == "code" and params.get("trace"):
+            trace = {"title": "Traced run", "code": p.get("code") or "", "steps": params["trace"]}
+        return builders.scenario(
+            sid,
+            str(item.id),
+            title,
+            p["prompt"],
+            answer,
+            judged=False,
+            tex=p.get("tex"),
+            code=p.get("code"),
+            trace=trace,
+            feedback=feedback,
+        )
+
+    async def view(
+        self, user_id: uuid.UUID, concept: Concept, extra: list[dict[str, Any]] | None = None
+    ) -> dict[str, Any]:
+        state = (await self.store.states(user_id, [concept.id])).get(concept.id) or ConceptState()
+        a2ui = list(extra or [])
+        surface_id = f"concept_{concept.id.hex}"
+        if state.stage != "UNDERSTOOD":
+            item = await self.store.open_item(user_id, concept.id) or await self._new_item(
+                user_id, concept
+            )
+            a2ui += self._render(item, await self.store.count_items(user_id, concept.id))
+            surface_id = f"item_{item.id.hex}"
+        return {
+            "concept_id": str(concept.id),
+            "aim_id": str(concept.aim_id),
+            "label": builders.plain(concept.label, 120) or "Concept",
+            "summary": builders.plain(concept.summary, 280),
+            "oracle": concept.oracle,
+            "relations": [
+                builders.plain(f"{r['subject']} {r['relation']} {r['object']}", 280)
+                for r in sorted(concept.relations, key=lambda r: r["order"])
+                if r.get("essential")
+            ][:6],
+            "stage": state.stage,
+            "progress": {"answered": state.answered, "correct": state.correct, "total": ROUND},
+            "score": round(min(max(state.score, 0.0), 1.0), 4),
+            "surface_id": surface_id,
+            "a2ui": a2ui,
+        }
+
+    async def start(self, user_id: uuid.UUID, concept: Concept) -> dict[str, Any]:
+        state = (await self.store.states(user_id, [concept.id])).get(concept.id)
+        if state is None or state.stage == "NEW":
+            await self.store.put_state(user_id, concept.id, ConceptState("TRANSFER"))
+        return await self.view(user_id, concept)
+
+    async def act(
+        self, user_id: uuid.UUID, item_id: uuid.UUID, name: str, answer: str
+    ) -> dict[str, Any]:
+        item = await self.store.get_item(item_id)
+        if item is None or item.user_id != user_id:
+            raise LoopError("item")
+        concept = await self.store.get_concept(item.concept_id)
+        if concept is None:
+            raise LoopError("concept")
+        n = await self.store.count_items(user_id, concept.id)
+        if not await self.store.answer_item(item.id):  # double submit: show the current state
+            return {
+                "verdict": {
+                    "correct": False,
+                    "score": 0.0,
+                    "explanation": "This question was already answered.",
+                    "expected": None,
+                    "judged": item.kind == "rubric",
+                },
+                "concept": await self.view(user_id, concept),
+            }
+        if name == "skip":
+            verdict = {
+                "correct": False,
+                "score": 0.0,
+                "explanation": "Skipped.",
+                "expected": None,
+                "judged": item.kind == "rubric",
+            }
+        else:
+            verdict = await self._check(item, answer)
+            weight = WEIGHT_RUBRIC if verdict["judged"] else WEIGHT_KERNEL
+            await self.store.add_evidence(
+                user_id,
+                concept.id,
+                item.id,
+                "transfer",
+                1.0 if verdict["correct"] else 0.0,
+                weight,
+                bool(verdict["judged"]),
+            )
+            await self._update_state(user_id, concept, bool(verdict["correct"]))
+        feedback = {
+            "correct": bool(verdict["correct"]),
+            "message": verdict["explanation"],
+            "expected": verdict["expected"] or "",
+        }
+        answered_card = self._render(item, n, feedback=feedback)
+        return {
+            "verdict": verdict,
+            "concept": await self.view(user_id, concept, extra=answered_card),
+        }
+
+    async def _check(self, item: Item, answer: str) -> dict[str, Any]:
+        if item.kind == "rubric":
+            mcq = item.payload.get("mcq")
+            if mcq is None:
+                return {
+                    "correct": False,
+                    "score": 0.0,
+                    "explanation": "No question.",
+                    "expected": None,
+                    "judged": True,
+                }
+            right = f"o{mcq['correct']}"
+            ok = answer.strip() == right
+            msg = "Correct." if ok else "Not quite."
+            if mcq.get("why"):
+                msg = f"{msg} {mcq['why']}"
+            return {
+                "correct": ok,
+                "score": 1.0 if ok else 0.0,
+                "explanation": builders.plain(msg, 280),
+                "expected": builders.plain(mcq["choices"][mcq["correct"]], 280),
+                "judged": True,
+            }
+        verdict = await self.kernels.run(
+            item.kind, "check", {"item": item.payload, "answer": answer}
+        )
+        return verdict
+
+    async def _update_state(self, user_id: uuid.UUID, concept: Concept, correct: bool) -> None:
+        state = (await self.store.states(user_id, [concept.id])).get(concept.id) or ConceptState(
+            "TRANSFER"
+        )
+        recent = await self.store.evidence(user_id, concept.id, WINDOW)
+        total_w = sum(e.weight for e in recent)
+        score = sum(e.outcome * e.weight for e in recent) / total_w if total_w else 0.0
+        answered, n_correct = state.answered + 1, state.correct + (1 if correct else 0)
+        stage = "UNDERSTOOD" if answered >= ROUND and score >= UNDERSTOOD_AT else "TRANSFER"
+        if state.stage == "UNDERSTOOD":
+            stage = "UNDERSTOOD"  # M1 has no forgetting model yet (RETAINED arrives with spacing)
+        await self.store.put_state(
+            user_id, concept.id, ConceptState(stage, round(score, 4), answered, n_correct)
+        )

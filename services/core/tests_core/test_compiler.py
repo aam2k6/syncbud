@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 from collections.abc import Sequence
 from typing import Any
 
@@ -12,8 +11,6 @@ from syncbud_core.compiler.consensus import consensus
 from syncbud_core.compiler.pipeline import (
     CompileResult,
     Deps,
-    Grounding,
-    SourceRef,
     canonical_key,
     compile_aim,
 )
@@ -22,17 +19,8 @@ from syncbud_core.llm import Router
 from syncbud_core.llm.config import Provider, RouterConfig
 from syncbud_core.llm.transport import ChatReply, ChatRequest
 from syncbud_core.retrieval.embed import HashEmbedder
-from syncbud_core.retrieval.search import Passage
+from syncbud_core.testing import LABELS, FakeKernels, FakeLLM, ground
 from syncbud_schemas._schema_files import load_schema
-
-LABELS = [
-    "Probability basics",
-    "Conditional probability",
-    "Prior belief",
-    "Likelihood",
-    "Posterior update",
-    "Base rate fallacy",
-]
 
 
 def sk(
@@ -144,130 +132,6 @@ async def test_FR_AIM_4_falls_back_when_candidates_disagree() -> None:
 
 
 # ---- end-to-end compile with scripted LLM replies ------------------------------------------
-
-SKELETON = {
-    "concepts": [{"label": lab, "summary": f"About {lab.lower()}."} for lab in LABELS],
-    "failure_modes": [{"label": "Ignoring the base rate", "concepts": [5, 4]}],
-    "prereqs": [
-        {"from": 0, "to": 1},
-        {"from": 1, "to": 2},
-        {"from": 1, "to": 3},
-        {"from": 2, "to": 4},
-        {"from": 3, "to": 4},
-        {"from": 4, "to": 5},
-    ],
-}
-GOOD_CODE = "def count_heads(flips):\n    return sum(1 for f in flips if f == 'H')\n"
-OTHER_CODE = "def count_heads(flips):\n    n = 0\n    for f in flips:\n        if f == 'H':\n            n += 1\n    return n\n"
-CASES = [[["H", "T"]], [[]], [["H"]], [["T", "T"]], [["H", "H", "T"]]]
-
-
-def details_reply(req: ChatRequest) -> dict[str, Any]:
-    text = req.messages[1]["content"]
-    out = []
-    for i, lab in enumerate(LABELS):
-        if f"{i}: {lab}" not in text:
-            continue
-        oracle = {0: "code", 4: "math"}.get(i, "rubric")
-        out.append(
-            {
-                "index": i,
-                "relations": [
-                    {
-                        "subject": lab,
-                        "relation": "relates to",
-                        "object": "evidence",
-                        "essential": True,
-                    }
-                ],
-                "oracle": oracle,
-                "math_family": "prob.bayes" if oracle == "math" else None,
-                "rubric": ["Names the parts"] if oracle == "rubric" else [],
-            }
-        )
-    return {"concepts": out}
-
-
-class FakeLLM:
-    def __init__(
-        self, safety: str = "allow", mix: dict[str, float] | None = None, code_b: str = OTHER_CODE
-    ) -> None:
-        self.safety, self.code_b = safety, code_b
-        self.mix = mix or {"knowledge": 0.8, "skill": 0.2, "project": 0.0, "habit": 0.0}
-        self.calls: list[str] = []
-
-    async def complete(self, req: ChatRequest) -> ChatReply:
-        self.calls.append(req.schema_name)
-        reply: dict[str, Any]
-        match req.schema_name:
-            case "SafetyVerdict":
-                reply = {
-                    "verdict": self.safety,
-                    "category": "none" if self.safety == "allow" else "violent",
-                }
-            case "AimTypeMix":
-                reply = self.mix
-            case "GraphSkeleton":
-                reply = SKELETON
-            case "ConceptDetails":
-                reply = details_reply(req)
-            case "CodeDraft":
-                code = GOOD_CODE if "Variant: A" in req.messages[0]["content"] else self.code_b
-                reply = {
-                    "function_name": "count_heads",
-                    "signature": "count_heads(flips: list[str]) -> int",
-                    "description": "Counts heads.",
-                    "code": code,
-                    "cases": CASES,
-                    "property_checks": ["result >= 0"],
-                }
-            case "RubricItems":
-                reply = {
-                    "items": [
-                        {
-                            "prompt": f"Q{k}?",
-                            "choices": ["a", "b", "c"],
-                            "correct": k % 3,
-                            "why": "Because.",
-                        }
-                        for k in range(3)
-                    ]
-                }
-            case _:
-                raise AssertionError(req.schema_name)
-        return ChatReply(json.dumps(reply))
-
-
-class FakeKernels:
-    def __init__(self) -> None:
-        self.ops: list[str] = []
-
-    async def run(self, kernel: str, op: str, payload: dict[str, Any]) -> dict[str, Any]:
-        self.ops.append(f"{kernel}.{op}")
-        if kernel == "math":
-            from syncbud_kernels import math_kernel  # trusted, in-process
-
-            return math_kernel.generate(
-                payload["family"], payload["seed"], payload["surface"]
-            ).as_dict()
-        agree = (
-            payload["code_a"].replace(" ", "") == payload["code_b"].replace(" ", "")
-            or "n += 1" in payload["code_b"]
-        )
-        return {"agree": agree, "reason": "ok" if agree else "case 0 disagrees"}
-
-
-async def ground(aim: str, upload_ids: Sequence[str]) -> Grounding:
-    p = Passage(
-        "x",
-        "doc1",
-        "Bayes' theorem",
-        "https://en.wikipedia.org/wiki/Bayes%27_theorem",
-        "Intro",
-        "Bayes theorem updates a prior belief with the likelihood of evidence to a posterior.",
-        1.0,
-    )
-    return Grounding([p], [], {"doc1": SourceRef("wikipedia", "Bayes' theorem", p.source_url)})
 
 
 def deps(

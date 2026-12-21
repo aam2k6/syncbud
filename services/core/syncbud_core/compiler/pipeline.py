@@ -89,6 +89,7 @@ class CompileResult:
     aim_type: dict[str, float] | None = None
     cached: bool = False
     notes: list[str] = field(default_factory=list)
+    key_vector: list[float] | None = None  # set when the result may be cached (no uploads)
 
 
 class State(TypedDict, total=False):
@@ -183,7 +184,15 @@ def build(deps: Deps) -> Any:
                 await progress(
                     "ready", "Found a map compiled earlier", len(hit["graph"]["concepts"])
                 )
-                return {"aim_vector": vec, "result": CompileResult(**{**hit, "cached": True})}
+                cached = CompileResult(
+                    "ready",
+                    None,
+                    hit["graph"],
+                    hit.get("items") or {},
+                    hit.get("aim_type"),
+                    cached=True,
+                )
+                return {"aim_vector": vec, "result": cached}
         return {"aim_vector": vec}
 
     async def ground(state: State) -> State:
@@ -512,6 +521,7 @@ def build(deps: Deps) -> Any:
             "aim_type": state.get("aim_type"),
         }
         AimGraph.model_validate(graph)  # the schema is the contract (FR-AIM-2)
+        cacheable = not state.get("upload_ids")
         result = CompileResult(
             "ready",
             None,
@@ -520,8 +530,9 @@ def build(deps: Deps) -> Any:
             state.get("aim_type"),
             False,
             sk.notes,
+            key_vector=state["aim_vector"] if cacheable else None,
         )
-        if deps.cache is not None and not state.get("upload_ids"):
+        if deps.cache is not None and cacheable:
             await deps.cache.store(graph["canonical_key"], state["aim_vector"], _cacheable(result))
         await progress("ready", "Your concept map is ready", len(sk.concepts))
         return {"result": result}
