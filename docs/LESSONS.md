@@ -102,3 +102,12 @@ the root cause, and the rule that prevents it. Newest milestone first.
 - Cassette keys include the exact prompt: any prompt change needs a re-record, and replay
   fails loudly on a miss. Delete stale cassettes after prompt changes.
 - `fakeredis`: share one `FakeServer` between async and sync clients.
+
+### Wikipedia throttled a burst of requests (2026-12-21)
+- **What:** a spike fetching pages for 15 aims got HTTP 429, then even single requests were
+  refused for a while; the eval recorder shares the same IP.
+- **Root cause:** a burst of large extract requests with a generic User-Agent and no Retry-After
+  handling. Wikimedia asks for a User-Agent with contact details.
+- **Rule:** one request at a time with pauses in spikes; reuse recorded cassettes when they hold
+  the data; the client retries once after 429/503 honouring Retry-After (capped 30 s). Never
+  run a live-Wikipedia spike while a recording is running.

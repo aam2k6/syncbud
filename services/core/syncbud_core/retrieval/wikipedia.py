@@ -7,6 +7,7 @@ Tests and `make eval-smoke` use an HTTP cassette instead of the network.
 
 from __future__ import annotations
 
+import asyncio
 import os
 import re
 
@@ -49,6 +50,24 @@ _FILLER = re.compile(
 )
 
 
+RETRY_AFTER_MAX_S = 30.0  # compiles are background work; one polite wait, then degrade
+
+
+async def _get(http: httpx.AsyncClient, params: dict[str, str]) -> httpx.Response:
+    """GET with one retry after HTTP 429 or 503, honouring Retry-After (Wikimedia's API
+    etiquette). A second refusal raises, and grounding degrades to uploads only."""
+    r = await http.get(API, params=params)
+    if r.status_code in (429, 503):
+        try:
+            wait = float(r.headers.get("retry-after", "5"))
+        except ValueError:
+            wait = 5.0
+        await asyncio.sleep(min(max(wait, 1.0), RETRY_AFTER_MAX_S))
+        r = await http.get(API, params=params)
+    r.raise_for_status()
+    return r
+
+
 def search_query(aim: str) -> str:
     """The topic of an aim, for the search box: "How binary search works" -> "binary search".
     Leaves the aim unchanged when stripping would leave too little."""
@@ -61,9 +80,9 @@ def search_query(aim: str) -> str:
 
 
 async def search(http: httpx.AsyncClient, query: str, limit: int = 3) -> list[str]:
-    r = await http.get(
-        API,
-        params={
+    r = await _get(
+        http,
+        {
             "action": "query",
             "list": "search",
             "srsearch": query[:300],
@@ -73,16 +92,15 @@ async def search(http: httpx.AsyncClient, query: str, limit: int = 3) -> list[st
             "formatversion": "2",
         },
     )
-    r.raise_for_status()
     return [str(h["title"]) for h in r.json().get("query", {}).get("search", [])][:limit]
 
 
 async def extracts(http: httpx.AsyncClient, titles: list[str]) -> list[Document]:
     docs = []
     for title in titles:  # one page per request: extracts of whole pages are limited to 1
-        r = await http.get(
-            API,
-            params={
+        r = await _get(
+            http,
+            {
                 "action": "query",
                 "prop": "extracts",
                 "explaintext": "1",
@@ -93,7 +111,6 @@ async def extracts(http: httpx.AsyncClient, titles: list[str]) -> list[Document]
                 "formatversion": "2",
             },
         )
-        r.raise_for_status()
         for page in r.json().get("query", {}).get("pages", []):
             text = str(page.get("extract") or "")[:MAX_EXTRACT_CHARS]
             if text.strip() and not page.get("missing"):

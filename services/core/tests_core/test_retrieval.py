@@ -177,3 +177,30 @@ def test_FR_AIM_1_search_query_keeps_the_topic(aim: str, query: str) -> None:
     from syncbud_core.retrieval.wikipedia import search_query
 
     assert search_query(aim) == query
+
+
+async def test_FR_AIM_1_wikipedia_retries_once_after_429(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[str] = []
+    slept: list[float] = []
+
+    async def fake_sleep(s: float) -> None:
+        slept.append(s)
+
+    monkeypatch.setattr("syncbud_core.retrieval.wikipedia.asyncio.sleep", fake_sleep)
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        calls.append(str(req.url))
+        if len(calls) == 1:
+            return httpx.Response(429, headers={"retry-after": "120"})
+        return httpx.Response(200, json={"query": {"search": [{"title": "Bayes' theorem"}]}})
+
+    async with wikipedia.client(httpx.MockTransport(handler)) as http:
+        assert await wikipedia.search(http, "bayes") == ["Bayes' theorem"]
+    assert len(calls) == 2 and slept == [wikipedia.RETRY_AFTER_MAX_S]  # capped wait
+
+    def always(req: httpx.Request) -> httpx.Response:
+        return httpx.Response(429)
+
+    async with wikipedia.client(httpx.MockTransport(always)) as http:
+        with pytest.raises(httpx.HTTPStatusError):
+            await wikipedia.search(http, "bayes")
