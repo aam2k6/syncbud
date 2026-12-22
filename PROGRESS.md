@@ -55,9 +55,17 @@ Akul: autonomous run, no approval stop; deploy prepared only.
   aims: prompt-only 0.653 (dropped); one best-title page + drafts without Wikipedia passages
   0.813 → adopted as D-025 (committed). Fixed on the way: Ollama OOM (D-024), Wikipedia
   errors in HTTP 200, network retry, ungrounded aims counted as errors, `.env` parsing.
-- Now: re-recording all 15 aims locally with D-025 (running). Then: prune + replay → hosted
-  re-run when Groq's daily limits reset → ADR-002 numbers → e2e recording → ADR-007 CPU
-  timing → push, PR, CI.
+- D-025 local recording of all 15 aims done (old matcher 0.727). Golden aims reviewed and
+  approved by Akul (aliases, content changes; REVIEW.md). New recall matcher (D-026: strict
+  containment, embedding >= 0.95, gpt-oss-120b judge 0.60-0.95, per-question decision cache,
+  91 labelled pairs). Main-topic Wikipedia page wins (D-027, fixes vaccines). Consensus falls
+  back below 60% of the median draft (D-028, binary-search 0.17 -> 0.40). Workers survive a
+  slow Redis connect (D-029).
+- Now: re-score of local + hosted reports with the approved set (judge batches sized to Groq's
+  8,000 tokens/min and 100 requests/day; ~3 h of request refills), e2e cassette recording
+  (restarted after the worker crash). Then: legacy "before" numbers, REVIEW.md, ADR-002
+  numbers, prune + `make eval-smoke`, ADR-007 CPU timing, push, PR, CI. Then M1.5
+  (docs/plans/M1.5.md, approved).
 - Hard stops for Akul: Cloudflare token + account id (optional); GitHub/cluster secrets and
   deploy steps; `SYNCBUD_HTTP_USER_AGENT` in deploy config if wanted. Groq key + ZDR: done.
 - Infra prepared (D-016): OpenTofu (validated), cloud-init, k8s base + prod overlay
