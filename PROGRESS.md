@@ -2,6 +2,19 @@
 
 Updated after every working step, so work can resume from here.
 
+## Paused 2026-12-22 (Akul: PR #3 squash-merged into main; resume when Akul says "continue")
+
+State: branch `m1.5-recall` clean and pushed; no jobs running; dev stack stopped (`down`, volumes kept).
+On "continue", in this order:
+1. Rebase onto main: `git fetch && git rebase --onto origin/main m1-aim-compiler m1.5-recall`;
+   force-push `m1.5-recall` only, with `--force-with-lease` (Akul-approved); never main.
+2. Record D-033 as confirmed by Akul: "Correlation and Slope" covers "slope" (same rule as
+   "Prior, Likelihood, and Posterior").
+3. Give Akul a 5-line plain-English summary of ADR-006 (Akul decides after).
+4. Confirm the leakage guard (golden references are never compile sources, with a check) is in
+   docs/plans/M1.5.md; add it if missing.
+5. Then continue M1.5 under autopilot (blocking: per-concept "preparing" + background fill).
+
 ## Current: M1 Aim Compiler, kernels and plain loop (branch `m1-aim-compiler`)
 
 Plan: [docs/plans/M1.md](docs/plans/M1.md) · decisions: [docs/DECISIONS.md](docs/DECISIONS.md).
