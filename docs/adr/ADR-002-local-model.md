@@ -69,6 +69,53 @@ What the earlier runs found (all fixed before the final run):
    `make eval-hosted` runs it once `GROQ_API_KEY` is in `.env`. Until then the ≥ 0.90 target
    is **unverified**.
 
+## Re-scored on the approved golden set (2026-12-22)
+
+The recordings above were re-scored, without new model calls, with Akul's approved golden
+aims (aliases, optional concepts) and the D-026 matcher (strict containment, near-copy
+embedding, gpt-oss-120b judge, now in token-sized batches of up to 12). Every judge decision
+came from gpt-oss-120b (277 logged); the matcher check is 89/89 correct with 0 false matches
+after D-033 (one stale pair label). Reports: `evals/reports/*.rescored.json`.
+
+| Recording | Before (old matcher, DRAFT set) | After (D-026, approved set) | Target |
+|---|---|---|---|
+| Local qwen3, pre-D-025 (`eval-local.json`) | 0.640 | **0.616** | 0.90 |
+| Local qwen3, D-025 (`eval-local-aims.json`) | 0.727 | **0.753** | 0.90 |
+| Hosted Groq chain, pre-D-025 (`eval-hosted.json`) | 0.567 | **0.514** | 0.90 |
+
+15/15 aims are ready in every recording. Per aim (after):
+
+| Aim | Local pre-D-025 | Local D-025 | Hosted pre-D-025 | Missing (local D-025) |
+|---|---|---|---|---|
+| bayes | 1.0 | 1.0 | 0.8 | – |
+| binary-search | 1.0 | 0.4 | 0.6 | halving the search interval, logarithmic time, boundary updates |
+| recursion | 0.8 | 0.8 | 0.6 | recursion versus iteration |
+| compound-interest | 0.6 | 0.6 | 0.6 | principal, interest rate |
+| quadratics | 0.833 | 1.0 | 0.833 | – |
+| newton-2 | 0.333 | 0.833 | 0.167 | free-body diagram |
+| supply-demand | 0.8 | 0.6 | 0.2 | demand curve, supply curve |
+| photosynthesis | 0.5 | 0.667 | 0.5 | light-dependent reactions, glucose |
+| le-chatelier | 0.714 | 0.857 | 0.571 | reversible reaction |
+| linear-regression | 0.667 | 0.833 | 0.667 | line of best fit |
+| big-o | 0.333 | 1.0 | 0.5 | – |
+| pythagoras | 0.8 | 0.4 | 0.8 | right triangle, legs, distance between two points |
+| hash-tables | 0.667 | 0.667 | 0.667 | buckets, average constant-time lookup |
+| modular-arithmetic | 0.2 | 0.8 | 0.2 | remainder |
+| vaccines | 0.0 | 0.833 | 0.0 | herd immunity |
+
+Findings:
+- **The 0.90 target is still missed**; the best measured configuration is local qwen3 with
+  D-025 at 0.753. The stricter matcher removed false credit (hosted 0.567 → 0.514) and the
+  approved aliases added fair credit (local D-025 0.727 → 0.753).
+- The hosted recording predates D-025 and D-027 (it scored 0.0 on vaccines from the wrong
+  Wikipedia page), so hosted with the current pipeline is **not measured yet**. M1.5 starts
+  with that baseline before any change.
+- Misses are mostly central concepts the drafts skip or merge (demand/supply curve, principal,
+  light-dependent reactions, herd immunity), not matcher errors: every miss with a candidate
+  in the judge band (cosine 0.60–0.95) was judged and logged (`judge-log.jsonl`).
+- Next steps are M1.5 "Recall to 0.90" (Akul approved): hosted baseline with D-025 + D-027,
+  then the options below, cheapest first.
+
 ## Ways to reach the 0.90 target (PROMPT.md 1.7, rule 1)
 
 The target is not lowered. Options, with effort estimates:

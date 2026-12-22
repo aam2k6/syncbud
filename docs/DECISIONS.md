@@ -283,12 +283,17 @@ NFR-PRIV-2 were updated accordingly.
   than the minute limit, so Groq refused every request). Every decision (candidates, choice, reason,
   provider) is in the report's `judged` field and in `evals/reports/judge-log.jsonl`; CI
   replays the decisions (`--suite matcher` and the aims suite in `make eval-smoke`).
-- **Calibration (rule 3, before use):** 88 labelled pairs (now 91). Siblings scored up to
+- **Calibration (rule 3, before use):** 88 labelled pairs (now 91: 89 gated, 2 close calls). Siblings scored up to
   0.914 ("posterior probability" / "Prior Probability"), synonyms as low as 0.612 ("Calvin
   cycle" / "Light-Independent Reactions"): no cosine separates them. The old matcher (cosine
   ≥ 0.82 or 50% word overlap) accepted siblings and word-sharing topics ("modular inverse"
   counted as covered by any label with "modular"). With the judge: every gated pair right,
   0 false matches. Two close calls are reported, not gated.
+- **Batching check (2026-12-22, Akul's request):** re-asked in token-sized batches of up to 12,
+  the judge got 88 of 89 pairs right; the one false match ("slope" / "Correlation and Slope")
+  was a stale label, not a batching error (D-033). After it: 89/89, 0 false matches; close
+  calls "antigen" / "Antigen Recognition" and "memory cells" / "Immunological Memory".
+  277 judge decisions, all from gpt-oss-120b. Re-score totals are in ADR-002.
 - **Rejected:** a single tuned cosine (cannot separate the pairs above); the local 4B model as
   judge (a spike scored binary-search 0.8 where gpt-oss-120b scored 0.4: lenient); the router's
   fallback chain (weaker models answered when Groq rate-limited); one request per aim and a
@@ -385,3 +390,15 @@ NFR-PRIV-2 were updated accordingly.
   - **Rejected:** showing `ready` with a warning (Akul: misreports the map); failing the
     compile (the learner loses a mostly usable map); a separate CI job for completeness (the
     aims suite already replays every recorded aim).
+
+## D-033 Matcher pair "slope" / "Correlation and Slope" relabelled as the same concept
+- **Decision:** the pair is labelled `same: true`, with a `review` note asking Akul to confirm.
+- **Why:** the label was written with judge v1, before the multi-concept rule that judge v2
+  introduced ("a label that names several concepts at once covers each concept it names",
+  e.g. "Prior, Likelihood, and Posterior"). Under that rule a learner who studied "Correlation
+  and Slope" studied slope, and the judge said so ("Label includes slope"), which the pair
+  check counted as a false match. In real maps, when "Slope of Fitted Line" is also present
+  the judge picks that one.
+- **Rejected:** keeping `false` and changing the prompt (would contradict the multi-concept
+  rule the aims are scored with); marking it a close call (`null`, ungated), which hides a
+  clear case; dropping the pair.

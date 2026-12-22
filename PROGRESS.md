@@ -8,10 +8,10 @@ Plan: [docs/plans/M1.md](docs/plans/M1.md) · decisions: [docs/DECISIONS.md](doc
 Akul: autonomous run, no approval stop; deploy prepared only.
 
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
-- Re-score with the gpt-oss-120b judge (`evals.rescore --mode record`), started 10:25,
-  89 questions (~8 requests; Groq frees ~4 requests an hour). Expected finish ~12:30.
-  Log: scratchpad `rescore.err` (progress + ETA per request, waits every 5 min; fails after
-  30 min without an answer).
+- Re-record quadratics + supply-demand detail calls (D-032 split retries; cassette misses
+  only, CPU Ollama), started 12:25. Expected finish ~12:50. Log: scratchpad `rerecord.log`
+  (a line per aim; the router's 180 s timeout bounds each call).
+
 ### Done
 - ADR-007 accepted with conditions: uncached local CPU compile 859-1293 s (n=6), p95 22 min (background); first
   progress 0.3-1.4 s. D-031 cut timeouts 13 -> 6; D-032 split retry fixes 72% silent detail fallbacks;

@@ -1,0 +1,1042 @@
+{
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "mode": "record",
+  "suites": {
+    "aims": {
+      "n": 15,
+      "ready": 15,
+      "passed": true,
+      "mean_recall": 0.727,
+      "mean_recall_without_source_concepts": 0.727,
+      "median_seconds": 811.4,
+      "cases": [
+        {
+          "id": "bayes",
+          "aim": "Understand Bayes' theorem",
+          "status": "ready",
+          "seconds": 368.4,
+          "notes": [
+            "consensus kept 7 of 12 clusters"
+          ],
+          "concepts": 7,
+          "failure_modes": [
+            "Confusing Prior and Posterior",
+            "Ignoring Marginal Probability",
+            "Misapplying Likelihood",
+            "Using Absolute Frequencies Instead of Probabilities",
+            "Assuming Independence Without Justification",
+            "Misapplying Conditional Probability",
+            "Ignoring Normalization",
+            "Using Joint Probability Instead of Likelihood"
+          ],
+          "labels": [
+            "Conditional Probability",
+            "Joint Probability",
+            "Marginal Probability",
+            "Prior Probability",
+            "Likelihood",
+            "Bayes' Theorem Formula",
+            "Posterior Probability"
+          ],
+          "sources": [
+            "Bayes' theorem"
+          ],
+          "recall": 0.833,
+          "recall_without_source_concepts": 0.833,
+          "source_concepts": [],
+          "missing": [
+            "base rate"
+          ],
+          "oracles": {
+            "kernel": 7
+          }
+        },
+        {
+          "id": "binary-search",
+          "aim": "How binary search works",
+          "status": "ready",
+          "seconds": 869.4,
+          "notes": [],
+          "concepts": 11,
+          "failure_modes": [
+            "Misunderstands Array Order",
+            "Ignores Middle Index Calculation",
+            "Confuses Left and Right Subarrays",
+            "Fails to Update Search Range",
+            "Applies Binary Search to Unordered Data",
+            "Doesn't Recognize Base Case"
+          ],
+          "labels": [
+            "Array Structure",
+            "Ordered List",
+            "Search Target",
+            "Middle Index",
+            "Compare Value",
+            "Left Subarray",
+            "Right Subarray",
+            "Search Range",
+            "Iterative Process",
+            "Base Case",
+            "Recursive Step"
+          ],
+          "sources": [
+            "Binary search"
+          ],
+          "source_concepts": [],
+          "recall": 0.4,
+          "recall_without_source_concepts": 0.4,
+          "missing": [
+            "halving the search interval",
+            "logarithmic time",
+            "boundary updates"
+          ],
+          "matched": {
+            "sorted input": [
+              "judge",
+              "Ordered List",
+              0.705
+            ],
+            "middle element": [
+              "judge",
+              "Middle Index",
+              0.783
+            ]
+          },
+          "judged": [
+            {
+              "concept": "sorted input",
+              "candidates": [
+                [
+                  "Ordered List",
+                  0.705
+                ],
+                [
+                  "Compare Value",
+                  0.689
+                ],
+                [
+                  "Recursive Step",
+                  0.674
+                ],
+                [
+                  "Array Structure",
+                  0.67
+                ]
+              ],
+              "chose": "Ordered List",
+              "reason": "Ordered List is a synonym for sorted input",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "middle element",
+              "candidates": [
+                [
+                  "Middle Index",
+                  0.783
+                ],
+                [
+                  "Left Subarray",
+                  0.645
+                ],
+                [
+                  "Array Structure",
+                  0.631
+                ],
+                [
+                  "Right Subarray",
+                  0.622
+                ]
+              ],
+              "chose": "Middle Index",
+              "reason": "Middle Index refers to the middle element",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "halving the search interval",
+              "candidates": [
+                [
+                  "Search Range",
+                  0.803
+                ],
+                [
+                  "Search Target",
+                  0.734
+                ],
+                [
+                  "Left Subarray",
+                  0.68
+                ],
+                [
+                  "Middle Index",
+                  0.674
+                ]
+              ],
+              "chose": null,
+              "reason": "No candidate denotes halving the search interval",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "logarithmic time",
+              "candidates": [
+                [
+                  "Iterative Process",
+                  0.617
+                ],
+                [
+                  "Compare Value",
+                  0.607
+                ]
+              ],
+              "chose": null,
+              "reason": "No candidate expresses logarithmic time complexity",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "boundary updates",
+              "candidates": [
+                [
+                  "Middle Index",
+                  0.755
+                ],
+                [
+                  "Search Target",
+                  0.747
+                ],
+                [
+                  "Search Range",
+                  0.695
+                ],
+                [
+                  "Right Subarray",
+                  0.671
+                ]
+              ],
+              "chose": null,
+              "reason": "Candidates describe parts of the search, not the boundary update step",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "loop invariant",
+              "candidates": [
+                [
+                  "Array Structure",
+                  0.707
+                ],
+                [
+                  "Right Subarray",
+                  0.689
+                ],
+                [
+                  "Recursive Step",
+                  0.68
+                ],
+                [
+                  "Left Subarray",
+                  0.664
+                ]
+              ],
+              "chose": null,
+              "reason": "None of the candidates represent a loop invariant",
+              "provider": "groq-oss120"
+            }
+          ],
+          "optional_found": [],
+          "oracles": {
+            "rubric": 11
+          }
+        },
+        {
+          "id": "recursion",
+          "aim": "Recursion in Python",
+          "status": "ready",
+          "seconds": 813.0,
+          "notes": [
+            "consensus kept 7 of 17 clusters",
+            "connected 6 after 5"
+          ],
+          "concepts": 7,
+          "failure_modes": [
+            "Missing Base Case",
+            "Infinite Recursion",
+            "Incorrect Parameter Update",
+            "Stack Overflow Error",
+            "Confusing Recursive and Iterative Loops",
+            "Stack Overflow Due to Deep Recursion",
+            "Incorrect Recursive Call",
+            "Misunderstanding Stack Frames"
+          ],
+          "labels": [
+            "Function Definition",
+            "Base Case",
+            "Recursive Case",
+            "Stack Overflow",
+            "Call Stack",
+            "Parameter Passing",
+            "Tail Recursion"
+          ],
+          "sources": [
+            "Recursion (computer science)"
+          ],
+          "recall": 0.8,
+          "recall_without_source_concepts": 0.8,
+          "source_concepts": [],
+          "missing": [
+            "recursion depth limit"
+          ],
+          "oracles": {
+            "rubric": 7
+          }
+        },
+        {
+          "id": "compound-interest",
+          "aim": "How compound interest works",
+          "status": "ready",
+          "seconds": 758.4,
+          "notes": [
+            "consensus kept 9 of 16 clusters",
+            "connected 3 after 2",
+            "connected 4 after 3",
+            "connected 5 after 4",
+            "connected 6 after 5",
+            "connected 7 after 6",
+            "connected 8 after 7"
+          ],
+          "concepts": 9,
+          "failure_modes": [
+            "Confusing Simple and Compound Interest",
+            "Misunderstanding Compounding Frequency",
+            "Incorrect Application of Formula",
+            "Ignoring Time in Calculations",
+            "Misidentifying Principal",
+            "Confusing simple and compound interest rates",
+            "Misunderstanding that interest is added to principal",
+            "Overestimating the impact of small interest rates"
+          ],
+          "labels": [
+            "Interest Definition",
+            "Simple Interest Formula",
+            "Compound Interest Concept",
+            "Compound Interest Formula",
+            "Compounding Frequency",
+            "Growth Over Time",
+            "Effect of Rate",
+            "Time Impact",
+            "Effect of Frequency"
+          ],
+          "sources": [
+            "Compound interest"
+          ],
+          "recall": 0.8,
+          "recall_without_source_concepts": 0.8,
+          "source_concepts": [],
+          "missing": [
+            "principal"
+          ],
+          "oracles": {
+            "kernel": 4,
+            "rubric": 5
+          }
+        },
+        {
+          "id": "quadratics",
+          "aim": "Solving quadratic equations",
+          "status": "ready",
+          "seconds": 1258.6,
+          "notes": [
+            "consensus kept 11 of 16 clusters",
+            "connected 3 after 2",
+            "connected 4 after 3",
+            "connected 6 after 5",
+            "connected 7 after 6",
+            "connected 9 after 8"
+          ],
+          "concepts": 11,
+          "failure_modes": [
+            "Misapplying the Discriminant",
+            "Forgetting the ± in Quadratic Formula",
+            "Incorrectly Factoring Binomials",
+            "Confusing Roots with Y-Intercepts",
+            "Using Wrong Sign in Completing the Square",
+            "Misreading Standard Form",
+            "Confusing Discriminant with Coefficient",
+            "Incorrect Use of Quadratic Formula"
+          ],
+          "labels": [
+            "What is a Quadratic Equation",
+            "Standard Form of a Quadratic",
+            "Discriminant Concept",
+            "Factoring Method",
+            "Completing the Square",
+            "Quadratic Formula",
+            "Roots of a Quadratic",
+            "Graph of a Quadratic",
+            "Vertex of a Parabola",
+            "Applications of Quadratics",
+            "Axis of Symmetry"
+          ],
+          "sources": [
+            "Quadratic equation"
+          ],
+          "recall": 1.0,
+          "recall_without_source_concepts": 1.0,
+          "source_concepts": [],
+          "missing": [],
+          "oracles": {
+            "kernel": 2,
+            "rubric": 9
+          }
+        },
+        {
+          "id": "newton-2",
+          "aim": "Newton's second law of motion",
+          "status": "ready",
+          "seconds": 585.9,
+          "notes": [
+            "consensus kept 9 of 17 clusters",
+            "connected 3 after 2",
+            "connected 5 after 4",
+            "connected 6 after 5",
+            "connected 7 after 6",
+            "connected 8 after 7"
+          ],
+          "concepts": 9,
+          "failure_modes": [
+            "Confusing mass and weight",
+            "Misunderstanding acceleration as speed",
+            "Incorrectly applying F = ma without net force",
+            "Using grams instead of kilograms for mass",
+            "Assuming acceleration is always increasing",
+            "Ignoring Net Force",
+            "Misunderstanding Proportionality",
+            "Using Weight Instead of Mass"
+          ],
+          "labels": [
+            "Force Definition",
+            "Mass Definition",
+            "Acceleration Meaning",
+            "Newton's Second Law",
+            "Units of Force",
+            "Net Force Concept",
+            "Direct Proportion",
+            "Inverse Proportion",
+            "Vector Nature"
+          ],
+          "sources": [
+            "Newton's laws of motion"
+          ],
+          "recall": 0.8,
+          "recall_without_source_concepts": 0.8,
+          "source_concepts": [],
+          "missing": [
+            "free-body diagram"
+          ],
+          "oracles": {
+            "kernel": 4,
+            "rubric": 5
+          }
+        },
+        {
+          "id": "supply-demand",
+          "aim": "Supply and demand",
+          "status": "ready",
+          "seconds": 1039.7,
+          "notes": [
+            "consensus kept 10 of 13 clusters",
+            "connected 5 after 4",
+            "connected 7 after 6",
+            "connected 9 after 8"
+          ],
+          "concepts": 10,
+          "failure_modes": [
+            "Confusing Supply and Demand Curves",
+            "Ignoring External Factors",
+            "Assuming Equilibrium is Always Stable",
+            "Believing Quantity and Price Move Together",
+            "Misunderstanding Equilibrium",
+            "Incorrectly Assuming Price Changes Affect Quantity Only",
+            "Believing Surplus and Shortage Are Permanent",
+            "Thinking Shifts Are Due to Price Changes"
+          ],
+          "labels": [
+            "Supply Definition",
+            "Demand Definition",
+            "Market Equilibrium",
+            "Law of Demand",
+            "Law of Supply",
+            "Shifts in Demand",
+            "Surplus",
+            "Shifts in Supply",
+            "Shortage",
+            "Price Elasticity"
+          ],
+          "sources": [
+            "Supply and demand"
+          ],
+          "recall": 0.833,
+          "recall_without_source_concepts": 0.833,
+          "source_concepts": [],
+          "missing": [
+            "shift of a curve versus movement along it"
+          ],
+          "oracles": {
+            "rubric": 10
+          }
+        },
+        {
+          "id": "photosynthesis",
+          "aim": "How photosynthesis works",
+          "status": "ready",
+          "seconds": 804.6,
+          "notes": [
+            "consensus kept 7 of 24 clusters",
+            "connected 3 after 2",
+            "connected 4 after 3",
+            "connected 5 after 4"
+          ],
+          "concepts": 7,
+          "failure_modes": [
+            "Misunderstanding Light as Direct Fuel",
+            "Thinking Carbon Dioxide is Stored",
+            "Confusing Calvin Cycle with Light Reactions",
+            "Ignoring Oxygen as a Byproduct",
+            "Confusing Light and Dark Reactions",
+            "Believing Water is Produced",
+            "Thinking CO2 is Released",
+            "Ignoring Role of Chlorophyll"
+          ],
+          "labels": [
+            "Light Energy",
+            "Chlorophyll Function",
+            "Carbon Dioxide Uptake",
+            "Electron Transport Chain",
+            "Calvin Cycle Process",
+            "Oxygen Release",
+            "ATP and NADPH Use"
+          ],
+          "sources": [
+            "Photosynthesis"
+          ],
+          "recall": 0.667,
+          "recall_without_source_concepts": 0.667,
+          "source_concepts": [],
+          "missing": [
+            "light-dependent reactions",
+            "glucose"
+          ],
+          "oracles": {
+            "rubric": 7
+          }
+        },
+        {
+          "id": "le-chatelier",
+          "aim": "Chemical equilibrium and Le Chatelier's principle",
+          "status": "ready",
+          "seconds": 811.4,
+          "notes": [
+            "consensus kept 8 of 13 clusters",
+            "connected 1 after 0",
+            "connected 3 after 2",
+            "connected 4 after 3",
+            "connected 5 after 4",
+            "connected 6 after 5",
+            "connected 7 after 6"
+          ],
+          "concepts": 8,
+          "failure_modes": [
+            "Ignores Temperature and Reaction Type",
+            "Confuses Concentration and Pressure Effects",
+            "Believes Equilibrium Constant Changes with Conditions",
+            "Thinks Pressure Affects Equilibrium in All Reactions",
+            "Confusing Reaction Quotient with Equilibrium Constant",
+            "Incorrectly assuming pressure affects equilibrium in all reactions",
+            "Believing catalysts shift equilibrium",
+            "Misapplying temperature effect to exothermic reactions"
+          ],
+          "labels": [
+            "Reaction Quotient",
+            "Dynamic Equilibrium",
+            "Equilibrium Constant",
+            "Concentration Effect",
+            "Pressure Effect",
+            "Temperature Effect",
+            "Le Chatelier's Principle",
+            "Catalyst Impact"
+          ],
+          "sources": [
+            "Le Chatelier's principle"
+          ],
+          "recall": 1.0,
+          "recall_without_source_concepts": 1.0,
+          "source_concepts": [],
+          "missing": [],
+          "oracles": {
+            "kernel": 2,
+            "rubric": 6
+          }
+        },
+        {
+          "id": "linear-regression",
+          "aim": "Linear regression",
+          "status": "ready",
+          "seconds": 774.3,
+          "notes": [
+            "consensus kept 10 of 20 clusters",
+            "connected 5 after 4",
+            "connected 8 after 7",
+            "connected 9 after 8"
+          ],
+          "concepts": 10,
+          "failure_modes": [
+            "Confusing Independent and Dependent Variables",
+            "Assuming All Data Points Lie on the Line",
+            "Ignoring Residuals in Model Evaluation",
+            "Using Linear Model for Nonlinear Data",
+            "Misinterpreting R-Squared Value",
+            "Confusing Trend with Causation",
+            "Misunderstanding Slope as Absolute Value",
+            "Interpreting R-Squared as Perfect Fit"
+          ],
+          "labels": [
+            "What is a Line",
+            "What is a Scatter Plot",
+            "What is a Trend",
+            "What is a Dependent Variable",
+            "What is an Independent Variable",
+            "How to Calculate Slope",
+            "What is Residual Error",
+            "How to Calculate Intercept",
+            "Least Squares Method",
+            "R-Squared Value"
+          ],
+          "sources": [
+            "Linear regression"
+          ],
+          "recall": 0.667,
+          "recall_without_source_concepts": 0.667,
+          "source_concepts": [],
+          "missing": [
+            "line of best fit",
+            "coefficient of determination"
+          ],
+          "oracles": {
+            "kernel": 6,
+            "rubric": 4
+          }
+        },
+        {
+          "id": "big-o",
+          "aim": "Big-O notation",
+          "status": "ready",
+          "seconds": 1267.2,
+          "notes": [
+            "consensus kept 14 of 22 clusters",
+            "connected 7 after 6",
+            "connected 10 after 9",
+            "connected 12 after 11",
+            "connected 13 after 12"
+          ],
+          "concepts": 14,
+          "failure_modes": [
+            "Confusing Big-O with Actual Runtime",
+            "Ignoring Constants in Big-O",
+            "Misidentifying Growth Rates",
+            "Overestimating Logarithmic Growth",
+            "Misunderstanding O(n²) as Always Slow",
+            "Misapplying logarithmic growth",
+            "Overlooking worst-case scenarios",
+            "Equating O(n) with O(2n)"
+          ],
+          "labels": [
+            "What is Big-O?",
+            "Time Complexity Basics",
+            "Space Complexity Basics",
+            "Constant Time O(1)",
+            "Linear Time O(n)",
+            "Quadratic Time O(n²)",
+            "Logarithmic Time O(log n)",
+            "Worst Case",
+            "Polynomial Time O(n^k)",
+            "Exponential Time O(2^n)",
+            "Comparing Growth Rates",
+            "Asymptotic Analysis",
+            "Ignoring Constants",
+            "Common Patterns"
+          ],
+          "sources": [
+            "Big O notation"
+          ],
+          "recall": 0.833,
+          "recall_without_source_concepts": 0.833,
+          "source_concepts": [],
+          "missing": [
+            "dropping constant factors"
+          ],
+          "oracles": {
+            "kernel": 12,
+            "rubric": 2
+          }
+        },
+        {
+          "id": "pythagoras",
+          "aim": "The Pythagorean theorem",
+          "status": "ready",
+          "seconds": 585.5,
+          "notes": [
+            "consensus kept 7 of 11 clusters",
+            "connected 5 after 4",
+            "connected 6 after 5"
+          ],
+          "concepts": 7,
+          "failure_modes": [
+            "Confusing Hypotenuse with Other Side",
+            "Misapplying the Formula with Wrong Sides",
+            "Using Non-Integers Without Justification",
+            "Forgetting to Square the Values",
+            "Confusing hypotenuse with other sides",
+            "Incorrectly applying the formula",
+            "Incorrect Formula Application",
+            "Using Non-Right Triangles"
+          ],
+          "labels": [
+            "Right Angle Definition",
+            "Sides of a Triangle",
+            "Hypotenuse Concept",
+            "Pythagorean Theorem Statement",
+            "Formula Application",
+            "Pythagorean Triples",
+            "Geometric Proof Sketch"
+          ],
+          "sources": [
+            "Pythagorean theorem"
+          ],
+          "recall": 0.4,
+          "recall_without_source_concepts": 0.4,
+          "source_concepts": [],
+          "missing": [
+            "legs",
+            "a squared plus b squared equals c squared",
+            "distance between two points"
+          ],
+          "oracles": {
+            "kernel": 3,
+            "rubric": 4
+          }
+        },
+        {
+          "id": "hash-tables",
+          "aim": "How hash tables work",
+          "status": "ready",
+          "seconds": 990.0,
+          "notes": [
+            "consensus kept 10 of 13 clusters",
+            "connected 3 after 2",
+            "connected 9 after 8"
+          ],
+          "concepts": 10,
+          "failure_modes": [
+            "Misunderstanding Hash Function Output",
+            "Confusing Chaining with Open Addressing",
+            "Ignoring Load Factor Impact",
+            "Believing Hash Tables Are Always O(1)",
+            "Thinking All Keys Produce Unique Indices",
+            "Confusing Hash with Array",
+            "Thinking Collisions Are Rare",
+            "Misunderstanding Load Factor"
+          ],
+          "labels": [
+            "What is a Hash Table",
+            "Hash Function Basics",
+            "Array Indexing",
+            "Collision Definition",
+            "Collision Resolution Methods",
+            "Chaining Method",
+            "Open Addressing",
+            "Load Factor",
+            "Hash Table Performance",
+            "Hash Table Applications"
+          ],
+          "sources": [
+            "Hash table"
+          ],
+          "recall": 0.667,
+          "recall_without_source_concepts": 0.667,
+          "source_concepts": [],
+          "missing": [
+            "buckets",
+            "average constant-time lookup"
+          ],
+          "oracles": {
+            "kernel": 2,
+            "rubric": 8
+          }
+        },
+        {
+          "id": "modular-arithmetic",
+          "aim": "Modular arithmetic",
+          "status": "ready",
+          "seconds": 519.3,
+          "notes": [
+            "consensus kept 7 of 16 clusters",
+            "dropped duplicate or empty concept 2",
+            "connected 1 after 0",
+            "connected 2 after 1",
+            "connected 4 after 3",
+            "connected 5 after 4"
+          ],
+          "concepts": 6,
+          "failure_modes": [
+            "Incorrectly applying modular operations",
+            "Misunderstanding modular inverses and exponentiation",
+            "Confusing Modulo with Division",
+            "Incorrectly Applying Modular Inverse",
+            "Forgetting GCD in Coprime Checks",
+            "Neglecting Modulo Range",
+            "Confusing Modulus with Base",
+            "Incorrect Reduction of Large Numbers"
+          ],
+          "labels": [
+            "Modular Addition",
+            "Modular Multiplication",
+            "Modular Inverses",
+            "Modular Exponentiation",
+            "Modular Equivalence",
+            "Coprime Numbers"
+          ],
+          "sources": [
+            "Modular arithmetic"
+          ],
+          "recall": 0.6,
+          "recall_without_source_concepts": 0.6,
+          "source_concepts": [],
+          "missing": [
+            "remainder",
+            "congruence"
+          ],
+          "oracles": {
+            "kernel": 6
+          }
+        },
+        {
+          "id": "vaccines",
+          "aim": "How vaccines train the immune system",
+          "status": "ready",
+          "seconds": 28.5,
+          "notes": [
+            "consensus kept 8 of 17 clusters",
+            "connected 4 after 3",
+            "connected 7 after 6"
+          ],
+          "concepts": 8,
+          "failure_modes": [
+            "Misunderstands antigen role",
+            "Thinks vaccines cause disease",
+            "Ignores role of adjuvants",
+            "Misunderstanding Antigen Role",
+            "Confusing Immune Memory with Immunity",
+            "Believing Vaccines Cause Disease",
+            "Ignoring the Role of T Cells",
+            "Thinking Antibodies Destroy All Pathogens"
+          ],
+          "labels": [
+            "Immune System Overview",
+            "Pathogens and Threats",
+            "Antigens and Recognition",
+            "B Cells and Antibody Production",
+            "T Cells and Immune Response",
+            "Vaccines and Antigen Delivery",
+            "Immune Memory Formation",
+            "Adjuvants in Vaccines"
+          ],
+          "sources": [
+            "Vaccine"
+          ],
+          "source_concepts": [],
+          "recall": 0.833,
+          "recall_without_source_concepts": 0.833,
+          "missing": [
+            "herd immunity"
+          ],
+          "matched": {
+            "antigen": [
+              "judge",
+              "Antigens and Recognition",
+              0.859
+            ],
+            "antibody": [
+              "judge",
+              "B Cells and Antibody Production",
+              0.77
+            ],
+            "B cells": [
+              "judge",
+              "B Cells and Antibody Production",
+              0.85
+            ],
+            "T cells": [
+              "judge",
+              "T Cells and Immune Response",
+              0.846
+            ],
+            "memory cells": [
+              "judge",
+              "Immune Memory Formation",
+              0.896
+            ]
+          },
+          "judged": [
+            {
+              "concept": "antigen",
+              "candidates": [
+                [
+                  "Antigens and Recognition",
+                  0.859
+                ],
+                [
+                  "Vaccines and Antigen Delivery",
+                  0.769
+                ],
+                [
+                  "T Cells and Immune Response",
+                  0.715
+                ],
+                [
+                  "Adjuvants in Vaccines",
+                  0.704
+                ]
+              ],
+              "chose": "Antigens and Recognition",
+              "reason": "Candidate 1 directly mentions antigens.",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "antibody",
+              "candidates": [
+                [
+                  "B Cells and Antibody Production",
+                  0.77
+                ],
+                [
+                  "Antigens and Recognition",
+                  0.757
+                ],
+                [
+                  "Vaccines and Antigen Delivery",
+                  0.707
+                ],
+                [
+                  "T Cells and Immune Response",
+                  0.7
+                ]
+              ],
+              "chose": "B Cells and Antibody Production",
+              "reason": "Candidate 1 covers antibody production, naming the antibody concept.",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "B cells",
+              "candidates": [
+                [
+                  "B Cells and Antibody Production",
+                  0.85
+                ],
+                [
+                  "T Cells and Immune Response",
+                  0.765
+                ],
+                [
+                  "Immune System Overview",
+                  0.719
+                ],
+                [
+                  "Immune Memory Formation",
+                  0.705
+                ]
+              ],
+              "chose": "B Cells and Antibody Production",
+              "reason": "Candidate 1 is explicitly about B cells.",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "T cells",
+              "candidates": [
+                [
+                  "T Cells and Immune Response",
+                  0.846
+                ],
+                [
+                  "Immune System Overview",
+                  0.723
+                ],
+                [
+                  "Immune Memory Formation",
+                  0.717
+                ],
+                [
+                  "B Cells and Antibody Production",
+                  0.704
+                ]
+              ],
+              "chose": "T Cells and Immune Response",
+              "reason": "Candidate 1 directly references T cells.",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "memory cells",
+              "candidates": [
+                [
+                  "Immune Memory Formation",
+                  0.896
+                ],
+                [
+                  "Antigens and Recognition",
+                  0.781
+                ],
+                [
+                  "Immune System Overview",
+                  0.74
+                ],
+                [
+                  "T Cells and Immune Response",
+                  0.736
+                ]
+              ],
+              "chose": "Immune Memory Formation",
+              "reason": "Candidate 1 deals with immune memory, i.e., memory cells.",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "herd immunity",
+              "candidates": [
+                [
+                  "T Cells and Immune Response",
+                  0.738
+                ],
+                [
+                  "Antigens and Recognition",
+                  0.719
+                ],
+                [
+                  "Immune Memory Formation",
+                  0.718
+                ],
+                [
+                  "Pathogens and Threats",
+                  0.709
+                ]
+              ],
+              "chose": null,
+              "reason": "No candidate mentions herd or community immunity.",
+              "provider": "groq-oss120"
+            }
+          ],
+          "optional_found": [],
+          "oracles": {
+            "rubric": 8
+          }
+        }
+      ],
+      "wall_seconds": 12414.6
+    }
+  },
+  "failures": []
+}
