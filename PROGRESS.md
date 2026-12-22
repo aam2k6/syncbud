@@ -8,9 +8,7 @@ Plan: [docs/plans/M1.md](docs/plans/M1.md) · decisions: [docs/DECISIONS.md](doc
 Akul: autonomous run, no approval stop; deploy prepared only.
 
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
-- Re-record quadratics + supply-demand detail calls (D-032 split retries; cassette misses
-  only, CPU Ollama), started 12:25. Expected finish ~12:50. Log: scratchpad `rerecord.log`
-  (a line per aim; the router's 180 s timeout bounds each call).
+- None.
 
 ### Done
 - ADR-007 accepted with conditions: uncached local CPU compile 859-1293 s (n=6), p95 22 min (background); first
@@ -70,11 +68,11 @@ Akul: autonomous run, no approval stop; deploy prepared only.
   91 labelled pairs). Main-topic Wikipedia page wins (D-027, fixes vaccines). Consensus falls
   back below 60% of the median draft (D-028, binary-search 0.17 -> 0.40). Workers survive a
   slow Redis connect (D-029).
-- Now: re-score of local + hosted reports with the approved set (judge batches sized to Groq's
-  8,000 tokens/min and 100 requests/day; ~3 h of request refills), e2e cassette recording
-  (restarted after the worker crash). Then: legacy "before" numbers, REVIEW.md, ADR-002
-  numbers, prune + `make eval-smoke`, ADR-007 CPU timing, push, PR, CI. Then M1.5
-  (docs/plans/M1.5.md, approved).
+- Re-score done (approved set, batched gpt-oss-120b judge, 277 decisions): local D-025 0.753,
+  local pre-D-025 0.616, hosted pre-D-025 0.514 vs 0.90 (ADR-002). Matcher 89/89 (D-033).
+- eval-smoke: 15/15 ready, details_complete 1.0 (quadratics + supply-demand re-recorded for the
+  D-032 split retries). e2e 10/10. Kernels smoke, lint, mypy, unit + integration tests green.
+- Next: push, PR, CI green, report; then M1.5 (branch m1.5-recall).
 - Hard stops for Akul: Cloudflare token + account id (optional); GitHub/cluster secrets and
   deploy steps; `SYNCBUD_HTTP_USER_AGENT` in deploy config if wanted. Groq key + ZDR: done.
 - Infra prepared (D-016): OpenTofu (validated), cloud-init, k8s base + prod overlay
@@ -85,9 +83,9 @@ Akul: autonomous run, no approval stop; deploy prepared only.
 ### Next (in order)
 1. ~~Schemas~~  2. ~~Kernels + seccomp~~  3. ~~Router + prompts + cassettes~~ (ADR-002 with
    evals in step 8)  4. ~~Retrieval~~
-5. ~~Compiler~~  6. ~~API + migration~~  7. ~~Web~~  8. Evals: finish ADR-002 comparison →
-   record 15 aims with the winner → record e2e cassettes via the stack → ADR-007 CPU timing
-9. ~~Infra (prepared)~~  10. Run e2e on stack, docs/demos/M1.md, push, PR, CI green, report
+5. ~~Compiler~~  6. ~~API + migration~~  7. ~~Web~~  8. ~~Evals: finish ADR-002 comparison →
+   record 15 aims with the winner → record e2e cassettes via the stack → ADR-007 CPU timing~~
+9. ~~Infra (prepared)~~  10. ~~Run e2e on stack, docs/demos/M1.md~~, push, PR, CI green, report
 
 ## M0 review fixes (merged, PR #2)
 
