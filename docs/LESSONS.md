@@ -209,3 +209,15 @@ the root cause, and the rule that prevents it. Newest milestone first.
 - **Rule:** long background runs get a liveness check of every container they depend on
   (`docker compose ps`), not only their own log; services get a restart policy and timeouts
   that survive a busy host (D-029).
+
+### The API sent JSON its own client rejects (2026-12-22)
+- **What:** the first e2e run on the real stack showed "This aim could not be loaded" for every
+  map: FastAPI serialized optional A2UI fields as `"@accessibility": null`, and the web zod
+  gate (generated from the same JSON Schemas) rejects null where an object or nothing is
+  allowed. `/concepts/*` and `/actions` had the same fault.
+- **Root cause:** API tests read fields from the response but never checked it against the
+  schema the client enforces; the e2e suite, which would have caught it, ran on the stack
+  only at the end of the milestone.
+- **Rule:** every API test that reads a response body checks it against its JSON Schema
+  (`wire_errors` in `services/api/tests/test_aims.py`); run the e2e suite on the stack as soon
+  as a user flow exists, not at the milestone's end.
