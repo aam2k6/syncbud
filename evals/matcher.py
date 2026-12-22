@@ -268,7 +268,7 @@ class LLMJudge:
     path: Any
     mode: str = "replay"
     router: Any = None
-    retries: int = 45  # waits of RETRY_S for the strongest model (rate limits), then fail
+    retries: int = 30  # 30 min without an answer (CLAUDE.md rule 6): fail loudly
     sleep: Callable[[float], Awaitable[None]] | None = None
     log: list[dict[str, Any]] = field(default_factory=list)
     calls: int = 0
@@ -326,11 +326,23 @@ class LLMJudge:
 
     async def flush(self) -> int:
         """Answer every queued question (collect mode); returns the number of requests."""
+        import sys
+        import time
+
         items, self.queue = list(self.queue.values()), {}
         before = self.calls
-        for batch in judge_batches(items):
+        batches = judge_batches(items)
+        t0 = time.monotonic()
+        for k, batch in enumerate(batches, 1):
             await self._ask(batch)
             self.save()  # keep each answered request: a later failure must not lose it
+            per = (time.monotonic() - t0) / k
+            print(
+                f"judge: request {k}/{len(batches)} answered; ETA "
+                f"{time.strftime('%H:%M', time.localtime(time.time() + per * (len(batches) - k)))}",
+                file=sys.stderr,
+                flush=True,
+            )
         return self.calls - before
 
     async def _ask(self, items: list[JudgeItem]) -> None:
@@ -351,7 +363,19 @@ class LLMJudge:
                 )
             except Exception as exc:  # rate limits outlast the router's single retry
                 if attempt == self.retries:
-                    raise JudgeUnavailableError(type(exc).__name__) from exc
+                    raise JudgeUnavailableError(
+                        f"no answer from the judge model for {self.retries} minutes "
+                        f"(last error: {type(exc).__name__}); decisions so far are saved"
+                    ) from exc
+                if attempt % 5 == 0:  # a progress line at least every 5 minutes of waiting
+                    import sys
+
+                    print(
+                        f"judge: waiting for the judge model ({type(exc).__name__}), "
+                        f"{attempt} of {self.retries} min without an answer",
+                        file=sys.stderr,
+                        flush=True,
+                    )
                 await (self.sleep or asyncio.sleep)(RETRY_S)
                 continue
             if res.provider in LOCAL_NAMES:  # never: the judge has no local fallback

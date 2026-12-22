@@ -114,6 +114,7 @@ Ask Akul first before:
 3. **Research before coding.** For any library, model or API decision, check the official docs and known benchmarks first. Pick proven patterns over experiments.
 4. **Measure early.** Run the milestone's quality gates on a small sample early in the milestone, not only at the end.
 5. **Learn once.** Keep `docs/LESSONS.md`: each real mistake or surprise, its root cause, and the rule that prevents it. Read it at the start of every milestone.
+6. **No silent background jobs** (Akul, 2026-12-22). Every long job must (1) print a progress line at least every 10 minutes, with an ETA; (2) fail loudly with a clear error, never retry forever, when it makes no progress for 30 minutes; (3) have its expected finish time recorded (PROGRESS.md, "Running jobs"). When asked for status past that time, read its log first.
 
 ---
 

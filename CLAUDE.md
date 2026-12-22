@@ -19,6 +19,11 @@
 4. Measure early: run the milestone's quality gates on a small sample early.
 5. Learn once: read docs/LESSONS.md at the start of every milestone; add each real mistake or
    surprise with its root cause and the rule that prevents it.
+6. No silent background jobs (Akul, 2026-12-22). Every long job must (1) print a progress line
+   at least every 10 minutes, with an ETA; (2) fail loudly with a clear error, never retry
+   forever, when it makes no progress for 30 minutes; (3) have its expected finish time
+   recorded (PROGRESS.md, "Running jobs"). Asked for status past that time: read its log
+   first.
 
 ## Source of truth
 - docs/SRS.md (requirements, IDs) > PROMPT.md (runbook) > this file.

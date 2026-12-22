@@ -7,6 +7,15 @@ Updated after every working step, so work can resume from here.
 Plan: [docs/plans/M1.md](docs/plans/M1.md) · decisions: [docs/DECISIONS.md](docs/DECISIONS.md).
 Akul: autonomous run, no approval stop; deploy prepared only.
 
+### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
+- Re-score with the gpt-oss-120b judge (`evals.rescore --mode record`), started 10:25,
+  89 questions (~8 requests; Groq frees ~4 requests an hour). Expected finish ~12:30.
+  Log: scratchpad `rescore.err` (progress + ETA per request, waits every 5 min; fails after
+  30 min without an answer).
+- ADR-007 CPU timing, 3 uncached aims, started 09:58 (old script: prints only at the end;
+  progress is read from the worker log). Expected finish ~10:50; stall check: the worker
+  log must show a new LLM call at least every 10 min.
+
 ### Done
 - Plan and decision log written (D-001 to D-015 so far).
 - Schemas: 45 JSON Schemas; source schemas also ship in the Python package (`load_schema`).
