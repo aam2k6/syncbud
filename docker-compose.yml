@@ -48,6 +48,7 @@ services:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
     mem_limit: 400m
+    restart: unless-stopped  # D-029: recover from a crash, as Kubernetes does
 
   # Compile role (D-010): LLM router + LangGraph; reaches the models via worker-retrieval.
   worker:
@@ -68,6 +69,7 @@ services:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
     mem_limit: 600m
+    restart: unless-stopped  # D-029
 
   # Retrieval role (D-010): embeddings, reranker, uploads, Wikipedia. Same image.
   worker-retrieval:
@@ -89,6 +91,7 @@ services:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
     mem_limit: 600m
+    restart: unless-stopped  # D-029
 
   kernels:
     build: { context: ., dockerfile: docker/python.Dockerfile, target: kernels, args: { SERVICE: kernels } }

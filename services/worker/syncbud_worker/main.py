@@ -12,7 +12,6 @@ from typing import Any, ClassVar
 
 import structlog
 from arq import cron, func
-from arq.connections import RedisSettings
 from syncbud_core import events
 from syncbud_core.compiler.kernels import HttpKernelClient
 from syncbud_core.compiler.pipeline import CompileResult, Deps, compile_aim
@@ -22,7 +21,7 @@ from syncbud_core.llm.factory import transport_from_env
 from syncbud_core.llm.usage import RedisUsageStore
 from syncbud_core.store import LearningStore, PostgresLearningStore
 
-from .queues import QueueEmbedder, QueueGrounder
+from .queues import QueueEmbedder, QueueGrounder, arq_redis_settings
 from .seeds import SEED_JOB_TIMEOUT_S, seed_aims_job
 
 log = structlog.get_logger()
@@ -136,7 +135,7 @@ class WorkerSettings:
     ]
     on_startup = startup
     on_shutdown = shutdown
-    redis_settings = RedisSettings.from_dsn(os.environ.get("REDIS_URL", "redis://localhost:6379/0"))
+    redis_settings = arq_redis_settings()
     health_check_interval = 10
     max_jobs = 2  # FR-INT-10: at most 2 LLM-backed jobs at a time
     job_timeout = 1800  # CPU-only local model; progress is streamed throughout (NFR-PERF-2)

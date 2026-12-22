@@ -15,6 +15,18 @@ EMBED_TIMEOUT_S = 120
 GROUND_TIMEOUT_S = 300
 
 
+def arq_redis_settings() -> Any:
+    """ARQ's Redis settings (D-029): arq's 1 s connect timeout, without retry on timeout, let one
+    slow connect on a busy host end the worker for good; allow 5 s and retry."""
+    import os
+
+    from arq.connections import RedisSettings
+
+    s = RedisSettings.from_dsn(os.environ.get("REDIS_URL", "redis://localhost:6379/0"))
+    s.conn_timeout, s.retry_on_timeout = 5, True
+    return s
+
+
 class QueueEmbedder:
     def __init__(self, redis: Any) -> None:
         self.redis = redis

@@ -200,3 +200,12 @@ the root cause, and the rule that prevents it. Newest milestone first.
 - **Rule:** before any hosted workload, read every limit the provider reports (requests and
   tokens, per minute and per day) and size each request so prompt + `max_tokens` fits the
   smallest one; save results after every request so a late failure keeps the work done.
+
+### A background job waited hours on a dead worker (2026-12-22)
+- **What:** the e2e recording sat for 1.5 hours: the compile worker had exited after one
+  Redis connect timeout and nothing restarted it.
+- **Root cause:** library defaults (arq: 1 s connect timeout, no retry) and no Compose restart
+  policy; I checked the recording only by its log file, which showed no error.
+- **Rule:** long background runs get a liveness check of every container they depend on
+  (`docker compose ps`), not only their own log; services get a restart policy and timeouts
+  that survive a busy host (D-029).

@@ -11,14 +11,13 @@ import uuid
 from typing import Any, ClassVar
 
 import structlog
-from arq.connections import RedisSettings
 from syncbud_core.llm.cassette import Cassette, CassetteHTTPTransport
 from syncbud_core.retrieval import wikipedia
 from syncbud_core.retrieval.embed import FastEmbedEmbedder, FastEmbedReranker
 from syncbud_core.retrieval.grounding import ground, to_wire
 from syncbud_core.store import PostgresLearningStore
 
-from .queues import RETRIEVAL_QUEUE
+from .queues import RETRIEVAL_QUEUE, arq_redis_settings
 
 log = structlog.get_logger()
 
@@ -79,7 +78,7 @@ class RetrievalWorkerSettings:
     queue_name = RETRIEVAL_QUEUE
     on_startup = startup
     on_shutdown = shutdown
-    redis_settings = RedisSettings.from_dsn(os.environ.get("REDIS_URL", "redis://localhost:6379/0"))
+    redis_settings = arq_redis_settings()
     health_check_interval = 10
     health_check_key = "syncbud:retrieval:health-check"
     max_jobs = 2

@@ -325,3 +325,16 @@ NFR-PRIV-2 were updated accordingly.
   "logarithmic time" or "boundary updates": the drafts themselves miss them.
 - **Rejected:** a lower clustering threshold (no gain, merges siblings); more drafts (3 is
   already 15–20 min a compile on local).
+
+## D-029 Workers survive a slow Redis connect
+- **Decision:** ARQ's Redis settings in both workers and the API use a 5 s connect timeout and
+  retry on timeout (`syncbud_worker.queues.arq_redis_settings`); api, worker and
+  worker-retrieval have `restart: unless-stopped` in Compose (Kubernetes restarts pods
+  already).
+- **Why:** during the e2e recording the compile worker finished a 564 s compile, then its next
+  queue poll timed out connecting to Redis (arq's default: 1 s, no retry on timeout) while the
+  host was busy; the worker exited and, with no restart policy, the recording waited for
+  hours on a job nobody would run.
+- **Rejected:** only a restart policy (a crash mid-job still loses that job; ARQ does not
+  retry it with `max_tries = 1`); a much longer timeout (hides a real Redis outage).
+

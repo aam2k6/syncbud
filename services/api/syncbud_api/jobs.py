@@ -19,7 +19,9 @@ class ArqEnqueuer:
         from arq import create_pool
         from arq.connections import RedisSettings
 
-        return cls(await create_pool(RedisSettings.from_dsn(redis_url)))
+        settings = RedisSettings.from_dsn(redis_url)
+        settings.conn_timeout, settings.retry_on_timeout = 5, True  # D-029
+        return cls(await create_pool(settings))
 
     async def compile(self, aim_id: uuid.UUID) -> None:
         await self.pool.enqueue_job("compile_aim_job", str(aim_id), _job_id=f"compile:{aim_id}")
