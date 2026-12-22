@@ -8,7 +8,7 @@ Plan: [docs/plans/M1.md](docs/plans/M1.md) · decisions: [docs/DECISIONS.md](doc
 Akul: autonomous run, no approval stop; deploy prepared only.
 
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
-- PR #3 CI watch (`gh pr checks 3 --watch`, 30 min cap), started 12:58. Expected finish ~13:10.
+- PR #3 CI watch (`gh pr checks 3 --watch`, 30 min cap), started 12:48. Expected finish ~13:00.
   Log: scratchpad `ci.log`.
 
 ### Done
