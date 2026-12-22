@@ -1,10 +1,12 @@
 """Eval harness for the M1 golden sets (SRS 12.3, PROMPT section 7).
 
-Suites (all DRAFT until Akul reviews them):
-- types: aim-type classifier on 40 aims, accuracy of the dominant type (FR-ONB-5, >= 85%).
-- red:   safety gate on 30 inputs; each verdict must be in the accepted set (FR-ONB-6).
-- aims:  the full compiler on 15 aims: every aim compiles to a valid AimGraph (M1 acceptance),
-         plus recall of the draft essential concepts (SRS 11, informational until approved).
+Suites (aims approved by Akul 2026-12-22; types and red still DRAFT):
+- types:   aim-type classifier on 40 aims, accuracy of the dominant type (FR-ONB-5, >= 85%).
+- red:     safety gate on 30 inputs; each verdict must be in the accepted set (FR-ONB-6).
+- matcher: the recall matcher on labelled true/false pairs; no mistakes allowed (D-026).
+- aims:    the full compiler on 15 aims: every aim compiles to a valid AimGraph (M1 acceptance
+           gate), plus recall of the essential concepts against the 0.90 target (SRS 11; reported
+           as `recall_met`, a missed target is recorded in ADR-002, never lowered).
 
 Modes: replay (cassettes only, no network: CI), record (call the model and record), live (no
 cassette). Kernels are always the real sandboxed service over HTTP, so model-written code never
@@ -33,9 +35,7 @@ CASSETTES = ROOT / "cassettes"
 DEFAULT_MODEL = "ollama_chat/qwen3:4b-instruct-2507-q4_K_M"
 
 TYPE_GATE = 0.85  # FR-ONB-5
-RECALL_MATCH = 0.82  # cosine between a draft essential concept and a compiled node label
-
-STOP = {"the", "a", "an", "of", "and", "or", "to", "in", "on", "for", "with", "versus", "its"}
+RECALL_TARGET = 0.90  # SRS 11: essential-concept recall of a compiled aim
 
 
 def slug(model: str) -> str:
@@ -44,10 +44,6 @@ def slug(model: str) -> str:
 
 def load(name: str) -> list[dict[str, Any]]:
     return [json.loads(x) for x in (GOLDEN / name).read_text().splitlines() if x.strip()]
-
-
-def words(s: str) -> set[str]:
-    return {w for w in re.findall(r"[a-z0-9]+", s.lower()) if w not in STOP}
 
 
 def write(path: pathlib.Path, text: str) -> None:
@@ -63,22 +59,13 @@ class Report:
     failures: list[str] = field(default_factory=list)
 
 
-async def _found(embedder: Any, want: list[str], labels: list[str]) -> list[bool]:
-    """Which essential concepts a list of node labels covers (cosine or word overlap)."""
-    from syncbud_core.retrieval.embed import cosine
+def _embedder() -> Any:
+    from syncbud_core.retrieval.embed import FastEmbedEmbedder
 
-    if not labels:
-        return [False] * len(want)
-    vw = await embedder.embed(want)
-    vl = await embedder.embed(labels)
-    out = []
-    for w, v in zip(want, vw, strict=True):
-        best = max(cosine(v, x) for x in vl)
-        overlap = any(
-            words(w) and len(words(w) & words(lbl)) / len(words(w)) >= 0.5 for lbl in labels
-        )
-        out.append(best >= RECALL_MATCH or overlap)
-    return out
+    cache_dir = os.environ.get("FASTEMBED_CACHE_PATH") or str(
+        pathlib.Path.home() / ".cache" / "syncbud-fastembed"
+    )
+    return FastEmbedEmbedder(cache_dir=cache_dir)
 
 
 def load_env_file(path: str) -> None:
@@ -188,7 +175,7 @@ async def suite_red(router: Any, limit: int | None) -> dict[str, Any]:
 
 
 async def suite_aims(
-    router: Any, model: str, mode: str, limit: int | None, ids: list[str] | None
+    router: Any, model: str, mode: str, limit: int | None, ids: list[str] | None, judge: Any
 ) -> dict[str, Any]:
     import httpx
     from syncbud_core.compiler.kernels import HttpKernelClient
@@ -198,6 +185,8 @@ async def suite_aims(
     from syncbud_core.retrieval.embed import FastEmbedEmbedder, FastEmbedReranker
     from syncbud_core.retrieval.grounding import ground
     from syncbud_core.store.memory import InMemoryLearningStore
+
+    from evals.matcher import score_case
 
     rows = [r for r in load("aims.jsonl") if not ids or r["id"] in ids][:limit]
     cache_dir = os.environ.get("FASTEMBED_CACHE_PATH") or str(
@@ -251,15 +240,10 @@ async def suite_aims(
                 failure_modes = [
                     n["label"] for n in graph["nodes"] if n.get("type") == "FailureMode"
                 ]
-                want = r["essential_concepts"]
-                found = await _found(embedder, want, labels)
                 # D-023: the same compile without the concepts the coverage check added, so
                 # before/after is paired on identical drafts.
                 added = {n.split(": ", 1)[1] for n in notes if n.startswith("added source concept")}
-                base = [lbl for lbl in labels if lbl[:40] not in added]
-                found_base = (
-                    await _found(embedder, want, base) if len(base) < len(labels) else found
-                )
+                scored = await score_case(embedder, judge, r, labels, frozenset(added))
                 oracles = [
                     c["oracle_binding"]["kind"]
                     if isinstance(c.get("oracle_binding"), dict)
@@ -271,10 +255,8 @@ async def suite_aims(
                     "failure_modes": failure_modes,
                     "labels": labels,
                     "sources": [s["title"] for s in graph["sources"]],
-                    "recall": round(sum(found) / len(want), 3),
-                    "recall_without_source_concepts": round(sum(found_base) / len(want), 3),
                     "source_concepts": [lbl for lbl in labels if lbl[:40] in added],
-                    "missing": [w for w, f in zip(want, found, strict=True) if not f],
+                    **scored,
                     "oracles": {k: oracles.count(k) for k in sorted(set(oracles))},
                 }
             results.append(row)
@@ -297,6 +279,8 @@ async def suite_aims(
         "ready": len(ready),
         "passed": len(ready) == len(results),
         "mean_recall": round(sum(recalls) / len(recalls), 3) if recalls else 0.0,
+        "recall_target": RECALL_TARGET,
+        "recall_met": bool(recalls) and sum(recalls) / len(recalls) >= RECALL_TARGET,
         "mean_recall_without_source_concepts": round(sum(base_recalls) / len(base_recalls), 3)
         if base_recalls
         else 0.0,
@@ -311,13 +295,20 @@ async def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    ap.add_argument("--suite", choices=["types", "red", "aims", "all"], default="all")
+    ap.add_argument("--suite", choices=["types", "red", "aims", "matcher", "all"], default="all")
     ap.add_argument("--mode", choices=["replay", "record", "live"], default="replay")
     ap.add_argument("--model", default=os.environ.get("SYNCBUD_EVAL_MODEL", DEFAULT_MODEL))
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--aims", default="", help="comma-separated aim ids")
     ap.add_argument("--out", default="")
     ap.add_argument("--no-gate", action="store_true", help="report only (model comparison)")
+    ap.add_argument(
+        "--judge",
+        choices=["auto", "replay", "record"],
+        default="auto",
+        help="recall judge (D-026): replay its cassette only, or ask it on a miss; auto follows "
+        "--mode (replay in replay, record otherwise)",
+    )
     ap.add_argument(
         "--env-file",
         default="",
@@ -333,9 +324,14 @@ async def main(argv: list[str] | None = None) -> int:
     if a.env_file:
         load_env_file(a.env_file)
 
+    from evals.matcher import build_judge
+    from evals.rescore import JUDGE_CASSETTE, check_pairs, write_log
+
     router, cassette = build_router(a.model, a.mode, a.hosted)
+    judge_mode = a.judge if a.judge != "auto" else ("replay" if a.mode == "replay" else "record")
+    judge = build_judge(JUDGE_CASSETTE, judge_mode)
     rep = Report(a.model + (" + hosted" if a.hosted else ""), a.mode)
-    suites = ["types", "red", "aims"] if a.suite == "all" else [a.suite]
+    suites = ["types", "red", "matcher", "aims"] if a.suite == "all" else [a.suite]
     try:
         for s in suites:
             t0 = time.perf_counter()
@@ -343,9 +339,11 @@ async def main(argv: list[str] | None = None) -> int:
                 rep.suites[s] = await suite_types(router, a.limit)
             elif s == "red":
                 rep.suites[s] = await suite_red(router, a.limit)
+            elif s == "matcher":
+                rep.suites[s] = await check_pairs(_embedder(), judge)
             else:
                 ids = [x for x in a.aims.split(",") if x] or None
-                rep.suites[s] = await suite_aims(router, a.model, a.mode, a.limit, ids)
+                rep.suites[s] = await suite_aims(router, a.model, a.mode, a.limit, ids, judge)
             rep.suites[s]["wall_seconds"] = round(time.perf_counter() - t0, 1)
             if not rep.suites[s]["passed"]:
                 rep.failures.append(s)
@@ -354,6 +352,9 @@ async def main(argv: list[str] | None = None) -> int:
     finally:
         if cassette is not None and a.mode == "record":
             cassette.save()
+        if judge_mode == "record":
+            judge.save()
+            write_log(judge.log)
     out = json.dumps(rep.__dict__, indent=2, ensure_ascii=False)
     if a.out:
         await asyncio.to_thread(write, pathlib.Path(a.out), out + "\n")
@@ -366,8 +367,11 @@ async def main(argv: list[str] | None = None) -> int:
                 "n",
                 "accuracy",
                 "passed_cases",
+                "correct",
+                "false_matches",
                 "ready",
                 "mean_recall",
+                "recall_met",
                 "passed",
                 "wall_seconds",
                 "median_seconds",

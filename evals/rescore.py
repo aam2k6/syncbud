@@ -4,10 +4,11 @@ re-running any compile: the compiled Concept labels are already in each report.
   uv run python -m evals.rescore --env-file .env --mode record --pairs \
       evals/reports/eval-local.json evals/reports/eval-hosted.json
 
-Writes `<report>.rescored.json` next to each report (before and after, per aim). In record
-mode it also writes every judge decision of the run to evals/reports/judge-log.jsonl. Mode
-`replay` uses only the recorded judge cassette (no network); `record` asks the judge on a
-cassette miss.
+Writes `<report>.rescored.json` next to each report (before and after, per aim) and every
+judge decision used to evals/reports/judge-log.jsonl. Mode `replay` uses only the recorded
+decisions (no network). `record` runs twice: the first pass collects every question the
+recorded decisions do not answer, the judge answers them in batches (a handful of requests:
+Groq's free tier allows 100 a day), and the second pass scores from the decisions.
 """
 
 from __future__ import annotations
@@ -32,7 +33,7 @@ from evals.matcher import (
 )
 
 ROOT = pathlib.Path(__file__).resolve().parent
-JUDGE_CASSETTE = ROOT / "cassettes" / "judge" / "llm.json"
+JUDGE_CASSETTE = ROOT / "cassettes" / "judge" / "decisions.json"  # one decision per question
 JUDGE_LOG = ROOT / "reports" / "judge-log.jsonl"
 PAIR_BATCH = 10
 
@@ -152,28 +153,39 @@ async def main(argv: list[str] | None = None) -> int:
         pathlib.Path.home() / ".cache" / "syncbud-fastembed"
     )
     embedder = FastEmbedEmbedder(cache_dir=cache_dir)
-    judge, cassette = build_judge(JUDGE_CASSETTE, a.mode)
-    ok = True
-    try:
+    judge = build_judge(JUDGE_CASSETTE, "collect" if a.mode == "record" else "replay")
+
+    async def run(final: bool) -> bool:
+        ok = True
         if a.pairs:
             pairs = await check_pairs(embedder, judge)
             ok &= pairs["passed"]
-            print(json.dumps({"pairs": pairs}, indent=1))
+            if final:
+                print(json.dumps({"pairs": pairs}, indent=1))
         for p in a.reports:
             path = await asyncio.to_thread(pathlib.Path(p).resolve)
             out = await rescore_report(embedder, judge, path)
-            text = json.dumps(out, indent=2, ensure_ascii=False) + "\n"
-            await asyncio.to_thread(path.with_suffix(".rescored.json").write_text, text)
-            print(
-                f"{out['report']}: before {out['mean_recall_before']} "
-                f"after {out['mean_recall_after']} ({out['ready']}/{out['n']} ready)",
-                file=sys.stderr,
-            )
-    finally:
+            if final:
+                text = json.dumps(out, indent=2, ensure_ascii=False) + "\n"
+                await asyncio.to_thread(path.with_suffix(".rescored.json").write_text, text)
+                print(
+                    f"{out['report']}: before {out['mean_recall_before']} "
+                    f"after {out['mean_recall_after']} ({out['ready']}/{out['n']} ready)",
+                    file=sys.stderr,
+                )
+        return ok
+
+    try:
         if a.mode == "record":
-            cassette.save()
-            write_log(judge.log)
-    print(f"judge calls: {judge.calls}", file=sys.stderr)
+            await run(final=False)  # collect the unanswered questions
+            print(f"judge: {len(judge.queue)} new questions", file=sys.stderr)
+            print(f"judge: {await judge.flush()} requests", file=sys.stderr)
+            judge.mode = "replay"
+        judge.log.clear()
+        ok = await run(final=True)
+    finally:
+        judge.save()
+    write_log(judge.log)
     return 0 if ok else 1
 
 

@@ -257,3 +257,71 @@ NFR-PRIV-2 were updated accordingly.
   against the source. Feeding each concept's best passage to the details step would ground
   them; it needs its own spike (the local context is 4096 tokens). Planned for M2 unless the
   review says otherwise.
+
+## D-026 Recall matcher: strict containment, near-copy embedding, strongest-model judge
+- **Context:** Akul's golden-set decisions (2026-12-22): don't reword golden concepts to copy
+  model labels; add aliases per concept; improve the matcher so clearly equivalent labels
+  count (embedding plus an LLM judge for borderline cases, judged by the strongest available
+  model, decisions logged); keep it strict enough that unrelated concepts never match; tests
+  with true and false pairs. The 15 aims are approved (`aims.jsonl`, no `review` field).
+- **Decision:** `evals/matcher.py`, shared by the harness and `evals/rescore.py`:
+  1. containment: the concept or an alias is the label plus only generic words
+     ("Base Case Requirement");
+  2. cosine ≥ 0.95 (bge-small-en-v1.5): near-copies only;
+  3. cosine 0.60–0.95: up to 4 candidate labels per concept go to the judge,
+     gpt-oss-120b (Groq; Cloudflare's copy if its key is set). A label that names several
+     concepts covers each; up to two labels may cover a two-part concept (`judge.v3`). Below
+     0.60 never matches.
+  The judge has **no local fallback** (its router's local endpoint is unreachable on purpose)
+  and refuses any answer not from that model: on a rate limit it waits 60 s and retries, then
+  scoring fails. Decisions are cached one per question (aim, concept, aliases, candidate
+  labels) in `evals/cassettes/judge/decisions.json`; a re-score first collects the open
+  questions, then asks them in batches of up to 12 whose estimated prompt plus a 3,000-token
+  answer budget fits Groq's free-tier minute limit for gpt-oss-120b (**8,000 tokens per
+  minute and 100 requests a day**, both read from its rate-limit headers); the cache is saved
+  after every answered request. Rejected: 25 per request with an 8,192-token budget (larger
+  than the minute limit, so Groq refused every request). Every decision (candidates, choice, reason,
+  provider) is in the report's `judged` field and in `evals/reports/judge-log.jsonl`; CI
+  replays the decisions (`--suite matcher` and the aims suite in `make eval-smoke`).
+- **Calibration (rule 3, before use):** 88 labelled pairs (now 91). Siblings scored up to
+  0.914 ("posterior probability" / "Prior Probability"), synonyms as low as 0.612 ("Calvin
+  cycle" / "Light-Independent Reactions"): no cosine separates them. The old matcher (cosine
+  ≥ 0.82 or 50% word overlap) accepted siblings and word-sharing topics ("modular inverse"
+  counted as covered by any label with "modular"). With the judge: every gated pair right,
+  0 false matches. Two close calls are reported, not gated.
+- **Rejected:** a single tuned cosine (cannot separate the pairs above); the local 4B model as
+  judge (a spike scored binary-search 0.8 where gpt-oss-120b scored 0.4: lenient); the router's
+  fallback chain (weaker models answered when Groq rate-limited); one request per aim and a
+  call-level cassette (66 requests per re-score against 100 a day); judging every pair,
+  including clear ones; rewording golden concepts to match model labels (Akul declined).
+- **Recall stays reported against 0.90 (SRS 11)**, never lowered; the aims gate is still
+  "every aim compiles" (M1 acceptance), with `recall_met` in the report.
+
+## D-027 The main-topic Wikipedia page wins
+- **Decision:** among the top 3 hits (no disambiguation pages), a hit whose title, without its
+  parenthetical qualifier and in singular, is itself a phrase of the search query is the
+  main-topic page; the longest such phrase wins; otherwise, and on ties, D-025's title
+  similarity decides.
+- **Why:** D-025 picked "Trained immunity" for "vaccines train the immune system" (title
+  similarity 0.872 vs "Vaccine" 0.791, on the word "train"); before D-025 the top hit was
+  "Cancer vaccine". Akul: a retrieval bug.
+- **Checked on all 15 golden aims:** only vaccines changes (to "Vaccine"); recursion keeps
+  "Recursion (computer science)" (tie with "Python (programming language)" broken by
+  similarity). The drafts do not see Wikipedia text (D-025), so vaccines' map is unchanged;
+  its sources and citations now come from the right page.
+- **Rejected:** Wikipedia's own ranking (put "Python syntax and semantics" first for
+  recursion); page size or incoming links (an extra API call per hit, and long pages are not
+  always the topic); taking the top hit's redirect target (needs the topic term first).
+
+## D-028 Consensus falls back when it keeps too little
+- **Decision:** consensus also falls back to the most-agreeing draft when it keeps fewer than
+  60% of the median draft's concepts (the absolute floor of 5 stays).
+- **Why:** binary-search recall fell to 0.17 under D-025: three ungrounded drafts named the
+  same ideas differently ("Middle Index" / "Middle Index Calculation"), consensus kept 5 of 22
+  clusters and the map had 6 low-level concepts.
+- **Spike (captured drafts of 14 aims, offline):** the relative fallback changes only
+  binary-search (5 → 11 concepts); clustering at cosine 0.80 instead of 0.85 gained nothing.
+  Re-recorded: binary-search 0.17 → 0.40 (gpt-oss-120b judge). The fallback draft still has no
+  "logarithmic time" or "boundary updates": the drafts themselves miss them.
+- **Rejected:** a lower clustering threshold (no gain, merges siblings); more drafts (3 is
+  already 15–20 min a compile on local).

@@ -112,12 +112,14 @@ async def test_D_026_llm_judge_maps_numbers_and_logs_every_decision() -> None:
         JudgeItem("load factor", [], [("Dynamic Resizing", 0.6)]),
     ]
     judge = LLMJudge(
+        None,
+        "record",
         FakeRouter(
             [
-                {"item": 1, "reason": "same", "match": 1},
-                {"item": 2, "reason": "out of range", "match": 7},
+                {"item": 1, "reason": "same", "matches": [1]},
+                {"item": 2, "reason": "out of range", "matches": [7]},
             ]
-        )
+        ),
     )
     out, provider = await judge("How hash tables work", items)
     assert provider == "groq-oss120"
@@ -126,4 +128,67 @@ async def test_D_026_llm_judge_maps_numbers_and_logs_every_decision() -> None:
     assert out[2] == (None, "judge gave no decision for this item")
     assert [e["chose"] for e in judge.log] == ["Hash Collision", None, None]
     assert all(e["provider"] == "groq-oss120" for e in judge.log)
+
+
+async def test_D_026_two_labels_can_cover_a_two_part_concept() -> None:
+    items = [JudgeItem("shortage and surplus", [], [("Shortage", 0.8), ("Surplus", 0.8)])]
+    judge = LLMJudge(
+        None, "record", FakeRouter([{"item": 1, "reason": "both parts", "matches": [2, 1, 1]}])
+    )
+    out, _ = await judge("Supply and demand", items)
+    assert out[0][0] == "Shortage + Surplus"
     JudgeVerdict.model_validate({"decisions": []})
+
+
+class FlakyRouter(FakeRouter):
+    def __init__(self, fails: int, provider: str = "groq-oss120") -> None:
+        super().__init__([{"item": 1, "reason": "same", "matches": [1]}])
+        self.fails, self.provider, self.calls = fails, provider, 0
+
+    async def structured(self, model: Any, *a: Any, **k: Any) -> _Res:
+        self.calls += 1
+        if self.calls <= self.fails:
+            raise RuntimeError("rate limited")
+        return _Res(model.model_validate({"decisions": self.decisions}), self.provider)
+
+
+async def test_D_026_judge_waits_for_the_strongest_model_never_a_weaker_one() -> None:
+    import pytest
+
+    from evals.matcher import JudgeUnavailableError
+
+    slept: list[float] = []
+
+    async def sleep(s: float) -> None:
+        slept.append(s)
+
+    items = [JudgeItem("collisions", [], [("Hash Collision", 0.81)])]
+    judge = LLMJudge(None, "record", FlakyRouter(fails=2), sleep=sleep)
+    out, provider = await judge("How hash tables work", items)
+    assert out[0][0] == "Hash Collision" and provider == "groq-oss120" and len(slept) == 2
+
+    with pytest.raises(JudgeUnavailableError):
+        await LLMJudge(None, "record", FlakyRouter(fails=99), retries=1, sleep=sleep)("aim", items)
+    with pytest.raises(JudgeUnavailableError):
+        await LLMJudge(None, "record", FlakyRouter(fails=0, provider="local"), sleep=sleep)(
+            "aim", items
+        )
+
+
+async def test_D_026_collect_then_flush_batches_and_replay_never_asks() -> None:
+    import pytest
+
+    from evals.matcher import JudgeMissError
+
+    router = FlakyRouter(fails=0)
+    judge = LLMJudge(None, "collect", router)
+    items = [JudgeItem("collisions", [], [("Hash Collision", 0.81)])]
+    out, provider = await judge("How hash tables work", items)
+    assert out == [(None, "pending")] and router.calls == 0
+    assert await judge.flush() == 1 and router.calls == 1
+    judge.mode = "replay"
+    again = [JudgeItem("collisions", [], [("Hash Collision", 0.5)])]  # scores are not the key
+    out, provider = await judge("How hash tables work", again)
+    assert out[0][0] == "Hash Collision" and provider == "groq-oss120" and router.calls == 1
+    with pytest.raises(JudgeMissError):
+        await judge("Another aim", items)

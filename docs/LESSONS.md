@@ -149,3 +149,54 @@ the root cause, and the rule that prevents it. Newest milestone first.
 - **Rule:** tools read `.env` with python-dotenv (same rules as compose), never `. ./.env`;
   `.env.example` shows quoted values. Never test a parser on a secrets file in a way that can
   echo values: report only set/unset and lengths, and filter stderr.
+
+### The recall matcher counted sibling concepts as matches (2026-12-22)
+- **What:** golden-aim recall used cosine ≥ 0.82 (bge-small) or 50% word overlap. On 88
+  labelled pairs, siblings scored above the cut ("posterior probability" / "Prior Probability"
+  0.914, "demand curve" / "Supply Curve" 0.832, "quadratic time" / "Quadratic Formula" 0.821)
+  and "linear time" overlapped "Time Complexity"; true synonyms scored far below it ("R²" /
+  "coefficient of determination" 0.654). Recall numbers were partly noise in both directions.
+- **Root cause:** the threshold was picked by eye, never calibrated on true and false pairs;
+  small embedding models put any two terms from one field close together.
+- **Rule:** a metric's matcher gets a labelled true/false pair set before its numbers are used,
+  and a CI gate on it. Embeddings only auto-accept near-copies (≥ 0.95); the uncertain band
+  goes to a strong judge whose decisions are logged and replayed (D-026).
+- **Also:** the first judge runs fell back to weaker models when Groq rate-limited (tokens
+  per minute), and a stopped run still saved those answers to the cassette in its `finally`
+  block, so a later run replayed them. The judge now has no fallback, refuses any answer not
+  from the strongest model (cassette hits included), and the cassette holds only
+  gpt-oss-120b entries. Check which provider produced every logged answer before reading
+  the numbers.
+- **Also:** the judge first spent one request per aim and report (66 a run) though the config
+  already said gpt-oss-120b has 100 requests a day; Groq's 429 confirmed it ("RPD: Limit
+  100"). Size any hosted workload against the provider's daily budget before running it:
+  cache per question and batch, so a full re-score costs about 10 requests.
+
+### Title similarity picked a page on a surface word (2026-12-22)
+- **What:** D-025 chose the Wikipedia page by embedding similarity of title and query.
+  "vaccines train the immune system" picked "Trained immunity" (0.872) over "Vaccine" (0.791).
+- **Root cause:** embedding similarity of short strings follows shared words ("train" /
+  "Trained"), not topic; the D-025 spike checked only the aims whose top hit was wrong then.
+- **Rule:** when a search hit's title is itself a phrase of the query, it is the main-topic
+  page (D-027). After changing a selection rule, print the choice for every golden aim, not
+  only the ones that motivated the change.
+
+### Consensus let a 5-concept map through (2026-12-22)
+- **What:** binary-search recall fell to 0.17: three ungrounded drafts named the same ideas
+  differently, consensus kept 5 of 22 clusters (exactly the absolute minimum), so the
+  fallback never fired and the map had 6 low-level concepts.
+- **Root cause:** an absolute floor (5) with no relation to draft size; ungrounded drafts vary
+  more in wording than grounded ones did.
+- **Rule:** quality floors are relative to the input as well as absolute: fall back to the
+  most-agreeing draft when consensus keeps < 60% of the median draft (D-028). Look at any aim
+  whose score drops sharply after a change before reading the mean.
+
+### A batch larger than the minute's token limit can never succeed (2026-12-22)
+- **What:** the batched re-score (25 questions, `max_tokens=8192`) retried for 45 minutes and
+  failed: every request asked for more than gpt-oss-120b's free 8,000 tokens per minute.
+- **Root cause:** I sized the batch only against requests per day; Groq counts the prompt
+  plus `max_tokens` against the per-minute token limit, and I had not read the
+  `x-ratelimit-limit-tokens` header.
+- **Rule:** before any hosted workload, read every limit the provider reports (requests and
+  tokens, per minute and per day) and size each request so prompt + `max_tokens` fits the
+  smallest one; save results after every request so a late failure keeps the work done.
