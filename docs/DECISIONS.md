@@ -361,3 +361,18 @@ NFR-PRIV-2 were updated accordingly.
   calls in the compiler (the hosted path benefits from concurrency); OLLAMA_NUM_PARALLEL > 1
   (more KV memory on a 4 GB GPU / CPU RAM, ADR-005).
 
+
+## D-032 A failed detail batch is retried in smaller calls, and leftovers are logged loudly
+- **Decision:** the details stage still sends batches of 6 concepts; concepts a batch did not
+  return (timeout, error or skipped) are retried once in calls of 2 (`DETAIL_RETRY_BATCH`).
+  Any concept still without details is logged as `compile.details_missing`. M1.5 (blocking
+  item, ADR-007 condition 3) marks such concepts "preparing" in the UI and fills them in the
+  background.
+- **Why:** the ADR-007 runs showed 44 of 61 concepts (72%) silently fell back to a one-line
+  relation and a generic "Explains X correctly" rubric. A 6-concept batch needs about 2,048
+  output tokens, which takes over 180 s on the CPU model, and the retry repeated the same
+  batch, so it timed out again. Status, concept count and quiz counts all looked fine.
+- **Rejected:** a longer local timeout (hides a stuck Ollama, ADR-007); batches of 2 from the
+  start (triples hosted calls per compile against Groq's 100 requests a day; M1.5 tunes batch
+  size per tier); dropping the fallback so the compile fails (a usable map with marked
+  "preparing" concepts is better than none).

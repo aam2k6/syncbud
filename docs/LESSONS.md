@@ -229,3 +229,12 @@ the root cause, and the rule that prevents it. Newest milestone first.
 - **Rule:** a usage counter counts what the provider served, not what was attempted (D-030).
   When a background run waits, check which provider its recent attempts reached, not only
   that it is still alive.
+
+## Check the content, not only the status (M1, ADR-007)
+- **What happened:** six CPU compiles finished "ready" with every concept and every quiz in
+  place, and I first reported only "3 concepts without quiz questions" (those were math
+  concepts, which is correct). A database check then showed 72% of concepts had silently used
+  the details fallback: each timed-out 6-concept batch was retried unchanged and timed out again.
+- **Root cause:** a fallback with no signal, and a retry that repeats the failing request.
+- **Rule:** every fallback logs a warning with counts and is checked in timing or eval reports;
+  a retry after a timeout must make the request smaller or cheaper, never repeat it as is.

@@ -13,8 +13,9 @@ Akul: autonomous run, no approval stop; deploy prepared only.
   Log: scratchpad `rescore.err` (progress + ETA per request, waits every 5 min; fails after
   30 min without an answer).
 ### Done
-- ADR-007 (proposed): uncached local CPU compile 859-1293 s (n=6), p95 target 22 min; first
-  progress 0.3-1.4 s. D-031 cut local timeouts 13 -> 6; 3 Plate-tectonics concepts lack MCQs.
+- ADR-007 accepted with conditions: uncached local CPU compile 859-1293 s (n=6), p95 22 min (background); first
+  progress 0.3-1.4 s. D-031 cut timeouts 13 -> 6; D-032 split retry fixes 72% silent detail fallbacks;
+  "preparing" concepts and the learner-facing targets are blocking M1.5 items.
 - Plan and decision log written (D-001 to D-015 so far).
 - Schemas: 45 JSON Schemas; source schemas also ship in the Python package (`load_schema`).
 - Kernels: `math` (12 families x 3 surfaces, SymPy/Fraction, safe answer parsing), `code`

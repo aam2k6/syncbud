@@ -40,6 +40,9 @@ log = structlog.get_logger()
 CANDIDATES = 3
 MAX_SKELETON = 20  # asked of the model; fits a 4096-token local context with the sources
 DETAIL_BATCH = 6
+# A failed or skipped batch is retried in smaller calls (D-032): a 6-concept batch can run past
+# the local timeout on CPU, and repeating the same batch fails the same way.
+DETAIL_RETRY_BATCH = 2
 MATH_FAMILIES = sorted(
     load_schema("kernels/KernelTask.json")["anyOf"][0]["properties"]["family"]["enum"]
 )
@@ -335,13 +338,14 @@ def build(deps: Deps) -> Any:
             *(batch(indexes[i : i + DETAIL_BATCH]) for i in range(0, len(indexes), DETAIL_BATCH))
         )
         missing = [i for i in indexes if i not in out]
-        if missing:  # one retry for concepts the model skipped
+        if missing:  # one retry, split into smaller calls (D-032)
+            step = DETAIL_RETRY_BATCH
             await asyncio.gather(
-                *(
-                    batch(missing[i : i + DETAIL_BATCH])
-                    for i in range(0, len(missing), DETAIL_BATCH)
-                )
+                *(batch(missing[i : i + step]) for i in range(0, len(missing), step))
             )
+        missing = [i for i in indexes if i not in out]
+        if missing:  # never silent: M1.5 marks these "preparing" and fills them later
+            log.warning("compile.details_missing", concepts=missing, total=len(indexes))
         return {"details": out}
 
     async def kernel_tasks(state: State) -> State:

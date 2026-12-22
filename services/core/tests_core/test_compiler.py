@@ -329,3 +329,30 @@ async def test_D_025_drafts_see_uploads_but_not_wikipedia_passages() -> None:
     assert all("UPLOAD-PASSAGE-TEXT" in p and "WIKI-PASSAGE-TEXT" not in p for p in drafts)
     # Wikipedia still grounds the graph: it is listed as a source (FR-AIM-1)
     assert {s["kind"] for s in res.graph["sources"]} == {"wikipedia", "upload"}
+
+
+class _SlowBigBatches(FakeLLM):
+    """A CPU model that times out on any ConceptDetails call with more than 2 concepts."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.detail_sizes: list[int] = []
+
+    async def complete(self, req: ChatRequest) -> ChatReply:
+        if req.schema_name == "ConceptDetails":
+            n = sum(1 for line in req.messages[1]["content"].splitlines() if line[:1].isdigit())
+            self.detail_sizes.append(n)
+            if n > 2:
+                raise TimeoutError
+        return await super().complete(req)
+
+
+async def test_D_032_timed_out_detail_batches_are_retried_split() -> None:
+    llm = _SlowBigBatches()
+    res = await compile_aim(deps(llm), "Understand Bayes' theorem")
+    assert res.status == "ready" and res.graph is not None
+    assert llm.detail_sizes[0] > 2 and all(n <= 2 for n in llm.detail_sizes[1:])
+    for c in res.graph["concepts"]:  # every concept kept its own details, not the fallback
+        assert not (len(c["relations"]) == 1 and c["relations"][0]["relation"] == "means"), c[
+            "node_id"
+        ]
