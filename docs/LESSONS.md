@@ -238,3 +238,11 @@ the root cause, and the rule that prevents it. Newest milestone first.
 - **Root cause:** a fallback with no signal, and a retry that repeats the failing request.
 - **Rule:** every fallback logs a warning with counts and is checked in timing or eval reports;
   a retry after a timeout must make the request smaller or cheaper, never repeat it as is.
+
+## Integration tests must pass on a fresh database (M1, CI)
+- **What happened:** the cache round-trip test passed on my machine and failed in CI. It looked
+  up the raw aim text, while the compiler stores the canonical key's embedding (0.86 < 0.92
+  with the test embedder). Locally, rows left by earlier runs answered the lookup.
+- **Root cause:** a shared, long-lived dev database hid a wrong test.
+- **Rule:** before pushing, run `make test-integration` against a fresh, migrated database (or
+  rely on CI's fresh stack), and never let a test's assertion be satisfiable by older rows.

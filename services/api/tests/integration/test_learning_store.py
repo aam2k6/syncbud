@@ -8,7 +8,7 @@ import uuid
 
 import pytest
 from syncbud_api.db import PostgresUserRepository
-from syncbud_core.compiler.pipeline import Deps, compile_aim
+from syncbud_core.compiler.pipeline import Deps, canonical_key, compile_aim
 from syncbud_core.llm import Router
 from syncbud_core.llm.config import Provider, RouterConfig
 from syncbud_core.retrieval.chunking import chunk_document
@@ -44,7 +44,8 @@ async def test_compiled_aim_roundtrip_cache_and_learning_rows() -> None:
         loaded = await store.concepts(aim.id)
         assert [c.node_id for c in loaded] == [f"c{i}" for i in range(6)] and loaded[1].mcq
         # FR-AIM-5: cosine >= 0.92 hits the cache, an unrelated aim does not
-        (same,) = await HashEmbedder().embed(["understand bayes' theorem"])
+        # the compiler embeds the canonical key, so the lookup must too (as compile_aim does)
+        (same,) = await HashEmbedder().embed([canonical_key("understand bayes' theorem")])
         (other,) = await HashEmbedder().embed(["photosynthesis in green plants"])
         assert (await store.lookup(same)) is not None and await store.lookup(other) is None
         # items, single answer, evidence, state
