@@ -63,4 +63,4 @@ ignore_missing_imports = true
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 addopts = "-q --import-mode=importlib"
-testpaths = ["packages/schemas/tests", "services/core/tests_core", "services/api/tests", "services/worker/tests_worker", "services/kernels/tests_kernels"]
+testpaths = ["packages/schemas/tests", "services/core/tests_core", "services/api/tests", "services/worker/tests_worker", "services/kernels/tests_kernels", "evals/tests_evals"]

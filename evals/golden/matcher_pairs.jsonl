@@ -1,0 +1,88 @@
+{"aim": "hash-tables", "concept": "collisions", "label": "Hash Collision", "same": true}
+{"aim": "hash-tables", "concept": "separate chaining", "label": "Chaining Method", "same": true}
+{"aim": "hash-tables", "concept": "separate chaining", "label": "Open Addressing", "same": false}
+{"aim": "hash-tables", "concept": "average constant-time lookup", "label": "O(1) Average Lookup", "same": true}
+{"aim": "hash-tables", "concept": "average constant-time lookup", "label": "Time Complexity", "same": false}
+{"aim": "hash-tables", "concept": "load factor", "label": "Dynamic Resizing", "same": false}
+{"aim": "hash-tables", "concept": "buckets", "label": "Associative Array", "same": false}
+{"aim": "bayes", "concept": "prior probability", "label": "Prior Probability", "same": true}
+{"aim": "bayes", "concept": "posterior probability", "label": "Prior Probability", "same": false}
+{"aim": "bayes", "concept": "conditional probability", "label": "Joint Probability", "same": false}
+{"aim": "bayes", "concept": "likelihood", "label": "Likelihood Function", "same": true}
+{"aim": "bayes", "concept": "marginal probability of the evidence", "label": "Marginal Probability", "same": true}
+{"aim": "recursion", "concept": "base case", "label": "Base Case Requirement", "same": true}
+{"aim": "recursion", "concept": "call stack", "label": "The Call Stack", "same": true}
+{"aim": "recursion", "concept": "call stack", "label": "Tail Recursion", "same": false}
+{"aim": "recursion", "concept": "recursion versus iteration", "label": "Recursion vs Iteration", "same": true}
+{"aim": "recursion", "concept": "recursive case", "label": "Recursive Data Structures", "same": false}
+{"aim": "pythagoras", "concept": "a squared plus b squared equals c squared", "label": "Pythagorean Equation", "same": true}
+{"aim": "pythagoras", "concept": "distance between two points", "label": "Euclidean Distance in Coordinates", "same": true}
+{"aim": "pythagoras", "concept": "legs", "label": "Legs of a Right Triangle", "same": true}
+{"aim": "pythagoras", "concept": "legs", "label": "Non-Euclidean Geometry", "same": false}
+{"aim": "pythagoras", "concept": "hypotenuse", "label": "Law of Cosines", "same": false}
+{"aim": "pythagoras", "concept": "right triangle", "label": "Right Triangle Definition", "same": true}
+{"aim": "linear-regression", "concept": "coefficient of determination", "label": "R-squared", "same": true}
+{"aim": "linear-regression", "concept": "intercept", "label": "Y-Intercept", "same": true}
+{"aim": "linear-regression", "concept": "intercept", "label": "Slope of Fitted Line", "same": false}
+{"aim": "linear-regression", "concept": "least squares", "label": "Ordinary Least Squares", "same": true}
+{"aim": "linear-regression", "concept": "line of best fit", "label": "Multiple Linear Regression", "same": false}
+{"aim": "linear-regression", "concept": "slope", "label": "Correlation and Slope", "same": false}
+{"aim": "big-o", "concept": "worst case", "label": "Worst-Case Running Time", "same": true}
+{"aim": "big-o", "concept": "worst case", "label": "Average Performance Superiority", "same": false}
+{"aim": "big-o", "concept": "linear time", "label": "Time Complexity", "same": false}
+{"aim": "big-o", "concept": "linear time", "label": "Linear Relationship", "same": false}
+{"aim": "big-o", "concept": "logarithmic time", "label": "Logarithmic Time Complexity", "same": true}
+{"aim": "big-o", "concept": "logarithmic time", "label": "Linear Search", "same": false}
+{"aim": "big-o", "concept": "quadratic time", "label": "Quadratic Formula", "same": false}
+{"aim": "big-o", "concept": "dropping constant factors", "label": "Ignoring Constant Factors", "same": true}
+{"aim": "big-o", "concept": "dropping constant factors", "label": "Upper Bound Property", "same": false}
+{"aim": "big-o", "concept": "asymptotic growth", "label": "Asymptotic Behavior", "same": true}
+{"aim": "binary-search", "concept": "sorted input", "label": "Sorted Array Requirement", "same": true}
+{"aim": "binary-search", "concept": "middle element", "label": "Middle Element Comparison", "same": true}
+{"aim": "binary-search", "concept": "halving the search interval", "label": "Search Halves Iteratively", "same": true}
+{"aim": "binary-search", "concept": "boundary updates", "label": "Binary Search Tree Basis", "same": false}
+{"aim": "compound-interest", "concept": "principal", "label": "Principal Sum", "same": true}
+{"aim": "compound-interest", "concept": "principal", "label": "Interest Rate", "same": false}
+{"aim": "compound-interest", "concept": "simple interest", "label": "Compound Interest Definition", "same": false}
+{"aim": "compound-interest", "concept": "compounding period", "label": "Compounding Frequency", "same": true}
+{"aim": "compound-interest", "concept": "exponential growth", "label": "Rule of 72", "same": false}
+{"aim": "compound-interest", "concept": "exponential growth", "label": "Exponential Growth of Savings", "same": true}
+{"aim": "quadratics", "concept": "quadratic formula", "label": "Quadratic Equation Form", "same": false}
+{"aim": "quadratics", "concept": "discriminant", "label": "Discriminant Concept", "same": true}
+{"aim": "quadratics", "concept": "factoring", "label": "Factoring by Inspection", "same": true}
+{"aim": "quadratics", "concept": "roots", "label": "Roots of the Equation", "same": true}
+{"aim": "quadratics", "concept": "completing the square", "label": "Historical Geometric Methods", "same": false}
+{"aim": "newton-2", "concept": "force", "label": "Definition of Force", "same": true}
+{"aim": "newton-2", "concept": "mass", "label": "Momentum as Motion", "same": false}
+{"aim": "newton-2", "concept": "acceleration", "label": "Harmonic Motion Equation", "same": false}
+{"aim": "newton-2", "concept": "free-body diagram", "label": "Force Diagram", "same": true}
+{"aim": "newton-2", "concept": "free-body diagram", "label": "Relativistic Momentum", "same": false}
+{"aim": "supply-demand", "concept": "demand curve", "label": "Demand Curve", "same": true}
+{"aim": "supply-demand", "concept": "demand curve", "label": "Supply Curve", "same": false}
+{"aim": "supply-demand", "concept": "price elasticity", "label": "Elasticity of Demand", "same": true}
+{"aim": "supply-demand", "concept": "price elasticity", "label": "Market Power", "same": false}
+{"aim": "supply-demand", "concept": "shortage and surplus", "label": "Excess Demand and Excess Supply", "same": true}
+{"aim": "supply-demand", "concept": "shortage and surplus", "label": "Scarcity and Value", "same": false}
+{"aim": "photosynthesis", "concept": "chlorophyll", "label": "Light Energy Capture", "same": false}
+{"aim": "photosynthesis", "concept": "Calvin cycle", "label": "Light-Independent Reactions", "same": true}
+{"aim": "photosynthesis", "concept": "light-dependent reactions", "label": "Light Reactions", "same": true}
+{"aim": "photosynthesis", "concept": "light-dependent reactions", "label": "Artificial Photosynthesis", "same": false}
+{"aim": "photosynthesis", "concept": "carbon dioxide fixation", "label": "Carbon Fixation Process", "same": true}
+{"aim": "photosynthesis", "concept": "oxygen release", "label": "Anoxygenic Photosynthesis", "same": false}
+{"aim": "le-chatelier", "concept": "reversible reaction", "label": "Reversible Reactions", "same": true}
+{"aim": "le-chatelier", "concept": "equilibrium constant", "label": "Equilibrium Constant K", "same": true}
+{"aim": "le-chatelier", "concept": "effect of temperature", "label": "Effect of Temperature Changes", "same": true}
+{"aim": "le-chatelier", "concept": "effect of temperature", "label": "Pressure effects on gaseous equilibria", "same": false}
+{"aim": "le-chatelier", "concept": "dynamic equilibrium", "label": "Metastable States", "same": false}
+{"aim": "modular-arithmetic", "concept": "modular inverse", "label": "Modular Multiplication", "same": false}
+{"aim": "modular-arithmetic", "concept": "congruence", "label": "Congruence Relation", "same": true}
+{"aim": "modular-arithmetic", "concept": "remainder", "label": "Division Remainder", "same": true}
+{"aim": "vaccines", "concept": "antibody", "label": "Antibodies", "same": true}
+{"aim": "vaccines", "concept": "antibody", "label": "Antigen Recognition", "same": false}
+{"aim": "vaccines", "concept": "antigen", "label": "Antigen Recognition", "same": null}
+{"aim": "vaccines", "concept": "B cells", "label": "B Lymphocytes", "same": true}
+{"aim": "vaccines", "concept": "B cells", "label": "T-Cell Activation", "same": false}
+{"aim": "vaccines", "concept": "memory cells", "label": "Immunological Memory", "same": null}
+{"aim": "vaccines", "concept": "herd immunity", "label": "Community Immunity", "same": true}
+{"aim": "vaccines", "concept": "herd immunity", "label": "Immune System Training", "same": false}
+{"aim": "vaccines", "concept": "T cells", "label": "Cancer Antigens", "same": false}
