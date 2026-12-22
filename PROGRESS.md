@@ -8,8 +8,7 @@ Plan: [docs/plans/M1.md](docs/plans/M1.md) · decisions: [docs/DECISIONS.md](doc
 Akul: autonomous run, no approval stop; deploy prepared only.
 
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
-- PR #3 CI watch (`gh pr checks 3 --watch`, 30 min cap), started 12:48. Expected finish ~13:00.
-  Log: scratchpad `ci.log`.
+- None.
 
 ### Done
 - ADR-007 accepted with conditions: uncached local CPU compile 859-1293 s (n=6), p95 22 min (background); first
@@ -73,7 +72,7 @@ Akul: autonomous run, no approval stop; deploy prepared only.
   local pre-D-025 0.616, hosted pre-D-025 0.514 vs 0.90 (ADR-002). Matcher 89/89 (D-033).
 - eval-smoke: 15/15 ready, details_complete 1.0 (quadratics + supply-demand re-recorded for the
   D-032 split retries). e2e 10/10. Kernels smoke, lint, mypy, unit + integration tests green.
-- Next: push, PR, CI green, report; then M1.5 (branch m1.5-recall).
+- PR #3 open, CI green (15/15 checks). M1.5 started on branch m1.5-recall.
 - Hard stops for Akul: Cloudflare token + account id (optional); GitHub/cluster secrets and
   deploy steps; `SYNCBUD_HTTP_USER_AGENT` in deploy config if wanted. Groq key + ZDR: done.
 - Infra prepared (D-016): OpenTofu (validated), cloud-init, k8s base + prod overlay
