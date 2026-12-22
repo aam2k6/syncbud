@@ -12,7 +12,7 @@ Akul: autonomous run, no approval stop; deploy prepared only.
   89 questions (~8 requests; Groq frees ~4 requests an hour). Expected finish ~12:30.
   Log: scratchpad `rescore.err` (progress + ETA per request, waits every 5 min; fails after
   30 min without an answer).
-- ADR-007 CPU timing with D-031, 3 new uncached aims, started 10:52. Expected finish ~11:40.
+- ADR-007 CPU timing with D-031, 3 new uncached aims, started 10:46. Expected finish ~11:36.
   Log: scratchpad `adr007.log` (a line per minute with stage and ETA; fails after 30 min
   without progress).
 
