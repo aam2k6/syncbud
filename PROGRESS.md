@@ -8,7 +8,8 @@ Plan: [docs/plans/M1.md](docs/plans/M1.md) · decisions: [docs/DECISIONS.md](doc
 Akul: autonomous run, no approval stop; deploy prepared only.
 
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
-- None.
+- PR #3 CI watch (`gh pr checks 3 --watch`, 30 min cap), started 12:58. Expected finish ~13:10.
+  Log: scratchpad `ci.log`.
 
 ### Done
 - ADR-007 accepted with conditions: uncached local CPU compile 859-1293 s (n=6), p95 22 min (background); first
