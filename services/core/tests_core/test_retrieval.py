@@ -294,3 +294,18 @@ async def test_FR_AIM_1_D_025_picks_the_best_title_match_never_a_disambiguation_
     assert await pick_pages(e, "supply and demand", hits) == ["Supply and demand"]
     assert await pick_pages(e, "x", ["Only page"]) == ["Only page"]
     assert await pick_pages(e, "x", []) == []
+
+
+async def test_FR_AIM_1_D_027_the_main_topic_page_wins() -> None:
+    from syncbud_core.retrieval.embed import HashEmbedder
+    from syncbud_core.retrieval.grounding import pick_pages
+
+    e = HashEmbedder()
+    hits = ["Cancer vaccine", "Vaccine", "Trained immunity"]
+    assert await pick_pages(e, "vaccines train the immune system", hits) == ["Vaccine"]
+    hits = ["Search", "Binary search tree", "Binary search"]
+    assert await pick_pages(e, "binary search", hits) == ["Binary search"]
+    hits = ["Python syntax and semantics", "Recursion (computer science)"]
+    assert await pick_pages(e, "Recursion in Python", hits) == ["Recursion (computer science)"]
+    hits = ["Big O in probability notation", "Big O notation"]
+    assert await pick_pages(e, "Big-O notation", hits) == ["Big O notation"]

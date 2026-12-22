@@ -3,6 +3,7 @@ best passages with citations. Runs in the retrieval worker role (D-010)."""
 
 from __future__ import annotations
 
+import re
 import uuid
 from collections.abc import Sequence
 from dataclasses import asdict
@@ -27,18 +28,41 @@ MAX_CHUNKS_PER_DOC = 60
 PASSAGES = 8
 
 
+def _title_words(s: str) -> list[str]:
+    """Lower-case words without a parenthetical qualifier, crudely singular."""
+    s = re.sub(r"\s*\([^)]*\)", "", s.lower())
+    return [
+        w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith(("ss", "us", "is")) else w
+        for w in re.findall(r"[a-z0-9]+", s)
+    ]
+
+
+def _topic_phrase_len(query: str, title: str) -> int:
+    """Length of the title when the title (qualifier dropped) is a phrase of the query: the page
+    about the aim's own topic ("Vaccine" for "vaccines train the immune system"), else 0."""
+    q, t = _title_words(query), _title_words(title)
+    n = len(t)
+    return n if n and any(q[i : i + n] == t for i in range(len(q) - n + 1)) else 0
+
+
 async def pick_pages(
     embedder: Embedder, query: str, titles: Sequence[str], n: int = WIKI_PAGES
 ) -> list[str]:
-    """The search hits whose titles best match the aim's topic (D-025). Wikipedia's own ranking
-    put "Python syntax and semantics" above "Recursion (computer science)" for recursion, and
-    a disambiguation page second for supply and demand."""
+    """The search hits about the aim's main topic (D-025, D-027).
+
+    1. A hit whose title is itself a phrase of the query is the main-topic page; the longest
+       such phrase wins ("Binary search" over "Search"). Title similarity alone picked
+       "Trained immunity" for "vaccines train the immune system", on the word "train".
+    2. Otherwise, and among equally long topic phrases, the titles closest to the query by
+       embedding. Wikipedia's own ranking put "Python syntax and semantics" above
+       "Recursion (computer science)" for recursion. Disambiguation pages never count."""
     hits = [t for t in titles if "(disambiguation)" not in t.lower()]
     if len(hits) <= 1:
         return hits[:n]
     vecs = await embedder.embed([query, *hits])
     scores = [cosine(vecs[0], v) for v in vecs[1:]]
-    order = sorted(range(len(hits)), key=lambda i: -scores[i])  # stable: ties keep rank
+    topic = [_topic_phrase_len(query, t) for t in hits]
+    order = sorted(range(len(hits)), key=lambda i: (-topic[i], -scores[i]))  # stable on ties
     return [hits[i] for i in order[:n]]
 
 
