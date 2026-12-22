@@ -41,6 +41,29 @@ async def compile_now(store: InMemoryLearningStore, aim_id: uuid.UUID) -> None:
     )
 
 
+def wire_errors(schema: str, body: dict[str, Any]) -> list[str]:
+    """What the web client's zod gate would reject: the response against its JSON Schema."""
+    from importlib.resources import files
+
+    from jsonschema import Draft202012Validator
+    from referencing import Registry, Resource
+
+    root = files("syncbud_schemas").joinpath("schema_json")
+    docs: list[dict[str, Any]] = []
+    todo = [root]
+    while todo:
+        for f in todo.pop().iterdir():
+            if f.is_dir():
+                todo.append(f)
+            elif f.name.endswith(".json"):
+                docs.append(json.loads(f.read_text()))
+    reg = Registry().with_resources(
+        (d["$id"], Resource.from_contents(d)) for d in docs if "$id" in d
+    )
+    v = Draft202012Validator(json.loads(root.joinpath(schema).read_text()), registry=reg)
+    return [f"{list(e.absolute_path)}: {e.message[:120]}" for e in v.iter_errors(body)]
+
+
 def item_card(view: dict[str, Any]) -> dict[str, Any]:
     for msg in view["a2ui"]:
         comps = msg.get("updateComponents", {}).get("components", [])
@@ -75,6 +98,7 @@ def test_FR_AIM_7_map_lists_concepts_states_and_sources(
     client: TestClient, token: str, ready_aim: dict[str, Any]
 ) -> None:
     m = client.get(f"/v1/aims/{ready_aim['aim_id']}/map", headers=auth(token)).json()
+    assert wire_errors("api/AimMap.json", m) == []  # optional A2UI fields absent, never null
     assert m["aim"]["status"] == "ready" and m["aim"]["concept_count"] == 6
     states = {c["node_id"]: c["state"] for c in m["concepts"]}
     assert states["c0"] == "available" and states["c1"] == "locked"
@@ -96,6 +120,7 @@ def test_FR_KER_1_math_concept_loop_reaches_understood(
     m = client.get(f"/v1/aims/{ready_aim['aim_id']}/map", headers=auth(token)).json()
     c4 = next(c for c in m["concepts"] if c["node_id"] == "c4")
     view = client.post(f"/v1/concepts/{c4['concept_id']}/start", headers=auth(token)).json()
+    assert wire_errors("api/ConceptView.json", view) == []
     assert view["stage"] == "TRANSFER" and view["oracle"] == "math" and view["relations"]
     for n in range(4):
         card = item_card(view)
@@ -110,6 +135,7 @@ def test_FR_KER_1_math_concept_loop_reaches_understood(
             "answer": str(answer),
         }
         res = client.post("/v1/actions", json=body, headers=auth(token)).json()
+        assert wire_errors("api/ActionResult.json", res) == []
         assert res["verdict"]["correct"] is True and res["verdict"]["judged"] is False
         view = res["concept"]
         answered = [

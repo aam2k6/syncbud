@@ -36,7 +36,13 @@ export function OnboardingFlow() {
 
   const now = () => performance.now();
   const n = hobbies.length;
-  useEffect(() => heading.current?.focus(), [flow.step]);
+  // A step change moves focus to the new heading; on load it stays on the aim field.
+  const shownStep = useRef(flow.step);
+  useEffect(() => {
+    if (flow.step === shownStep.current) return;
+    shownStep.current = flow.step;
+    heading.current?.focus();
+  }, [flow.step]);
 
   // Versus ends after 4 rounds or when no pair is left.
   useEffect(() => {

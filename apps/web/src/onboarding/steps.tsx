@@ -2,7 +2,7 @@
 
 import type { OnboardingCategoriesType } from "@syncbud/schemas";
 import { motion, useReducedMotion } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HobbyPicker } from "@/components/HobbyPicker";
 import { ONBOARDING_CAP, useProfile, type MockHobby } from "@/lib/profile-store";
 import { partsFor } from "@/mock/hobby-parts";
@@ -11,6 +11,9 @@ import { MAX_CATEGORIES } from "./flow";
 type Categories = OnboardingCategoriesType["categories"];
 
 export function AimStep({ aim, onChange }: { aim: string; onChange: (v: string) => void }) {
+  // `autoFocus` is not applied to server-rendered inputs on hydration: focus after mount.
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => input.current?.focus(), []);
   return (
     <div className="space-y-3">
       <label htmlFor="aim" className="block text-2xl font-bold">
@@ -18,7 +21,7 @@ export function AimStep({ aim, onChange }: { aim: string; onChange: (v: string) 
       </label>
       <input
         id="aim"
-        autoFocus
+        ref={input}
         value={aim}
         onChange={(e) => onChange(e.target.value)}
         maxLength={500}

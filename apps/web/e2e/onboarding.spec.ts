@@ -93,7 +93,11 @@ test.describe("FR-HOB-1 onboarding", () => {
 
   test("keyboard only: whole flow without a mouse, versus by arrow keys", async ({ page }) => {
     await startFresh(page);
+    // The aim field takes focus on load; typing before hydration focuses it is lost.
+    const aim = page.getByLabel("What do you want to understand?");
+    await expect(aim).toBeFocused();
     await page.keyboard.type("Recursion");
+    await expect(aim).toHaveValue("Recursion");
     const press = async (name: string) => {
       for (let i = 0; i < 80; i++) {
         await page.keyboard.press("Tab");

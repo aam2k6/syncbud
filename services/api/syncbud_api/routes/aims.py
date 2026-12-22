@@ -160,7 +160,9 @@ async def get_aim(aim_id: uuid.UUID, request: Request, user: CurrentUser) -> Aim
     return _summary(await _own_aim(request, user.id, aim_id))
 
 
-@router.get("/aims/{aim_id}/map", response_model=AimMap)
+# Routes that carry A2UI messages leave unset optional fields out: the web gate (zod, from the
+# same JSON Schemas) rejects `null` where a field must be an object or absent.
+@router.get("/aims/{aim_id}/map", response_model=AimMap, response_model_exclude_unset=True)
 async def aim_map(
     aim_id: uuid.UUID, request: Request, user: CurrentUser, response: Response
 ) -> AimMap:
@@ -217,7 +219,7 @@ def _kernel_unavailable(exc: Exception) -> HTTPException:
     )
 
 
-@router.get("/concepts/{concept_id}", response_model=ConceptView)
+@router.get("/concepts/{concept_id}", response_model=ConceptView, response_model_exclude_unset=True)
 async def get_concept(concept_id: uuid.UUID, request: Request, user: CurrentUser) -> ConceptView:
     concept = await _own_concept(request, user.id, concept_id)
     try:
@@ -226,7 +228,9 @@ async def get_concept(concept_id: uuid.UUID, request: Request, user: CurrentUser
         raise _kernel_unavailable(exc) from exc
 
 
-@router.post("/concepts/{concept_id}/start", response_model=ConceptView)
+@router.post(
+    "/concepts/{concept_id}/start", response_model=ConceptView, response_model_exclude_unset=True
+)
 async def start(concept_id: uuid.UUID, request: Request, user: CurrentUser) -> ConceptView:
     concept = await _own_concept(request, user.id, concept_id)
     try:
@@ -235,7 +239,7 @@ async def start(concept_id: uuid.UUID, request: Request, user: CurrentUser) -> C
         raise _kernel_unavailable(exc) from exc
 
 
-@router.post("/actions", response_model=ActionResult)
+@router.post("/actions", response_model=ActionResult, response_model_exclude_unset=True)
 async def act(body: ActionRequest, request: Request, user: CurrentUser) -> ActionResult:
     try:
         item_id = uuid.UUID(body.item_id)
