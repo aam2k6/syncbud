@@ -80,6 +80,37 @@ jobs:
       - name: Scan full git history
         run: docker run --rm -v "$PWD":/repo -w /repo "$GITLEAKS_IMAGE" git --redact --no-banner -v .
 
+  infra:
+    name: infra (tofu validate, manifests, workflows)
+    runs-on: ubuntu-24.04
+    env:
+      TOFU_VERSION: "1.13.12"
+      KUBECONFORM_VERSION: "0.8.0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install OpenTofu and kubeconform (pinned, checksum-verified)
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP"
+          curl -fsSLO "https://github.com/opentofu/opentofu/releases/download/v${TOFU_VERSION}/tofu_${TOFU_VERSION}_linux_amd64.tar.gz"
+          echo "febcebe26ebe2929634b30af516666aa37ca41a96d327c05282180e3f135eaa7  tofu_${TOFU_VERSION}_linux_amd64.tar.gz" | sha256sum -c
+          tar xzf "tofu_${TOFU_VERSION}_linux_amd64.tar.gz" tofu
+          curl -fsSLO "https://github.com/yannh/kubeconform/releases/download/v${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz"
+          echo "9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883  kubeconform-linux-amd64.tar.gz" | sha256sum -c
+          tar xzf kubeconform-linux-amd64.tar.gz kubeconform
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: OpenTofu fmt + validate (no backend, no credentials)
+        working-directory: infra/tofu
+        run: tofu fmt -check -recursive && tofu init -backend=false -input=false && tofu validate
+      - name: Kustomize render + kubeconform
+        run: |
+          kubectl kustomize infra/k8s/overlays/prod > "$RUNNER_TEMP/prod.yaml"
+          kubeconform -strict -summary -ignore-missing-schemas -kubernetes-version 1.34.0 "$RUNNER_TEMP/prod.yaml"
+      - name: Seccomp profile is up to date
+        run: python3 infra/security/build_kernels_seccomp.py --check
+      - name: actionlint (with shellcheck)
+        run: docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint:1.7.9@sha256:a0383f60d92601e2694e24b24d37df7b6a40bed7cedbc447611c50009bf02d94 -no-color
+
   e2e:
     name: stack + e2e (CPU only)
     runs-on: ubuntu-24.04
@@ -100,10 +131,24 @@ jobs:
       - name: Allow user namespaces for nsjail
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: cp .env.example .env && sed -i "s/^SYNCBUD_ENV=.*/SYNCBUD_ENV=ci/" .env
-      - run: make up-lite
+      # Compile replays recorded model and Wikipedia replies; no model, no network (D-018).
+      - run: make up-e2e
       - run: make test-integration
       - run: make kernels-smoke
       - run: make test-e2e
+      # DRAFT golden sets from cassettes (M1 acceptance 1). The embedding models are cached.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/syncbud-fastembed
+          key: fastembed-bge-small-en-v1.5-ms-marco-MiniLM-L-6-v2
+      - run: make eval-smoke
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: eval-smoke-report
+          path: evals/reports/eval-smoke.json
+          if-no-files-found: ignore
+          retention-days: 14
       - if: failure()
         run: docker compose logs --no-color > compose-logs.txt
       - if: failure()

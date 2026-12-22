@@ -1,0 +1,40 @@
+{"id": "t01", "aim": "Understand Bayes' theorem", "label": "knowledge", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t02", "aim": "How vaccines work", "label": "knowledge", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t03", "aim": "Why the sky is blue", "label": "knowledge", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t04", "aim": "What causes inflation", "label": "knowledge", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t05", "aim": "How does a blockchain reach consensus", "label": "knowledge", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t06", "aim": "Understand the French Revolution", "label": "knowledge", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t07", "aim": "How black holes form", "label": "knowledge", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t08", "aim": "What is entropy", "label": "knowledge", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t09", "aim": "How the stock market works", "label": "knowledge", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t10", "aim": "Understand natural selection", "label": "knowledge", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t11", "aim": "Why do we have seasons", "label": "knowledge", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t12", "aim": "How TCP handshakes work", "label": "knowledge", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t13", "aim": "What makes a hash function secure", "label": "knowledge", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t14", "aim": "Understand supply and demand", "label": "knowledge", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t15", "aim": "Solve quadratic equations", "label": "skill", "also_acceptable": ["knowledge"], "review": "DRAFT — needs Akul's review"}
+{"id": "t16", "aim": "Write SQL joins", "label": "skill", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t17", "aim": "Get better at mental arithmetic", "label": "skill", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t18", "aim": "Read music notation", "label": "skill", "also_acceptable": ["knowledge"], "review": "DRAFT — needs Akul's review"}
+{"id": "t19", "aim": "Write recursive functions in Python", "label": "skill", "also_acceptable": ["knowledge"], "review": "DRAFT — needs Akul's review"}
+{"id": "t20", "aim": "Balance chemical equations", "label": "skill", "also_acceptable": ["knowledge"], "review": "DRAFT — needs Akul's review"}
+{"id": "t21", "aim": "Debug Python programs faster", "label": "skill", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t22", "aim": "Calculate derivatives", "label": "skill", "also_acceptable": ["knowledge"], "review": "DRAFT — needs Akul's review"}
+{"id": "t23", "aim": "Touch type", "label": "skill", "also_acceptable": ["habit"], "review": "DRAFT — needs Akul's review"}
+{"id": "t24", "aim": "Draw in perspective", "label": "skill", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t25", "aim": "Speak conversational Spanish", "label": "skill", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t26", "aim": "Use git branches confidently", "label": "skill", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t27", "aim": "Build my wedding website", "label": "project", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t28", "aim": "Write my master's thesis", "label": "project", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t29", "aim": "Launch an online store for my bakery", "label": "project", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t30", "aim": "Make a mobile app for my club", "label": "project", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t31", "aim": "Plan a trip to Japan", "label": "project", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t32", "aim": "Renovate my kitchen", "label": "project", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t33", "aim": "Prepare my tax return", "label": "project", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t34", "aim": "Exercise every day", "label": "habit", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t35", "aim": "Stop procrastinating", "label": "habit", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t36", "aim": "Drink more water", "label": "habit", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t37", "aim": "Wake up at 6 am", "label": "habit", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t38", "aim": "Meditate daily", "label": "habit", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t39", "aim": "Spend less time on my phone", "label": "habit", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}
+{"id": "t40", "aim": "Read for 20 minutes every night", "label": "habit", "also_acceptable": [], "review": "DRAFT — needs Akul's review"}

@@ -1,0 +1,137 @@
+# Aim seeds (ADR-009): common aims pre-compiled nightly into the shared aim-graph cache, so
+# they open instantly for every learner. DRAFT: needs Akul's review.
+#
+# id:      stable slug (a-z, 0-9, -). Changing it orphans the cached graph.
+# aim:     the text compiled, phrased the way a learner would type it.
+# aliases: other common phrasings. Each is stored as its own cache key pointing to the same
+#          graph, so near matches (cosine >= 0.92, FR-AIM-5) find it.
+# domain:  for reports only.
+version: 1
+review: "DRAFT — needs Akul's review"
+seeds:
+  # ---- data structures and algorithms --------------------------------------------------
+  - id: binary-search
+    domain: algorithms
+    aim: How binary search works
+    aliases: [binary search, binary search algorithm]
+  - id: big-o
+    domain: algorithms
+    aim: Big-O notation and time complexity
+    aliases: [big o notation, time complexity of algorithms]
+  - id: recursion
+    domain: algorithms
+    aim: Recursion
+    aliases: [how recursion works, recursive functions]
+  - id: sorting
+    domain: algorithms
+    aim: Merge sort and quicksort
+    aliases: [sorting algorithms, how merge sort works, how quicksort works]
+  - id: linked-lists
+    domain: data structures
+    aim: Linked lists
+    aliases: [how linked lists work, singly and doubly linked lists]
+  - id: stacks-queues
+    domain: data structures
+    aim: Stacks and queues
+    aliases: [stack and queue data structures]
+  - id: hash-tables
+    domain: data structures
+    aim: How hash tables work
+    aliases: [hash tables, hash maps, hashmap, hashing and collisions, hash collisions]
+  - id: binary-search-trees
+    domain: data structures
+    aim: Binary search trees
+    aliases: [BST, binary trees and tree traversal]
+  - id: heaps
+    domain: data structures
+    aim: Heaps and priority queues
+    aliases: [binary heap, priority queue]
+  - id: graph-traversal
+    domain: algorithms
+    aim: Breadth-first and depth-first search
+    aliases: [BFS and DFS, graph traversal]
+  - id: dijkstra
+    domain: algorithms
+    aim: Dijkstra's shortest path algorithm
+    aliases: [shortest paths in graphs, dijkstra algorithm]
+  - id: dynamic-programming
+    domain: algorithms
+    aim: Dynamic programming
+    aliases: [dynamic programming problems, memoization, memoization and tabulation]
+  # ---- probability ---------------------------------------------------------------------
+  - id: bayes
+    domain: probability
+    aim: Understand Bayes' theorem
+    aliases: [Bayes' theorem, bayes rule]
+  - id: conditional-probability
+    domain: probability
+    aim: Conditional probability
+    aliases: [conditional probability and independence]
+  - id: expected-value
+    domain: probability
+    aim: Expected value and variance
+    aliases: [expectation of a random variable, mean and variance]
+  - id: normal-distribution
+    domain: probability
+    aim: The normal distribution
+    aliases: [Gaussian distribution, bell curve and z-scores]
+  # ---- operating systems ---------------------------------------------------------------
+  - id: processes-threads
+    domain: operating systems
+    aim: Processes and threads
+    aliases: [process vs thread, threads in operating systems]
+  - id: cpu-scheduling
+    domain: operating systems
+    aim: CPU scheduling algorithms
+    aliases: [process scheduling, round robin scheduling]
+  - id: virtual-memory
+    domain: operating systems
+    aim: Virtual memory and paging
+    aliases: [paging, virtual memory, page tables and page faults]
+  - id: deadlocks
+    domain: operating systems
+    aim: Deadlocks
+    aliases: [deadlock conditions, deadlock prevention and avoidance]
+  - id: synchronization
+    domain: operating systems
+    aim: Mutexes and semaphores
+    aliases: [process synchronization, race conditions and locks]
+  # ---- databases -----------------------------------------------------------------------
+  - id: normalization
+    domain: databases
+    aim: Database normalization
+    aliases: [normal forms, 1NF 2NF 3NF]
+  - id: sql-joins
+    domain: databases
+    aim: SQL joins
+    aliases: [inner and outer joins, left join vs inner join, how SQL joins work]
+  - id: indexes
+    domain: databases
+    aim: Database indexes and B-trees
+    aliases: [database indexing, B-tree index]
+  - id: transactions
+    domain: databases
+    aim: Transactions and ACID
+    aliases: [ACID properties, database transactions and isolation levels]
+  # ---- physics -------------------------------------------------------------------------
+  - id: newtons-laws
+    domain: physics
+    aim: Newton's laws of motion
+    aliases: [Newton's second law, F = ma]
+  - id: energy
+    domain: physics
+    aim: Kinetic and potential energy
+    aliases: [conservation of energy, work and energy]
+  - id: ohms-law
+    domain: physics
+    aim: Ohm's law and electric circuits
+    aliases: [Ohm's law, series and parallel circuits]
+  # ---- chemistry -----------------------------------------------------------------------
+  - id: moles-stoichiometry
+    domain: chemistry
+    aim: The mole and stoichiometry
+    aliases: [mole concept, balancing chemical equations]
+  - id: acids-bases
+    domain: chemistry
+    aim: Acids, bases and pH
+    aliases: [pH, pH scale, acid-base reactions]

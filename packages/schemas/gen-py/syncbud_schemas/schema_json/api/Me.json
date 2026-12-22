@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/api/Me.json",
+  "title": "Me",
+  "description": "Response of GET /v1/me.",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "kind": {
+      "enum": [
+        "guest",
+        "oauth"
+      ]
+    },
+    "onboarding_completed": {
+      "type": "boolean"
+    },
+    "hosted_notes_opt_in": {
+      "type": "boolean",
+      "description": "Learner allows excerpts of uploaded notes to be sent to the optional online AI (ADR-008). Off by default."
+    }
+  },
+  "required": [
+    "user_id",
+    "kind",
+    "onboarding_completed",
+    "hosted_notes_opt_in"
+  ],
+  "additionalProperties": false
+}

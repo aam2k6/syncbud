@@ -2,17 +2,92 @@
 
 Updated after every working step, so work can resume from here.
 
-## Current: M0 review fixes (branch `m0-review-fixes`, PR #2)
+## Current: M1 Aim Compiler, kernels and plain loop (branch `m1-aim-compiler`)
 
-M0 was merged as PR #1 on 2026-12-21. Review answers: docs/plans/M0.md, "Review outcome".
+Plan: [docs/plans/M1.md](docs/plans/M1.md) · decisions: [docs/DECISIONS.md](docs/DECISIONS.md).
+Akul: autonomous run, no approval stop; deploy prepared only.
+
+### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
+- None.
 
 ### Done
-- FR-UI-6 reworked: plain-text rendering, per-field URL ban, `react/no-danger` lint, new schema examples and tests.
-- `@vitest/coverage-v8` added, with a floor at the M0 level; THIRD_PARTY.md and VERSIONS.md updated.
-- PROMPT.md and SRS milestones updated: M1 sandbox profiles + ADR, M1 coverage gate 70%, CodeBlock; design system before M2, M2 screenshots for approval, M8 polish pass.
+- ADR-007 accepted with conditions: uncached local CPU compile 859-1293 s (n=6), p95 22 min (background); first
+  progress 0.3-1.4 s. D-031 cut timeouts 13 -> 6; D-032 split retry fixes 72% silent detail fallbacks;
+  maps with leftovers are "partial" (migration 0005), eval-smoke gates details_complete = 100%;
+  per-concept "preparing" + background fill and the learner-facing targets are blocking M1.5.
+- Plan and decision log written (D-001 to D-015 so far).
+- Schemas: 45 JSON Schemas; source schemas also ship in the Python package (`load_schema`).
+- Kernels: `math` (12 families x 3 surfaces, SymPy/Fraction, safe answer parsing), `code`
+  (nsjail harness, settrace trace, differential FR-KER-6), `POST /run`. Seccomp profile =
+  Docker default + namespace syscalls; `make kernels-smoke` 12/12 in the container.
+  ADR-006 (AppArmor + host setup) PROPOSED, needs Akul.
+- Router: LiteLLM transport (lazy import), hosted budget 8 s then local (NFR-REL-1), 80% cut-off
+  (NFR-COST-1), one repair retry, LLM + HTTP cassettes, 6 versioned prompts with `<data>` wrapping.
+- Worker split in two roles (D-010): compile ~310 MB, retrieval ~370 MB (measured).
+- Retrieval: uploads (magic-byte sniffing, pypdf), Wikipedia client, chunking, fastembed
+  embedder/reranker (lazy), hybrid search with RRF; in-memory store (Postgres in step 6).
+- Compiler: LangGraph pipeline, consensus, deterministic repair, heading coverage, code
+  differential, cache (D-011 source kinds, D-012 compiler shape).
+- API + store: migration 0002 (13 tables, HNSW + tsvector), Postgres learning store, uploads
+  (raw body, D-013), aims, map, concepts, actions, rate limits, SSE compile progress (D-014).
+  Worker roles wired in compose (`worker`, `worker-retrieval`); `make test-integration` 3 pass.
+- Web: ScenarioCard, ConceptGraph, TraceStepper, CodeBlock in the zod gate + catalog; aim
+  composer with notes upload, Home aims list, aim page (live progress, map, sources), concept
+  page (teach card + loop); onboarding submits the aim. 44 vitest (fast-check fuzz), line
+  coverage 90.8% (gate 70%), `next build` ok (D-015). e2e spec updated, not yet run on stack.
+- Evals: DRAFT golden sets (15 aims / 40 aim types / 30 red team), harness (`evals/harness.py`,
+  replay/record/live; kernels via the real sandbox), shared gates module. First run found two
+  real bugs, both fixed (D-017): Ollama 500s on regex `pattern` grammars; output budget larger
+  than the 4096 context made the 4B model loop. `make eval-smoke / eval / eval-record`.
+- ADR-002 runs exposed: string lengths in grammars (1.4 tok/s), Ollama OOM at 3 GB (q8 KV fix),
+  Wikipedia query = whole aim (topic extraction), one-line model code (clean-up), and grammar
+  keys in alphabetical order (D-019: JSON mode + schema in prompt, grammar on the repair).
+- ADR-002 accepted: qwen3 4B (types 0.95, red 30/30, recall 0.72 < 0.90 target). Per Akul's
+  rule: optional free Groq tier for compilation (off without a key; `make eval-hosted`).
+- ADR-008 (Akul's decision): notes stay local unless the learner opts in; migration 0003,
+  PATCH /v1/me/settings, composer toggle + notice, SRS FR-AIM-1 / NFR-PRIV-2, ZDR step.
+- Working rules added (PROMPT.md 1.7, CLAUDE.md); docs/LESSONS.md seeded; M1 pre-mortem with
+  spikes in docs/plans/M1.md; ADR-002 lists 5 ways to reach the 0.90 target.
+- ADR-009 aim seeds: data/seeds/aim_seeds.yaml (30, DRAFT), migration 0004 (seed rows, system
+  user), nightly ARQ cron 03:00 UTC + `make seed-aims`, provenance and tier upgrades,
+  background calls wait for Groq minute windows. Seed-match spike 9/18 → 17/18 at 0.92.
+- Akul's ADR-002 decisions (2026-12-21): coverage check approved, larger local model declined,
+  more hosted capacity approved, distillation deferred to M6. Built: Cloudflare Workers AI as
+  the second free tier (D-022; only provider of 8 that qualified), coverage check from source
+  headings (D-023), paired recall in the harness, Wikipedia 429 retry.
+- Integration suite green on Postgres (5/5); migrations 0003–0004 round-trip.
+- Local recording (all grounded after fixes): recall 0.64. Hosted (`make eval-hosted`, Groq):
+  0.585 vs local 0.707 on the same 9 aims; Groq ran out after ~9 aims/day. Both miss 0.90.
+- Root cause: drafts copied the Wikipedia outline; second page often off-topic. Spikes on 5
+  aims: prompt-only 0.653 (dropped); one best-title page + drafts without Wikipedia passages
+  0.813 → adopted as D-025 (committed). Fixed on the way: Ollama OOM (D-024), Wikipedia
+  errors in HTTP 200, network retry, ungrounded aims counted as errors, `.env` parsing.
+- D-025 local recording of all 15 aims done (old matcher 0.727). Golden aims reviewed and
+  approved by Akul (aliases, content changes; REVIEW.md). New recall matcher (D-026: strict
+  containment, embedding >= 0.95, gpt-oss-120b judge 0.60-0.95, per-question decision cache,
+  91 labelled pairs). Main-topic Wikipedia page wins (D-027, fixes vaccines). Consensus falls
+  back below 60% of the median draft (D-028, binary-search 0.17 -> 0.40). Workers survive a
+  slow Redis connect (D-029).
+- Re-score done (approved set, batched gpt-oss-120b judge, 277 decisions): local D-025 0.753,
+  local pre-D-025 0.616, hosted pre-D-025 0.514 vs 0.90 (ADR-002). Matcher 89/89 (D-033).
+- eval-smoke: 15/15 ready, details_complete 1.0 (quadratics + supply-demand re-recorded for the
+  D-032 split retries). e2e 10/10. Kernels smoke, lint, mypy, unit + integration tests green.
+- Next: push, PR, CI green, report; then M1.5 (branch m1.5-recall).
+- Hard stops for Akul: Cloudflare token + account id (optional); GitHub/cluster secrets and
+  deploy steps; `SYNCBUD_HTTP_USER_AGENT` in deploy config if wanted. Groq key + ZDR: done.
+- Infra prepared (D-016): OpenTofu (validated), cloud-init, k8s base + prod overlay
+  (kubeconform clean), manual `deploy.yml` (actionlint clean), CI infra job, deploy steps doc.
+- Test-only answer key for the browser loop e2e (D-018); `learning.spec.ts`; `make up-e2e`.
+- Docs: THIRD_PARTY (139 py / 466 js, all free), VERSIONS, CLAUDE gotchas, README, `make model`.
 
-### Waiting
-- CI green on PR #2, then Akul's review and merge. M1 starts only after Akul says so.
+### Next (in order)
+1. ~~Schemas~~  2. ~~Kernels + seccomp~~  3. ~~Router + prompts + cassettes~~ (ADR-002 with
+   evals in step 8)  4. ~~Retrieval~~
+5. ~~Compiler~~  6. ~~API + migration~~  7. ~~Web~~  8. ~~Evals: finish ADR-002 comparison →
+   record 15 aims with the winner → record e2e cassettes via the stack → ADR-007 CPU timing~~
+9. ~~Infra (prepared)~~  10. ~~Run e2e on stack, docs/demos/M1.md~~, push, PR, CI green, report
+
+## M0 review fixes (merged, PR #2)
 
 ## M0 Foundations (merged, PR #1)
 

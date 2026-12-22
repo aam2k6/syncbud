@@ -10,6 +10,9 @@ import { useSession } from "./session";
 
 export type StreamStatus = "connecting" | "live" | "offline";
 
+const RETRY_MIN_MS = 1000;
+const RETRY_MAX_MS = 30_000;
+
 export function useSessionStream(onEvent?: (e: unknown) => void): StreamStatus {
   const { session } = useSession();
   const [status, setStatus] = useState<StreamStatus>("connecting");
@@ -19,25 +22,43 @@ export function useSessionStream(onEvent?: (e: unknown) => void): StreamStatus {
     if (!token) return;
     let source: EventSource | null = null;
     let closed = false;
-    createStreamTicket(token)
-      .then(({ ticket }) => {
-        if (closed) return;
-        source = new EventSource(`${API_URL}/v1/stream?ticket=${encodeURIComponent(ticket)}`);
-        source.onmessage = (msg) => {
-          const parsed = EventSchema.safeParse(JSON.parse(msg.data as string));
-          if (!parsed.success) return;
-          if (parsed.data.type === EventType.CUSTOM && parsed.data.name === "syncbud.stream_ready") setStatus("live");
-          onEvent?.(parsed.data);
-        };
-        // A ticket is single use, so a dropped stream needs a new ticket; M1 adds reconnect.
-        source.onerror = () => {
-          source?.close();
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    let delay = RETRY_MIN_MS;
+    const connect = () => {
+      createStreamTicket(token)
+        .then(({ ticket }) => {
+          if (closed) return;
+          source = new EventSource(`${API_URL}/v1/stream?ticket=${encodeURIComponent(ticket)}`);
+          source.onmessage = (msg) => {
+            const parsed = EventSchema.safeParse(JSON.parse(msg.data as string));
+            if (!parsed.success) return;
+            if (parsed.data.type === EventType.CUSTOM && parsed.data.name === "syncbud.stream_ready") {
+              delay = RETRY_MIN_MS;
+              setStatus("live");
+            }
+            onEvent?.(parsed.data);
+          };
+          // A ticket is single use: a dropped stream reconnects with a new ticket, backing off.
+          source.onerror = () => {
+            source?.close();
+            setStatus("offline");
+            reconnect();
+          };
+        })
+        .catch(() => {
           setStatus("offline");
-        };
-      })
-      .catch(() => setStatus("offline"));
+          reconnect();
+        });
+    };
+    const reconnect = () => {
+      if (closed) return;
+      retry = setTimeout(connect, delay);
+      delay = Math.min(delay * 2, RETRY_MAX_MS);
+    };
+    connect();
     return () => {
       closed = true;
+      clearTimeout(retry);
       source?.close();
     };
   }, [token, onEvent]);

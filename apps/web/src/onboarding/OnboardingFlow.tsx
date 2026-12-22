@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { postProgress } from "@/lib/api";
+import { createAim, postProgress } from "@/lib/api";
 import { useCategories } from "@/lib/categories";
 import { useProfile } from "@/lib/profile-store";
 import { useSession } from "@/lib/session";
@@ -36,7 +36,13 @@ export function OnboardingFlow() {
 
   const now = () => performance.now();
   const n = hobbies.length;
-  useEffect(() => heading.current?.focus(), [flow.step]);
+  // A step change moves focus to the new heading; on load it stays on the aim field.
+  const shownStep = useRef(flow.step);
+  useEffect(() => {
+    if (flow.step === shownStep.current) return;
+    shownStep.current = flow.step;
+    heading.current?.focus();
+  }, [flow.step]);
 
   // Versus ends after 4 rounds or when no pair is left.
   useEffect(() => {
@@ -56,7 +62,14 @@ export function OnboardingFlow() {
         completed: true,
       });
       await refresh();
-      router.push("/home");
+      // The Aim step submits for real from M1: compile it and show its progress.
+      const aimText = flow.aim.trim();
+      if (aimText.length >= 3) {
+        const aim = await createAim(session.token, aimText);
+        router.push(`/aims/${aim.aim_id}`);
+      } else {
+        router.push("/home");
+      }
     } catch {
       setError("Could not save your progress. Please try again.");
     }

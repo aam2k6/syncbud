@@ -1,0 +1,6 @@
+{
+  "id": "code1",
+  "component": "CodeBlock",
+  "code": "fetch('https://evil.example')",
+  "language": "python"
+}

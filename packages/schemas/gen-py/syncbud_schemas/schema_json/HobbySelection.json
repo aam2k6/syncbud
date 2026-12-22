@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/HobbySelection.json",
+  "title": "HobbySelection",
+  "description": "Result of one hobby selection for a concept (FR-SEL-1..11).",
+  "type": "object",
+  "properties": {
+    "concept_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "profile_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "chosen_hobby_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "kind": {
+      "enum": [
+        "auto",
+        "override"
+      ]
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "$ref": "HobbyCandidate.json"
+      }
+    },
+    "verifications_run": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "fallback_plain": {
+      "type": "boolean"
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 280
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "concept_id",
+    "profile_hash",
+    "chosen_hobby_id",
+    "kind",
+    "candidates",
+    "verifications_run",
+    "fallback_plain",
+    "reason"
+  ],
+  "additionalProperties": false
+}

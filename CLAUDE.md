@@ -3,11 +3,34 @@
 ## People
 - Akul: product owner and reviewer. Stop at every milestone gate for Akul's approval.
 - Akul approves via numbered lists. Raise extras as questions, don't just add them.
+- Since 2026-12-21 (Akul): don't ask or wait for approval. Decide with PROMPT.md, the SRS and
+  the working rules; record each decision and the rejected options in docs/DECISIONS.md or an
+  ADR; OSI/free dependencies are pre-approved (THIRD_PARTY.md). Hard stops only, listed in the
+  final report: Akul's accounts, logins, API keys, secrets, money, `tofu apply`, production,
+  deleting outside the repo, force-pushing, merging to main.
+
+## Working rules (permanent; PROMPT.md 1.7)
+1. Targets are fixed: never lower or skip one (quality, latency, coverage) without Akul's
+   explicit approval and an ADR. If one is missed, first propose at least two concrete ways to
+   reach it, with effort estimates.
+2. Risk first: each milestone plan starts with a pre-mortem (3–5 riskiest assumptions), each
+   tested by a fast spike (minutes) before building on it; results go in the plan.
+3. Research before coding: official docs and known benchmarks first; proven patterns.
+4. Measure early: run the milestone's quality gates on a small sample early.
+5. Learn once: read docs/LESSONS.md at the start of every milestone; add each real mistake or
+   surprise with its root cause and the rule that prevents it.
+6. No silent background jobs (Akul, 2026-12-22). Every long job must (1) print a progress line
+   at least every 10 minutes, with an ETA; (2) fail loudly with a clear error, never retry
+   forever, when it makes no progress for 30 minutes; (3) have its expected finish time
+   recorded (PROGRESS.md, "Running jobs"). Asked for status past that time: read its log
+   first.
 
 ## Source of truth
 - docs/SRS.md (requirements, IDs) > PROMPT.md (runbook) > this file.
 - docs/adr/ADR-000-revision-2.md records Akul's decisions on upfront onboarding and the selector.
-- ADR-001 A2UI renderer · ADR-003 reranker · ADR-004 new-learner defaults · ADR-005 local GPU.
+- ADR-001 A2UI renderer · ADR-003 reranker · ADR-004 new-learner defaults · ADR-005 local GPU ·
+  ADR-007 CPU compile latency · ADR-008 hosted LLM data (notes stay local unless the learner
+  opts in).
 
 ## Current status
 - Milestone: see PROGRESS.md (updated after every working step; commit as you go).
@@ -67,3 +90,16 @@
 - Host port 6379 may be taken on the dev machine; redis has no host port.
 - The ollama image has no curl/wget; its healthcheck is `ollama list`.
 - Starlette warns that httpx is deprecated for TestClient ("httpx2"); not acted on yet.
+- Service test folders are `tests_core`, `tests_worker`, `tests_kernels` (api keeps `tests`):
+  same-named `tests` packages break mypy (D-009).
+- Two worker roles from one image (D-010): `worker` (compile, LLM) and `worker-retrieval`
+  (embeddings, reranker, Wikipedia). They talk over separate ARQ queues.
+- The SSE route subscribes to Redis before sending "ready"; keep that order or events are lost.
+- Ollama grammar: never send `pattern` or string lengths (HTTP 500 / 1.4 tok/s), and it
+  writes keys alphabetically. Local calls use JSON mode with the schema in the prompt, and the
+  grammar only on the repair retry (D-017, D-019). Keep prompt + max_tokens inside `num_ctx`.
+- Changing a prompt: add `name.vN+1.txt` and bump VERSIONS; then re-record cassettes.
+- A2UI v1.0 child ids resolve only in `ChildList` props (`CommonSchemas.ChildList`).
+- Evals: `docker compose -f docker-compose.yml -f docker-compose.eval.yml up -d kernels` before
+  `uv run python -m evals.harness`; model-written code only runs in the kernels sandbox.
+- structlog prints to stdout: don't pipe harness stdout into a JSON parser; use `--out`.

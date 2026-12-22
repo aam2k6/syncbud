@@ -8,8 +8,23 @@ import { validateMessages, type Rejection } from "./validate";
 
 export type LearningProcessor = MessageProcessor;
 
-export function createLearningProcessor(onError: (reason: string) => void): LearningProcessor {
-  return new MessageProcessor([learningCatalog], undefined, {
+/** What a component asked for (A2UI action). Pages decide what to do; components never call the API. */
+export interface LearningAction {
+  name: string;
+  surfaceId: string;
+  componentId: string;
+  context: Record<string, unknown>;
+}
+
+export function createLearningProcessor(
+  onError: (reason: string) => void,
+  onAction?: (action: LearningAction) => void,
+): LearningProcessor {
+  const handler = onAction
+    ? (p: { name: string; surfaceId: string; sourceComponentId: string; context?: Record<string, unknown> }) =>
+        onAction({ name: p.name, surfaceId: p.surfaceId, componentId: p.sourceComponentId, context: p.context ?? {} })
+    : undefined;
+  return new MessageProcessor([learningCatalog], handler as never, {
     version: "v1.0",
     reportErrorsOnly: true,
     errorHandler: (e) => onError(JSON.stringify(e)),

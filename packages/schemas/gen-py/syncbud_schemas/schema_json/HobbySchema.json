@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/HobbySchema.json",
+  "title": "HobbySchema",
+  "description": "Cited structured description of a hobby node (FR-INT-3).",
+  "type": "object",
+  "properties": {
+    "hobby_node_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "depth": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+    },
+    "elements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Element"
+      }
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/HobbyRelation"
+      }
+    },
+    "fetched_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "hobby_node_id",
+    "depth",
+    "label",
+    "elements",
+    "relations",
+    "fetched_at"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "passage_hash"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^https?://"
+        },
+        "passage_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "Element": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "description",
+        "citations"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "entity",
+            "role",
+            "action",
+            "rule",
+            "phase",
+            "tension_mechanic",
+            "iconic_moment"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 280
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "HobbyRelation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "subject",
+        "relation",
+        "object"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject": {
+          "type": "string"
+        },
+        "relation": {
+          "type": "string"
+        },
+        "object": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

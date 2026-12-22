@@ -1,0 +1,404 @@
+# Decision log
+
+Small decisions made while working autonomously (Akul, M1 instruction: pick the best option,
+record it with the rejected alternatives). Larger ones get an ADR in `docs/adr/`.
+Newest last. Format: decision · alternatives rejected · why.
+
+## M1
+
+**D-001 Branch name `m1-aim-compiler`.** Rejected: `m1-plain-loop`. Why: the compiler is the
+core of M1; the runbook asks for `m<n>-<short-name>`.
+
+**D-002 Local model candidates: qwen3 4B instruct-2507 (Apache-2.0), phi4-mini 3.8B (MIT),
+granite4 3B (Apache-2.0).** Rejected: qwen3.5 4B (4.0 GB file, over the 3 GB Ollama pod limit
+and the 3.5 GB VRAM cap), Llama 3.2 3B and Gemma 3 (licenses are not OSI), ministral-3 3B
+(3.0 GB file leaves no room for the KV cache). Final pick in ADR-002.
+
+**D-003 ConceptGraph is a hand-drawn SVG plus an accessible list, not `@xyflow/react`.**
+Rejected: @xyflow/react now. Why: M1 needs a read-only map; SVG is small, keyboard and
+screen-reader friendly and testable in jsdom. @xyflow/react stays the plan for the M4 editor.
+
+**D-004 No vcrpy: cassettes are an in-house record/replay layer.** Rejected: vcrpy (not in
+PROMPT section 3, would need approval). Why: we only need to key LLM calls and two HTTP APIs.
+
+**D-005 Default HTTP User-Agent is generic and configurable (`SYNCBUD_HTTP_USER_AGENT`).**
+Rejected: hard-coding the repository URL or a contact address. Why: no personal or project
+details are sent to outside services by default; Akul sets a contact for production (deploy
+steps doc), as Wikimedia's policy asks.
+
+**D-006 A2UI delivery: HTTP snapshots plus live SSE updates.** Endpoints that open a surface
+(aim map, concept start, actions) return the validated A2UI messages in the response, and the
+same builders publish live updates on the session's SSE stream. Rejected: SSE-only delivery.
+Why: stream tickets are single use and a dropped stream would lose a surface; a snapshot makes
+every page reload correct. All messages are A2UI v1.0 and validated on both sides (FR-UI-1/3).
+
+**D-007 Ruff ignores E501 (line length) and S311 (non-crypto random).** The formatter already
+wraps code at 100 characters; what remains are long prompt strings. `random` is only used for
+deterministic, seeded item generation. Rejected: splitting every prompt string; `secrets`
+(not deterministic).
+
+**D-008 Code-kernel tests on hosts without nsjail use a test-only trusted subprocess runner.**
+The real jail is tested by `make kernels-smoke` inside the container (CI e2e job), which now
+also covers execute, trace and the differential check. Rejected: skipping code-kernel tests
+when nsjail is missing (logic untested in CI's python job); installing nsjail on CI runners
+(builds from source, needs sudo).
+
+**D-009 Test folders are `services/<svc>/tests_<svc>` (api keeps `tests`).** mypy maps every
+service's `tests/conftest.py` to the same module name. Rejected: excluding tests from mypy
+(tests stay typed), separate mypy runs per service (slower, easy to forget).
+
+**D-010 Two worker roles from one image: `worker` (compile, LLM) and `worker-retrieval`
+(embeddings, reranker, uploads).** Measured peak RSS in one process with LiteLLM, LangGraph,
+bge-small and the MiniLM reranker loaded: about 650 MB, over the 0.6 GB worker limit (SRS
+13.4). Split: compile role about 310 MB, retrieval role about 370 MB. The SRS row "Workers, 2 x
+0.6 GB" is kept as one replica of each role; the compile role calls retrieval through an ARQ
+queue. Heavy imports are lazy, so each role only loads what it uses. Also: LiteLLM runs with
+`LITELLM_LOCAL_MODEL_COST_MAP=True`, so importing it makes no network call. Rejected: raising
+the worker limit (total would pass 10 GB, NFR-RES-1); dropping LiteLLM for a hand-written
+OpenAI-compatible client (SRS 10.x names LiteLLM); one worker with a single replica at 0.9 GB
+(loses redundancy, still over the per-pod row).
+
+**D-011 Sources carry a `kind` (`wikipedia` or `upload`) and a nullable `url`.** AimGraph and
+AimMap required an http(s) URL per source, so learner uploads could not be cited (FR-AIM-1:
+"each compiled graph lists its sources"). Rejected: a fake internal URL for uploads (looks like
+a link but goes nowhere); leaving uploads out of sources.
+
+**D-012 Compiler shape.** LangGraph state graph: safety -> classify -> cache -> ground -> 3
+candidates -> consensus -> validate/repair -> details (batches of 6) -> kernel tasks -> rubric
+items -> assemble. Choices:
+- "Reachable" (FR-AIM-3) = one weakly connected graph; repair links each island forward from
+  the closest earlier concept, which can never close a cycle. Cycles are broken by dropping
+  the most backward edge. All repairs are deterministic so cassettes replay to the same graph.
+- Missing upload headings (coverage < 80%) become concepts. Rejected: an LLM repair round
+  (slower, can still miss).
+- Consensus falls back to the most-agreeing single candidate when fewer than 5 clusters reach
+  2 votes. Rejected: failing the compile (common with small local models).
+- Rubric MCQ items are made at compile time and stored, so the API never imports LiteLLM.
+  Math and code items are generated by the kernels at runtime from seeds.
+- A code concept whose two implementations disagree falls back to a rubric oracle (FR-KER-6).
+- An aim that is more than 50% project + habit gets `needs_rephrase` (FR-ONB-5).
+
+**D-013 Uploads are sent as the raw request body (`POST /v1/uploads?filename=...`).** Read as a
+stream with a 10 MB cap, type sniffed by magic bytes, parsed once in a thread so unreadable
+files are rejected immediately. Rejected: multipart form uploads (needs `python-multipart`, a
+new dependency, and a parser on untrusted input).
+
+**D-014 Plain loop rules for M1.** Items come from the concept's oracle (kernel items seeded
+per learner and count; rubric MCQs from compile time, or built from the graph's essential
+relations if none). Evidence weight: kernel 3.0, rubric 1.5 ("judged"). Score = weighted mean of
+the last 6 outcomes; UNDERSTOOD at >= 0.8 after at least 4 answers. Answer keys stay on the
+server. After an answer the response shows the answered card with feedback and the next card.
+Rate limits are Redis fixed windows per user and per IP (20 aims/day, 60 LLM calls/hour, 20
+uploads/day). The SSE stream subscribes before sending "ready", so no event is missed.
+
+**D-015 Web: components dispatch A2UI actions, pages call the API.** ScenarioCard and
+ConceptGraph only dispatch `submit_answer`, `skip` and `open_concept`; the adapter forwards
+them to the page through a stable event bus, and the page posts to `/v1/actions` (FR-UI-4:
+components compute nothing and hold no tokens). ScenarioCard `media` is declared as an A2UI
+`ChildList`, because the v1.0 binder resolves child ids only in child-list properties (a plain
+string array rendered nothing). ConceptGraph is a layered SVG (longest prerequisite chain) plus
+an ordered button list for screen readers (D-003). The aim page uses the SSE progress events
+and falls back to polling every 4 s when the stream is offline. Rejected: a graph library
+(new dependency, and no accessible list), components calling `fetch` directly (tokens in the
+catalog, harder to test). Web coverage gate raised to 70% lines (NFR-MAINT-1); fast-check
+(MIT) fuzzes the validation gate.
+
+**D-016 Production infrastructure, prepared only.** OpenTofu (OCI provider `~> 10.0`, lock
+file committed) creates one Always-Free A1 VM (2 OCPU / 12 GB, Ubuntu 24.04 arm64), a 100 GB
+data volume mounted at `/data` (k3s local-path storage), a VCN with only 22/80/443 open, and a
+private backup bucket. Credentials stay in `~/.oci/config`; state stays local and git-ignored.
+The VM keeps an ephemeral public IP and a DuckDNS CronJob keeps the name current. cloud-init
+installs k3s (pinned), cert-manager through k3s's Helm controller, and copies both kernels
+profiles; the AppArmor profile loads only when `kernels_apparmor` is `complain`/`enforce`
+(ADR-006). Kustomize base follows SRS 13.4 limits; migrations run in a Job (two API replicas
+would race); kernels get a NetworkPolicy with no egress; only `/v1`, `/healthz`, `/readyz` are
+on the Ingress. `deploy.yml` is manual, skips cleanly without secrets, builds native per-arch
+images and merges them, and sends secrets to `kubectl apply -f -` over SSH stdin. Rejected:
+exposing the k8s API (6443) to Actions, a reserved IP (more Tofu for no gain with DuckDNS),
+Argo CD (memory; SRS says optional), storing the DuckDNS token in cloud-init (it would land in
+instance metadata and tofu state). CI validates with `tofu validate`, kubeconform 0.8.0
+(Apache-2.0, CI-only binary, checksum-pinned) and actionlint.
+
+**D-017 Output grammar without regex patterns; full schema validation after.** Ollama's
+grammar compiler returns HTTP 500 (or crawls) on our no-URL `pattern` regexes, and a small
+model with no enforced grammar writes prose after the JSON. The router now sends models the
+schema minus `pattern`/`$id`/`$schema` as the grammar, and validates every reply against the
+full schema with Pydantic; a violation gets the one repair retry. Local calls also get an
+explicit `num_ctx` (4096, `SYNCBUD_LLM_LOCAL_CTX`) and `max_tokens` clamped so prompt +
+output fit it; the skeleton asks for at most 20 concepts. Rejected: simpler patterns (the
+lookaround-free no-URL rule is already minimal), dropping patterns from the schemas (they
+are the FR-UI-6 guarantee), a larger context (KV cache memory on the 12 GB VM).
+
+**D-018 Test-only answer key for the end-to-end loop test.** The M1 acceptance e2e must answer
+Transfer items correctly in a real browser, but answer keys never leave the server (D-014).
+`GET /v1/test/answer/{item_id}` returns the kernel's `solve` result (or the stored rubric
+key) for the caller's own item. It is registered only when `SYNCBUD_E2E_ANSWER_KEY=1`, and the
+API refuses to start with that flag unless `SYNCBUD_ENV` is local, test or ci; only the e2e
+compose override sets it; the k8s manifests never do. Rejected: reading Postgres from the
+Playwright container (no client, couples tests to the schema), solving in the test (would
+duplicate the kernels and break "kernels decide correctness").
+D-017 addendum: string `minLength`/`maxLength` are also left out of the grammar (llama.cpp
+expanded them into a grammar that sampled at 1.4 tok/s; without them 19–20 tok/s, same
+output). Ollama runs with a fixed 4096 context, flash attention and a q8_0 KV cache: the first
+GPU run was OOM-killed at the 3 GB limit (SRS 13.4); with these settings it peaked at 1.5 GB.
+
+## D-019 Local models: JSON mode with the schema in the prompt; grammar on the repair retry
+
+- Found during ADR-002: with the schema sent as Ollama's `format`, llama.cpp's grammar writes
+  object keys in **alphabetical** order. The model then filled `habit` first in AimTypeMix
+  (half the skill aims read as habits, so they were wrongly sent back to rephrase), and wrote
+  `choices` and `correct` before `prompt` in RubricItems (the answer before the question).
+- Decision: for local models the first attempt uses Ollama's JSON mode (`json_object`). The
+  router appends the schema (declared key order, lengths as guidance, no regexes) to the system
+  message. Replies are validated against the full schema as before. The one repair retry uses
+  the grammar, which enforces enums and structure (the first answer is in context, so key
+  order matters less). Hosted providers keep strict json_schema. Switch:
+  `SYNCBUD_LLM_LOCAL_FORMAT=object|schema`.
+- Measured (qwen3 4B, DRAFT sets): aim types 0.85 → 0.925, rephrase 0.825 → 0.925; red team
+  30/30 with no invalid first replies after safety_gate v2.
+- safety_gate v2: the v1 prompt named "horror films" as a neutral_skin example, but no allowed
+  category fitted, so the model invented "horror". v2 maps each case to an allowed category.
+- Rejected: renaming schema keys so alphabetical order is right (breaks the API and the codegen
+  for a llama.cpp detail); grammar only (wrong order); JSON mode only (no enum guarantee: the
+  repair repeated the invalid value); an aim_type v2 prompt with a skill-vs-habit rule (tried:
+  no gain under the grammar, because the order was the cause).
+- D-019 follow-up (same day): the first full run failed every qwen3 compile. The model copied
+  the schema's root `description` in as a field, and the repair turn (long reply + schema)
+  left 256 output tokens, so repairs were cut off. Now the root description is left out of
+  the prompt, and a long local reply (> 1200 chars) is repaired by a fresh call under the
+  grammar that names the errors without echoing the reply.
+
+## D-020 Hosted data: notes stay local unless the learner opts in
+
+Akul's decision, recorded in ADR-008: hosted models get the aim text and Wikipedia passages;
+upload excerpts only with a per-learner opt-in (off by default). SRS FR-AIM-1 and the new
+NFR-PRIV-2 were updated accordingly.
+
+## D-021 Background calls wait for a hosted minute window (ADR-009)
+- **Decision:** compiles and seeds wait up to 90 s for the next free-tier minute window, or retry
+  once after a 429's retry-after (1–60 s), before falling back to the local model. The learning
+  loop keeps the immediate fallback (NFR-REL-1).
+- **Why:** with Groq's 10 requests a minute, every compile fell back after 8 calls and became
+  a mixed hosted/local map.
+- **Rejected:** a larger cutoff (breaks the 80% rule); spreading calls across Groq models only
+  (they share no quota, but the order of calls matters within one compile).
+
+## D-022 Second free hosted tier: Cloudflare Workers AI (ADR-002)
+- **Decision:** the default hosted chain (code constant `DEFAULT_HOSTED`) is Groq's three models,
+  then Cloudflare's gpt-oss-120b, then local. A provider needs all of its key variables.
+  `SYNCBUD_LLM_HOSTED` overrides the chain; `none` turns it off. Evals and e2e recordings are
+  local-only unless asked (`--hosted default`).
+- **Why:** Akul approved more hosted capacity limited to free tiers that do not train on
+  prompts. Of eight providers checked on their own pages, only Cloudflare qualified.
+- **Caveat:** Cloudflare's JSON Schema mode is schema-guided, not documented as strict;
+  replies are validated and repaired as for every provider. Flagged for Akul's veto.
+- **Rejected:** Mistral free (trains by default), Gemini free (trains), SambaNova (not strict,
+  20 requests a day, preview only), Cerebras (no permanent free tier), Cohere trial (no
+  production use), GitHub Models (retired).
+
+## D-023 Retrieval-anchored coverage check (ADR-002 option 3, approved by Akul)
+- **Decision:** after consensus and the FR-AIM-3 upload-heading check, the section headings of
+  the aim's Wikipedia pages and uploads become candidate topics. Generic headings (History,
+  Examples, Proof…) are dropped; topics already matched by a concept (cosine ≥ 0.6, the
+  FR-AIM-3 threshold) are dropped. If any remain, one model call (`coverage.v1`, schema
+  `CoverageAdditions`) picks at most 5 that are essential for the aim; each is added after its
+  nearest concept unless it duplicates one (cosine ≥ 0.85, the FR-AIM-4 threshold). Best
+  effort: a failed call keeps the map. Uploads without opt-in stay local (ADR-008).
+- **Why:** the local model's misses are concepts named in the sources' structure ("base rate",
+  "loop invariant"). Choosing from a list is easier for a 3–4B model than unaided recall.
+- **Spike (rule 2):** on 3 golden aims, headings and bold terms of the top Wikipedia pages
+  matched 13 of 17 essential concepts (cosine ≥ 0.75); the rest of the spike was stopped by
+  Wikipedia throttling (LESSONS.md). Headings only are used, so no extra requests are made and
+  recorded HTTP cassettes stay valid.
+- **Rejected:** adding every uncovered heading without the model (adds noise such as section
+  names of biography pages); fetching HTML extracts for bold terms (more requests, cassettes
+  re-recorded, throttling risk; revisit if headings alone fall short); asking the model to
+  "list what is missing" with no candidates (that is the recall the model already lacks).
+- **Measure:** golden-aim recall before (the current recording) and after (re-record with the
+  new call) go into ADR-002.
+
+## D-024 Local model: no RAM prompt cache, one retry on a runner restart
+- **Decision:** set `LLAMA_ARG_CACHE_RAM=0` for Ollama (compose and k8s), so llama-server keeps
+  no RAM prompt cache; the router retries a local call once, after 5 s, on HTTP 5xx or a lost
+  connection (a timeout or a bad request is not retried).
+- **Why:** big-o failed in the M1 recording: llama-server's prompt cache (default 8 GiB) grew to
+  2.1 GiB beside the 2.7 GiB model, the container hit its 3 GB limit (SRS 13.4) and was
+  OOM-killed 3 times; Ollama reloads the runner in about 1 s, but the first call after a kill
+  failed and took the compile with it. A spike showed Ollama passes `LLAMA_ARG_CACHE_RAM` to
+  llama-server (`limits: 256.000 MiB` in its log).
+- **Rejected:** raising the memory limit (breaks the SRS 13.4 3 GB budget and only delays the
+  growth); a small cache cap such as 256 MiB (one prompt is ~180 MiB, so it holds one prompt
+  and still sits at the edge of the limit); only retrying (the runner would still be killed and
+  reloaded every ~30 minutes, adding reload time to compiles). The slot's own KV cache still
+  reuses a shared prefix with the previous prompt, so the loss is small.
+
+## D-025 Drafts plan from the aim; one best-matching Wikipedia page
+- **Decision:** (A) grounding reads one Wikipedia page: the best title match to the aim's
+  topic among the top 3 search hits, never a disambiguation page. (E) the three outline drafts
+  see only the learner's uploads (FR-AIM-3 still needs their headings covered); Wikipedia is
+  not in their prompt. Wikipedia still grounds the graph: it is listed as a source (FR-AIM-1),
+  its passages are attached to concepts as citations, and its section headings feed the
+  coverage check (D-023).
+- **Why:** golden-aim recall missed 0.90 on both tiers (local 0.64; hosted gpt-oss-120b 0.585
+  vs local 0.707 on the same 9 aims). The drafts copied the Wikipedia article's outline
+  (history, other fields, advanced variants), and the second page was off-topic for most aims.
+  Three aims that compiled without sources by accident scored far higher (0.833/0.667/0.833 vs
+  0.167/0.167/0.5).
+- **Spikes (rule 2; 5 aims live on local, before 0.687):** A + a "plan first, sources only
+  check" prompt (B): 0.653. A + E: **0.813** (newton-2 0.6→0.8, big-o 0.167→0.833,
+  supply-demand 0.667→0.833, le-chatelier 0.833→1.0, modular-arithmetic 1.0→0.6). Compiles
+  were also faster (520–1300 s vs 1080–2380 s). Details: docs/plans/M1.md item 7.
+- **Rejected:** a prompt change alone (B: the 4B model still follows the source outline);
+  a similarity threshold for the second page (off-topic pages score 0.82–0.92, as high as good
+  ones); dropping Wikipedia altogether (FR-AIM-1 requires grounding and listed sources);
+  keeping two pages (most second pages were off-topic).
+- **Known gap, follow-up:** before and after this change no step after the outline sees
+  passage text, so concept facts and summaries come from the model and are cited, not checked
+  against the source. Feeding each concept's best passage to the details step would ground
+  them; it needs its own spike (the local context is 4096 tokens). Planned for M2 unless the
+  review says otherwise.
+
+## D-026 Recall matcher: strict containment, near-copy embedding, strongest-model judge
+- **Context:** Akul's golden-set decisions (2026-12-22): don't reword golden concepts to copy
+  model labels; add aliases per concept; improve the matcher so clearly equivalent labels
+  count (embedding plus an LLM judge for borderline cases, judged by the strongest available
+  model, decisions logged); keep it strict enough that unrelated concepts never match; tests
+  with true and false pairs. The 15 aims are approved (`aims.jsonl`, no `review` field).
+- **Decision:** `evals/matcher.py`, shared by the harness and `evals/rescore.py`:
+  1. containment: the concept or an alias is the label plus only generic words
+     ("Base Case Requirement");
+  2. cosine ≥ 0.95 (bge-small-en-v1.5): near-copies only;
+  3. cosine 0.60–0.95: up to 4 candidate labels per concept go to the judge,
+     gpt-oss-120b (Groq; Cloudflare's copy if its key is set). A label that names several
+     concepts covers each; up to two labels may cover a two-part concept (`judge.v3`). Below
+     0.60 never matches.
+  The judge has **no local fallback** (its router's local endpoint is unreachable on purpose)
+  and refuses any answer not from that model: on a rate limit it waits 60 s and retries, then
+  scoring fails. Decisions are cached one per question (aim, concept, aliases, candidate
+  labels) in `evals/cassettes/judge/decisions.json`; a re-score first collects the open
+  questions, then asks them in batches of up to 12 whose estimated prompt plus a 3,000-token
+  answer budget fits Groq's free-tier minute limit for gpt-oss-120b (**8,000 tokens per
+  minute and 100 requests a day**, both read from its rate-limit headers); the cache is saved
+  after every answered request. Rejected: 25 per request with an 8,192-token budget (larger
+  than the minute limit, so Groq refused every request). Every decision (candidates, choice, reason,
+  provider) is in the report's `judged` field and in `evals/reports/judge-log.jsonl`; CI
+  replays the decisions (`--suite matcher` and the aims suite in `make eval-smoke`).
+- **Calibration (rule 3, before use):** 88 labelled pairs (now 91: 89 gated, 2 close calls). Siblings scored up to
+  0.914 ("posterior probability" / "Prior Probability"), synonyms as low as 0.612 ("Calvin
+  cycle" / "Light-Independent Reactions"): no cosine separates them. The old matcher (cosine
+  ≥ 0.82 or 50% word overlap) accepted siblings and word-sharing topics ("modular inverse"
+  counted as covered by any label with "modular"). With the judge: every gated pair right,
+  0 false matches. Two close calls are reported, not gated.
+- **Batching check (2026-12-22, Akul's request):** re-asked in token-sized batches of up to 12,
+  the judge got 88 of 89 pairs right; the one false match ("slope" / "Correlation and Slope")
+  was a stale label, not a batching error (D-033). After it: 89/89, 0 false matches; close
+  calls "antigen" / "Antigen Recognition" and "memory cells" / "Immunological Memory".
+  277 judge decisions, all from gpt-oss-120b. Re-score totals are in ADR-002.
+- **Rejected:** a single tuned cosine (cannot separate the pairs above); the local 4B model as
+  judge (a spike scored binary-search 0.8 where gpt-oss-120b scored 0.4: lenient); the router's
+  fallback chain (weaker models answered when Groq rate-limited); one request per aim and a
+  call-level cassette (66 requests per re-score against 100 a day); judging every pair,
+  including clear ones; rewording golden concepts to match model labels (Akul declined).
+- **Recall stays reported against 0.90 (SRS 11)**, never lowered; the aims gate is still
+  "every aim compiles" (M1 acceptance), with `recall_met` in the report.
+
+## D-027 The main-topic Wikipedia page wins
+- **Decision:** among the top 3 hits (no disambiguation pages), a hit whose title, without its
+  parenthetical qualifier and in singular, is itself a phrase of the search query is the
+  main-topic page; the longest such phrase wins; otherwise, and on ties, D-025's title
+  similarity decides.
+- **Why:** D-025 picked "Trained immunity" for "vaccines train the immune system" (title
+  similarity 0.872 vs "Vaccine" 0.791, on the word "train"); before D-025 the top hit was
+  "Cancer vaccine". Akul: a retrieval bug.
+- **Checked on all 15 golden aims:** only vaccines changes (to "Vaccine"); recursion keeps
+  "Recursion (computer science)" (tie with "Python (programming language)" broken by
+  similarity). The drafts do not see Wikipedia text (D-025), so vaccines' map is unchanged;
+  its sources and citations now come from the right page.
+- **Rejected:** Wikipedia's own ranking (put "Python syntax and semantics" first for
+  recursion); page size or incoming links (an extra API call per hit, and long pages are not
+  always the topic); taking the top hit's redirect target (needs the topic term first).
+
+## D-028 Consensus falls back when it keeps too little
+- **Decision:** consensus also falls back to the most-agreeing draft when it keeps fewer than
+  60% of the median draft's concepts (the absolute floor of 5 stays).
+- **Why:** binary-search recall fell to 0.17 under D-025: three ungrounded drafts named the
+  same ideas differently ("Middle Index" / "Middle Index Calculation"), consensus kept 5 of 22
+  clusters and the map had 6 low-level concepts.
+- **Spike (captured drafts of 14 aims, offline):** the relative fallback changes only
+  binary-search (5 → 11 concepts); clustering at cosine 0.80 instead of 0.85 gained nothing.
+  Re-recorded: binary-search 0.17 → 0.40 (gpt-oss-120b judge). The fallback draft still has no
+  "logarithmic time" or "boundary updates": the drafts themselves miss them.
+- **Rejected:** a lower clustering threshold (no gain, merges siblings); more drafts (3 is
+  already 15–20 min a compile on local).
+
+## D-029 Workers survive a slow Redis connect
+- **Decision:** ARQ's Redis settings in both workers and the API use a 5 s connect timeout and
+  retry on timeout (`syncbud_worker.queues.arq_redis_settings`); api, worker and
+  worker-retrieval have `restart: unless-stopped` in Compose (Kubernetes restarts pods
+  already).
+- **Why:** during the e2e recording the compile worker finished a 564 s compile, then its next
+  queue poll timed out connecting to Redis (arq's default: 1 s, no retry on timeout) while the
+  host was busy; the worker exited and, with no restart policy, the recording waited for
+  hours on a job nobody would run.
+- **Rejected:** only a restart policy (a crash mid-job still loses that job; ARQ does not
+  retry it with `max_tries = 1`); a much longer timeout (hides a real Redis outage).
+
+## D-030 A request refused for a rate limit does not count toward the 80% cut-off
+- **Decision:** the router counts a hosted request (NFR-COST-1, 80% of the free limits) when
+  the provider served it or failed for another reason; a 429 is not counted.
+- **Why:** the judge re-score retried through Groq's daily window; every 429 counted, the
+  counter passed 80 of 100 and the router skipped Groq until UTC midnight, although Groq had
+  served only a few of those requests (its own header showed the real count). In production
+  a burst of 429s during a compile would cut Groq off for the day in the same way.
+- **Rejected:** a separate exemption for the eval judge (the bug is in the router); reading
+  Groq's remaining-requests header instead of counting (not every provider sends it;
+  kept as an idea for M1.5's budget plan).
+
+## D-031 Local calls wait for a runner slot before their timeout starts
+- **Decision:** the router runs at most `local_parallel` (= `OLLAMA_NUM_PARALLEL`, 1) local
+  calls at once; others wait in the router, and each call's 180 s timeout starts when it is
+  served.
+- **Why:** the ADR-007 CPU run (3 uncached aims, 859-1085 s) had 13 local timeouts: the
+  compiler sends draft and detail batches concurrently, Ollama queues them, and the queued
+  ones timed out before generating (Ollama logged 13 HTTP 500s for the abandoned requests);
+  each loss cost up to 180 s and a retry.
+- **Rejected:** a longer timeout (still counts queue time, grows with map size); serial
+  calls in the compiler (the hosted path benefits from concurrency); OLLAMA_NUM_PARALLEL > 1
+  (more KV memory on a 4 GB GPU / CPU RAM, ADR-005).
+
+
+## D-032 A failed detail batch is retried in smaller calls, and leftovers are logged loudly
+- **Decision:** the details stage still sends batches of 6 concepts; concepts a batch did not
+  return (timeout, error or skipped) are retried once in calls of 2 (`DETAIL_RETRY_BATCH`).
+  Any concept still without details is logged as `compile.details_missing`. M1.5 (blocking
+  item, ADR-007 condition 3) marks such concepts "preparing" in the UI and fills them in the
+  background.
+- **Why:** the ADR-007 runs showed 44 of 61 concepts (72%) silently fell back to a one-line
+  relation and a generic "Explains X correctly" rubric. A 6-concept batch needs about 2,048
+  output tokens, which takes over 180 s on the CPU model, and the retry repeated the same
+  batch, so it timed out again. Status, concept count and quiz counts all looked fine.
+- **Rejected:** a longer local timeout (hides a stuck Ollama, ADR-007); batches of 2 from the
+  start (triples hosted calls per compile against Groq's 100 requests a day; M1.5 tunes batch
+  size per tier); dropping the fallback so the compile fails (a usable map with marked
+  "preparing" concepts is better than none).
+- **Follow-up (Akul, 2026-12-22): logging is not enough.** A map with any concept still on
+  placeholder details is saved with the status **`partial`** (message "N of M concepts are
+  still being prepared."), never `ready`, and is never written to the shared cache or used as
+  a seed. Migration 0005 adds the status; AimSummary and CompileProgress gain it; the web shows
+  "Partly ready" and still opens the map. The eval harness reports `details_complete` per aim
+  and per suite and gates the aims suite at 100% (`make eval-smoke` in CI).
+  - **Rejected:** showing `ready` with a warning (Akul: misreports the map); failing the
+    compile (the learner loses a mostly usable map); a separate CI job for completeness (the
+    aims suite already replays every recorded aim).
+
+## D-033 Matcher pair "slope" / "Correlation and Slope" relabelled as the same concept
+- **Decision:** the pair is labelled `same: true`, with a `review` note asking Akul to confirm.
+- **Why:** the label was written with judge v1, before the multi-concept rule that judge v2
+  introduced ("a label that names several concepts at once covers each concept it names",
+  e.g. "Prior, Likelihood, and Posterior"). Under that rule a learner who studied "Correlation
+  and Slope" studied slope, and the judge said so ("Label includes slope"), which the pair
+  check counted as a false match. In real maps, when "Slope of Fitted Line" is also present
+  the judge picks that one.
+- **Rejected:** keeping `false` and changing the prompt (would contradict the multi-concept
+  rule the aims are scored with); marking it a close call (`null`, ungated), which hides a
+  clear case; dropping the pair.

@@ -17,12 +17,17 @@
     },
     "onboarding_completed": {
       "type": "boolean"
+    },
+    "hosted_notes_opt_in": {
+      "type": "boolean",
+      "description": "Learner allows excerpts of uploaded notes to be sent to the optional online AI (ADR-008). Off by default."
     }
   },
   "required": [
     "user_id",
     "kind",
-    "onboarding_completed"
+    "onboarding_completed",
+    "hosted_notes_opt_in"
   ],
   "additionalProperties": false
 }

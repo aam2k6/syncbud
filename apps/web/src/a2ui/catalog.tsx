@@ -8,6 +8,7 @@ import { createComponentImplementation } from "@a2ui/react";
 import { Catalog } from "@a2ui/web_core";
 import katex from "katex";
 import { z } from "zod";
+import { CodeBlockView, ConceptGraphView, ScenarioCardView, TraceStepperView } from "./learning-components";
 import { CATALOG_ID } from "./validate";
 
 const FallbackCardApi = { name: "FallbackCard", schema: z.object({ message: z.string() }) };
@@ -35,4 +36,9 @@ const MathBlockView = createComponentImplementation(MathBlockApi, ({ props }) =>
   );
 });
 
-export const learningCatalog = new Catalog(CATALOG_ID, "1.0", [FallbackCardView, MathBlockView], []);
+export const learningCatalog = new Catalog(
+  CATALOG_ID,
+  "1.0",
+  [FallbackCardView, MathBlockView, CodeBlockView, ConceptGraphView, ScenarioCardView, TraceStepperView],
+  [],
+);

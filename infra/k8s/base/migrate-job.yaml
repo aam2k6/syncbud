@@ -1,0 +1,34 @@
+# Alembic migrations, once per deploy (the deploy workflow deletes the old Job first).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate
+spec:
+  backoffLimit: 4
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: { app: migrate }
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, seccompProfile: { type: RuntimeDefault } }
+      imagePullSecrets: [{ name: ghcr }]
+      containers:
+        - name: migrate
+          image: syncbud-api
+          command: ["alembic", "-c", "/app/alembic.ini", "upgrade", "head"]
+          envFrom: [{ configMapRef: { name: syncbud-config } }]
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: syncbud-secrets, key: POSTGRES_PASSWORD } }
+            - name: GUEST_TOKEN_SECRET
+              valueFrom: { secretKeyRef: { name: syncbud-secrets, key: GUEST_TOKEN_SECRET } }
+            - name: DATABASE_URL
+              value: postgresql+asyncpg://syncbud:$(POSTGRES_PASSWORD)@postgres:5432/syncbud
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            limits: { memory: 256Mi }

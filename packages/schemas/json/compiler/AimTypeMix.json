@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/compiler/AimTypeMix.json",
+  "title": "AimTypeMix",
+  "description": "Aim-type classifier output (FR-ONB-5). Weights are normalised by the compiler.",
+  "type": "object",
+  "properties": {
+    "knowledge": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "skill": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "project": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "habit": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  },
+  "required": [
+    "knowledge",
+    "skill",
+    "project",
+    "habit"
+  ],
+  "additionalProperties": false
+}

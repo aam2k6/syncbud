@@ -71,6 +71,12 @@ function commit(next: MockHobby[]) {
   listeners.forEach((l) => l());
 }
 
+/** Forget the in-memory copy (tests, and sign-out from M2); the next read reloads storage. */
+export function resetProfileCache() {
+  current = null;
+  listeners.forEach((l) => l());
+}
+
 function subscribe(l: () => void) {
   listeners.add(l);
   return () => listeners.delete(l);

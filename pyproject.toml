@@ -16,6 +16,9 @@ dev = [
   "fakeredis==2.41.0",
   "jsonschema==4.26.0",
   "datamodel-code-generator==0.114.0",
+  "hypothesis==6.177.1",
+  "pytest-benchmark==5.3.1",
+  "types-pyyaml==6.0.12.20261220",
 ]
 
 [tool.uv]
@@ -35,10 +38,12 @@ extend-exclude = ["*.md", "packages/schemas/gen-py", "services/api/syncbud_api/m
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC", "RUF", "N", "SIM"]
-ignore = ["S101"]
+# E501: the formatter owns line length; what is left is long string literals (DECISIONS D-007).
+# S311: random is used only for deterministic item generation, never for security.
+ignore = ["S101", "E501", "S311"]
 
 [tool.ruff.lint.per-file-ignores]
-"**/tests/**" = ["S105", "S106", "N802"]  # test names carry requirement ids, e.g. test_FR_KER_2_...
+"**/tests*/**" = ["S105", "S106", "N802"]  # test names carry requirement ids, e.g. test_FR_KER_2_...
 
 [tool.mypy]
 python_version = "3.12"
@@ -47,15 +52,15 @@ warn_unreachable = true
 plugins = ["pydantic.mypy"]
 mypy_path = "packages/schemas/gen-py:services/core:services/api:services/worker:services/kernels"
 explicit_package_bases = true
-files = ["packages/schemas/gen-py", "packages/schemas/tests", "services/core", "services/api", "services/worker", "services/kernels"]
+files = ["packages/schemas/gen-py", "packages/schemas/tests", "services/core", "services/api", "services/worker", "services/kernels", "evals"]
 exclude = ["/migrations/versions/"]
 
 [[tool.mypy.overrides]]
-module = ["arq.*", "fakeredis.*", "jsonschema.*"]
+module = ["arq.*", "fakeredis.*", "jsonschema.*", "sympy.*", "networkx.*", "fastembed.*", "litellm.*", "pypdf.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 addopts = "-q --import-mode=importlib"
-testpaths = ["packages/schemas/tests", "services/core/tests", "services/api/tests", "services/worker/tests", "services/kernels/tests"]
+testpaths = ["packages/schemas/tests", "services/core/tests_core", "services/api/tests", "services/worker/tests_worker", "services/kernels/tests_kernels", "evals/tests_evals"]

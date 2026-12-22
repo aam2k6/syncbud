@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/api/MeSettings.json",
+  "title": "MeSettings",
+  "description": "Body of PATCH /v1/me/settings.",
+  "type": "object",
+  "properties": {
+    "hosted_notes_opt_in": {
+      "type": "boolean",
+      "description": "Use my uploaded notes with the online AI for better results (ADR-008)."
+    }
+  },
+  "required": [
+    "hosted_notes_opt_in"
+  ],
+  "additionalProperties": false
+}

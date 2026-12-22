@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Me(BaseModel):
@@ -19,3 +19,9 @@ class Me(BaseModel):
     user_id: UUID
     kind: Literal['guest', 'oauth']
     onboarding_completed: bool
+    hosted_notes_opt_in: Annotated[
+        bool,
+        Field(
+            description='Learner allows excerpts of uploaded notes to be sent to the optional online AI (ADR-008). Off by default.'
+        ),
+    ]

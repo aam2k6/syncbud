@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/kernels/KernelTask.json",
+  "title": "KernelTask",
+  "description": "How a concept's Transfer items are generated and checked (FR-KER-1, FR-KER-5).",
+  "anyOf": [
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "math"
+        },
+        "family": {
+          "enum": [
+            "prob.bayes",
+            "prob.independent_events",
+            "prob.combinations",
+            "prob.expected_value",
+            "algebra.linear_equation",
+            "algebra.quadratic_roots",
+            "calculus.derivative_at_point",
+            "calculus.definite_integral",
+            "stats.mean",
+            "stats.median",
+            "linalg.determinant",
+            "arith.fraction_ops"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "family"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "code"
+        },
+        "spec": {
+          "$ref": "CodeSpec.json"
+        }
+      },
+      "required": [
+        "kind",
+        "spec"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "rubric"
+        },
+        "rubric": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 280,
+            "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "rubric"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

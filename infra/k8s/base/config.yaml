@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: syncbud-config
+data:
+  SYNCBUD_ENV: prod
+  POSTGRES_USER: syncbud
+  POSTGRES_DB: syncbud
+  REDIS_URL: redis://redis:6379/0
+  KERNELS_URL: http://kernels:8001
+  OLLAMA_URL: http://ollama:11434
+  SYNCBUD_ACCELERATOR: cpu
+  SYNCBUD_LLM_LOCAL_MODEL: ollama_chat/qwen3:4b-instruct-2507-q4_K_M
+  SYNCBUD_LLM_LOCAL_CTX: "4096"
+  OLLAMA_MODEL: qwen3:4b-instruct-2507-q4_K_M
+  WEB_ORIGINS: https://syncbud.vercel.app
+  # Empty: generic User-Agent (D-005). Set a contact here only with Akul's consent.
+  SYNCBUD_HTTP_USER_AGENT: ""

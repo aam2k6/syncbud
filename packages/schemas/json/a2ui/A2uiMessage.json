@@ -114,6 +114,18 @@
               },
               {
                 "$ref": "../components/MathBlock.json"
+              },
+              {
+                "$ref": "../components/CodeBlock.json"
+              },
+              {
+                "$ref": "../components/ConceptGraph.json"
+              },
+              {
+                "$ref": "../components/ScenarioCard.json"
+              },
+              {
+                "$ref": "../components/TraceStepper.json"
               }
             ]
           }

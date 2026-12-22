@@ -1,0 +1,155 @@
+{
+  "model": "ollama_chat/granite4:3b",
+  "mode": "record",
+  "suites": {
+    "aims": {
+      "n": 3,
+      "ready": 3,
+      "passed": true,
+      "mean_recall": 0.444,
+      "median_seconds": 242.7,
+      "cases": [
+        {
+          "id": "bayes",
+          "aim": "Understand Bayes' theorem",
+          "status": "ready",
+          "seconds": 242.7,
+          "notes": [
+            "consensus kept 7 of 11 clusters",
+            "connected 2 after 1",
+            "connected 3 after 2",
+            "connected 4 after 3",
+            "connected 5 after 4",
+            "connected 6 after 5"
+          ],
+          "concepts": 7,
+          "failure_modes": [
+            "Misunderstanding the direction of conditioning",
+            "Confusing prior and posterior probabilities",
+            "Overlooking the need for prior probabilities",
+            "Misinterpreting the strength of evidence",
+            "Applying Bayes' theorem without sufficient data",
+            "Misunderstanding conditional probability",
+            "Confusing P(A|B) with P(B|A)",
+            "Ignoring prior probabilities"
+          ],
+          "labels": [
+            "Bayes' theorem",
+            "Bayes' theorem formula",
+            "Conditional probability",
+            "Bayesian inference",
+            "Bayesian updating",
+            "Bayesian interpretations",
+            "Evidence in evolutionary biology"
+          ],
+          "sources": [
+            "Bayes' theorem",
+            "Thomas Bayes"
+          ],
+          "recall": 0.5,
+          "missing": [
+            "likelihood",
+            "marginal probability of the evidence",
+            "base rate"
+          ],
+          "oracles": {
+            "rubric": 7
+          }
+        },
+        {
+          "id": "binary-search",
+          "aim": "How binary search works",
+          "status": "ready",
+          "seconds": 191.9,
+          "notes": [
+            "consensus kept 8 of 19 clusters",
+            "connected 2 after 1",
+            "connected 3 after 2",
+            "connected 4 after 3",
+            "connected 5 after 4",
+            "connected 6 after 5",
+            "connected 7 after 6"
+          ],
+          "concepts": 8,
+          "failure_modes": [
+            "Unsorted array assumption",
+            "Incorrect comparison logic",
+            "Incorrect elimination of array halves",
+            "Misunderstanding logarithmic time complexity",
+            "Confusing with linear search",
+            "Assuming Unsorted Arrays",
+            "Misunderstanding Worst-Case Complexity",
+            "Believing Linear Search is Faster"
+          ],
+          "labels": [
+            "Binary search algorithm",
+            "Sorted array requirement",
+            "Middle element comparison",
+            "Logarithmic time complexity",
+            "Variations of binary search",
+            "Binary search tree",
+            "Exponential search",
+            "Binary Search vs. Hash Tables"
+          ],
+          "sources": [
+            "Binary search tree",
+            "Binary search"
+          ],
+          "recall": 0.5,
+          "missing": [
+            "halving the search interval",
+            "loop invariant",
+            "boundary updates"
+          ],
+          "oracles": {
+            "rubric": 8
+          }
+        },
+        {
+          "id": "supply-demand",
+          "aim": "Supply and demand",
+          "status": "ready",
+          "seconds": 290.9,
+          "notes": [],
+          "concepts": 11,
+          "failure_modes": [
+            "Misconception: Supply and demand always determine the same price",
+            "Misconception: Higher supply leads to lower prices",
+            "Misconception: Greater demand always leads to higher prices",
+            "Misconception: Supply and demand are static",
+            "Misconception: Changes in supply and demand always lead to immediate price adjustments"
+          ],
+          "labels": [
+            "Market equilibrium",
+            "Price determination",
+            "Quantity demanded",
+            "Quantity supplied",
+            "Market power",
+            "Monopolistic competition",
+            "Oligopoly",
+            "Monopsony",
+            "Macroeconomic variables",
+            "Labor market",
+            "Money market"
+          ],
+          "sources": [
+            "Supply and demand",
+            "Supply and Demand (disambiguation)"
+          ],
+          "recall": 0.333,
+          "missing": [
+            "demand curve",
+            "supply curve",
+            "shift of a curve versus movement along it",
+            "shortage and surplus"
+          ],
+          "oracles": {
+            "rubric": 11
+          }
+        }
+      ],
+      "wall_seconds": 728.9
+    }
+  },
+  "failures": []
+}

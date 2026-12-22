@@ -1,0 +1,124 @@
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+from syncbud_kernels import code_kernel
+from syncbud_kernels.code_kernel import KernelError
+from syncbud_schemas.kernels.KernelItem import KernelItem
+
+BSEARCH = """def binary_search(xs, target):
+    lo, hi = 0, len(xs) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if xs[mid] == target:
+            return mid
+        if xs[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+"""
+LINEAR = """def binary_search(xs, target):
+    for i, x in enumerate(xs):
+        if x == target:
+            return i
+    return -1
+"""
+CASES: list[list[Any]] = [
+    [[1, 3, 5], 3],
+    [[1, 3, 5], 4],
+    [[], 1],
+    [[2], 2],
+    [[1, 2, 3, 4, 5, 6], 6],
+]
+SPEC: dict[str, Any] = {
+    "function_name": "binary_search",
+    "signature": "binary_search(xs: list[int], target: int) -> int",
+    "description": "Index of target or -1",
+    "reference_impl": BSEARCH,
+    "cases": CASES,
+    "property_checks": [],
+}
+
+
+async def test_FR_KER_2_execute_returns_values(runner: Any) -> None:
+    out = await code_kernel.execute(runner, BSEARCH, "binary_search", CASES)
+    assert [r["value"] for r in out["results"]] == [1, -1, -1, 0, 5]
+
+
+async def test_FR_KER_2_trace_events(runner: Any) -> None:
+    out = await code_kernel.execute(runner, BSEARCH, "binary_search", [CASES[0]], trace=True)
+    events = [s["event"] for s in out["trace"]]
+    assert events[0] == "call" and events[-1] == "return" and "line" in events
+    assert len(out["trace"]) <= code_kernel.MAX_STEPS
+    assert any(v["name"] == "mid" for s in out["trace"] for v in s["vars"])
+
+
+async def test_FR_KER_6_differential_accepts_agreement(runner: Any) -> None:
+    res = await code_kernel.differential(
+        runner,
+        BSEARCH,
+        LINEAR,
+        "binary_search",
+        SPEC["signature"],
+        CASES,
+        ["result == -1 or xs[result] == target"],
+    )
+    assert res["agree"], res
+
+
+async def test_FR_KER_6_differential_rejects_disagreement(runner: Any) -> None:
+    wrong = LINEAR.replace("return i", "return i + 1")
+    res = await code_kernel.differential(
+        runner, BSEARCH, wrong, "binary_search", SPEC["signature"], CASES, []
+    )
+    assert not res["agree"] and "disagrees" in res["reason"]
+
+
+async def test_FR_KER_6_differential_rejects_failed_property(runner: Any) -> None:
+    res = await code_kernel.differential(
+        runner, BSEARCH, LINEAR, "binary_search", SPEC["signature"], CASES, ["result >= 0"]
+    )
+    assert not res["agree"] and "property" in res["reason"]
+
+
+async def test_FR_KER_6_needs_five_cases(runner: Any) -> None:
+    res = await code_kernel.differential(
+        runner, BSEARCH, LINEAR, "binary_search", SPEC["signature"], CASES[:4], []
+    )
+    assert not res["agree"]
+
+
+async def test_FR_KER_2_syntax_errors_are_kernel_errors(runner: Any) -> None:
+    with pytest.raises(KernelError):
+        await code_kernel.execute(runner, "def f(:\n", "f", [[]])
+
+
+async def test_FR_KER_2_runaway_code_is_stopped(runner: Any) -> None:
+    with pytest.raises(KernelError):
+        await code_kernel.execute(runner, "def f():\n    while True: pass\n", "f", [[]])
+
+
+@pytest.mark.parametrize("surface", [0, 1, 2])
+async def test_FR_KER_1_code_item_contract(runner: Any, surface: int) -> None:
+    item = await code_kernel.generate(runner, SPEC, seed=3, surface=surface)
+    KernelItem.model_validate(item)
+    expected = await code_kernel.solve(runner, item)
+    good = await code_kernel.check(runner, item, repr(expected))
+    bad = await code_kernel.check(runner, item, repr(expected + 100))
+    assert good["correct"] and not bad["correct"] and not good["judged"]
+    if surface == 1:
+        assert item["params"]["trace"]
+
+
+async def test_FR_KER_1_exceptions_are_answers(runner: Any) -> None:
+    code = "def head(xs):\n    return xs[0]\n"
+    item = {"code": code, "params": {"function": "head", "args": [[]]}}
+    assert (await code_kernel.check(runner, item, "raises IndexError"))["correct"]
+    assert not (await code_kernel.check(runner, item, "0"))["correct"]
+
+
+def test_param_names() -> None:
+    assert code_kernel.param_names("f(xs: list[tuple[int, int]], k: int = 3) -> int") == ["xs", "k"]
+    assert code_kernel.param_names("g()") == []

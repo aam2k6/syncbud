@@ -1,0 +1,7 @@
+{
+  "id": "code1",
+  "component": "CodeBlock",
+  "code": "if x > y:\n    return a < b",
+  "language": "python",
+  "label": "Compare"
+}

@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/components/CodeBlock.json",
+  "title": "CodeBlock",
+  "description": "Monospace code shown as plain text; never executed (FR-UI-6).",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
+    },
+    "component": {
+      "const": "CodeBlock"
+    },
+    "@accessibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 280,
+          "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 280,
+          "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+        }
+      }
+    },
+    "code": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000,
+      "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+    },
+    "language": {
+      "enum": [
+        "python",
+        "text"
+      ]
+    },
+    "label": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 280,
+      "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+    }
+  },
+  "required": [
+    "id",
+    "component",
+    "code",
+    "language"
+  ],
+  "additionalProperties": false
+}

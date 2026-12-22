@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/components/ConceptGraph.json",
+  "title": "ConceptGraph",
+  "description": "Concept map, read-only in M1 (SRS 8.2).",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
+    },
+    "component": {
+      "const": "ConceptGraph"
+    },
+    "@accessibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 280,
+          "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 280,
+          "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+        }
+      }
+    },
+    "title": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 280,
+      "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+    },
+    "nodes": {
+      "type": "array",
+      "maxItems": 60,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+          },
+          "kind": {
+            "enum": [
+              "Concept",
+              "Skill",
+              "FailureMode",
+              "FeedbackLoop",
+              "OracleBinding"
+            ]
+          },
+          "state": {
+            "enum": [
+              "locked",
+              "available",
+              "in_progress",
+              "understood",
+              "pending"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "kind",
+          "state"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "edges": {
+      "type": "array",
+      "maxItems": 150,
+      "items": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
+          },
+          "kind": {
+            "enum": [
+              "prereq",
+              "part_of",
+              "causes",
+              "contrasts",
+              "precedes"
+            ]
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "selected": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "component",
+    "nodes",
+    "edges"
+  ],
+  "additionalProperties": false
+}

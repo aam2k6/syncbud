@@ -4,12 +4,14 @@ SHELL := /bin/bash
 
 COMPOSE     := docker compose
 COMPOSE_GPU := docker compose -f docker-compose.yml -f docker-compose.gpu.yml
+COMPOSE_EVAL := docker compose -f docker-compose.yml -f docker-compose.eval.yml
+COMPOSE_E2E  := docker compose -f docker-compose.yml -f docker-compose.e2e.yml
 PNPM        := pnpm
 UV          := uv
 PLAYWRIGHT_IMAGE := mcr.microsoft.com/playwright:v1.66.1-noble
 
-.PHONY: help env up up-gpu up-lite down logs ps codegen lint typecheck test test-py test-web \
-	test-e2e test-integration kernels-smoke gpu-check eval-smoke eval replay bench load seed prewarm
+.PHONY: seed-aims eval-hosted help env model up up-gpu up-e2e up-lite down logs ps codegen lint typecheck test test-py test-web \
+	test-e2e test-integration kernels-smoke gpu-check eval-smoke eval eval-record replay bench load seed prewarm
 
 help: ## List the commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -24,8 +26,16 @@ up-gpu: env ## LOCAL ONLY: start the stack with the NVIDIA GPU for Ollama and th
 	$(COMPOSE_GPU) up -d --build --wait
 	@$(MAKE) --no-print-directory gpu-check
 
-up-lite: env ## Start without Ollama (smaller footprint; used by CI e2e)
-	$(COMPOSE) up -d --build --wait postgres redis api worker kernels web
+model: env ## Pull the configured local model into Ollama (SYNCBUD_LLM_LOCAL_MODEL, ADR-002)
+	@m="$${SYNCBUD_LLM_LOCAL_MODEL:-$$(grep -E '^SYNCBUD_LLM_LOCAL_MODEL=' .env | cut -d= -f2-)}"; \
+	m="$${m:-ollama_chat/qwen3:4b-instruct-2507-q4_K_M}"; m="$${m#ollama_chat/}"; \
+	echo "pulling $$m"; $(COMPOSE) up -d --wait ollama && $(COMPOSE) exec ollama ollama pull "$$m"
+
+up-e2e: env ## up-lite with recorded model/Wikipedia replies and the test answer key (CI e2e)
+	$(COMPOSE_E2E) up -d --build --wait postgres redis api worker worker-retrieval kernels web
+
+up-lite: env ## Start without Ollama (smaller footprint)
+	$(COMPOSE) up -d --build --wait postgres redis api worker worker-retrieval kernels web
 
 down: ## Stop the stack (volumes are kept)
 	$(COMPOSE_GPU) down --remove-orphans
@@ -73,8 +83,30 @@ test-e2e: ## Playwright + axe against the running stack, in the official Playwri
 kernels-smoke: ## nsjail limits inside the kernels container
 	$(COMPOSE) exec kernels python -m syncbud_kernels.smoke
 
+eval-smoke: ## Golden sets from recorded cassettes (no model, no network; CI). DRAFT sets
+	$(COMPOSE_EVAL) up -d --build --wait kernels
+	$(UV) run python -m evals.harness --suite all --mode replay --out evals/reports/eval-smoke.json
+
+eval: ## Golden sets against the live local model (make up first; slow on CPU)
+	$(COMPOSE_EVAL) up -d --wait kernels ollama
+	$(UV) run python -m evals.harness --suite all --mode live --out evals/reports/eval-live.json
+
+eval-record: ## Re-record the eval cassettes with the local model (GPU allowed: quality only)
+	$(COMPOSE_EVAL) up -d --wait kernels ollama
+	$(UV) run python -m evals.harness --suite all --mode record --out evals/reports/eval-record.json
+
+seed-aims: env ## Pre-compile the aim seeds into the shared cache now (ADR-009; ARGS="--only bayes --force")
+	$(COMPOSE) up -d --wait postgres redis kernels ollama worker-retrieval
+	$(COMPOSE) run --rm worker python -m syncbud_worker.seeds $(ARGS)
+
+eval-hosted: env ## Golden aims with the free hosted tiers first (keys in .env: GROQ_API_KEY and/or CLOUDFLARE_*; ADR-002)
+	$(COMPOSE_EVAL) up -d --wait kernels ollama
+	@# The harness reads .env with python-dotenv, like compose: unquoted values with spaces or
+	@# parentheses (a User-Agent) break both `. ./.env` and `uv run --env-file`.
+	$(UV) run python -m evals.harness --env-file .env --suite aims --mode record --no-gate --hosted env --out evals/reports/eval-hosted.json
+
 # ---- Stubs for later milestones. They fail so nobody mistakes them for passing. ----
-eval-smoke eval replay seed prewarm:
+replay seed prewarm:
 	@echo "make $@: not implemented until a later milestone (see PROMPT.md)"; exit 1
 
 # Benchmarks and load tests measure NFRs, so they must run CPU-only (ADR-005).

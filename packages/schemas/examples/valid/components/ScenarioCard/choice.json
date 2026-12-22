@@ -1,0 +1,25 @@
+{
+  "id": "root",
+  "component": "ScenarioCard",
+  "item_id": "it1",
+  "title": "Transfer 1 of 4",
+  "prompt": "Which is larger when a < b?",
+  "media": [
+    "m1"
+  ],
+  "answer": {
+    "kind": "choice",
+    "options": [
+      {
+        "id": "a",
+        "label": "a"
+      },
+      {
+        "id": "b",
+        "label": "b"
+      }
+    ]
+  },
+  "judged": false,
+  "feedback": null
+}

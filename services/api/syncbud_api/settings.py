@@ -18,6 +18,7 @@ class Settings:
     guest_token_ttl_days: int
     stream_ticket_ttl_s: int
     web_origins: tuple[str, ...]
+    kernels_url: str = "http://kernels:8001"
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -38,4 +39,5 @@ class Settings:
             guest_token_ttl_days=int(os.environ.get("GUEST_TOKEN_TTL_DAYS", "30")),
             stream_ticket_ttl_s=int(os.environ.get("STREAM_TICKET_TTL_S", "60")),
             web_origins=tuple(o.strip() for o in origins.split(",") if o.strip()),
+            kernels_url=os.environ.get("KERNELS_URL", "http://kernels:8001"),
         )

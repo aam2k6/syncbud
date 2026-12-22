@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/OnboardingState.json",
+  "title": "OnboardingState",
+  "description": "Client-side state of the five-step onboarding (SRS 4.2).",
+  "type": "object",
+  "properties": {
+    "step": {
+      "enum": [
+        "aim",
+        "categories",
+        "favourites",
+        "versus",
+        "preview",
+        "done"
+      ]
+    },
+    "aim_text": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "tv_film",
+          "anime_manga",
+          "sports",
+          "music",
+          "games",
+          "books_stories",
+          "cooking_food",
+          "fitness_outdoors",
+          "art_craft",
+          "tech_making",
+          "science_nature",
+          "something_else"
+        ]
+      },
+      "maxItems": 5,
+      "uniqueItems": true
+    },
+    "hobbies": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "$ref": "#/$defs/OnboardingHobby"
+      }
+    },
+    "teach_plain": {
+      "type": "boolean"
+    },
+    "versus_rounds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4
+    },
+    "skipped_steps": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "aim",
+          "categories",
+          "favourites",
+          "versus",
+          "preview"
+        ]
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "step",
+    "aim_text",
+    "categories",
+    "hobbies",
+    "teach_plain",
+    "versus_rounds",
+    "skipped_steps"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "OnboardingHobby": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "category",
+        "node_id"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+        },
+        "category": {
+          "enum": [
+            "tv_film",
+            "anime_manga",
+            "sports",
+            "music",
+            "games",
+            "books_stories",
+            "cooking_food",
+            "fitness_outdoors",
+            "art_craft",
+            "tech_making",
+            "science_nature",
+            "something_else"
+          ]
+        },
+        "node_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

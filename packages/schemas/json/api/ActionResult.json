@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/api/ActionResult.json",
+  "title": "ActionResult",
+  "type": "object",
+  "properties": {
+    "verdict": {
+      "$ref": "../kernels/KernelVerdict.json"
+    },
+    "concept": {
+      "$ref": "ConceptView.json"
+    }
+  },
+  "required": [
+    "verdict",
+    "concept"
+  ],
+  "additionalProperties": false
+}

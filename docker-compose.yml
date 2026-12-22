@@ -48,25 +48,64 @@ services:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
     mem_limit: 400m
+    restart: unless-stopped  # D-029: recover from a crash, as Kubernetes does
 
+  # Compile role (D-010): LLM router + LangGraph; reaches the models via worker-retrieval.
   worker:
     build: { context: ., dockerfile: docker/python.Dockerfile, target: worker, args: { SERVICE: worker } }
     image: ghcr.io/aam2k6/syncbud-worker:dev
     environment:
       <<: *api-env
       SYNCBUD_ACCELERATOR: cpu
+      OLLAMA_URL: http://ollama:11434
+      SYNCBUD_LLM_LOCAL_MODEL: ${SYNCBUD_LLM_LOCAL_MODEL:-ollama_chat/qwen3:4b-instruct-2507-q4_K_M}
+      SYNCBUD_LLM_HOSTED: ${SYNCBUD_LLM_HOSTED:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}  # optional free tier (ADR-002); unset = local only
+      CLOUDFLARE_API_KEY: ${CLOUDFLARE_API_KEY:-}  # optional second free tier (ADR-002)
+      CLOUDFLARE_ACCOUNT_ID: ${CLOUDFLARE_ACCOUNT_ID:-}
+      SYNCBUD_LLM_CASSETTE: ${SYNCBUD_LLM_CASSETTE:-}
+      SYNCBUD_LLM_CASSETTE_MODE: ${SYNCBUD_LLM_CASSETTE_MODE:-replay}
     depends_on:
+      postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
     mem_limit: 600m
+    restart: unless-stopped  # D-029
+
+  # Retrieval role (D-010): embeddings, reranker, uploads, Wikipedia. Same image.
+  worker-retrieval:
+    image: ghcr.io/aam2k6/syncbud-worker:dev
+    command: ["arq", "syncbud_worker.retrieval.RetrievalWorkerSettings"]
+    healthcheck:
+      test: ["CMD", "arq", "--check", "syncbud_worker.retrieval.RetrievalWorkerSettings"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    environment:
+      <<: *api-env
+      SYNCBUD_HTTP_USER_AGENT: ${SYNCBUD_HTTP_USER_AGENT:-}
+      SYNCBUD_HTTP_CASSETTE: ${SYNCBUD_HTTP_CASSETTE:-}
+      SYNCBUD_HTTP_CASSETTE_MODE: ${SYNCBUD_HTTP_CASSETTE_MODE:-replay}
+    depends_on:
+      worker: { condition: service_started }
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    mem_limit: 600m
+    restart: unless-stopped  # D-029
 
   kernels:
     build: { context: ., dockerfile: docker/python.Dockerfile, target: kernels, args: { SERVICE: kernels } }
     image: ghcr.io/aam2k6/syncbud-kernels:dev
     # Cluster-internal: no published port (SRS 10.2).
     read_only: true
-    # nsjail needs to create namespaces (M0 spike). No extra capabilities; M1 replaces
-    # seccomp=unconfined with a dedicated profile (plans/M0.md, R3).
-    security_opt: ["seccomp=unconfined", "apparmor=unconfined"]
+    # nsjail creates namespaces without capabilities. Seccomp: Docker's default profile plus
+    # only the namespace syscalls (infra/security, ADR-006). AppArmor: WSL2 has no AppArmor, so
+    # the local stack stays unconfined; production loads infra/security/apparmor (ADR-006).
+    cap_drop: ["ALL"]
+    security_opt:
+      - "seccomp=./infra/security/kernels-seccomp.json"
+      - "apparmor=unconfined"
+      - "no-new-privileges:true"
     mem_limit: 512m
 
   ollama:
@@ -75,6 +114,14 @@ services:
       OLLAMA_MAX_LOADED_MODELS: "1"
       OLLAMA_NUM_PARALLEL: "1"
       OLLAMA_KEEP_ALIVE: 10m
+      # Fits the 3 GB limit (SRS 13.4): fixed 4096 context, flash attention + q8_0 KV cache
+      # halve the cache (ADR-002 measures peak memory per model).
+      OLLAMA_CONTEXT_LENGTH: "4096"
+      OLLAMA_FLASH_ATTENTION: "1"
+      OLLAMA_KV_CACHE_TYPE: q8_0
+      # llama-server's RAM prompt cache defaults to 8 GiB and grew past the 3 GB limit
+      # (OOM kill mid-compile, D-024). Off: the slot's KV cache still reuses prefixes.
+      LLAMA_ARG_CACHE_RAM: "0"
       SYNCBUD_ACCELERATOR: cpu
     volumes: [ollama:/root/.ollama]
     ports: ["127.0.0.1:${OLLAMA_HOST_PORT:-11434}:11434"]

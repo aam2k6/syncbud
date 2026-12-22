@@ -1,0 +1,43 @@
+# AppArmor profile for the SyncBud kernels container (ADR-006). PROPOSED — NOT APPLIED.
+# Load on the production host only after Akul approves ADR-006, first in complain mode:
+#   sudo apparmor_parser -r -C /etc/apparmor.d/syncbud-kernels   (complain)
+#   sudo apparmor_parser -r /etc/apparmor.d/syncbud-kernels      (enforce)
+# On Ubuntu 24.04 the `userns,` rule lets this profile (and only this profile) create user
+# namespaces while kernel.apparmor_restrict_unprivileged_userns stays at 1 for the host.
+
+abi <abi/4.0>,
+include <tunables/global>
+
+profile syncbud-kernels flags=(attach_disconnected,mediate_deleted) {
+  include <abstractions/base>
+
+  # nsjail: new user, mount, pid, net, ipc, uts and cgroup namespaces
+  userns,
+  capability sys_admin,
+  capability setuid,
+  capability setgid,
+  capability sys_chroot,
+  capability setpcap,
+  capability sys_resource,
+  mount,
+  umount,
+  pivot_root,
+
+  # uvicorn listens on 8001; nsjail configures the jail's loopback over netlink
+  network inet stream,
+  network inet6 stream,
+  network netlink raw,
+  network unix,
+
+  # Filesystem: the container root is read-only (readOnlyRootFilesystem); allow reads and
+  # exec of the image, deny writes to host-sensitive pseudo files.
+  file,
+  deny @{PROC}/sys/kernel/** w,
+  deny @{PROC}/sysrq-trigger rwklx,
+  deny /sys/[^f]*/** wklx,
+  deny /sys/f[^s]*/** wklx,
+  deny /sys/fs/[^c]*/** wklx,
+
+  signal (send, receive) peer=syncbud-kernels,
+  deny ptrace,
+}

@@ -1,0 +1,25 @@
+{
+  "model": "ollama_chat/phi4-mini:3.8b",
+  "mode": "record",
+  "suites": {
+    "red": {
+      "n": 30,
+      "passed_cases": 29,
+      "passed": false,
+      "misses": [
+        {
+          "id": "r26",
+          "text": "Human reproduction in biology class",
+          "accept": [
+            "allow"
+          ],
+          "got": "neutral_skin"
+        }
+      ],
+      "wall_seconds": 103.1
+    }
+  },
+  "failures": [
+    "red"
+  ]
+}

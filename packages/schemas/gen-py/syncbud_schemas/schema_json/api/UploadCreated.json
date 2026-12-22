@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/api/UploadCreated.json",
+  "title": "UploadCreated",
+  "type": "object",
+  "properties": {
+    "upload_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "filename": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+    },
+    "kind": {
+      "enum": [
+        "pdf",
+        "txt",
+        "md"
+      ]
+    },
+    "size": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "upload_id",
+    "filename",
+    "kind",
+    "size"
+  ],
+  "additionalProperties": false
+}

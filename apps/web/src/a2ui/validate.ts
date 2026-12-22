@@ -5,7 +5,16 @@
 // generated SyncBud schema first. An invalid component is replaced by a FallbackCard
 // with the same id; any other invalid message is dropped. Nothing invalid reaches
 // the renderer, and nothing here throws.
-import { A2uiMessage, FallbackCard, MathBlock, type A2uiMessageType } from "@syncbud/schemas";
+import {
+  A2uiMessage,
+  CodeBlock,
+  ConceptGraph,
+  FallbackCard,
+  MathBlock,
+  ScenarioCard,
+  TraceStepper,
+  type A2uiMessageType,
+} from "@syncbud/schemas";
 import type { ZodType } from "zod/v4";
 
 export const PROTOCOL_VERSION = "1.0";
@@ -13,7 +22,14 @@ export const CATALOG_ID = "https://syncbud.dev/catalogs/learning/v1.json";
 export const FALLBACK_MESSAGE = "This part could not be shown.";
 
 /** Catalog component name -> generated props schema. Add each new catalog component here. */
-export const COMPONENT_SCHEMAS: Record<string, ZodType> = { FallbackCard, MathBlock };
+export const COMPONENT_SCHEMAS: Record<string, ZodType> = {
+  CodeBlock,
+  ConceptGraph,
+  FallbackCard,
+  MathBlock,
+  ScenarioCard,
+  TraceStepper,
+};
 
 export interface Rejection {
   index: number;

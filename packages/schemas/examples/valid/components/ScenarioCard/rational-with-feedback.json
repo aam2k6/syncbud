@@ -1,0 +1,16 @@
+{
+  "id": "root",
+  "component": "ScenarioCard",
+  "item_id": "it2",
+  "prompt": "P(A|B) = ?",
+  "answer": {
+    "kind": "rational",
+    "placeholder": "e.g. 3/7"
+  },
+  "judged": false,
+  "feedback": {
+    "correct": false,
+    "message": "Not quite.",
+    "expected": "9/107"
+  }
+}

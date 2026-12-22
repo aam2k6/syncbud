@@ -266,7 +266,7 @@ The engine turns any aim into a typed graph, aligns it with any hobby through a 
 
 | ID | Priority | Requirement | Acceptance |
 | --- | --- | --- | --- |
-| FR-AIM-1 | Must | Ground the aim by retrieving passages from learner uploads (if any) and Wikipedia (search plus page extracts), then chunk, embed and store them with citations. | Each compiled graph lists its sources. |
+| FR-AIM-1 | Must | Ground the aim by retrieving passages from learner uploads (if any) and Wikipedia (search plus page extracts), then chunk, embed and store them with citations. Upload excerpts, and text derived from them, are sent only to the local model unless the learner has turned on "Use my uploaded notes with the online AI for better results" (off by default; NFR-PRIV-2, ADR-008). The upload UI shows a one-line notice about this. | Each compiled graph lists its sources. With the setting off, no LLM call after grounding goes to a hosted provider for an aim with uploads. |
 | FR-AIM-2 | Must | Generate an Aim Graph that validates against the `AimGraph` schema, with 5 to 40 concept nodes. Each FailureMode links to at least one concept, and each concept has an OracleBinding (a kernel ID or `rubric`). | Schema validation in CI on 15 golden aims. |
 | FR-AIM-3 | Must | Validate the graph: prereq edges form a DAG and every node is reachable. When uploads exist, at least 80% of their headings must match a node (cosine similarity of at least 0.6). | Validator unit tests with cyclic and incomplete fixtures. |
 | FR-AIM-4 | Must | Self-consistency: generate 3 candidate graphs, cluster nodes by embedding (cosine of at least 0.85), and keep only nodes and edges that appear in at least 2 candidates. | Unit test on synthetic candidates. |
@@ -625,6 +625,7 @@ The system must feel instant on cached paths, stay usable with only the local mo
 | NFR-SEC-3 | Security | Prompt-injection defence: retrieved text and learner text are wrapped as data, outputs must validate against schemas, and agents have no tools beyond retrieval, solver and kernels. | Injection fixtures |
 | NFR-SEC-4 | Security | Rate limits per guest token and per IP: 60 LLM-backed calls per hour, 20 new aims per day and 20 hobby additions per day. | API tests |
 | NFR-PRIV-1 | Privacy | No third-party analytics or trackers. Audio is never persisted (server fallback deletes it within 60 s). Export and deletion complete within 1 minute. | Audit tests |
+| NFR-PRIV-2 | Privacy | Hosted LLMs receive only the aim text and public passages (Wikipedia) by default. Excerpts of uploaded notes go to a hosted provider only with the learner's opt-in, set per learner, off by default and changeable at any time. Hosted providers run with zero data retention enabled where offered (ADR-008). | Compiler routing tests, API tests |
 | NFR-ACC-1 | Accessibility | WCAG 2.2 AA. Voice is always optional, and every mechanic can be completed by keyboard and text alone. | axe-core, manual keyboard pass |
 | NFR-COST-1 | Cost | $0 per month. A usage panel counts calls per hosted provider and cuts a provider off at 80% of its known free limit. | Operator console |
 | NFR-RES-1 | Resources | Steady-state memory of all pods at or under 10 GB on the VM, using the limits in section 13.4. | Grafana memory panel |
@@ -665,7 +666,7 @@ Ten learned, scored or LLM-driven components ship in v1. Each has an offline met
 ### 12.2 Models and serving
 
 - **Local LLM**: a 3–4B instruct model, 4-bit quantized, served by Ollama on the VM. The specific model is chosen by running the golden sets on 2 or 3 candidates (for example from the Qwen and Llama families), and the choice is recorded in an ADR.
-- **Hosted LLMs**: optional free tiers behind the router, used for compilation and schema extraction when available. Results are cached so each aim and hobby is processed once.
+- **Hosted LLMs**: optional free tiers behind the router, used for compilation and schema extraction when available. Results are cached so each aim and hobby is processed once. Uploaded notes stay with the local model unless the learner opts in (NFR-PRIV-2).
 - **Embeddings**: bge-small-en-v1.5 (384 dimensions) through fastembed on ONNX Runtime, CPU only.
 - **Reranker**: the ms-marco-MiniLM-L-6-v2 cross-encoder (Apache-2.0, about 80 MB as ONNX) through fastembed, loaded only in the worker pods (ADR-003).
 - **Speech**: Whisper tiny.en or base.en in the browser through transformers.js; faster-whisper base.en (int8) as the server fallback.

@@ -1,0 +1,29 @@
+{
+  "machine": {
+    "cpu": "x86_64",
+    "note": "CPU-only stack"
+  },
+  "runs": [
+    {
+      "aim": "How binary search works",
+      "status": "ready",
+      "concepts": 7,
+      "first_progress_s": 1.12,
+      "done_s": 29.5
+    },
+    {
+      "aim": "Bayes' theorem",
+      "status": "ready",
+      "concepts": 7,
+      "first_progress_s": 0.29,
+      "done_s": 12.4
+    },
+    {
+      "aim": "Recursion",
+      "status": "ready",
+      "concepts": 8,
+      "first_progress_s": 0.29,
+      "done_s": 14.5
+    }
+  ]
+}

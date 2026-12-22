@@ -1,0 +1,214 @@
+from __future__ import annotations
+
+import json
+import uuid
+from typing import Any
+
+import fakeredis
+import httpx
+from syncbud_core.compiler.pipeline import Deps
+from syncbud_core.llm import Router
+from syncbud_core.llm.config import Provider, RouterConfig
+from syncbud_core.retrieval import wikipedia
+from syncbud_core.retrieval.embed import HashEmbedder, OverlapReranker
+from syncbud_core.store import InMemoryLearningStore
+from syncbud_core.testing import FakeKernels, FakeLLM, ground
+from syncbud_worker import queues
+from syncbud_worker.main import WorkerSettings, compile_aim_job, run_compile
+from syncbud_worker.retrieval import RetrievalWorkerSettings, embed_texts, ground_aim
+
+
+def _deps_for(llm: FakeLLM, store: InMemoryLearningStore) -> Any:
+    router = Router(RouterConfig(local=Provider("local", "ollama_chat/test", hosted=False)), llm)
+
+    def deps_for(aim: Any, progress: Any) -> Deps:
+        return Deps(router, HashEmbedder(), ground, FakeKernels(), store, progress)
+
+    return deps_for
+
+
+async def _listen(redis: fakeredis.FakeAsyncRedis, user_id: uuid.UUID) -> Any:
+    pubsub = redis.pubsub()
+    await pubsub.subscribe(f"syncbud:events:{user_id}")
+    await pubsub.get_message(timeout=1)  # subscribe confirmation
+    return pubsub
+
+
+async def _drain(pubsub: Any) -> list[dict[str, Any]]:
+    out = []
+    while (m := await pubsub.get_message(timeout=0.2)) is not None:
+        if m["type"] == "message":
+            out.append(json.loads(m["data"]))
+    return out
+
+
+async def test_compile_job_saves_graph_and_streams_progress() -> None:
+    redis = fakeredis.FakeAsyncRedis()
+    store = InMemoryLearningStore()
+    user = uuid.uuid4()
+    aim = await store.create_aim(user, "Understand Bayes' theorem", [])
+    pubsub = await _listen(redis, user)
+    result = await run_compile({"redis": redis}, store, _deps_for(FakeLLM(), store), aim.id)
+    assert result is not None and result.status == "ready"
+    saved = await store.get_aim(aim.id)
+    assert saved is not None and saved.status == "ready" and saved.concept_count == 6
+    concepts = await store.concepts(aim.id)
+    assert concepts[1].prereqs == ["c0"] and concepts[1].mcq  # rubric questions stored
+    evs = await _drain(pubsub)
+    stages = [e["value"]["stage"] for e in evs]
+    assert evs[0]["type"] == "CUSTOM" and evs[0]["name"] == "syncbud.compile_progress"
+    assert stages[0] == "safety" and stages[-1] == "ready"
+    assert ("done", "ready") in [(s, st) for _, s, st, _ in store.jobs]
+    # FR-AIM-5: a second aim with the same text is served from the cache
+    llm = FakeLLM()
+    again = await store.create_aim(user, "understand bayes' theorem", [])
+    res2 = await run_compile({"redis": redis}, store, _deps_for(llm, store), again.id)
+    assert res2 is not None and res2.cached and "GraphSkeleton" not in llm.calls
+    assert len(await store.concepts(again.id)) == 6
+
+
+async def test_refused_and_crashing_compiles_end_in_a_final_status() -> None:
+    redis = fakeredis.FakeAsyncRedis()
+    store = InMemoryLearningStore()
+    user = uuid.uuid4()
+    bad = await store.create_aim(user, "harmful", [])
+    await run_compile({"redis": redis}, store, _deps_for(FakeLLM(safety="refuse"), store), bad.id)
+    assert (await store.get_aim(bad.id)).status == "refused"  # type: ignore[union-attr]
+
+    def broken(aim: Any, progress: Any) -> Deps:
+        raise RuntimeError("boom")
+
+    crash = await store.create_aim(user, "Bayes", [])
+    await run_compile({"redis": redis}, store, broken, crash.id)
+    assert (await store.get_aim(crash.id)).status == "failed"  # type: ignore[union-attr]
+    assert await run_compile({"redis": redis}, store, broken, uuid.uuid4()) is None
+
+
+async def test_compile_job_entry_uses_context() -> None:
+    redis = fakeredis.FakeAsyncRedis()
+    store = InMemoryLearningStore()
+    aim = await store.create_aim(uuid.uuid4(), "harmful", [])
+    router = Router(
+        RouterConfig(local=Provider("local", "m", hosted=False)), FakeLLM(safety="refuse")
+    )
+    status = await compile_aim_job(
+        {"redis": redis, "store": store, "router": router, "kernels": FakeKernels()}, str(aim.id)
+    )
+    assert status == "refused"
+
+
+SEARCH = {"query": {"search": [{"title": "Bayes' theorem"}]}}
+EXTRACT = {
+    "query": {
+        "pages": [
+            {
+                "title": "Bayes' theorem",
+                "extract": "Bayes theorem updates a prior.\n\n== Statement ==\nPosterior is prior times likelihood.\n",
+            }
+        ]
+    }
+}
+
+
+async def test_FR_AIM_1_ground_job_indexes_uploads_and_wikipedia() -> None:
+    store = InMemoryLearningStore()
+    user = uuid.uuid4()
+    up = await store.create_upload(
+        user, "notes.md", "md", b"# Priors\nA prior is a belief before data.\n"
+    )
+    aim = await store.create_aim(user, "Bayes prior", [str(up.id)])
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200, json=SEARCH if req.url.params.get("list") == "search" else EXTRACT
+        )
+
+    ctx = {
+        "store": store,
+        "embedder": HashEmbedder(),
+        "reranker": OverlapReranker(),
+        "http": wikipedia.client(httpx.MockTransport(handler)),
+    }
+    wire = await ground_aim(ctx, str(aim.id), str(user), aim.text, [str(up.id)])
+    assert wire["headings"] == ["Priors"]
+    kinds = sorted(s["kind"] for s in wire["sources"].values())
+    assert kinds == ["upload", "wikipedia"] and wire["passages"]
+    # another user's upload id is ignored
+    other = await ground_aim(ctx, str(aim.id), str(uuid.uuid4()), aim.text, [str(up.id)])
+    assert other["headings"] == []
+    assert len((await embed_texts(ctx, ["a", "b"]))[0]) == 384
+
+
+class FakeJob:
+    def __init__(self, value: Any) -> None:
+        self.value = value
+
+    async def result(self, timeout: float, poll_delay: float) -> Any:  # noqa: ASYNC109 - mirrors arq.Job
+        return self.value
+
+
+class FakeArq:
+    def __init__(self, value: Any) -> None:
+        self.value = value
+        self.calls: list[tuple[str, str]] = []
+
+    async def enqueue_job(self, name: str, *args: Any, _queue_name: str) -> FakeJob:
+        self.calls.append((name, _queue_name))
+        return FakeJob(self.value)
+
+
+async def test_D_010_compile_role_reaches_models_through_the_retrieval_queue() -> None:
+    arq = FakeArq([[0.1, 0.2]])
+    assert await queues.QueueEmbedder(arq).embed(["x"]) == [[0.1, 0.2]]
+    wire = {
+        "passages": [],
+        "headings": ["H"],
+        "sources": {"d": {"kind": "upload", "title": "T", "url": None}},
+    }
+    g = await queues.QueueGrounder(FakeArq(wire), uuid.uuid4(), uuid.uuid4())("aim", [])
+    assert g.headings == ["H"] and g.sources["d"].kind == "upload"
+    assert arq.calls == [("embed_texts", queues.RETRIEVAL_QUEUE)]
+    assert RetrievalWorkerSettings.queue_name == queues.RETRIEVAL_QUEUE
+    assert compile_aim_job in WorkerSettings.functions and WorkerSettings.max_jobs <= 2
+
+
+async def test_ADR_008_run_compile_reads_the_learner_opt_in() -> None:
+    store = InMemoryLearningStore()
+    redis = fakeredis.FakeAsyncRedis()
+    built: list[Deps] = []
+    base = _deps_for(FakeLLM(), store)
+
+    def deps_for(aim: Any, progress: Any) -> Deps:
+        built.append(base(aim, progress))
+        return built[-1]
+
+    user = uuid.uuid4()
+    first = await store.create_aim(user, "Bayes", [])
+    await run_compile({"redis": redis}, store, deps_for, first.id)
+    store.notes_opt_in.add(user)
+    second = await store.create_aim(user, "Bayes again", [])
+    await run_compile({"redis": redis}, store, deps_for, second.id)
+    assert [d.notes_to_hosted for d in built] == [False, True]
+
+
+class _NoDetailsFor(FakeLLM):
+    async def complete(self, req: Any) -> Any:
+        if req.schema_name == "ConceptDetails" and "Prior belief" in req.messages[1]["content"]:
+            raise TimeoutError
+        return await super().complete(req)
+
+
+async def test_D_032_a_map_with_missing_details_is_saved_as_partial() -> None:
+    redis = fakeredis.FakeAsyncRedis()
+    store = InMemoryLearningStore()
+    user = uuid.uuid4()
+    aim = await store.create_aim(user, "Understand Bayes' theorem", [])
+    pubsub = await _listen(redis, user)
+    result = await run_compile({"redis": redis}, store, _deps_for(_NoDetailsFor(), store), aim.id)
+    assert result is not None and result.status == "partial"
+    saved = await store.get_aim(aim.id)
+    assert saved is not None and saved.status == "partial" and saved.concept_count == 6
+    assert saved.message == "2 of 6 concepts are still being prepared."  # retry pairs c2+c3
+    assert [e["value"]["stage"] for e in await _drain(pubsub)][-1] == "partial"
+    assert ("done", "partial") in [(s, st) for _, s, st, _ in store.jobs]
+    assert store.cache.rows == []  # never served to another learner from the cache

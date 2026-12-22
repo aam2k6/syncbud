@@ -1,0 +1,29 @@
+{
+  "machine": {
+    "cpu": "x86_64",
+    "note": "CPU-only stack"
+  },
+  "runs": [
+    {
+      "aim": "How public-key cryptography works",
+      "status": "ready",
+      "concepts": 11,
+      "first_progress_s": 1.39,
+      "done_s": 1292.7
+    },
+    {
+      "aim": "Plate tectonics",
+      "status": "ready",
+      "concepts": 13,
+      "first_progress_s": 0.59,
+      "done_s": 1086.8
+    },
+    {
+      "aim": "How the heart pumps blood",
+      "status": "ready",
+      "concepts": 9,
+      "first_progress_s": 0.56,
+      "done_s": 950.5
+    }
+  ]
+}

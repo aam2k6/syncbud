@@ -6,6 +6,17 @@ dependencies = [
   "syncbud-schemas",
   "pydantic==2.14.4",
   "ag-ui-protocol==1.0.0",
+  "litellm==1.114.2",
+  "langgraph==1.3.5",
+  "fastembed==0.10.0",
+  "pypdf==7.4.2",
+  "networkx==3.7",
+  "numpy==2.5.5",
+  "httpx==0.29.0",
+  "sqlalchemy[asyncio]==2.1.10",
+  "asyncpg==0.32.0",
+  "structlog==26.1.0",
+  "pyyaml==6.0.5",
 ]
 
 [build-system]

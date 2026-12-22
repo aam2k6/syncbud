@@ -1,0 +1,6 @@
+# Eval-only override (make eval / eval-smoke): publishes the kernels service on localhost so the
+# eval harness on the host can check items in the real sandbox. Never used in production; the
+# base file keeps kernels cluster-internal (SRS 10.2).
+services:
+  kernels:
+    ports: ["127.0.0.1:${KERNELS_HOST_PORT:-8001}:8001"]

@@ -1,0 +1,29 @@
+{
+  "machine": {
+    "cpu": "x86_64",
+    "note": "CPU-only stack"
+  },
+  "runs": [
+    {
+      "aim": "How a Bloom filter works",
+      "status": "ready",
+      "concepts": 7,
+      "first_progress_s": 0.29,
+      "done_s": 858.8
+    },
+    {
+      "aim": "The causes of inflation",
+      "status": "ready",
+      "concepts": 10,
+      "first_progress_s": 0.29,
+      "done_s": 1008.5
+    },
+    {
+      "aim": "How mitosis divides a cell",
+      "status": "ready",
+      "concepts": 11,
+      "first_progress_s": 0.3,
+      "done_s": 1085.2
+    }
+  ]
+}

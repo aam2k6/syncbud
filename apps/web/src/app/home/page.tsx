@@ -1,27 +1,47 @@
 "use client";
 
+import type { AimSummaryType } from "@syncbud/schemas";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { AimCards } from "@/aims/AimCards";
+import { AimComposer } from "@/aims/AimComposer";
+import { TERMINAL, useCompileProgress } from "@/aims/progress";
 import { Header } from "@/components/Header";
 import { StatusChip } from "@/components/StatusChip";
+import { listAims } from "@/lib/api";
 import { useProfile } from "@/lib/profile-store";
-import { useSessionStream } from "@/lib/stream";
+import { useSession } from "@/lib/session";
 
 export default function HomePage() {
   const { hobbies } = useProfile();
-  const stream = useSessionStream();
+  const { session } = useSession();
+  const { byAim, stream } = useCompileProgress();
+  const [aims, setAims] = useState<AimSummaryType[] | null>(null);
+  const token = session.status === "ready" ? session.token : null;
+  const finished = Object.values(byAim).filter((p) => TERMINAL.has(p.stage)).length;
+
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    listAims(token)
+      .then((r) => !cancelled && setAims(r.aims))
+      .catch(() => !cancelled && setAims([]));
+    return () => {
+      cancelled = true;
+    };
+  }, [token, finished]);
+
   return (
     <>
       <Header />
       <main className="mx-auto grid max-w-5xl gap-6 px-4 py-8 md:grid-cols-3">
         <h1 className="sr-only">Home</h1>
-        <section className="rounded-2xl bg-white p-5 shadow-sm md:col-span-2" aria-labelledby="aims-h">
+        <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm md:col-span-2" aria-labelledby="aims-h">
           <h2 id="aims-h" className="text-lg font-bold">
             Your aims
           </h2>
-          <p className="mt-2 text-sm text-ink-600">No aims yet. Adding aims arrives in M1.</p>
-          <div className="mt-4 grid h-48 place-items-center rounded-xl border-2 border-dashed border-ink-300 text-sm text-ink-600" aria-label="Concept map (empty)">
-            Your concept map will appear here.
-          </div>
+          <AimComposer />
+          {aims === null ? <p className="text-sm text-ink-600">Loading…</p> : <AimCards aims={aims} progress={byAim} />}
         </section>
         <section className="rounded-2xl bg-white p-5 shadow-sm" aria-labelledby="hobbies-h">
           <h2 id="hobbies-h" className="text-lg font-bold">

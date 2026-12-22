@@ -1,0 +1,14 @@
+{
+  "kernel": "math",
+  "family": "prob.bayes",
+  "seed": 7,
+  "surface": 1,
+  "prompt": "A test is 90% sensitive... what is P(disease | positive)?",
+  "tex": "P(D \\mid +) = ?",
+  "code": null,
+  "answer_kind": "rational",
+  "choices": null,
+  "params": {
+    "prior": "1/100"
+  }
+}

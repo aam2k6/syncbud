@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/kernels/KernelItem.json",
+  "title": "KernelItem",
+  "description": "A generated item. The expected answer is never sent to the browser.",
+  "type": "object",
+  "properties": {
+    "kernel": {
+      "enum": [
+        "math",
+        "code",
+        "rubric"
+      ]
+    },
+    "family": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "surface": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Which wording/notation variant; Transfer items use different surfaces (FR-LOOP-8)."
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 280,
+      "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+    },
+    "tex": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 280,
+          "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "code": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 4000
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "answer_kind": {
+      "enum": [
+        "rational",
+        "integer",
+        "choice",
+        "json",
+        "text"
+      ]
+    },
+    "choices": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "params": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "kernel",
+    "family",
+    "seed",
+    "surface",
+    "prompt",
+    "tex",
+    "code",
+    "answer_kind",
+    "choices",
+    "params"
+  ],
+  "additionalProperties": false
+}

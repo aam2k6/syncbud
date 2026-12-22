@@ -1,0 +1,659 @@
+"""The aim compiler as a LangGraph state graph (FR-AIM-1..6, FR-ONB-5, FR-ONB-6, FR-KER-6).
+
+safety -> classify -> cache -> ground -> candidates (3) -> consensus -> validate/repair
+-> details (batches of <= 6) -> kernels (math check, code differential) -> rubric items
+-> assemble. Each stage reports progress. The LLM proposes; schemas, graph checks and kernels
+decide. Nothing unverified reaches the learner: a code concept whose two implementations
+disagree falls back to a rubric oracle.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import re
+from collections.abc import Awaitable, Callable, Sequence
+from dataclasses import dataclass, field
+from typing import Any, Protocol, TypedDict
+
+import structlog
+from syncbud_schemas._schema_files import load_schema
+from syncbud_schemas.AimGraph import AimGraph
+from syncbud_schemas.compiler.CodeDraft import CodeDraft
+from syncbud_schemas.compiler.ConceptDetails import ConceptDetails
+from syncbud_schemas.compiler.CoverageAdditions import CoverageAdditions
+from syncbud_schemas.compiler.GraphSkeleton import GraphSkeleton
+from syncbud_schemas.compiler.RubricItems import RubricItems
+
+from .. import prompts
+from ..llm import LLMError, Router
+from ..retrieval.embed import Embedder, cosine
+from ..retrieval.search import Passage
+from . import gates, validate
+from .consensus import consensus
+from .coverage import MAX_ADDITIONS, cover_topics
+from .kernels import KernelCallError, KernelClient
+from .skeleton import MAX_CONCEPTS, Skeleton, clean_text
+
+log = structlog.get_logger()
+
+CANDIDATES = 3
+MAX_SKELETON = 20  # asked of the model; fits a 4096-token local context with the sources
+DETAIL_BATCH = 6
+# A failed or skipped batch is retried in smaller calls (D-032): a 6-concept batch can run past
+# the local timeout on CPU, and repeating the same batch fails the same way.
+DETAIL_RETRY_BATCH = 2
+MATH_FAMILIES = sorted(
+    load_schema("kernels/KernelTask.json")["anyOf"][0]["properties"]["family"]["enum"]
+)
+
+Progress = Callable[[str, str, int], Awaitable[None]]
+
+
+@dataclass(frozen=True, slots=True)
+class SourceRef:
+    kind: str  # "wikipedia" | "upload"
+    title: str
+    url: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class Grounding:
+    passages: list[Passage]
+    headings: list[str]  # upload headings only (FR-AIM-3)
+    sources: dict[str, SourceRef]  # source_id -> ref
+    # Section headings of the Wikipedia pages and uploads: candidate concepts for the coverage
+    # check (ADR-002 option 3, D-023).
+    topics: list[str] = field(default_factory=list)
+
+
+class Grounder(Protocol):
+    async def __call__(self, aim: str, upload_ids: Sequence[str]) -> Grounding: ...
+
+
+class CompileCache(Protocol):
+    async def lookup(self, vector: Sequence[float]) -> dict[str, Any] | None: ...
+    async def store(self, key: str, vector: Sequence[float], result: dict[str, Any]) -> None: ...
+
+
+@dataclass(slots=True)
+class Deps:
+    router: Router
+    embedder: Embedder
+    grounder: Callable[[str, Sequence[str]], Awaitable[Grounding]]
+    kernels: KernelClient
+    cache: CompileCache | None = None
+    progress: Progress | None = None
+    max_concurrency: int = 2  # FR-INT-10: at most 2 LLM calls at a time
+    # ADR-008: uploaded notes stay local unless the learner opted in. When False, every call
+    # after grounding (whose prompts carry grounding passages or text derived from them) is
+    # local-only. The two gates before grounding carry only the aim text and may go hosted.
+    notes_to_hosted: bool = False
+    # Compiles are background jobs: wait for a hosted minute window or a short 429 rather than
+    # fall back to the much slower local model, and allow long generations (ADR-009).
+    quota_wait_s: float = 90.0
+    hosted_budget_s: float = 45.0
+
+
+@dataclass(slots=True)
+class CompileResult:
+    status: str  # ready | partial | refused | needs_rephrase | failed
+    message: str | None = None
+    graph: dict[str, Any] | None = None
+    items: dict[str, list[dict[str, Any]]] = field(default_factory=dict)  # node_id -> rubric MCQs
+    aim_type: dict[str, float] | None = None
+    cached: bool = False
+    notes: list[str] = field(default_factory=list)
+    key_vector: list[float] | None = None  # set when the result may be cached (no uploads)
+    # D-032 follow-up: concepts whose details are still placeholders. Such a map is "partial",
+    # never "ready", and is never cached.
+    preparing: list[str] = field(default_factory=list)
+
+
+class State(TypedDict, total=False):
+    aim: str
+    upload_ids: list[str]
+    aim_type: dict[str, float] | None
+    aim_vector: list[float]
+    grounding: Grounding
+    candidates: list[Skeleton]
+    skeleton: Skeleton
+    details: dict[int, Any]
+    details_missing: list[int]
+    tasks: dict[int, dict[str, Any]]
+    items: dict[int, list[dict[str, Any]]]
+    result: CompileResult
+
+
+_FENCE = re.compile(r"^\s*```[a-zA-Z0-9]*\s*\n?|\n?\s*```\s*$")
+
+
+def code_text(code: str) -> str:
+    """Deterministic clean-up of model-written code before the sandboxed differential judges it:
+    strip Markdown fences, and undo double-escaped newlines (small models often emit the whole
+    program on one line with literal backslash-n). It never makes wrong code pass: the
+    differential still runs both versions."""
+    c = _FENCE.sub("", code)
+    if "\n" not in c and "\\n" in c:
+        c = c.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\t", "\t")
+    return c.strip("\n") + "\n"
+
+
+def canonical_key(aim: str) -> str:
+    """The aim's topic, normalised, for the shared cache (FR-AIM-5): intent words and filler
+    are dropped ("Explain binary search with examples" -> "binary search"), so phrasings of
+    one topic meet the fixed 0.92 cosine threshold (ADR-009 spike)."""
+    from ..retrieval.wikipedia import search_query
+
+    s = re.sub(r"[^\w\s'+-]", " ", search_query(aim).lower())
+    return " ".join(s.split())[:200] or "aim"
+
+
+def _schema(path: str) -> dict[str, Any]:
+    return load_schema(path)
+
+
+def _passages_text(passages: Sequence[Passage], limit: int = 6000) -> str:
+    out, used = [], 0
+    for i, p in enumerate(passages, 1):
+        block = f"[{i}] {p.source_title} - {p.heading}\n{p.text}"
+        if used + len(block) > limit:
+            break
+        out.append(block)
+        used += len(block)
+    return "\n\n".join(out) or "(no sources found)"
+
+
+def build(deps: Deps) -> Any:
+    """Return the compiled LangGraph app. Imported lazily (compile role only)."""
+    from langgraph.graph import END, START, StateGraph
+
+    sem = asyncio.Semaphore(deps.max_concurrency)
+
+    async def progress(stage: str, message: str, n: int = 0) -> None:
+        if deps.progress is not None:
+            await deps.progress(stage, message, n)
+
+    hosted_after_grounding = {"ok": True}
+
+    async def llm(model: Any, schema: str, messages: list[dict[str, str]], **kw: Any) -> Any:
+        kw.setdefault("allow_hosted", hosted_after_grounding["ok"])
+        kw.setdefault("quota_wait_s", deps.quota_wait_s)
+        kw.setdefault("hosted_budget_s", deps.hosted_budget_s)
+        async with sem:
+            return (
+                await deps.router.structured(model, model.__name__, _schema(schema), messages, **kw)
+            ).value
+
+    async def safety(state: State) -> State:
+        await progress("safety", "Checking the aim")
+        async with sem:
+            v = await gates.safety_verdict(deps.router, state["aim"])
+        if v.verdict == "refuse":
+            return {"result": CompileResult("refused", gates.REFUSE_MESSAGE)}
+        return {}
+
+    async def classify(state: State) -> State:
+        await progress("classify", "Working out what kind of aim this is")
+        async with sem:
+            mix = await gates.aim_type_mix(deps.router, state["aim"])
+        if gates.needs_rephrase(mix):
+            result = CompileResult("needs_rephrase", gates.REPHRASE_MESSAGE, aim_type=mix)
+            return {"aim_type": mix, "result": result}
+        return {"aim_type": mix}
+
+    async def cache(state: State) -> State:
+        (vec,) = await deps.embedder.embed([canonical_key(state["aim"])])
+        if deps.cache is not None and not state.get("upload_ids"):
+            hit = await deps.cache.lookup(vec)
+            if hit is not None:
+                await progress(
+                    "ready", "Found a map compiled earlier", len(hit["graph"]["concepts"])
+                )
+                cached = CompileResult(
+                    "ready",
+                    None,
+                    hit["graph"],
+                    hit.get("items") or {},
+                    hit.get("aim_type"),
+                    cached=True,
+                )
+                return {"aim_vector": vec, "result": cached}
+        return {"aim_vector": vec}
+
+    async def ground(state: State) -> State:
+        await progress("grounding", "Reading sources")
+        if state.get("upload_ids") and not deps.notes_to_hosted:
+            hosted_after_grounding["ok"] = False  # ADR-008: notes stay local
+        g = await deps.grounder(state["aim"], state.get("upload_ids", []))
+        return {"grounding": g}
+
+    async def candidates(state: State) -> State:
+        await progress("candidates", "Drafting concept maps")
+        g = state["grounding"]
+        # D-025: the drafts plan the course from the aim; only the learner's uploads shape them
+        # (FR-AIM-3). Wikipedia passages made drafts copy the article's outline (history,
+        # other fields, advanced variants) and cut recall; they ground everything after this.
+        uploads = [
+            p for p in g.passages if (ref := g.sources.get(p.source_id)) and ref.kind == "upload"
+        ]
+        msgs = prompts.render(
+            "skeleton",
+            max_concepts=MAX_SKELETON,
+            data={"aim": state["aim"], "sources": _passages_text(uploads)},
+        )
+
+        async def one(seed: int) -> Skeleton | None:
+            try:
+                m = await llm(
+                    GraphSkeleton,
+                    "compiler/GraphSkeleton.json",
+                    msgs,
+                    seed=seed,
+                    temperature=0.7,
+                    max_tokens=2048,
+                )
+            except LLMError as exc:
+                log.warning("compile.candidate_failed", seed=seed, error=str(exc)[:200])
+                return None
+            return Skeleton.from_model(m)
+
+        got = [
+            c
+            for c in await asyncio.gather(*(one(s) for s in range(1, CANDIDATES + 1)))
+            if c is not None
+        ]
+        if not got:
+            return {
+                "result": CompileResult(
+                    "failed", "The concept map could not be drafted. Please try again."
+                )
+            }
+        return {"candidates": got}
+
+    async def merge(state: State) -> State:
+        await progress("consensus", "Keeping the concepts the drafts agree on")
+        c = await consensus(state["candidates"], deps.embedder)
+        return {"skeleton": c.skeleton}
+
+    async def check(state: State) -> State:
+        await progress("validate", "Checking the map")
+        sk = validate.repair(state["skeleton"])
+        sk = await validate.cover_headings(sk, state["grounding"].headings, deps.embedder)
+        sk = validate.repair(sk)
+
+        async def ask(concepts: list[str], topics: list[str]) -> Any:
+            return await llm(
+                CoverageAdditions,
+                "compiler/CoverageAdditions.json",
+                prompts.render(
+                    "coverage",
+                    max_additions=MAX_ADDITIONS,
+                    data={
+                        "aim": state["aim"],
+                        "concepts": "\n".join(concepts),
+                        "topics": "\n".join(f"{i}. {t}" for i, t in enumerate(topics)),
+                    },
+                ),
+                temperature=0.0,
+                max_tokens=768,
+            )
+
+        try:  # ADR-002 option 3 (D-023): best effort; the map stands without it
+            sk = await cover_topics(sk, state["grounding"].topics, state["aim"], deps.embedder, ask)
+        except LLMError as exc:
+            log.warning("compile.coverage_failed", error=str(exc)[:200])
+        sk = validate.repair(sk)
+        report = validate.check(sk)
+        if not report.ok:
+            log.warning("compile.invalid_graph", problems=report.problems)
+            return {
+                "result": CompileResult(
+                    "failed", "The concept map did not pass its checks. Please try again."
+                )
+            }
+        await progress("validate", "Map checked", len(sk.concepts))
+        return {"skeleton": sk}
+
+    async def details(state: State) -> State:
+        sk = state["skeleton"]
+        await progress("details", "Adding the key ideas of each concept", len(sk.concepts))
+        out: dict[int, Any] = {}
+        indexes = list(range(len(sk.concepts)))
+
+        async def batch(idx: list[int]) -> None:
+            listing = "\n".join(f"{i}: {sk.concepts[i][0]} - {sk.concepts[i][1]}" for i in idx)
+            msgs = prompts.render(
+                "concept_details",
+                math_families=", ".join(MATH_FAMILIES),
+                data={"aim": state["aim"], "concepts": listing},
+            )
+            try:
+                m: ConceptDetails = await llm(
+                    ConceptDetails, "compiler/ConceptDetails.json", msgs, max_tokens=2048
+                )
+            except LLMError:
+                return
+            for c in m.concepts:
+                if c.index in idx and c.index not in out:
+                    out[c.index] = c
+
+        await asyncio.gather(
+            *(batch(indexes[i : i + DETAIL_BATCH]) for i in range(0, len(indexes), DETAIL_BATCH))
+        )
+        missing = [i for i in indexes if i not in out]
+        if missing:  # one retry, split into smaller calls (D-032)
+            step = DETAIL_RETRY_BATCH
+            await asyncio.gather(
+                *(batch(missing[i : i + step]) for i in range(0, len(missing), step))
+            )
+        missing = [i for i in indexes if i not in out]
+        if missing:  # never silent: the map is "partial" (M1.5 fills these in the background)
+            log.warning("compile.details_missing", concepts=missing, total=len(indexes))
+        return {"details": out, "details_missing": missing}
+
+    async def kernel_tasks(state: State) -> State:
+        sk, det = state["skeleton"], state["details"]
+        await progress("kernels", "Checking exercises against the kernels", len(sk.concepts))
+        tasks: dict[int, dict[str, Any]] = {}
+
+        async def one(i: int) -> None:
+            d = det.get(i)
+            label, summary = sk.concepts[i]
+            if d is not None and d.oracle == "math" and d.math_family is not None:
+                family = str(d.math_family)
+                try:
+                    await deps.kernels.run(
+                        "math", "generate", {"family": family, "seed": 0, "surface": 0}
+                    )
+                    tasks[i] = {"kind": "math", "family": family}
+                    return
+                except (KernelCallError, OSError) as exc:
+                    log.warning("compile.math_kernel_failed", concept=i, error=str(exc)[:200])
+            if d is not None and d.oracle == "code":
+                spec = await _code_spec(i, label, summary)
+                if spec is not None:
+                    tasks[i] = {"kind": "code", "spec": spec}
+                    return
+            rubric = [str(r.root) for r in d.rubric] if d is not None and d.rubric else []
+            tasks[i] = {"kind": "rubric", "rubric": (rubric or [f"Explains {label} correctly"])[:6]}
+
+        async def _code_spec(i: int, label: str, summary: str) -> dict[str, Any] | None:
+            fname = re.sub(r"[^a-z0-9_]", "_", label.lower()).strip("_")[:40] or "solve"
+            fname = fname if re.match(r"^[a-z_]", fname) else f"f_{fname}"[:40]
+            concept = f"{label}: {summary}"
+            try:
+                a: CodeDraft = await llm(
+                    CodeDraft,
+                    "compiler/CodeDraft.json",
+                    prompts.render(
+                        "code_draft",
+                        variant="A: the clearest standard implementation",
+                        function_name=fname,
+                        signature=f"{fname}(...)",
+                        data={"concept": concept},
+                    ),
+                    seed=11,
+                )
+                b: CodeDraft = await llm(
+                    CodeDraft,
+                    "compiler/CodeDraft.json",
+                    prompts.render(
+                        "code_draft",
+                        variant="B: a different, independent approach",
+                        function_name=a.function_name,
+                        signature=a.signature,
+                        data={"concept": concept},
+                    ),
+                    seed=29,
+                    temperature=0.5,
+                )
+            except LLMError:
+                return None
+            code_a, code_b = code_text(a.code), code_text(b.code)
+            cases = [list(c.root) for c in a.cases]
+            checks = [str(p.root) for p in a.property_checks]
+            try:
+                res = await deps.kernels.run(
+                    "code",
+                    "differential",
+                    {
+                        "code_a": code_a,
+                        "code_b": code_b,
+                        "function": a.function_name,
+                        "signature": a.signature,
+                        "cases": cases,
+                        "checks": checks,
+                    },
+                )
+            except (KernelCallError, OSError) as exc:
+                log.warning("compile.differential_error", concept=i, error=str(exc)[:200])
+                return None
+            if not res.get("agree"):
+                log.info("compile.differential_blocked", concept=i, reason=res.get("reason"))
+                return None
+            return {
+                "function_name": a.function_name,
+                "signature": a.signature,
+                "description": a.description,
+                "reference_impl": code_a,
+                "cases": cases,
+                "property_checks": checks,
+            }
+
+        await asyncio.gather(*(one(i) for i in range(len(sk.concepts))))
+        return {"tasks": tasks}
+
+    async def rubric_items(state: State) -> State:
+        sk, det, tasks = state["skeleton"], state["details"], state["tasks"]
+        await progress("kernels", "Writing check questions", len(sk.concepts))
+        items: dict[int, list[dict[str, Any]]] = {}
+        fm_by_concept: dict[int, list[str]] = {}
+        for label, idx in sk.failure_modes:
+            for i in idx:
+                fm_by_concept.setdefault(i, []).append(label)
+
+        async def one(i: int) -> None:
+            label, summary = sk.concepts[i]
+            d = det.get(i)
+            rels = (
+                [f"{r.subject} {r.relation} {r.object}" for r in d.relations if r.essential]
+                if d
+                else []
+            )
+            msgs = prompts.render(
+                "rubric_items",
+                data={
+                    "label": label,
+                    "summary": summary,
+                    "relations": "\n".join(rels) or summary,
+                    "failure_modes": "\n".join(fm_by_concept.get(i, [])) or "(none listed)",
+                },
+            )
+            try:
+                m: RubricItems = await llm(RubricItems, "compiler/RubricItems.json", msgs)
+            except LLMError:
+                return
+            good = [
+                {
+                    "prompt": it.prompt,
+                    "choices": [c.root for c in it.choices],
+                    "correct": it.correct,
+                    "why": it.why,
+                }
+                for it in m.items
+                if it.correct < len(it.choices)
+                and len({c.root.strip().lower() for c in it.choices}) == len(it.choices)
+            ]
+            if good:
+                items[i] = good
+
+        await asyncio.gather(*(one(i) for i, t in tasks.items() if t["kind"] == "rubric"))
+        return {"items": items}
+
+    async def assemble(state: State) -> State:
+        sk, det, tasks, items = state["skeleton"], state["details"], state["tasks"], state["items"]
+        g = state["grounding"]
+        # A rubric concept without valid check questions keeps its rubric oracle (FR-AIM-2 needs
+        # one per concept); the loop then shows its criteria as a self-check.
+        nodes: list[dict[str, Any]] = []
+        edges: list[dict[str, Any]] = []
+        concepts: list[dict[str, Any]] = []
+        pvecs = await deps.embedder.embed([p.text[:500] for p in g.passages]) if g.passages else []
+        cvecs = await deps.embedder.embed([f"{a}. {b}" for a, b in sk.concepts])
+        used_sources: dict[str, str] = {}
+        for i, (label, summary) in enumerate(sk.concepts):
+            nid = f"c{i}"
+            nodes.append(
+                {"id": nid, "type": "Concept", "label": label, "description": summary or None}
+            )
+            d = det.get(i)
+            rels = (
+                [(r.subject, r.relation, r.object, r.essential) for r in d.relations]
+                if d is not None
+                else [(label, "means", summary[:80] or label, True)]
+            )
+            if not any(e for *_, e in rels):
+                rels[0] = (rels[0][0], rels[0][1], rels[0][2], True)
+            relations = [
+                {
+                    "id": f"{nid}r{k}",
+                    "subject": clean_text(s, 80),
+                    "relation": clean_text(r, 60),
+                    "object": clean_text(o, 80),
+                    "order": k,
+                }
+                for k, (s, r, o, _) in enumerate(rels, 1)
+            ]
+            essential = [f"{nid}r{k}" for k, (*_, e) in enumerate(rels, 1) if e]
+            task = tasks[i]
+            binding = (
+                {"kind": "rubric", "kernel_id": None}
+                if task["kind"] == "rubric"
+                else {"kind": "kernel", "kernel_id": task["kind"]}
+            )
+            hits = sorted(
+                ((round(cosine(cvecs[i], pv), 6), j) for j, pv in enumerate(pvecs)),
+                key=lambda x: (-x[0], x[1]),
+            )[:3]
+            source_ids = []
+            for sim, j in hits:
+                if sim >= 0.5:
+                    p = g.passages[j]
+                    h = hashlib.sha256(p.text.encode()).hexdigest()
+                    source_ids.append(h)
+                    used_sources.setdefault(p.source_id, h)
+            concepts.append(
+                {
+                    "node_id": nid,
+                    "relations": relations,
+                    "essential_relation_ids": essential,
+                    "oracle_binding": binding,
+                    "kernel_task": task,
+                    "summary": summary,
+                    "source_ids": source_ids,
+                }
+            )
+        for a, b in sk.prereqs:
+            edges.append({"source": f"c{a}", "target": f"c{b}", "type": "prereq"})
+        for k, (label, idx) in enumerate(sk.failure_modes):
+            nodes.append(
+                {"id": f"f{k}", "type": "FailureMode", "label": label, "description": None}
+            )
+            edges.extend({"source": f"f{k}", "target": f"c{i}", "type": "contrasts"} for i in idx)
+        for p in g.passages:  # every document that grounded the compile is a source (FR-AIM-1)
+            used_sources.setdefault(p.source_id, hashlib.sha256(p.text.encode()).hexdigest())
+        sources = []
+        for sid, h in sorted(used_sources.items()):
+            ref = g.sources.get(sid)
+            if ref is not None:
+                sources.append(
+                    {"kind": ref.kind, "url": ref.url, "title": ref.title[:300], "passage_hash": h}
+                )
+        graph: dict[str, Any] = {
+            "canonical_key": canonical_key(state["aim"]),
+            "version": 1,
+            "nodes": nodes,
+            "edges": edges,
+            "concepts": concepts[:MAX_CONCEPTS],
+            "sources": sources,
+            "aim_type": state.get("aim_type"),
+        }
+        AimGraph.model_validate(graph)  # the schema is the contract (FR-AIM-2)
+        kept = len(graph["concepts"])
+        preparing = [f"c{i}" for i in state.get("details_missing", []) if i < kept]
+        cacheable = not state.get("upload_ids") and not preparing
+        n_prep = len(preparing)
+        result = CompileResult(
+            "partial" if preparing else "ready",
+            f"{n_prep} of {kept} concepts are still being prepared." if preparing else None,
+            graph,
+            {f"c{i}": v for i, v in items.items()},
+            state.get("aim_type"),
+            False,
+            sk.notes,
+            key_vector=state["aim_vector"] if cacheable else None,
+            preparing=preparing,
+        )
+        if deps.cache is not None and cacheable:
+            await deps.cache.store(graph["canonical_key"], state["aim_vector"], _cacheable(result))
+        if preparing:
+            await progress("partial", result.message or "", len(sk.concepts))
+        else:
+            await progress("ready", "Your concept map is ready", len(sk.concepts))
+        return {"result": result}
+
+    def done_or(next_node: str) -> Callable[[State], str]:
+        return lambda s: END if "result" in s else next_node
+
+    g = StateGraph(State)
+    for name, fn in [
+        ("safety", safety),
+        ("classify", classify),
+        ("cache", cache),
+        ("ground", ground),
+        ("candidates", candidates),
+        ("merge", merge),
+        ("check", check),
+        ("details", details),
+        ("kernel_tasks", kernel_tasks),
+        ("rubric_items", rubric_items),
+        ("assemble", assemble),
+    ]:
+        g.add_node(name, fn)
+    g.add_edge(START, "safety")
+    g.add_conditional_edges("safety", done_or("classify"))
+    g.add_conditional_edges("classify", done_or("cache"))
+    g.add_conditional_edges("cache", done_or("ground"))
+    g.add_edge("ground", "candidates")
+    g.add_conditional_edges("candidates", done_or("merge"))
+    g.add_edge("merge", "check")
+    g.add_conditional_edges("check", done_or("details"))
+    g.add_edge("details", "kernel_tasks")
+    g.add_edge("kernel_tasks", "rubric_items")
+    g.add_edge("rubric_items", "assemble")
+    g.add_edge("assemble", END)
+    return g.compile()
+
+
+def _cacheable(r: CompileResult) -> dict[str, Any]:
+    return {
+        "status": r.status,
+        "message": r.message,
+        "graph": r.graph,
+        "items": r.items,
+        "aim_type": r.aim_type,
+    }
+
+
+async def compile_aim(deps: Deps, aim: str, upload_ids: Sequence[str] = ()) -> CompileResult:
+    app = build(deps)
+    try:
+        state = await app.ainvoke({"aim": aim, "upload_ids": list(upload_ids)})
+    except LLMError as exc:
+        log.warning("compile.llm_failed", error=str(exc)[:300])
+        return CompileResult(
+            "failed", "The language model is not available right now. Please try again."
+        )
+    result: CompileResult = state["result"]
+    return result

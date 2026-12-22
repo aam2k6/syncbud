@@ -6,8 +6,12 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
+from ..components.CodeBlock import CodeBlock
+from ..components.ConceptGraph import ConceptGraph
 from ..components.FallbackCard import FallbackCard
 from ..components.MathBlock import MathBlock
+from ..components.ScenarioCard import ScenarioCard
+from ..components.TraceStepper import TraceStepper
 
 
 class SurfaceId(RootModel[str]):
@@ -80,7 +84,15 @@ class UpdateComponents(BaseModel):
     )
     surfaceId: SurfaceId
     components: Annotated[
-        list[FallbackCard | MathBlock], Field(max_length=200, min_length=1)
+        list[
+            FallbackCard
+            | MathBlock
+            | CodeBlock
+            | ConceptGraph
+            | ScenarioCard
+            | TraceStepper
+        ],
+        Field(max_length=200, min_length=1),
     ]
 
 

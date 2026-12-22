@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "prompt": "Q0: which is true?",
+      "choices": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correct": 1,
+      "why": "b holds."
+    },
+    {
+      "prompt": "Q1: which is true?",
+      "choices": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correct": 1,
+      "why": "b holds."
+    },
+    {
+      "prompt": "Q2: which is true?",
+      "choices": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correct": 1,
+      "why": "b holds."
+    }
+  ]
+}

@@ -4,7 +4,12 @@ import { expect, type Page } from "@playwright/test";
 /** NFR-A11Y-1: no WCAG 2.2 A/AA violations on the current screen. */
 export async function expectNoAxeViolations(page: Page) {
   // Scan the settled screen: colours blended mid-fade are not what the learner reads.
-  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
+  // Endless animations (progress pulses) never finish: wait only for the ones that end.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every((a) => a.playState !== "running" || a.effect?.getComputedTiming().endTime === Infinity),
+  );
   await page.waitForTimeout(400);
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(" ")} (${n.failureSummary ?? ""})`).join("; ")}`)).toEqual([]);

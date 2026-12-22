@@ -43,8 +43,22 @@ HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=5 \
   CMD ["python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2).status == 200 else 1)"]
 CMD ["sh", "-c", "alembic -c /app/alembic.ini upgrade head && exec uvicorn --factory syncbud_api.main:app --host 0.0.0.0 --port 8000 --proxy-headers --no-access-log"]
 
+# ---- embedding and reranker models, baked in so workers never download at runtime ----
+FROM builder AS models
+ENV FASTEMBED_CACHE_PATH=/opt/models
+RUN /app/.venv/bin/python -c "from fastembed import TextEmbedding; \
+from fastembed.rerank.cross_encoder import TextCrossEncoder; \
+TextEmbedding('BAAI/bge-small-en-v1.5', cache_dir='/opt/models'); \
+TextCrossEncoder('Xenova/ms-marco-MiniLM-L-6-v2', cache_dir='/opt/models')"
+
 FROM runtime AS worker
 COPY --from=builder --chown=app:app /app/.venv /app/.venv
+COPY --from=models --chown=app:app /opt/models /opt/models
+# Models are local; LiteLLM must not fetch its price map (D-010).
+ENV FASTEMBED_CACHE_PATH=/opt/models HF_HUB_OFFLINE=1 LITELLM_LOCAL_MODEL_COST_MAP=True
+# Aim seeds pre-compiled nightly into the shared cache (ADR-009).
+COPY --chown=app:app data/seeds /app/data/seeds
+ENV SYNCBUD_AIM_SEEDS=/app/data/seeds/aim_seeds.yaml
 USER app
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=5 \
   CMD ["arq", "--check", "syncbud_worker.main.WorkerSettings"]
@@ -70,4 +84,4 @@ USER app
 EXPOSE 8001
 HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=5 \
   CMD ["python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8001/healthz', timeout=2).status == 200 else 1)"]
-CMD ["uvicorn", "syncbud_kernels.main:app", "--host", "0.0.0.0", "--port", "8001", "--no-access-log"]
+CMD ["uvicorn", "--factory", "syncbud_kernels.main:app", "--host", "0.0.0.0", "--port", "8001", "--no-access-log"]

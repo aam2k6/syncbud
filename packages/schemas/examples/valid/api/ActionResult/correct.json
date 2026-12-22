@@ -1,0 +1,36 @@
+{
+  "verdict": {
+    "correct": true,
+    "score": 1.0,
+    "explanation": "Exact.",
+    "expected": "9/107",
+    "judged": false
+  },
+  "concept": {
+    "concept_id": "00000000-0000-4000-8000-000000000002",
+    "aim_id": "00000000-0000-4000-8000-000000000001",
+    "label": "Prior",
+    "summary": "Belief before evidence",
+    "oracle": "math",
+    "relations": [
+      "prior scales likelihood"
+    ],
+    "stage": "TRANSFER",
+    "progress": {
+      "answered": 1,
+      "correct": 1,
+      "total": 4
+    },
+    "score": 0.6,
+    "surface_id": "concept-1",
+    "a2ui": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "aim-1",
+          "catalogId": "https://syncbud.dev/catalogs/learning/v1.json"
+        }
+      }
+    ]
+  }
+}

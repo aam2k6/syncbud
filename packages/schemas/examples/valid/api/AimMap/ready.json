@@ -1,0 +1,44 @@
+{
+  "aim": {
+    "aim_id": "00000000-0000-4000-8000-000000000001",
+    "text": "Understand Bayes' theorem",
+    "status": "ready",
+    "message": null,
+    "concept_count": 6,
+    "created_at": "2026-12-21T10:00:00Z"
+  },
+  "type_mix": {
+    "knowledge": 0.8,
+    "skill": 0.2,
+    "project": 0,
+    "habit": 0
+  },
+  "concepts": [
+    {
+      "concept_id": "00000000-0000-4000-8000-000000000002",
+      "node_id": "c1",
+      "label": "Prior",
+      "summary": "Belief before evidence",
+      "state": "available",
+      "oracle": "math",
+      "score": 0.5
+    }
+  ],
+  "start_concept_id": "00000000-0000-4000-8000-000000000002",
+  "sources": [
+    {
+      "title": "Bayes' theorem",
+      "url": "https://en.wikipedia.org/wiki/Bayes%27_theorem",
+      "kind": "wikipedia"
+    }
+  ],
+  "a2ui": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "aim-1",
+        "catalogId": "https://syncbud.dev/catalogs/learning/v1.json"
+      }
+    }
+  ]
+}

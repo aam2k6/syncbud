@@ -1,0 +1,34 @@
+# Production overlay: image tags and the public hostname are set by the deploy workflow
+# (`kustomize edit set image` and params.env). See docs/demos/M1-deploy-steps.md.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: syncbud
+resources:
+  - ../../base
+  - ingress.yaml
+  - cluster-issuer.yaml
+  - duckdns.yaml
+configMapGenerator:
+  - name: prod-params
+    envs: [params.env]
+replacements:
+  - source: { kind: ConfigMap, name: prod-params, fieldPath: data.DOMAIN }
+    targets:
+      - select: { kind: Ingress, name: api }
+        fieldPaths: [spec.rules.0.host, spec.tls.0.hosts.0]
+  - source: { kind: ConfigMap, name: prod-params, fieldPath: data.WEB_ORIGINS }
+    targets:
+      - select: { kind: ConfigMap, name: syncbud-config }
+        fieldPaths: [data.WEB_ORIGINS]
+  - source: { kind: ConfigMap, name: prod-params, fieldPath: data.ACME_EMAIL }
+    targets:
+      - select: { kind: ClusterIssuer, name: letsencrypt }
+        fieldPaths: [spec.acme.email]
+# The deploy workflow replaces every newTag below with the commit SHA it built.
+images:
+  - name: ghcr.io/aam2k6/syncbud-api
+    newTag: dev
+  - name: ghcr.io/aam2k6/syncbud-worker
+    newTag: dev
+  - name: ghcr.io/aam2k6/syncbud-kernels
+    newTag: dev

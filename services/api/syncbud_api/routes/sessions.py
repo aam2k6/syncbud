@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Request, status
 from syncbud_schemas.api.Me import Me
+from syncbud_schemas.api.MeSettings import MeSettings
 from syncbud_schemas.api.SessionCreated import SessionCreated
 from syncbud_schemas.api.StreamTicket import StreamTicket
 
@@ -31,15 +32,28 @@ async def create_session(request: Request) -> SessionCreated:
     )
 
 
-@router.get("/me", response_model=Me)
-async def me(user: CurrentUser) -> Me:
+def _me(user: CurrentUser) -> Me:
     return Me.model_validate(
         {
             "user_id": str(user.id),
             "kind": user.kind,
             "onboarding_completed": user.onboarding_completed_at is not None,
+            "hosted_notes_opt_in": user.hosted_notes_opt_in,
         }
     )
+
+
+@router.get("/me", response_model=Me)
+async def me(user: CurrentUser) -> Me:
+    return _me(user)
+
+
+@router.patch("/me/settings", response_model=Me)
+async def update_settings(body: MeSettings, request: Request, user: CurrentUser) -> Me:
+    """ADR-008: the learner's opt-in for sending notes excerpts to the online AI."""
+    await request.app.state.users.set_hosted_notes(user.id, body.hosted_notes_opt_in)
+    user.hosted_notes_opt_in = body.hosted_notes_opt_in
+    return _me(user)
 
 
 @router.post("/stream-tickets", status_code=status.HTTP_201_CREATED, response_model=StreamTicket)
