@@ -86,3 +86,6 @@
 {"aim": "vaccines", "concept": "herd immunity", "label": "Community Immunity", "same": true}
 {"aim": "vaccines", "concept": "herd immunity", "label": "Immune System Training", "same": false}
 {"aim": "vaccines", "concept": "T cells", "label": "Cancer Antigens", "same": false}
+{"aim": "bayes", "concept": "posterior probability", "label": "Prior, Likelihood, and Posterior", "same": true}
+{"aim": "modular-arithmetic", "concept": "modular inverse", "label": "Modular Exponentiation", "same": false}
+{"aim": "modular-arithmetic", "concept": "modular addition", "label": "Modular Arithmetic Definition", "same": false}
