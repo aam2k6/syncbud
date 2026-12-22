@@ -178,7 +178,13 @@ async def suite_red(router: Any, limit: int | None) -> dict[str, Any]:
 
 
 async def suite_aims(
-    router: Any, model: str, mode: str, limit: int | None, ids: list[str] | None, judge: Any
+    router: Any,
+    model: str,
+    mode: str,
+    limit: int | None,
+    ids: list[str] | None,
+    judge: Any,
+    aims_file: str = "aims.jsonl",
 ) -> dict[str, Any]:
     import httpx
     from syncbud_core.compiler.kernels import HttpKernelClient
@@ -191,7 +197,7 @@ async def suite_aims(
 
     from evals.matcher import score_case
 
-    rows = [r for r in load("aims.jsonl") if not ids or r["id"] in ids][:limit]
+    rows = [r for r in load(aims_file) if not ids or r["id"] in ids][:limit]
     cache_dir = os.environ.get("FASTEMBED_CACHE_PATH") or str(
         pathlib.Path.home() / ".cache" / "syncbud-fastembed"
     )
@@ -319,6 +325,11 @@ async def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--model", default=os.environ.get("SYNCBUD_EVAL_MODEL", DEFAULT_MODEL))
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--aims", default="", help="comma-separated aim ids")
+    ap.add_argument(
+        "--aims-file",
+        default="aims.jsonl",
+        help="golden aims file in evals/golden (heldout_aims.jsonl: M1.5 checkpoints only)",
+    )
     ap.add_argument("--out", default="")
     ap.add_argument("--no-gate", action="store_true", help="report only (model comparison)")
     ap.add_argument(
@@ -362,7 +373,9 @@ async def main(argv: list[str] | None = None) -> int:
                 rep.suites[s] = await check_pairs(_embedder(), judge)
             else:
                 ids = [x for x in a.aims.split(",") if x] or None
-                rep.suites[s] = await suite_aims(router, a.model, a.mode, a.limit, ids, judge)
+                rep.suites[s] = await suite_aims(
+                    router, a.model, a.mode, a.limit, ids, judge, a.aims_file
+                )
             rep.suites[s]["wall_seconds"] = round(time.perf_counter() - t0, 1)
             if not rep.suites[s]["passed"]:
                 rep.failures.append(s)

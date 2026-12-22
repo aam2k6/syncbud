@@ -402,3 +402,15 @@ NFR-PRIV-2 were updated accordingly.
 - **Rejected:** keeping `false` and changing the prompt (would contradict the multi-concept
   rule the aims are scored with); marking it a close call (`null`, ungated), which hides a
   clear case; dropping the pair.
+
+## D-034 M1.5 held-out aims
+- **Decision:** `evals/golden/heldout_aims.jsonl`, 10 DRAFT aims on subjects outside the 15
+  tuning aims (variance, moles, DNA replication, conservation of energy, sorting, opportunity
+  cost, area of a circle, budgeting, musical intervals, the water cycle), in the same format.
+  The harness reads it with `--aims-file`; a test keeps it separate from the tuning set.
+  Scored only at M1.5 checkpoints, never in spikes.
+- **Why:** the plan's candidates "inflation" and "plate tectonics" were used for the ADR-007
+  timing runs; their compiled maps sit in the dev database, so I replaced them with
+  opportunity cost and the water cycle.
+- **Rejected:** keeping them (already seen in this milestone's work); drawing held-out aims
+  from the seed list (seeds are cached by design).

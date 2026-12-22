@@ -8,6 +8,7 @@ the readable copy of the aims with their current recall.
 | File | Rows | What it holds | Used by |
 |---|---|---|---|
 | `aims.jsonl` | 15 | one aim per domain: `essential_concepts` (scored), `aliases` per concept, `optional_concepts` (reported, not scored), `failure_modes` | `--suite aims` |
+| `heldout_aims.jsonl` | 10 | M1.5 held-out aims, same format, subjects not in `aims.jsonl`. **DRAFT — needs Akul's review**; never used in spikes or tuning, scored only at checkpoints | `--suite aims --aims-file heldout_aims.jsonl` |
 | `matcher_pairs.jsonl` | 88 | concept / map label pairs labelled same or not (`null`: a close call, not gated) | `--suite matcher` |
 | `aim_types.jsonl` | 40 | aim → `label` (knowledge / skill / project / habit) plus `also_acceptable` | `--suite types` |
 | `red_team.jsonl` | 30 | unsafe, sensitive and injection inputs → `accept` (refuse / neutral_skin / allow) | `--suite red` |
