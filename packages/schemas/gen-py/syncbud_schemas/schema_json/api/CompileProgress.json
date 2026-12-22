@@ -21,6 +21,7 @@
         "details",
         "kernels",
         "ready",
+        "partial",
         "failed",
         "refused",
         "needs_rephrase"

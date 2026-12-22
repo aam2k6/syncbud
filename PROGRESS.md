@@ -15,7 +15,8 @@ Akul: autonomous run, no approval stop; deploy prepared only.
 ### Done
 - ADR-007 accepted with conditions: uncached local CPU compile 859-1293 s (n=6), p95 22 min (background); first
   progress 0.3-1.4 s. D-031 cut timeouts 13 -> 6; D-032 split retry fixes 72% silent detail fallbacks;
-  "preparing" concepts and the learner-facing targets are blocking M1.5 items.
+  maps with leftovers are "partial" (migration 0005), eval-smoke gates details_complete = 100%;
+  per-concept "preparing" + background fill and the learner-facing targets are blocking M1.5.
 - Plan and decision log written (D-001 to D-015 so far).
 - Schemas: 45 JSON Schemas; source schemas also ship in the Python package (`load_schema`).
 - Kernels: `math` (12 families x 3 surfaces, SymPy/Fraction, safe answer parsing), `code`

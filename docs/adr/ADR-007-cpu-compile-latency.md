@@ -66,9 +66,11 @@ Learner-facing targets sit alongside the background number:
      (about 0.5 day). Both together are expected to reach the target.
 - **(c) Hosted first verified lesson < 2 min** (already in M1.5).
 - **No concept may silently end without questions or details.** On a timeout, retry with a
-  smaller or split call (done: D-032, with a test). If it still fails, the concept is marked
-  "preparing" in the UI and filled in the background, with a test. **Blocking item for
-  M1.5.**
+  smaller or split call (done: D-032, with a test). If it still fails, the map reports
+  **`partial`** with the count of concepts still preparing, never `ready` (done in M1, D-032
+  follow-up), and eval-smoke gates detail completeness at 100% for the recorded aims. Marking
+  each such concept "preparing" in the UI and filling it in the background is a **blocking
+  item for M1.5**.
 
 ## Rejected alternatives
 

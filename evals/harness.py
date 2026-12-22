@@ -6,7 +6,9 @@ Suites (aims approved by Akul 2026-12-22; types and red still DRAFT):
 - matcher: the recall matcher on labelled true/false pairs; no mistakes allowed (D-026).
 - aims:    the full compiler on 15 aims: every aim compiles to a valid AimGraph (M1 acceptance
            gate), plus recall of the essential concepts against the 0.90 target (SRS 11; reported
-           as `recall_met`, a missed target is recorded in ADR-002, never lowered).
+           as `recall_met`, a missed target is recorded in ADR-002, never lowered), and detail
+           completeness (share of concepts with real, non-placeholder details), gated at 100%
+           (D-032: a map with placeholders is "partial", not "ready").
 
 Modes: replay (cassettes only, no network: CI), record (call the model and record), live (no
 cassette). Kernels are always the real sandboxed service over HTTP, so model-written code never
@@ -36,6 +38,7 @@ DEFAULT_MODEL = "ollama_chat/qwen3:4b-instruct-2507-q4_K_M"
 
 TYPE_GATE = 0.85  # FR-ONB-5
 RECALL_TARGET = 0.90  # SRS 11: essential-concept recall of a compiled aim
+DETAILS_COMPLETE_GATE = 1.0  # D-032 follow-up (Akul): no placeholder details in recorded aims
 
 
 def slug(model: str) -> str:
@@ -221,8 +224,10 @@ async def suite_aims(
             try:
                 res = await compile_aim(deps, r["aim"])
                 status, graph, notes = res.status, res.graph, res.notes
+                preparing = list(res.preparing)
             except Exception as e:
                 status, graph, notes = "error", None, [f"{type(e).__name__}: {e}"[:300]]
+                preparing = []
             secs = round(time.perf_counter() - t0, 1)
             if graph and not graph.get("sources"):
                 # A golden aim compiled without sources (Wikipedia down mid-recording) is not a
@@ -250,7 +255,13 @@ async def suite_aims(
                     else str(c.get("oracle_binding"))
                     for c in graph["concepts"]
                 ]
+                n_concepts = len(graph["concepts"])
                 row |= {
+                    # D-032: share of concepts with real (non-placeholder) details
+                    "details_complete": round(1 - len(preparing) / n_concepts, 3)
+                    if n_concepts
+                    else 0.0,
+                    "preparing": preparing,
                     "concepts": len(labels),
                     "failure_modes": failure_modes,
                     "labels": labels,
@@ -273,11 +284,19 @@ async def suite_aims(
         await kernels.aclose()
     ready = [x for x in results if x["status"] == "ready"]
     recalls = [x["recall"] for x in ready]
+    compiled = [x for x in results if "details_complete" in x]
+    completeness = (
+        round(sum(x["details_complete"] for x in compiled) / len(compiled), 3) if compiled else 0.0
+    )
     base_recalls = [x.get("recall_without_source_concepts", x["recall"]) for x in ready]
     return {
         "n": len(results),
         "ready": len(ready),
-        "passed": len(ready) == len(results),
+        # A "partial" map is not "ready", so it fails the suite; completeness is reported (and
+        # gated at 100% for the recorded aims) separately so the cause is visible (D-032).
+        "passed": len(ready) == len(results) and completeness == DETAILS_COMPLETE_GATE,
+        "details_complete": completeness,
+        "details_complete_gate": DETAILS_COMPLETE_GATE,
         "mean_recall": round(sum(recalls) / len(recalls), 3) if recalls else 0.0,
         "recall_target": RECALL_TARGET,
         "recall_met": bool(recalls) and sum(recalls) / len(recalls) >= RECALL_TARGET,
@@ -371,6 +390,7 @@ async def main(argv: list[str] | None = None) -> int:
                 "false_matches",
                 "ready",
                 "mean_recall",
+                "details_complete",
                 "recall_met",
                 "passed",
                 "wall_seconds",

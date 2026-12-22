@@ -28,6 +28,7 @@ class CompileProgress(BaseModel):
         'details',
         'kernels',
         'ready',
+        'partial',
         'failed',
         'refused',
         'needs_rephrase',

@@ -2,10 +2,11 @@
 
 import type { AimSummaryType, CompileProgressType } from "@syncbud/schemas";
 import Link from "next/link";
-import { STAGE_WORDS } from "./progress";
+import { HAS_MAP, STAGE_WORDS } from "./progress";
 
 const STATUS_STYLE: Record<string, string> = {
   ready: "bg-ok-50 text-ok-700",
+  partial: "bg-warn-50 text-warn-700",
   failed: "bg-bad-50 text-bad-700",
   refused: "bg-bad-50 text-bad-700",
   needs_rephrase: "bg-warn-50 text-warn-700",
@@ -25,7 +26,7 @@ export function AimCards({ aims, progress }: { aims: AimSummaryType[]; progress:
             <Link href={`/aims/${a.aim_id}`} className="flex items-center justify-between gap-3 rounded-xl border border-ink-100 px-4 py-3 hover:border-brand-600">
               <span className="font-semibold">{a.text}</span>
               <span className="flex shrink-0 items-center gap-2 text-xs">
-                {a.status === "ready" ? <span className="text-ink-600">{a.concept_count} concepts</span> : null}
+                {HAS_MAP.has(a.status) ? <span className="text-ink-600">{a.concept_count} concepts</span> : null}
                 <span className={`rounded-full px-2 py-0.5 font-semibold ${STATUS_STYLE[a.status] ?? "bg-ink-100"}`}>{status}</span>
               </span>
             </Link>

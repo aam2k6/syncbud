@@ -22,7 +22,7 @@ from typing import Any
 
 import httpx
 
-TERMINAL = {"ready", "failed", "refused", "needs_rephrase"}
+TERMINAL = {"ready", "partial", "failed", "refused", "needs_rephrase"}
 PROGRESS_EVERY_S = 60.0  # CLAUDE.md rule 6: a progress line with an ETA, often
 STALL_S = 1800.0  # no visible change for 30 minutes: fail loudly
 
@@ -103,6 +103,7 @@ async def one(api: str, aim: str, timeout_s: float, eta_at: float) -> dict[str, 
             "aim": aim,
             "status": status,
             "concepts": body.get("concept_count"),
+            "message": body.get("message"),  # "N of M concepts are still being prepared" if partial
             "first_progress_s": round(first, 2) if first is not None else None,
             "done_s": round(done, 1),
         }

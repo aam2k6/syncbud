@@ -113,8 +113,8 @@ class InMemoryLearningStore:
             self.concept_rows[c.id] = c
         a = self.aims[aim_id]
         a.status, a.message, a.aim_type, a.graph_id = (
-            "ready",
-            None,
+            result.get("status") or "ready",  # or "partial" (D-032)
+            result.get("message"),
             result.get("aim_type"),
             uuid.uuid4(),
         )

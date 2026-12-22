@@ -6,7 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { A2uiView } from "@/a2ui/A2uiView";
 import type { LearningAction } from "@/a2ui/adapter";
-import { STAGE_WORDS, TERMINAL, useCompileProgress } from "@/aims/progress";
+import { HAS_MAP, STAGE_WORDS, TERMINAL, useCompileProgress } from "@/aims/progress";
 import { Header } from "@/components/Header";
 import { getAimMap } from "@/lib/api";
 import { useSession } from "@/lib/session";
@@ -77,7 +77,7 @@ export default function AimPage() {
             </div>
           </section>
         ) : null}
-        {done && status !== "ready" ? (
+        {done && !HAS_MAP.has(status) ? (
           <section className="rounded-2xl bg-warn-50 p-5 text-warn-700" data-testid="aim-message">
             <p className="font-semibold">{STAGE_WORDS[status]}</p>
             <p className="mt-1">{map?.aim.message}</p>
@@ -86,7 +86,13 @@ export default function AimPage() {
             </Link>
           </section>
         ) : null}
-        {status === "ready" && map ? (
+        {status === "partial" && map ? (
+          <section className="rounded-2xl bg-warn-50 p-5 text-warn-700" role="status" data-testid="aim-partial">
+            <p className="font-semibold">{STAGE_WORDS.partial}</p>
+            <p className="mt-1">{map.aim.message ?? "Some concepts are still being prepared."}</p>
+          </section>
+        ) : null}
+        {HAS_MAP.has(status) && map ? (
           <>
             {start ? (
               <div className="flex flex-wrap items-center gap-3">

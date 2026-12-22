@@ -58,13 +58,19 @@ async def run_compile(
         log.exception("compile.crashed", aim_id=str(aim.id))
         result = CompileResult("failed", "Something went wrong while compiling. Please try again.")
         await store.record_job(aim.id, "failed", last["stage"], type(exc).__name__, [])
-    if result.status == "ready" and result.graph is not None:
+    if result.status in ("ready", "partial") and result.graph is not None:
         await store.save_compiled(
             aim.id,
-            {"graph": result.graph, "items": result.items, "aim_type": result.aim_type},
-            None if result.cached else result.key_vector,
+            {
+                "graph": result.graph,
+                "items": result.items,
+                "aim_type": result.aim_type,
+                "status": result.status,
+                "message": result.message,
+            },
+            None if result.cached or result.preparing else result.key_vector,
         )
-        await store.record_job(aim.id, "done", "ready", None, result.notes)
+        await store.record_job(aim.id, "done", result.status, None, result.notes)
     else:
         await store.set_aim_status(aim.id, result.status, result.message, result.aim_type)
         await store.record_job(

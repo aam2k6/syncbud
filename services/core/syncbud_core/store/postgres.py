@@ -244,10 +244,16 @@ class PostgresLearningStore:
             await self._insert_concepts(c, concepts)
             await c.execute(
                 text(
-                    "UPDATE aims SET status = 'ready', message = NULL, graph_id = :g, "
+                    "UPDATE aims SET status = :st, message = :m, graph_id = :g, "
                     "aim_type = CAST(:t AS jsonb), updated_at = now() WHERE id = :id"
                 ),
-                {"g": graph_id, "t": _j(result.get("aim_type")), "id": aim_id},
+                {
+                    "st": result.get("status") or "ready",  # or "partial" (D-032)
+                    "m": result.get("message"),
+                    "g": graph_id,
+                    "t": _j(result.get("aim_type")),
+                    "id": aim_id,
+                },
             )
         return concepts
 

@@ -24,7 +24,7 @@ class AimSummary(BaseModel):
     aim_id: UUID
     text: Annotated[str, Field(max_length=500)]
     status: Literal[
-        'queued', 'compiling', 'ready', 'failed', 'refused', 'needs_rephrase'
+        'queued', 'compiling', 'ready', 'partial', 'failed', 'refused', 'needs_rephrase'
     ]
     message: Message | None
     concept_count: Annotated[int, Field(ge=0)]

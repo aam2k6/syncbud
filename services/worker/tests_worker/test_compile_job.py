@@ -189,3 +189,26 @@ async def test_ADR_008_run_compile_reads_the_learner_opt_in() -> None:
     second = await store.create_aim(user, "Bayes again", [])
     await run_compile({"redis": redis}, store, deps_for, second.id)
     assert [d.notes_to_hosted for d in built] == [False, True]
+
+
+class _NoDetailsFor(FakeLLM):
+    async def complete(self, req: Any) -> Any:
+        if req.schema_name == "ConceptDetails" and "Prior belief" in req.messages[1]["content"]:
+            raise TimeoutError
+        return await super().complete(req)
+
+
+async def test_D_032_a_map_with_missing_details_is_saved_as_partial() -> None:
+    redis = fakeredis.FakeAsyncRedis()
+    store = InMemoryLearningStore()
+    user = uuid.uuid4()
+    aim = await store.create_aim(user, "Understand Bayes' theorem", [])
+    pubsub = await _listen(redis, user)
+    result = await run_compile({"redis": redis}, store, _deps_for(_NoDetailsFor(), store), aim.id)
+    assert result is not None and result.status == "partial"
+    saved = await store.get_aim(aim.id)
+    assert saved is not None and saved.status == "partial" and saved.concept_count == 6
+    assert saved.message == "2 of 6 concepts are still being prepared."  # retry pairs c2+c3
+    assert [e["value"]["stage"] for e in await _drain(pubsub)][-1] == "partial"
+    assert ("done", "partial") in [(s, st) for _, s, st, _ in store.jobs]
+    assert store.cache.rows == []  # never served to another learner from the cache

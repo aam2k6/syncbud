@@ -97,7 +97,7 @@ class Deps:
 
 @dataclass(slots=True)
 class CompileResult:
-    status: str  # ready | refused | needs_rephrase | failed
+    status: str  # ready | partial | refused | needs_rephrase | failed
     message: str | None = None
     graph: dict[str, Any] | None = None
     items: dict[str, list[dict[str, Any]]] = field(default_factory=dict)  # node_id -> rubric MCQs
@@ -105,6 +105,9 @@ class CompileResult:
     cached: bool = False
     notes: list[str] = field(default_factory=list)
     key_vector: list[float] | None = None  # set when the result may be cached (no uploads)
+    # D-032 follow-up: concepts whose details are still placeholders. Such a map is "partial",
+    # never "ready", and is never cached.
+    preparing: list[str] = field(default_factory=list)
 
 
 class State(TypedDict, total=False):
@@ -116,6 +119,7 @@ class State(TypedDict, total=False):
     candidates: list[Skeleton]
     skeleton: Skeleton
     details: dict[int, Any]
+    details_missing: list[int]
     tasks: dict[int, dict[str, Any]]
     items: dict[int, list[dict[str, Any]]]
     result: CompileResult
@@ -344,9 +348,9 @@ def build(deps: Deps) -> Any:
                 *(batch(missing[i : i + step]) for i in range(0, len(missing), step))
             )
         missing = [i for i in indexes if i not in out]
-        if missing:  # never silent: M1.5 marks these "preparing" and fills them later
+        if missing:  # never silent: the map is "partial" (M1.5 fills these in the background)
             log.warning("compile.details_missing", concepts=missing, total=len(indexes))
-        return {"details": out}
+        return {"details": out, "details_missing": missing}
 
     async def kernel_tasks(state: State) -> State:
         sk, det = state["skeleton"], state["details"]
@@ -576,20 +580,27 @@ def build(deps: Deps) -> Any:
             "aim_type": state.get("aim_type"),
         }
         AimGraph.model_validate(graph)  # the schema is the contract (FR-AIM-2)
-        cacheable = not state.get("upload_ids")
+        kept = len(graph["concepts"])
+        preparing = [f"c{i}" for i in state.get("details_missing", []) if i < kept]
+        cacheable = not state.get("upload_ids") and not preparing
+        n_prep = len(preparing)
         result = CompileResult(
-            "ready",
-            None,
+            "partial" if preparing else "ready",
+            f"{n_prep} of {kept} concepts are still being prepared." if preparing else None,
             graph,
             {f"c{i}": v for i, v in items.items()},
             state.get("aim_type"),
             False,
             sk.notes,
             key_vector=state["aim_vector"] if cacheable else None,
+            preparing=preparing,
         )
         if deps.cache is not None and cacheable:
             await deps.cache.store(graph["canonical_key"], state["aim_vector"], _cacheable(result))
-        await progress("ready", "Your concept map is ready", len(sk.concepts))
+        if preparing:
+            await progress("partial", result.message or "", len(sk.concepts))
+        else:
+            await progress("ready", "Your concept map is ready", len(sk.concepts))
         return {"result": result}
 
     def done_or(next_node: str) -> Callable[[State], str]:

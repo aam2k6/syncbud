@@ -4,7 +4,10 @@ import { CompileProgress, type CompileProgressType } from "@syncbud/schemas";
 import { useCallback, useState } from "react";
 import { useSessionStream } from "@/lib/stream";
 
-export const TERMINAL = new Set(["ready", "failed", "refused", "needs_rephrase"]);
+// "partial": the map is usable, but some concepts are still being prepared (D-032).
+export const TERMINAL = new Set(["ready", "partial", "failed", "refused", "needs_rephrase"]);
+/** Statuses whose map can be opened. */
+export const HAS_MAP = new Set(["ready", "partial"]);
 
 export const STAGE_WORDS: Record<string, string> = {
   queued: "Waiting for a free compiler",
@@ -17,6 +20,7 @@ export const STAGE_WORDS: Record<string, string> = {
   details: "Adding the key ideas",
   kernels: "Checking exercises",
   ready: "Ready",
+  partial: "Partly ready",
   failed: "Failed",
   refused: "Not available",
   needs_rephrase: "Needs rephrasing",

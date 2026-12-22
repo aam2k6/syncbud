@@ -376,3 +376,12 @@ NFR-PRIV-2 were updated accordingly.
   start (triples hosted calls per compile against Groq's 100 requests a day; M1.5 tunes batch
   size per tier); dropping the fallback so the compile fails (a usable map with marked
   "preparing" concepts is better than none).
+- **Follow-up (Akul, 2026-12-22): logging is not enough.** A map with any concept still on
+  placeholder details is saved with the status **`partial`** (message "N of M concepts are
+  still being prepared."), never `ready`, and is never written to the shared cache or used as
+  a seed. Migration 0005 adds the status; AimSummary and CompileProgress gain it; the web shows
+  "Partly ready" and still opens the map. The eval harness reports `details_complete` per aim
+  and per suite and gates the aims suite at 100% (`make eval-smoke` in CI).
+  - **Rejected:** showing `ready` with a warning (Akul: misreports the map); failing the
+    compile (the learner loses a mostly usable map); a separate CI job for completeness (the
+    aims suite already replays every recorded aim).

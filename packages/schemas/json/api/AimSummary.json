@@ -17,6 +17,7 @@
         "queued",
         "compiling",
         "ready",
+        "partial",
         "failed",
         "refused",
         "needs_rephrase"

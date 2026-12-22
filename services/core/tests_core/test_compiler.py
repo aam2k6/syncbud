@@ -356,3 +356,32 @@ async def test_D_032_timed_out_detail_batches_are_retried_split() -> None:
         assert not (len(c["relations"]) == 1 and c["relations"][0]["relation"] == "means"), c[
             "node_id"
         ]
+
+
+class _NoDetails(FakeLLM):
+    """A CPU model whose ConceptDetails calls for some concepts always time out."""
+
+    def __init__(self, failing: set[str]) -> None:
+        super().__init__()
+        self.failing = failing
+
+    async def complete(self, req: ChatRequest) -> ChatReply:
+        if req.schema_name == "ConceptDetails" and any(
+            lbl in req.messages[1]["content"] for lbl in self.failing
+        ):
+            raise TimeoutError
+        return await super().complete(req)
+
+
+async def test_D_032_missing_details_make_the_map_partial_and_uncached() -> None:
+    cache = InMemoryCompileCache()
+    events: list[str] = []
+    res = await compile_aim(deps(_NoDetails({LABELS[2]}), cache, events), "Understand Bayes")
+    assert res.status == "partial" and res.graph is not None
+    assert res.preparing == ["c2", "c3"]  # c3 shared the failing retry call
+    assert res.message == "2 of 6 concepts are still being prepared."
+    assert res.key_vector is None and events[-1] == "partial"
+    assert cache.rows == []  # a partial map never enters the shared cache
+    # with every detail present the same aim is "ready" and cacheable
+    ok = await compile_aim(deps(FakeLLM(), cache), "Understand Bayes")
+    assert ok.status == "ready" and ok.preparing == [] and len(cache.rows) == 1
