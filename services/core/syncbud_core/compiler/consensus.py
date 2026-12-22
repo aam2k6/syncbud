@@ -3,7 +3,10 @@
 Concepts from all candidates are clustered by embedding (cosine >= 0.85, greedy, in a fixed
 order). A cluster is kept when at least 2 candidates contribute; an edge is kept when at least
 2 candidates have it between the same two clusters. If consensus leaves fewer than 5 concepts,
-the candidate that agrees most with the others is used instead (logged as a fallback).
+or fewer than 60% of a typical (median) draft's concepts, the candidate that agrees most with
+the others is used instead (logged as a fallback). D-028: three ungrounded binary-search drafts
+named the same ideas differently ("Middle Index" / "Middle Index Calculation"), consensus kept
+5 of 22 clusters and the map lost "sorted input" and "logarithmic time".
 """
 
 from __future__ import annotations
@@ -16,6 +19,7 @@ from .skeleton import MIN_CONCEPTS, Skeleton
 
 SAME_CONCEPT = 0.85
 MIN_VOTES = 2
+MIN_KEPT_SHARE = 0.6  # D-028: of the median draft's concept count
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,7 +60,8 @@ async def consensus(candidates: Sequence[Skeleton], embedder: Embedder) -> Conse
     for (ci, _), k in cluster_of.items():
         votes.setdefault(k, set()).add(ci)
     kept = [k for k in range(len(heads)) if len(votes[k]) >= MIN_VOTES]
-    if len(kept) < MIN_CONCEPTS:
+    median = sorted(len(c.concepts) for c in candidates)[len(candidates) // 2]
+    if len(kept) < MIN_CONCEPTS or len(kept) < MIN_KEPT_SHARE * median:
         best_ci = max(
             range(len(candidates)), key=lambda ci: (_agreement(ci, cluster_of, votes), -ci)
         )

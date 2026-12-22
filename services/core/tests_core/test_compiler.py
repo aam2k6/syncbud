@@ -131,6 +131,16 @@ async def test_FR_AIM_4_falls_back_when_candidates_disagree() -> None:
     assert res.fallback and res.skeleton.concepts
 
 
+async def test_FR_AIM_4_D_028_falls_back_when_consensus_keeps_too_little() -> None:
+    shared = ["Sorted list", "Middle element", "Compare target", "Halve range", "Stop when empty"]
+    a = sk([*shared, "Array", "Index", "Loop", "Bounds", "Log time", "Recursion"], [])
+    b = sk([*shared, "Vector", "Pointer", "Cycle", "Limits", "Growth", "Iteration"], [])
+    c = sk([*shared, "Table", "Offset", "Repeat", "Edges", "Speed", "Base case"], [])
+    res = await consensus([a, b, c], HashEmbedder())
+    # 5 shared concepts is the absolute minimum, but under 60% of an 11-concept draft
+    assert res.fallback and len(res.skeleton.concepts) == 11
+
+
 # ---- end-to-end compile with scripted LLM replies ------------------------------------------
 
 
