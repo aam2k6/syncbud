@@ -49,15 +49,15 @@ Akul: autonomous run, no approval stop; deploy prepared only.
   the second free tier (D-022; only provider of 8 that qualified), coverage check from source
   headings (D-023), paired recall in the harness, Wikipedia 429 retry.
 - Integration suite green on Postgres (5/5); migrations 0003–0004 round-trip.
-- Full recording done (types 0.95, red 30/30, aims 14/15, recall 0.733 local). Coverage
-  check added nothing (0.733 with and without; ADR-002).
-- big-o failed: Ollama OOM-killed by llama-server's 8 GiB RAM prompt cache → D-024 (cache off,
-  one local retry on 5xx). Re-record found 3 aims ungrounded: Wikipedia busy errors inside
-  HTTP 200 and a connect timeout → client retries/raises, cassettes skip error replies, the
-  eval counts ungrounded aims as errors. Lessons added. Re-recording big-o, photosynthesis,
-  linear-regression (running).
-- Next: replay all → commit cassettes → `make eval-hosted` (Groq key in .env, ZDR on) →
-  hosted recall in ADR-002 → e2e recording → ADR-007 CPU timing → push, PR, CI.
+- Local recording (all grounded after fixes): recall 0.64. Hosted (`make eval-hosted`, Groq):
+  0.585 vs local 0.707 on the same 9 aims; Groq ran out after ~9 aims/day. Both miss 0.90.
+- Root cause: drafts copied the Wikipedia outline; second page often off-topic. Spikes on 5
+  aims: prompt-only 0.653 (dropped); one best-title page + drafts without Wikipedia passages
+  0.813 → adopted as D-025 (committed). Fixed on the way: Ollama OOM (D-024), Wikipedia
+  errors in HTTP 200, network retry, ungrounded aims counted as errors, `.env` parsing.
+- Now: re-recording all 15 aims locally with D-025 (running). Then: prune + replay → hosted
+  re-run when Groq's daily limits reset → ADR-002 numbers → e2e recording → ADR-007 CPU
+  timing → push, PR, CI.
 - Hard stops for Akul: Cloudflare token + account id (optional); GitHub/cluster secrets and
   deploy steps; `SYNCBUD_HTTP_USER_AGENT` in deploy config if wanted. Groq key + ZDR: done.
 - Infra prepared (D-016): OpenTofu (validated), cloud-init, k8s base + prod overlay
