@@ -281,3 +281,16 @@ def test_FR_AIM_1_cassettes_never_record_api_errors() -> None:
     assert not wikipedia.recordable(200, json.dumps(BUSY))
     assert not wikipedia.recordable(429, "")
     assert not wikipedia.recordable(200, "<html>")
+
+
+async def test_FR_AIM_1_D_025_picks_the_best_title_match_never_a_disambiguation_page() -> None:
+    from syncbud_core.retrieval.embed import HashEmbedder
+    from syncbud_core.retrieval.grounding import pick_pages
+
+    e = HashEmbedder()
+    hits = ["Python syntax and semantics", "Recursion (computer science)", "Python (language)"]
+    assert await pick_pages(e, "recursion", hits) == ["Recursion (computer science)"]
+    hits = ["Supply and Demand (disambiguation)", "Supply and demand"]
+    assert await pick_pages(e, "supply and demand", hits) == ["Supply and demand"]
+    assert await pick_pages(e, "x", ["Only page"]) == ["Only page"]
+    assert await pick_pages(e, "x", []) == []

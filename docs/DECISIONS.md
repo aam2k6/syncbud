@@ -231,3 +231,29 @@ NFR-PRIV-2 were updated accordingly.
   and still sits at the edge of the limit); only retrying (the runner would still be killed and
   reloaded every ~30 minutes, adding reload time to compiles). The slot's own KV cache still
   reuses a shared prefix with the previous prompt, so the loss is small.
+
+## D-025 Drafts plan from the aim; one best-matching Wikipedia page
+- **Decision:** (A) grounding reads one Wikipedia page: the best title match to the aim's
+  topic among the top 3 search hits, never a disambiguation page. (E) the three outline drafts
+  see only the learner's uploads (FR-AIM-3 still needs their headings covered); Wikipedia is
+  not in their prompt. Wikipedia still grounds the graph: it is listed as a source (FR-AIM-1),
+  its passages are attached to concepts as citations, and its section headings feed the
+  coverage check (D-023).
+- **Why:** golden-aim recall missed 0.90 on both tiers (local 0.64; hosted gpt-oss-120b 0.585
+  vs local 0.707 on the same 9 aims). The drafts copied the Wikipedia article's outline
+  (history, other fields, advanced variants), and the second page was off-topic for most aims.
+  Three aims that compiled without sources by accident scored far higher (0.833/0.667/0.833 vs
+  0.167/0.167/0.5).
+- **Spikes (rule 2; 5 aims live on local, before 0.687):** A + a "plan first, sources only
+  check" prompt (B): 0.653. A + E: **0.813** (newton-2 0.6→0.8, big-o 0.167→0.833,
+  supply-demand 0.667→0.833, le-chatelier 0.833→1.0, modular-arithmetic 1.0→0.6). Compiles
+  were also faster (520–1300 s vs 1080–2380 s). Details: docs/plans/M1.md item 7.
+- **Rejected:** a prompt change alone (B: the 4B model still follows the source outline);
+  a similarity threshold for the second page (off-topic pages score 0.82–0.92, as high as good
+  ones); dropping Wikipedia altogether (FR-AIM-1 requires grounding and listed sources);
+  keeping two pages (most second pages were off-topic).
+- **Known gap, follow-up:** before and after this change no step after the outline sees
+  passage text, so concept facts and summaries come from the model and are cited, not checked
+  against the source. Feeding each concept's best passage to the details step would ground
+  them; it needs its own spike (the local context is 4096 tokens). Planned for M2 unless the
+  review says otherwise.

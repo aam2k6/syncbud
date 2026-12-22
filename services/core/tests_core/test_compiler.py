@@ -275,3 +275,47 @@ async def test_ADR_008_opt_in_or_no_notes_may_use_the_hosted_tier() -> None:
     d2 = Deps(_hosted_router(llm2), HashEmbedder(), ground, FakeKernels())
     assert (await compile_aim(d2, "Bayes")).status == "ready"
     assert _after_grounding(llm2) == {"groq/test"}
+
+
+# ---- D-025: drafts plan from the aim; Wikipedia grounds what follows ---------------------
+
+
+class _Capture(FakeLLM):
+    def __init__(self) -> None:
+        super().__init__()
+        self.prompts: dict[str, list[str]] = {}
+
+    async def complete(self, req: ChatRequest) -> ChatReply:
+        text = "\n".join(str(m["content"]) for m in req.messages)
+        self.prompts.setdefault(req.schema_name, []).append(text)
+        return await super().complete(req)
+
+
+async def test_D_025_drafts_see_uploads_but_not_wikipedia_passages() -> None:
+    from syncbud_core.compiler.pipeline import Grounding, SourceRef
+    from syncbud_core.retrieval.search import Passage
+
+    wiki = Passage("w", "doc-w", "Bayes' theorem", None, "History", "WIKI-PASSAGE-TEXT", 1.0)
+    notes = Passage("u", "doc-u", "notes.md", None, "Priors", "UPLOAD-PASSAGE-TEXT", 0.9)
+
+    async def grounder(aim: str, upload_ids: Sequence[str]) -> Grounding:
+        refs = {
+            "doc-w": SourceRef("wikipedia", "Bayes' theorem", None),
+            "doc-u": SourceRef("upload", "notes.md", None),
+        }
+        return Grounding([wiki, notes], ["Priors"], refs)
+
+    llm = _Capture()
+    d = Deps(
+        Router(RouterConfig(local=Provider("local", "m", hosted=False)), llm),
+        HashEmbedder(),
+        grounder,
+        FakeKernels(),
+    )
+    res = await compile_aim(d, "Bayes", ["upload-1"])
+    assert res.status == "ready" and res.graph is not None
+    drafts = llm.prompts["GraphSkeleton"]
+    assert len(drafts) == 3
+    assert all("UPLOAD-PASSAGE-TEXT" in p and "WIKI-PASSAGE-TEXT" not in p for p in drafts)
+    # Wikipedia still grounds the graph: it is listed as a source (FR-AIM-1)
+    assert {s["kind"] for s in res.graph["sources"]} == {"wikipedia", "upload"}

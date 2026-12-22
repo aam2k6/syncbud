@@ -16,14 +16,30 @@ from ..store import LearningStore
 from . import wikipedia
 from .chunking import chunk_document
 from .documents import Document, UploadError, parse_upload
-from .embed import Embedder, Reranker
+from .embed import Embedder, Reranker, cosine
 from .search import Passage, StoredChunk, hybrid_search
 
 log = structlog.get_logger()
 
-WIKI_PAGES = 2
+WIKI_PAGES = 1  # D-025: a second page was off-topic for most golden aims and steered drafts
+SEARCH_HITS = 3
 MAX_CHUNKS_PER_DOC = 60
 PASSAGES = 8
+
+
+async def pick_pages(
+    embedder: Embedder, query: str, titles: Sequence[str], n: int = WIKI_PAGES
+) -> list[str]:
+    """The search hits whose titles best match the aim's topic (D-025). Wikipedia's own ranking
+    put "Python syntax and semantics" above "Recursion (computer science)" for recursion, and
+    a disambiguation page second for supply and demand."""
+    hits = [t for t in titles if "(disambiguation)" not in t.lower()]
+    if len(hits) <= 1:
+        return hits[:n]
+    vecs = await embedder.embed([query, *hits])
+    scores = [cosine(vecs[0], v) for v in vecs[1:]]
+    order = sorted(range(len(hits)), key=lambda i: -scores[i])  # stable: ties keep rank
+    return [hits[i] for i in order[:n]]
 
 
 async def _index(
@@ -69,8 +85,9 @@ async def ground(
         await _index(store, embedder, aim_id, doc, "upload", refs)
     if http is not None:
         try:
-            titles = await wikipedia.search(http, wikipedia.search_query(aim), limit=3)
-            for doc in await wikipedia.extracts(http, titles[:WIKI_PAGES]):
+            query = wikipedia.search_query(aim)
+            titles = await wikipedia.search(http, query, limit=SEARCH_HITS)
+            for doc in await wikipedia.extracts(http, await pick_pages(embedder, query, titles)):
                 topics.extend(doc.headings)
                 await _index(store, embedder, aim_id, doc, "wikipedia", refs)
         except (httpx.HTTPError, ValueError, KeyError) as exc:  # degrade: uploads only

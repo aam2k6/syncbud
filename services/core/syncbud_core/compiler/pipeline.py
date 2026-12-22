@@ -224,10 +224,16 @@ def build(deps: Deps) -> Any:
     async def candidates(state: State) -> State:
         await progress("candidates", "Drafting concept maps")
         g = state["grounding"]
+        # D-025: the drafts plan the course from the aim; only the learner's uploads shape them
+        # (FR-AIM-3). Wikipedia passages made drafts copy the article's outline (history,
+        # other fields, advanced variants) and cut recall; they ground everything after this.
+        uploads = [
+            p for p in g.passages if (ref := g.sources.get(p.source_id)) and ref.kind == "upload"
+        ]
         msgs = prompts.render(
             "skeleton",
             max_concepts=MAX_SKELETON,
-            data={"aim": state["aim"], "sources": _passages_text(g.passages)},
+            data={"aim": state["aim"], "sources": _passages_text(uploads)},
         )
 
         async def one(seed: int) -> Skeleton | None:
