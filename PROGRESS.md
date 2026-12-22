@@ -12,11 +12,9 @@ Akul: autonomous run, no approval stop; deploy prepared only.
   89 questions (~8 requests; Groq frees ~4 requests an hour). Expected finish ~12:30.
   Log: scratchpad `rescore.err` (progress + ETA per request, waits every 5 min; fails after
   30 min without an answer).
-- ADR-007 CPU timing with D-031, 3 new uncached aims, started 10:46. Expected finish ~11:36.
-  Log: scratchpad `adr007.log` (a line per minute with stage and ETA; fails after 30 min
-  without progress).
-
 ### Done
+- ADR-007 (proposed): uncached local CPU compile 859-1293 s (n=6), p95 target 22 min; first
+  progress 0.3-1.4 s. D-031 cut local timeouts 13 -> 6; 3 Plate-tectonics concepts lack MCQs.
 - Plan and decision log written (D-001 to D-015 so far).
 - Schemas: 45 JSON Schemas; source schemas also ship in the Python package (`load_schema`).
 - Kernels: `math` (12 families x 3 surfaces, SymPy/Fraction, safe answer parsing), `code`
