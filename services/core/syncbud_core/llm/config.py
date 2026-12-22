@@ -42,6 +42,9 @@ class RouterConfig:
     hosted: tuple[Provider, ...] = ()
     hosted_budget_s: float = 8.0  # NFR-REL-1: fall back to local within 10 s
     local_timeout_s: float = 180.0  # CPU-only 4B model; compile jobs are background work
+    # Calls the local runner serves at once (OLLAMA_NUM_PARALLEL). More are queued in the router,
+    # so a call's timeout starts when it is served, not while it waits (D-031).
+    local_parallel: int = 1
     ollama_url: str = "http://ollama:11434"
     # Context window for the local model, fixed so CPU and GPU behave the same and memory stays
     # bounded (KV cache). Prompt + output are clamped to fit it (a 4B model that runs past its
@@ -100,6 +103,7 @@ def from_env(env: dict[str, str] | None = None) -> RouterConfig:
         hosted=hosted,
         hosted_budget_s=float(e.get("SYNCBUD_LLM_HOSTED_BUDGET_S", "8")),
         local_timeout_s=float(e.get("SYNCBUD_LLM_LOCAL_TIMEOUT_S", "180")),
+        local_parallel=max(1, int(e.get("OLLAMA_NUM_PARALLEL", "1"))),
         ollama_url=e.get("OLLAMA_URL", "http://ollama:11434"),
         local_ctx=int(e.get("SYNCBUD_LLM_LOCAL_CTX", "4096")),
         local_format=e.get("SYNCBUD_LLM_LOCAL_FORMAT", "object")

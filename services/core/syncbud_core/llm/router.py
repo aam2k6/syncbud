@@ -136,6 +136,16 @@ class Router:
         self.usage = usage or MemoryUsageStore()
         self._now = time.time  # injectable for tests
         self._sleep = asyncio.sleep
+        self._local_slots = asyncio.Semaphore(config.local_parallel)
+
+    async def _run(self, p: Provider, timeout_s: float, *args: Any) -> Any:
+        """One provider call under its timeout. Local calls first wait for a free slot of the
+        runner, so time queued behind another call does not count against the timeout (D-031)."""
+        call: Any = self._try  # (p, model, schema_name, json_schema, messages, seed, ...)
+        if p.hosted:
+            return await asyncio.wait_for(call(p, *args, timeout_s), timeout=timeout_s)
+        async with self._local_slots:
+            return await asyncio.wait_for(call(p, *args, timeout_s), timeout=timeout_s)
 
     async def _minute_bound(self) -> bool:
         """True when some hosted provider is blocked only by its minute window."""
@@ -201,19 +211,16 @@ class Router:
             else:
                 left = self.config.local_timeout_s
             try:
-                result = await asyncio.wait_for(
-                    self._try(
-                        p,
-                        model,
-                        schema_name,
-                        json_schema,
-                        messages,
-                        seed,
-                        temperature,
-                        max_tokens,
-                        left,
-                    ),
-                    timeout=left,
+                result = await self._run(
+                    p,
+                    left,
+                    model,
+                    schema_name,
+                    json_schema,
+                    messages,
+                    seed,
+                    temperature,
+                    max_tokens,
                 )
             except TimeoutError:
                 attempts.append(f"{p.name}:timeout")
@@ -227,19 +234,16 @@ class Router:
                     waited += retry_after
                     start = time.monotonic()
                     try:
-                        result = await asyncio.wait_for(
-                            self._try(
-                                p,
-                                model,
-                                schema_name,
-                                json_schema,
-                                messages,
-                                seed,
-                                temperature,
-                                max_tokens,
-                                budget,
-                            ),
-                            timeout=budget,
+                        result = await self._run(
+                            p,
+                            budget,
+                            model,
+                            schema_name,
+                            json_schema,
+                            messages,
+                            seed,
+                            temperature,
+                            max_tokens,
                         )
                     except Exception as again:
                         exc = again
@@ -259,19 +263,16 @@ class Router:
                     log.warning("llm.local_restart", schema=schema_name, error=type(exc).__name__)
                     await self._sleep(LOCAL_RESTART_S)
                     try:
-                        result = await asyncio.wait_for(
-                            self._try(
-                                p,
-                                model,
-                                schema_name,
-                                json_schema,
-                                messages,
-                                seed,
-                                temperature,
-                                max_tokens,
-                                left,
-                            ),
-                            timeout=left,
+                        result = await self._run(
+                            p,
+                            left,
+                            model,
+                            schema_name,
+                            json_schema,
+                            messages,
+                            seed,
+                            temperature,
+                            max_tokens,
                         )
                     except Exception as again:
                         exc = again

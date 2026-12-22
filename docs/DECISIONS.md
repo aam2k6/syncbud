@@ -349,3 +349,15 @@ NFR-PRIV-2 were updated accordingly.
   Groq's remaining-requests header instead of counting (not every provider sends it;
   kept as an idea for M1.5's budget plan).
 
+## D-031 Local calls wait for a runner slot before their timeout starts
+- **Decision:** the router runs at most `local_parallel` (= `OLLAMA_NUM_PARALLEL`, 1) local
+  calls at once; others wait in the router, and each call's 180 s timeout starts when it is
+  served.
+- **Why:** the ADR-007 CPU run (3 uncached aims, 859-1085 s) had 13 local timeouts: the
+  compiler sends draft and detail batches concurrently, Ollama queues them, and the queued
+  ones timed out before generating (Ollama logged 13 HTTP 500s for the abandoned requests);
+  each loss cost up to 180 s and a retry.
+- **Rejected:** a longer timeout (still counts queue time, grows with map size); serial
+  calls in the compiler (the hosted path benefits from concurrency); OLLAMA_NUM_PARALLEL > 1
+  (more KV memory on a 4 GB GPU / CPU RAM, ADR-005).
+

@@ -419,3 +419,28 @@ async def test_NFR_REL_1_local_retry_is_once_and_only_for_server_errors() -> Non
     with pytest.raises(LLMError):
         await r2.structured(SafetyVerdict, "S", SCHEMA, MSGS, allow_hosted=False)
     assert c2.slept == [] and len(t2.calls) == 1
+
+
+class SlowLocal:
+    """A runner that serves one call at a time, like Ollama with OLLAMA_NUM_PARALLEL=1."""
+
+    def __init__(self, seconds: float) -> None:
+        self.seconds, self.busy, self.overlap = seconds, False, False
+
+    async def complete(self, req: ChatRequest) -> ChatReply:
+        self.overlap |= self.busy
+        self.busy = True
+        await asyncio.sleep(self.seconds)
+        self.busy = False
+        return ChatReply(OK)
+
+
+async def test_D_031_queued_local_calls_do_not_time_out_while_waiting() -> None:
+    # ADR-007 run (2026-12-22): parallel detail batches queued in Ollama and hit the 180 s
+    # timeout before they were served; 13 calls were lost and retried.
+    t = SlowLocal(0.3)
+    r = Router(RouterConfig(LOCAL, local_timeout_s=0.5), t)
+    res = await asyncio.gather(
+        *(r.structured(SafetyVerdict, "S", SCHEMA, MSGS, allow_hosted=False) for _ in range(3))
+    )
+    assert [x.provider for x in res] == ["local"] * 3 and not t.overlap
