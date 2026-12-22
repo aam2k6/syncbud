@@ -382,6 +382,21 @@ async def test_ADR_009_429_is_retried_once_within_the_wait_budget() -> None:
     assert c2.slept == []
 
 
+async def test_NFR_COST_1_D_030_a_refused_request_does_not_count() -> None:
+    # The judge re-score (2026-12-22): 429s counted toward the 80% cut-off, so the router
+    # dropped Groq for the rest of the UTC day although Groq had served few requests.
+    r, _, _ = _clocked(
+        {"groq/test": [RateLimitError()] * 3 + [OK] * 2, "ollama_chat/test": [OK] * 4},
+        rpm=None,
+        rpd=2,
+    )
+    for _ in range(3):
+        assert (await r.structured(SafetyVerdict, "S", SCHEMA, MSGS)).provider == "local"
+    assert (await r.structured(SafetyVerdict, "S", SCHEMA, MSGS)).provider == "groq"
+    # served requests still count: 1 of rpd=2 (80% -> 1) uses the day up
+    assert (await r.structured(SafetyVerdict, "S", SCHEMA, MSGS)).provider == "local"
+
+
 class InternalServerError(Exception):
     """Shaped like litellm's: Ollama's HTTP 500 when its llama-server runner was killed."""
 

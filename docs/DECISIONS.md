@@ -338,3 +338,14 @@ NFR-PRIV-2 were updated accordingly.
 - **Rejected:** only a restart policy (a crash mid-job still loses that job; ARQ does not
   retry it with `max_tries = 1`); a much longer timeout (hides a real Redis outage).
 
+## D-030 A request refused for a rate limit does not count toward the 80% cut-off
+- **Decision:** the router counts a hosted request (NFR-COST-1, 80% of the free limits) when
+  the provider served it or failed for another reason; a 429 is not counted.
+- **Why:** the judge re-score retried through Groq's daily window; every 429 counted, the
+  counter passed 80 of 100 and the router skipped Groq until UTC midnight, although Groq had
+  served only a few of those requests (its own header showed the real count). In production
+  a burst of 429s during a compile would cut Groq off for the day in the same way.
+- **Rejected:** a separate exemption for the eval judge (the bug is in the router); reading
+  Groq's remaining-requests header instead of counting (not every provider sends it;
+  kept as an idea for M1.5's budget plan).
+

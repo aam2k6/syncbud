@@ -221,3 +221,11 @@ the root cause, and the rule that prevents it. Newest milestone first.
 - **Rule:** every API test that reads a response body checks it against its JSON Schema
   (`wire_errors` in `services/api/tests/test_aims.py`); run the e2e suite on the stack as soon
   as a user flow exists, not at the milestone's end.
+
+### Refused requests counted as used (2026-12-22)
+- **What:** the re-score stalled for 45 minutes: the router had stopped trying Groq at all.
+- **Root cause:** the 80% budget counter incremented before each request, so 429 replies
+  counted; long rate-limit waits fill the counter with requests that were never served.
+- **Rule:** a usage counter counts what the provider served, not what was attempted (D-030).
+  When a background run waits, check which provider its recent attempts reached, not only
+  that it is still alive.

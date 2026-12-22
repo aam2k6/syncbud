@@ -336,9 +336,16 @@ class Router:
                 extra=extra,
                 json_mode=json_mode,
             )
+            try:
+                reply = await self.transport.complete(req)
+            except Exception as exc:
+                # A request the provider refused for its rate limit was not served: counting it
+                # would cut the provider off for the day after a run of 429s (D-030).
+                if p.hosted and _retry_after(exc) is None:
+                    await self._count(p)
+                raise
             if p.hosted:
                 await self._count(p)
-            reply = await self.transport.complete(req)
             try:
                 return model.model_validate(_parse_json(reply.text)), attempt == 1
             except (ValidationError, ValueError) as exc:
