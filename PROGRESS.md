@@ -2,7 +2,22 @@
 
 Updated after every working step, so work can resume from here.
 
-## Current: M1 Aim Compiler, kernels and plain loop (branch `m1-aim-compiler`)
+## Active branch (Akul, 2026-12-23: M2 in parallel while M1.5 waits on hosted quota)
+- Active: `m2-hobbies` since 2026-12-23 ~19:30 UTC, because M1.5's hosted quota for the day
+  is spent (run 1: partial, 7/15 aims; see PROGRESS on `m1.5-recall`).
+- Switch back to `m1.5-recall` when the quota resets (Groq 00:00 UTC; Cloudflare may reset
+  later): hosted run 2, the other 8 tuning aims. Never two Docker stacks at once.
+
+## M2 Interest Profiler, onboarding and hobby drawer (branch `m2-hobbies`)
+Plan: [docs/plans/M2.md](docs/plans/M2.md). Local model and cassettes only.
+
+### Running jobs
+- None.
+
+### Done
+- Plan with pre-mortem (spikes A-E). LESSONS.md read.
+
+## Merged: M1 Aim Compiler, kernels and plain loop (branch `m1-aim-compiler`)
 
 Plan: [docs/plans/M1.md](docs/plans/M1.md) · decisions: [docs/DECISIONS.md](docs/DECISIONS.md).
 Akul: autonomous run, no approval stop; deploy prepared only.
