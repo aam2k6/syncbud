@@ -449,3 +449,20 @@ NFR-PRIV-2 were updated accordingly.
   ranking candidates by search order without the model (cannot read the category);
   a Wikidata full-text search with the hint (slower, and its hits are no better than
   Wikipedia's for short names).
+
+## D-045 Hobby tree, L0-L2 (FR-INT-2) (2026-12-23)
+- **Choice:** L0 = the picker's category, L1 = the linked item, L2 = up to 12 children:
+  Wikidata first (items that are part of it: P361, P179, P8345, by CirrusSearch
+  `haswbstatement` relevance; then its own P527 parts), then `Category:<article title>`
+  (subcategories; its articles only when there are fewer than 4 subcategories). No topic
+  category: the article's own visible categories that share a word with the hobby
+  ("Sourdough breads", "Dune (franchise) novels"). A name filter drops bookkeeping, people,
+  places, dates and media categories. L3 is the same lookup on an L2 node, later
+  (FR-INT-10). A free-text hobby has no children until the drawer offers L2 (FR-HOB-4).
+- **Measured** (spike B's 15 hobbies, real Wikimedia, about 2 s a hobby, no model calls):
+  depth >= 2 for 15/15 (target 90% on the golden set, plan step 8). Before the fallback and
+  filter fixes: 13/15. Known noise: people-type hobbies (Taylor Swift's topic category holds
+  a spider species and a cat named after her); reviewed with the golden linking set.
+- **Rejected:** SPARQL on query.wikidata.org (a second endpoint with its own limits and error
+  handling; spike B's query took 2-10 s); Wikidata alone (12/15 in spike B); an LLM to rank
+  children (a model call per hobby before it is Ready; ranking can come later from usage).
