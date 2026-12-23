@@ -23,7 +23,7 @@ export function AimCards({ aims, progress }: { aims: AimSummaryType[]; progress:
         const status = a.status === "compiling" && live ? STAGE_WORDS[live.stage] ?? "Compiling" : (STAGE_WORDS[a.status] ?? a.status);
         return (
           <li key={a.aim_id}>
-            <Link href={`/aims/${a.aim_id}`} className="flex items-center justify-between gap-3 rounded-xl border border-line px-4 py-3 hover:border-primary">
+            <Link href={`/aims/${a.aim_id}`} className="flex items-center justify-between gap-3 rounded-panel border border-line px-4 py-3 hover:border-primary">
               <span className="font-semibold">{a.text}</span>
               <span className="flex shrink-0 items-center gap-2 text-xs">
                 {HAS_MAP.has(a.status) ? <span className="text-fg-muted">{a.concept_count} concepts</span> : null}

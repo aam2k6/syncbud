@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { button, chip } from "@/design/ui";
 import { useId, useRef, useState } from "react";
 import { ApiError, createAim, updateSettings, uploadFile } from "@/lib/api";
 import { useSession } from "@/lib/session";
@@ -69,19 +70,19 @@ export function AimComposer({ compact = false }: { compact?: boolean }) {
           maxLength={500}
           onChange={(e) => setText(e.target.value)}
           placeholder="For example: Bayes' theorem, or how binary search works"
-          className="min-w-0 flex-1 rounded-xl border border-line-strong px-3 py-2"
+          className="min-h-11 min-w-0 flex-1 rounded-[10px] border border-line-strong bg-surface px-3 text-fg placeholder:text-fg-muted"
           data-testid="aim-input"
         />
         <button
           type="submit"
           disabled={busy || text.trim().length < 3 || session.status !== "ready"}
-          className="rounded-full bg-primary px-5 py-2 font-semibold text-on-primary disabled:bg-sunken disabled:text-fg-muted"
+          className={button.primary}
         >
           {busy ? "Starting…" : "Build my map"}
         </button>
       </div>
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <label htmlFor={fileId} className="cursor-pointer rounded-full border border-line-strong px-3 py-1 text-fg hover:border-primary">
+        <label htmlFor={fileId} className={`${chip} min-h-9 cursor-pointer`}>
           Add notes (optional)
         </label>
         <input

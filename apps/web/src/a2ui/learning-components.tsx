@@ -6,6 +6,7 @@
 import { createComponentImplementation } from "@a2ui/react";
 import { CommonSchemas } from "@a2ui/web_core/v1_0";
 import { useId, useMemo, useState, type ReactNode } from "react";
+import { button } from "@/design/ui";
 import { z } from "zod";
 
 type Dispatch = { dispatchAction: (a: { event: { name: string; context: Record<string, unknown> } }) => unknown };
@@ -22,7 +23,7 @@ const CodeBlockApi = {
 };
 
 export const CodeBlockView = createComponentImplementation(CodeBlockApi, ({ props }) => (
-  <figure className="overflow-hidden rounded-xl bg-code text-sm text-on-code shadow-sm">
+  <figure className="overflow-hidden rounded-panel bg-code text-sm text-on-code">
     {props.label ? <figcaption className="px-4 pt-3 text-xs text-code-muted">{props.label}</figcaption> : null}
     <pre className="overflow-x-auto p-4 font-mono leading-6" tabIndex={0} aria-label={props.label ?? "Code"}>
       <code>{props.code}</code>
@@ -95,7 +96,7 @@ export const ConceptGraphView = createComponentImplementation(ConceptGraphApi, (
     return { x: 8 + p.x * (W + GX), y: 8 + p.y * (H + GY) };
   };
   return (
-    <figure className="rounded-2xl bg-surface p-4 shadow-sm" aria-labelledby={titleId}>
+    <figure className="panel p-4 sm:p-6" aria-labelledby={titleId}>
       <figcaption id={titleId} className="mb-3 text-base font-bold">
         {props.title ?? "Concept map"}
       </figcaption>
@@ -144,7 +145,7 @@ export const ConceptGraphView = createComponentImplementation(ConceptGraphApi, (
                 type="button"
                 onClick={() => open(n.id)}
                 aria-current={props.selected === n.id ? "step" : undefined}
-                className="flex w-full items-center justify-between gap-2 rounded-xl border border-line px-3 py-2 text-left text-sm hover:border-primary"
+                className="flex w-full items-center justify-between gap-2 rounded-panel border border-line px-3 py-2 text-left text-sm hover:border-primary"
               >
                 <span>
                   <span className="mr-2 text-fg-muted">{i + 1}.</span>
@@ -185,7 +186,7 @@ function FeedbackPanel({ feedback }: { feedback: NonNullable<Feedback> }) {
   return (
     <div
       role="status"
-      className={`mt-4 rounded-xl p-3 text-sm ${feedback.correct ? "bg-ok-soft text-ok" : "bg-bad-soft text-bad"}`}
+      className={`mt-4 rounded-panel p-3 text-sm ${feedback.correct ? "bg-ok-soft text-ok" : "bg-bad-soft text-bad"}`}
     >
       <p className="font-semibold">{feedback.correct ? "Correct" : "Not quite"}</p>
       {feedback.message ? <p>{feedback.message}</p> : null}
@@ -214,7 +215,7 @@ export const ScenarioCardView = createComponentImplementation(ScenarioCardApi, (
           {(answer.options ?? []).map((o) => (
             <label
               key={o.id}
-              className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm ${value === o.id ? "border-primary bg-primary-soft" : "border-line"}`}
+              className={`flex cursor-pointer items-center gap-3 rounded-panel border px-3 py-2 text-sm ${value === o.id ? "border-primary bg-primary-soft" : "border-line"}`}
             >
               <input type="radio" name={`choice-${props.item_id}`} value={o.id} checked={value === o.id} onChange={() => setValue(o.id)} />
               {o.label}
@@ -240,13 +241,13 @@ export const ScenarioCardView = createComponentImplementation(ScenarioCardApi, (
           placeholder={answer.placeholder ?? ""}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && submit()}
-          className="w-full rounded-xl border border-line-strong px-3 py-2 font-mono"
+          className="w-full rounded-[10px] border border-line-strong px-3 py-2 font-mono"
         />
       </div>
     );
   }
   return (
-    <article className="rounded-2xl bg-surface p-5 shadow-sm" aria-label={props.title ?? "Question"} data-testid="scenario-card">
+    <article className="panel p-5 sm:p-6" aria-label={props.title ?? "Question"} data-testid="scenario-card">
       <header className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-bold uppercase tracking-wide text-fg-muted">{props.title ?? "Question"}</h3>
         {props.judged ? (
@@ -276,7 +277,7 @@ export const ScenarioCardView = createComponentImplementation(ScenarioCardApi, (
           </button>
           <button
             type="button"
-            className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-on-primary disabled:bg-sunken disabled:text-fg-muted"
+            className={`${button.primary} text-sm`}
             disabled={!value.trim()}
             onClick={submit}
           >
@@ -303,7 +304,7 @@ export const TraceStepperView = createComponentImplementation(TraceStepperApi, (
   const step = steps[Math.min(i, steps.length - 1)];
   const lines = props.code.split("\n");
   return (
-    <section className="rounded-xl border border-line p-3" aria-label={props.title ?? "Traced run"}>
+    <section className="rounded-panel border border-line p-3" aria-label={props.title ?? "Traced run"}>
       <div className="flex items-center justify-between gap-2">
         <h4 className="text-sm font-bold">{props.title ?? "Traced run"}</h4>
         <div className="flex items-center gap-2 text-sm">

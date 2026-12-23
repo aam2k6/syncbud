@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { button } from "@/design/ui";
 import { createAim, postProgress } from "@/lib/api";
 import { useCategories } from "@/lib/categories";
 import { useProfile } from "@/lib/profile-store";
@@ -79,14 +80,15 @@ export function OnboardingFlow() {
   return (
     <div className="mx-auto max-w-5xl px-4 pb-40 pt-6">
       <nav aria-label="Onboarding progress">
-        <ol className="flex gap-2 text-xs">
+        <ol className="flex gap-1.5 sm:gap-2">
           {STEPS.map((s, i) => (
-            <li
-              key={s}
-              aria-current={s === flow.step ? "step" : undefined}
-              className={`flex-1 rounded-full py-1 text-center ${i <= stepIndex ? "bg-primary text-on-primary" : "bg-sunken text-fg"}`}
-            >
-              {TITLES[s]}
+            <li key={s} aria-current={s === flow.step ? "step" : undefined} className="flex-1">
+              <span className={`block h-2 rounded-full ${i <= stepIndex ? "bg-primary" : "bg-sunken"}`} />
+              <span
+                className={`mt-1.5 hidden text-xs sm:block ${s === flow.step ? "font-bold text-fg" : "text-fg-muted"}`}
+              >
+                {i + 1}. {TITLES[s]}
+              </span>
             </li>
           ))}
         </ol>
@@ -95,7 +97,7 @@ export function OnboardingFlow() {
         Onboarding step {stepIndex + 1} of 5: {TITLES[flow.step]}
       </h1>
 
-      <main className="mt-6" data-testid={`step-${flow.step}`}>
+      <main className="mt-8" data-testid={`step-${flow.step}`}>
         {flow.step === "aim" ? <AimStep aim={flow.aim} onChange={(aim) => dispatch({ type: "setAim", aim })} /> : null}
         {flow.step === "categories" && categories ? (
           <CategoriesStep categories={categories} selected={flow.categories} onToggle={(id) => dispatch({ type: "toggleCategory", id })} />
@@ -121,24 +123,24 @@ export function OnboardingFlow() {
 
       <div className="mt-8 flex flex-wrap items-center gap-3">
         {stepIndex > 0 ? (
-          <button type="button" className="rounded-full px-4 py-2 text-fg hover:bg-sunken" onClick={() => dispatch({ type: "back", now: now(), hobbyCount: n })}>
+          <button type="button" className={button.secondary} onClick={() => dispatch({ type: "back", now: now(), hobbyCount: n })}>
             Back
           </button>
         ) : null}
         <div className="flex-1" />
         {canSkip(flow.step) && flow.step !== "preview" ? (
-          <button type="button" className="rounded-full px-4 py-2 text-fg underline" onClick={() => dispatch({ type: "skip", now: now(), hobbyCount: n })}>
+          <button type="button" className={`${button.quiet} min-h-11 px-3`} onClick={() => dispatch({ type: "skip", now: now(), hobbyCount: n })}>
             {flow.step === "aim" ? "Decide later" : "Skip"}
           </button>
         ) : null}
         {flow.step === "preview" ? (
-          <button type="button" className="rounded-full bg-primary px-6 py-2 font-semibold text-on-primary" onClick={finish} disabled={session.status !== "ready"}>
+          <button type="button" className={`${button.primary} px-8`} onClick={finish} disabled={session.status !== "ready"}>
             Start
           </button>
         ) : flow.step !== "versus" ? (
           <button
             type="button"
-            className="rounded-full bg-primary px-6 py-2 font-semibold text-on-primary disabled:bg-sunken disabled:text-fg-muted"
+            className={`${button.primary} px-8`}
             disabled={!canAdvance(flow, n)}
             onClick={() => dispatch({ type: "next", now: now(), hobbyCount: n })}
           >

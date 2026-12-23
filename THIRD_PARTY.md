@@ -91,6 +91,7 @@ full lists at the bottom when the lockfiles change.
 | fast-check | 5.0.1 | MIT | fuzzing the A2UI validation gate (FR-UI-8) |
 | @fontsource-variable/bricolage-grotesque | 5.3.2 | OFL-1.1 | display typeface, self-hosted (DESIGN.md) |
 | @fontsource-variable/atkinson-hyperlegible-next | 5.3.1 | OFL-1.1 | body typeface, self-hosted (DESIGN.md) |
+| lucide-react | 1.96.0 | ISC | UI and category icons (FR-UI-5 bundled icon set) |
 
 ## Container images
 

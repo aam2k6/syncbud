@@ -1,13 +1,8 @@
 "use client";
 
+import { useSkin } from "@/design/theme";
+import { lead, stepTitle } from "@/design/ui";
 import type { MockHobby } from "@/lib/profile-store";
-
-/** A stable hue per hobby: the M0 stand-in for hobby theme tokens (FR-UI-5 arrives in M3). */
-export function hueFor(label: string): number {
-  let h = 0;
-  for (const ch of label) h = (h * 31 + ch.charCodeAt(0)) % 360;
-  return h;
-}
 
 const MOCK_MAP = [
   { id: "a", label: "Prior", x: 60, y: 50 },
@@ -22,37 +17,41 @@ const MOCK_EDGES = [
 ] as const;
 
 /**
- * Preview (SRS 4.2 step 5). M0 shows a mock theme around a mock concept map. From M3 the
- * preview waits at most 10 s for a verified mapping and never shows an unverified one (FR-HOB-7).
+ * Preview (SRS 4.2 step 5): the top hobby's skin around the concept map. From M3 the preview
+ * waits at most 10 s for a verified mapping and never shows an unverified one (FR-HOB-7).
  */
 export function PreviewStep({ top, aim, teachPlain }: { top: MockHobby | null; aim: string; teachPlain: boolean }) {
-  const hue = top && !teachPlain ? hueFor(top.label) : 226;
+  const hobby = top && !teachPlain ? top : null;
+  const skin = useSkin(hobby?.label ?? null);
   const pos = Object.fromEntries(MOCK_MAP.map((n) => [n.id, n]));
   return (
-    <div
-      className="rounded-2xl p-5"
-      style={{ background: `hsl(${hue} 80% 96%)`, borderColor: `hsl(${hue} 64% 42%)` }}
-      data-testid="preview"
-    >
-      <h2 className="text-2xl font-bold">
-        {top && !teachPlain ? `Ready to learn through ${top.label}` : "Ready to learn"}
-      </h2>
-      <p className="mt-1 text-sm text-fg">
-        {aim ? `Your aim: ${aim}` : "You can add an aim from Home."} This preview uses example data.
-      </p>
-      <svg viewBox="0 0 300 200" role="img" aria-label="Example concept map" className="mt-4 w-full max-w-md">
-        {MOCK_EDGES.map(([from, to]) => (
-          <line key={`${from}-${to}`} x1={pos[from]!.x} y1={pos[from]!.y} x2={pos[to]!.x} y2={pos[to]!.y} stroke={`hsl(${hue} 64% 42%)`} strokeWidth="2" />
-        ))}
-        {MOCK_MAP.map((n) => (
-          <g key={n.id}>
-            <circle cx={n.x} cy={n.y} r="30" fill="white" stroke={`hsl(${hue} 64% 42%)`} strokeWidth="2" />
-            <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="11" fill="var(--color-fg)">
-              {n.label}
-            </text>
-          </g>
-        ))}
-      </svg>
+    <div style={skin} data-testid="preview">
+      <h2 className={stepTitle}>{hobby ? `Ready to learn through ${hobby.label}` : "Ready to learn"}</h2>
+      <p className={lead}>{aim ? `Your aim: ${aim}` : "You can add an aim from Home."}</p>
+      <div className="mt-6 rounded-game border-2 border-skin bg-skin-soft p-5 sm:p-8">
+        <svg viewBox="0 0 300 200" role="img" aria-label="Example concept map" className="mx-auto w-full max-w-md">
+          {MOCK_EDGES.map(([from, to]) => (
+            <line
+              key={`${from}-${to}`}
+              x1={pos[from]!.x}
+              y1={pos[from]!.y}
+              x2={pos[to]!.x}
+              y2={pos[to]!.y}
+              stroke="var(--color-skin)"
+              strokeWidth="2"
+            />
+          ))}
+          {MOCK_MAP.map((n) => (
+            <g key={n.id}>
+              <circle cx={n.x} cy={n.y} r="32" fill="var(--color-surface)" stroke="var(--color-skin)" strokeWidth="2.5" />
+              <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--color-fg)">
+                {n.label}
+              </text>
+            </g>
+          ))}
+        </svg>
+        <p className="mt-4 text-center text-sm text-fg">This map uses example concepts. Yours is being built now.</p>
+      </div>
     </div>
   );
 }

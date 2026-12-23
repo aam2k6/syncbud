@@ -2,6 +2,8 @@
 
 import { motion, useReducedMotion, type PanInfo } from "framer-motion";
 import { useEffect } from "react";
+import { useSkin } from "@/design/theme";
+import { lead, stepTitle } from "@/design/ui";
 import type { MockHobby } from "@/lib/profile-store";
 
 /** One "Which would you rather learn through?" match-up. Tap, swipe or arrow keys (SRS 4.2). */
@@ -34,34 +36,36 @@ export function VersusStep({
 
   return (
     <div>
-      <h2 className="text-2xl font-bold">Which would you rather learn through?</h2>
-      <p className="mt-1 text-sm text-fg-muted">
-        Round {round} · tap a card, swipe, or press ← / →
-      </p>
+      <h2 className={`${stepTitle} text-center`}>Which would you rather learn through?</h2>
+      <p className={`${lead} text-center`}>Round {round}. Tap a card, swipe, or use the arrow keys.</p>
       <motion.div
         key={`${a.id}-${b.id}`}
         drag={reduce ? false : "x"}
         dragConstraints={{ left: 0, right: 0 }}
         onDragEnd={onSwipe}
-        className="mt-6 grid grid-cols-2 gap-4"
+        className="mx-auto mt-8 grid max-w-2xl grid-cols-2 gap-4 sm:gap-8"
       >
-        {[
-          { h: a, other: b, side: "←" },
-          { h: b, other: a, side: "→" },
-        ].map(({ h, other, side }) => (
-          <button
-            key={h.id}
-            type="button"
-            onClick={() => onChoose(h, other)}
-            className="flex h-40 flex-col items-center justify-center rounded-2xl border-2 border-line bg-surface p-4 text-xl font-bold shadow-sm hover:border-primary"
-          >
-            {h.label}
-            <span className="mt-2 text-sm font-normal text-fg-muted" aria-hidden="true">
-              {side}
-            </span>
-          </button>
-        ))}
+        <VersusCard hobby={a} keyHint="Left arrow" onPick={() => onChoose(a, b)} />
+        <VersusCard hobby={b} keyHint="Right arrow" onPick={() => onChoose(b, a)} />
       </motion.div>
     </div>
+  );
+}
+
+function VersusCard({ hobby, keyHint, onPick }: { hobby: MockHobby; keyHint: string; onPick: () => void }) {
+  const skin = useSkin(hobby.label);
+  return (
+    <button
+      type="button"
+      onClick={onPick}
+      style={skin}
+      className="game-object flex aspect-[3/4] flex-col justify-between overflow-hidden bg-skin-soft text-left hover:shadow-stack-lg"
+    >
+      <span aria-hidden="true" className="h-3 w-full bg-skin" />
+      <span className="px-4 font-display text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">{hobby.label}</span>
+      <span className="px-4 pb-4 text-sm text-fg-muted">
+        <span className="hidden sm:inline">{keyHint}</span>
+      </span>
+    </button>
   );
 }

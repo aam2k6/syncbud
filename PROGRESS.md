@@ -16,6 +16,13 @@ Plan: [docs/plans/M2.md](docs/plans/M2.md). Local model and cassettes only.
 
 ### Done
 - Plan with pre-mortem (spikes A-E). LESSONS.md read.
+- Spike E passed: every token pair and all 360 skin hues reach WCAG AA in both themes.
+- Design system (D-040): DESIGN.md, semantic tokens, Bricolage Grotesque + Atkinson
+  Hyperlegible Next, Lucide icons; onboarding, Home, drawer, aim and concept pages restyled
+  and checked from screenshots (desktop/mobile, light/dark; `e2e/screens.spec.ts`). e2e 10/10
+  with axe. M2 runs its own Compose project (`COMPOSE_PROJECT_NAME=syncbud-m2`): the
+  `syncbud` volume holds M1.5's migration 0006, which main does not have.
+- Next: spikes A-C (Wikidata linking, tree depth, cited extraction on the local model).
 
 ## Merged: M1 Aim Compiler, kernels and plain loop (branch `m1-aim-compiler`)
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { Plus, X } from "lucide-react";
+import { button } from "@/design/ui";
 // "+ Add / Edit Hobbies" drawer (FR-PROF-1, FR-PROF-2). A side panel on desktop and a
 // bottom sheet under 640 px. M0 works on the mock profile store.
 import {
@@ -97,13 +99,15 @@ export function HobbyDrawer({ open, onClose, addCap }: { open: boolean; onClose:
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 40, opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-2xl bg-surface p-5 shadow-xl sm:inset-y-0 sm:left-auto sm:right-0 sm:max-h-none sm:w-[26rem] sm:rounded-none sm:rounded-l-2xl"
+            className="absolute inset-x-0 bottom-0 max-h-[90vh] overflow-y-auto rounded-t-game border-t-2 border-edge bg-canvas p-5 sm:inset-y-0 sm:left-auto sm:right-0 sm:max-h-none sm:w-[26.25rem] sm:rounded-none sm:border-l-2 sm:border-t-0 sm:p-6"
           >
-            <div className="flex items-center justify-between">
-              <h2 id="hobby-drawer-title" className="text-lg font-bold">
+            <span aria-hidden="true" className="mx-auto -mt-1 mb-3 block h-1.5 w-12 rounded-full bg-line-strong sm:hidden" />
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="hobby-drawer-title" className="font-display text-2xl font-extrabold tracking-tight">
                 Your hobbies
               </h2>
-              <button type="button" onClick={onClose} className="rounded-full px-3 py-1 text-sm text-fg hover:bg-sunken">
+              <button type="button" onClick={onClose} className={`${button.secondary} min-h-10 px-3 text-sm`}>
+                <X aria-hidden="true" className="size-4" />
                 Close
               </button>
             </div>
@@ -112,7 +116,9 @@ export function HobbyDrawer({ open, onClose, addCap }: { open: boolean; onClose:
             </p>
 
             {hobbies.length === 0 ? (
-              <p className="mt-6 rounded-xl bg-sunken p-4 text-sm text-fg">No hobbies yet. Add one below.</p>
+              <p className="mt-6 rounded-panel border-2 border-dashed border-line-strong bg-sunken p-4 text-sm text-fg">
+                No hobbies yet. Add one to learn through it.
+              </p>
             ) : (
               <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
                 <SortableContext items={hobbies.map((h) => h.id)} strategy={verticalListSortingStrategy}>
@@ -131,8 +137,9 @@ export function HobbyDrawer({ open, onClose, addCap }: { open: boolean; onClose:
                   type="button"
                   onClick={() => setAdding(true)}
                   disabled={hobbies.length >= cap}
-                  className="w-full rounded-xl border-2 border-dashed border-primary py-3 font-semibold text-primary-strong disabled:border-line-strong disabled:text-fg-muted"
+                  className="flex min-h-12 w-full items-center justify-center gap-2 rounded-game border-2 border-dashed border-primary bg-surface font-semibold text-primary hover:bg-primary-soft disabled:border-line-strong disabled:text-fg-muted"
                 >
+                  <Plus aria-hidden="true" className="size-5" />
                   {hobbies.length >= cap ? `Hobby limit reached (${cap})` : "Add a hobby"}
                 </button>
               ) : categories ? (

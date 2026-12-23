@@ -44,6 +44,10 @@ export function contrast(a: string | Rgb, b: string | Rgb): number {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
+function mix(a: Rgb, b: Rgb, t: number): Rgb {
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+}
+
 export interface SkinTokens {
   skin: string;
   skinSoft: string;
@@ -64,7 +68,8 @@ export function skinTokens(hue: number, theme: Theme): SkinTokens {
     l += step;
     hex = rgbToHex(hslToRgb(h, 0.62, l));
   }
-  const soft = theme === "light" ? hslToRgb(h, 0.7, 0.94) : hslToRgb(h, 0.35, 0.2);
+  // Dark: tint the surface with the skin (low-lightness hues alone turn brown).
+  const soft = theme === "light" ? hslToRgb(h, 0.7, 0.94) : mix(hexToRgb(surface), hexToRgb(hex), 0.22);
   return { skin: hex, skinSoft: rgbToHex(soft), onSkin: on };
 }
 

@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { A2uiView } from "@/a2ui/A2uiView";
 import type { LearningAction } from "@/a2ui/adapter";
 import { Header } from "@/components/Header";
+import { pageTitle } from "@/design/ui";
 import { ApiError, postAction, startConcept } from "@/lib/api";
 import { useSession } from "@/lib/session";
 
@@ -70,9 +71,9 @@ export default function ConceptPage() {
         </p>
         {view ? (
           <>
-            <section className="rounded-2xl bg-surface p-5 shadow-sm" aria-labelledby="concept-h" data-testid="teach-card">
+            <section className="panel p-5 sm:p-6" aria-labelledby="concept-h" data-testid="teach-card">
               <div className="flex items-start justify-between gap-3">
-                <h1 id="concept-h" className="text-2xl font-bold">
+                <h1 id="concept-h" className={pageTitle}>
                   {view.label}
                 </h1>
                 <span className="shrink-0 rounded-full bg-sunken px-3 py-1 text-xs font-semibold" data-testid="concept-stage">
@@ -108,7 +109,7 @@ export default function ConceptPage() {
               </p>
             ) : null}
             {view.stage === "UNDERSTOOD" ? (
-              <section className="rounded-2xl bg-ok-soft p-5 text-ok" data-testid="understood">
+              <section className="rounded-panel bg-ok-soft p-5 text-ok" data-testid="understood">
                 <p className="text-lg font-bold">You understand {view.label}.</p>
                 <Link href={`/aims/${view.aim_id}`} className="mt-2 inline-block font-semibold underline">
                   Back to the map for the next concept
