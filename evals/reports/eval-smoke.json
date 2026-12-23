@@ -68,7 +68,7 @@
           "how": "judge"
         }
       ],
-      "wall_seconds": 1.7
+      "wall_seconds": 1.8
     },
     "aims": {
       "n": 15,
@@ -80,13 +80,13 @@
       "recall_target": 0.9,
       "recall_met": false,
       "mean_recall_without_source_concepts": 0.753,
-      "median_seconds": 7.1,
+      "median_seconds": 6.8,
       "cases": [
         {
           "id": "bayes",
           "aim": "Understand Bayes' theorem",
           "status": "ready",
-          "seconds": 6.8,
+          "seconds": 6.5,
           "notes": [
             "consensus kept 7 of 12 clusters"
           ],
@@ -379,7 +379,7 @@
           "id": "recursion",
           "aim": "Recursion in Python",
           "status": "ready",
-          "seconds": 7.9,
+          "seconds": 7.5,
           "notes": [
             "consensus kept 7 of 17 clusters",
             "connected 6 after 5"
@@ -497,7 +497,7 @@
           "id": "compound-interest",
           "aim": "How compound interest works",
           "status": "ready",
-          "seconds": 4.3,
+          "seconds": 3.8,
           "notes": [
             "consensus kept 9 of 16 clusters",
             "connected 3 after 2",
@@ -667,7 +667,7 @@
           "id": "quadratics",
           "aim": "Solving quadratic equations",
           "status": "ready",
-          "seconds": 7.6,
+          "seconds": 7.4,
           "notes": [
             "consensus kept 11 of 16 clusters",
             "connected 3 after 2",
@@ -826,7 +826,7 @@
           "id": "newton-2",
           "aim": "Newton's second law of motion",
           "status": "ready",
-          "seconds": 8.9,
+          "seconds": 8.7,
           "notes": [
             "consensus kept 9 of 17 clusters",
             "connected 3 after 2",
@@ -980,7 +980,7 @@
           "id": "supply-demand",
           "aim": "Supply and demand",
           "status": "ready",
-          "seconds": 6.6,
+          "seconds": 5.6,
           "notes": [
             "consensus kept 10 of 13 clusters",
             "connected 5 after 4",
@@ -1126,7 +1126,7 @@
           "id": "photosynthesis",
           "aim": "How photosynthesis works",
           "status": "ready",
-          "seconds": 10.3,
+          "seconds": 9.8,
           "notes": [
             "consensus kept 7 of 24 clusters",
             "connected 3 after 2",
@@ -1454,7 +1454,7 @@
           "id": "linear-regression",
           "aim": "Linear regression",
           "status": "ready",
-          "seconds": 7.1,
+          "seconds": 6.6,
           "notes": [
             "consensus kept 10 of 20 clusters",
             "connected 5 after 4",
@@ -1667,7 +1667,7 @@
           "id": "big-o",
           "aim": "Big-O notation",
           "status": "ready",
-          "seconds": 8.7,
+          "seconds": 8.1,
           "notes": [
             "consensus kept 14 of 22 clusters",
             "connected 7 after 6",
@@ -1876,7 +1876,7 @@
           "id": "pythagoras",
           "aim": "The Pythagorean theorem",
           "status": "ready",
-          "seconds": 10.1,
+          "seconds": 9.6,
           "notes": [
             "consensus kept 7 of 11 clusters",
             "connected 5 after 4",
@@ -2036,7 +2036,7 @@
           "id": "hash-tables",
           "aim": "How hash tables work",
           "status": "ready",
-          "seconds": 5.7,
+          "seconds": 5.6,
           "notes": [
             "consensus kept 10 of 13 clusters",
             "connected 3 after 2",
@@ -2184,7 +2184,7 @@
           "id": "modular-arithmetic",
           "aim": "Modular arithmetic",
           "status": "ready",
-          "seconds": 6.1,
+          "seconds": 5.8,
           "notes": [
             "consensus kept 7 of 16 clusters",
             "dropped duplicate or empty concept 2",
@@ -2305,7 +2305,7 @@
           "id": "vaccines",
           "aim": "How vaccines train the immune system",
           "status": "ready",
-          "seconds": 7.0,
+          "seconds": 6.8,
           "notes": [
             "consensus kept 8 of 17 clusters",
             "connected 4 after 3",
@@ -2523,7 +2523,7 @@
           }
         }
       ],
-      "wall_seconds": 111.5
+      "wall_seconds": 106.1
     }
   },
   "failures": []

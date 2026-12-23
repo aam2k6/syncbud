@@ -21,7 +21,7 @@ class InMemoryCompileCache:
             default=None,
             key=lambda x: (x[0], x[1]),
         )
-        return best[2] if best is not None and best[0] >= CACHE_MATCH else None
+        return {**best[2], "key": best[1]} if best is not None and best[0] >= CACHE_MATCH else None
 
     async def store(self, key: str, vector: Sequence[float], result: dict[str, Any]) -> None:
         self.rows = [row for row in self.rows if row[0] != key]

@@ -115,6 +115,7 @@ class State(TypedDict, total=False):
     upload_ids: list[str]
     aim_type: dict[str, float] | None
     aim_vector: list[float]
+    hit: dict[str, Any]  # D-037: a cache hit for a different phrasing, served after safety
     grounding: Grounding
     candidates: list[Skeleton]
     skeleton: Skeleton
@@ -216,12 +217,28 @@ def build(deps: Deps, fill: bool = False) -> Any:
                 await deps.router.structured(model, model.__name__, _schema(schema), messages, **kw)
             ).value
 
+    def served(hit: dict[str, Any]) -> CompileResult:
+        return CompileResult(
+            "ready",
+            None,
+            hit["graph"],
+            hit.get("items") or {},
+            hit.get("aim_type"),
+            cached=True,
+        )
+
     async def safety(state: State) -> State:
         await progress("safety", "Checking the aim")
         async with sem:
-            v = await gates.safety_verdict(deps.router, state["aim"])
+            v = await gates.safety_verdict(
+                deps.router, state["aim"], max_tokens=gates.SAFETY_MAX_TOKENS
+            )
         if v.verdict == "refuse":
             return {"result": CompileResult("refused", gates.REFUSE_MESSAGE)}
+        if "hit" in state:  # D-037: a cached map for a different phrasing, now checked
+            hit = state["hit"]
+            await progress("ready", "Found a map compiled earlier", len(hit["graph"]["concepts"]))
+            return {"result": served(hit)}
         return {}
 
     async def classify(state: State) -> State:
@@ -234,22 +251,27 @@ def build(deps: Deps, fill: bool = False) -> Any:
         return {"aim_type": mix}
 
     async def cache(state: State) -> State:
-        (vec,) = await deps.embedder.embed([canonical_key(state["aim"])])
+        """D-037: the cache is checked before any model call. The exact phrasing of a cached
+        map passed the safety gate when it was compiled (or is a reviewed seed phrasing,
+        ADR-009), so it opens with no model call; another phrasing is checked first."""
+        await progress("safety", "Checking the aim")
+        key = canonical_key(state["aim"])
+        try:
+            (vec,) = await deps.embedder.embed([key])
+        except Exception as exc:  # embeddings down: no cache, but safety must still run
+            log.warning("compile.cache_embed_failed", error=str(exc)[:200])
+            return {}
         if deps.cache is not None and not state.get("upload_ids"):
             hit = await deps.cache.lookup(vec)
             if hit is not None:
+                log.info("compile.cache_hit", exact=hit.get("key") == key)
+            if hit is not None and hit.get("key") == key:
                 await progress(
                     "ready", "Found a map compiled earlier", len(hit["graph"]["concepts"])
                 )
-                cached = CompileResult(
-                    "ready",
-                    None,
-                    hit["graph"],
-                    hit.get("items") or {},
-                    hit.get("aim_type"),
-                    cached=True,
-                )
-                return {"aim_vector": vec, "result": cached}
+                return {"aim_vector": vec, "result": served(hit)}
+            if hit is not None:
+                return {"aim_vector": vec, "hit": hit}
         return {"aim_vector": vec}
 
     async def ground(state: State) -> State:
@@ -593,7 +615,7 @@ def build(deps: Deps, fill: bool = False) -> Any:
         AimGraph.model_validate(graph)  # the schema is the contract (FR-AIM-2)
         kept = len(graph["concepts"])
         preparing = [f"c{i}" for i in state.get("details_missing", []) if i < kept]
-        cacheable = not state.get("upload_ids") and not preparing
+        cacheable = not state.get("upload_ids") and not preparing and "aim_vector" in state
         n_prep = len(preparing)
         result = CompileResult(
             "partial" if preparing else "ready",
@@ -603,7 +625,7 @@ def build(deps: Deps, fill: bool = False) -> Any:
             state.get("aim_type"),
             False,
             sk.notes,
-            key_vector=state["aim_vector"] if cacheable else None,
+            key_vector=state.get("aim_vector") if cacheable else None,
             preparing=preparing,
         )
         if deps.cache is not None and cacheable:
@@ -644,10 +666,10 @@ def build(deps: Deps, fill: bool = False) -> Any:
         ("assemble", assemble),
     ]:
         g.add_node(name, fn)
-    g.add_edge(START, "safety")
+    g.add_edge(START, "cache")  # D-037: cache, then safety, then the aim type on a miss
+    g.add_conditional_edges("cache", done_or("safety"))
     g.add_conditional_edges("safety", done_or("classify"))
-    g.add_conditional_edges("classify", done_or("cache"))
-    g.add_conditional_edges("cache", done_or("ground"))
+    g.add_conditional_edges("classify", done_or("ground"))
     g.add_edge("ground", "candidates")
     g.add_conditional_edges("candidates", done_or("merge"))
     g.add_edge("merge", "check")

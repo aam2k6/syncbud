@@ -16,6 +16,8 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
 - Held-out aims (D-034, DRAFT), `--aims-file`, calls-per-compile baseline (14.1 served).
 - D-036 (blocking ADR-007 condition) done: "preparing" concepts + background fill job
   (migration 0006), tests in core/worker/API/integration/web/e2e; e2e 11/11, integration 6/6.
+- D-037 (ADR-007 condition b) done: cache before any model call; cached aims open in
+  0.5-2.6 s CPU-only (exact, n=13; near 2.6 s warm). eval-smoke unchanged (15/15, 0.753).
 
 ### Next
 - Call cuts (batch RubricItems first), hosted baseline when Groq quota allows, then spikes.

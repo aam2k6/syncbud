@@ -427,7 +427,7 @@ class PostgresLearningStore:
             r = (
                 await c.execute(
                     text(
-                        "SELECT graph, items, aim_type, 1 - (key_embedding <=> CAST(:v AS vector)) AS sim "
+                        "SELECT canonical_key, graph, items, aim_type, 1 - (key_embedding <=> CAST(:v AS vector)) AS sim "
                         "FROM aim_graphs WHERE cacheable ORDER BY key_embedding <=> CAST(:v AS vector), id LIMIT 1"
                     ),
                     {"v": vec(vector)},
@@ -441,6 +441,7 @@ class PostgresLearningStore:
             "graph": r.graph,
             "items": r.items,
             "aim_type": r.aim_type,
+            "key": r.canonical_key,  # D-037: the exact phrasing this row was compiled for
         }
 
     async def store(self, key: str, vector: Sequence[float], result: dict[str, Any]) -> None:

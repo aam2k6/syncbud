@@ -425,3 +425,39 @@ async def test_D_036_fill_that_still_fails_reports_the_missing_concepts() -> Non
     )
     assert filled.missing == ["c2"] and set(filled.concepts) == {"c3"}
     assert await fill_concepts(deps(FakeLLM()), "x", res.graph, ["zz"]) == FillResult({}, {}, [])
+
+
+async def test_D_037_exact_phrasing_cache_hit_calls_no_model() -> None:
+    cache = InMemoryCompileCache()
+    await compile_aim(deps(FakeLLM(), cache), "Understand Bayes' theorem")
+    llm = FakeLLM()
+    events: list[str] = []
+    hit = await compile_aim(deps(llm, cache, events), "understand  bayes' theorem!")
+    assert hit.cached and hit.status == "ready" and hit.aim_type is not None
+    assert llm.calls == []  # no safety, no aim type: this exact phrasing passed both before
+    assert events == ["safety", "ready"]  # first progress is still immediate
+
+
+async def test_D_037_another_phrasing_is_safety_checked_then_served() -> None:
+    cache = InMemoryCompileCache()
+    first = await compile_aim(deps(FakeLLM(), cache), "Understand Bayes' theorem")
+    _key, vec, result = cache.rows[0]
+    cache.rows[0] = ("bayes rule", vec, result)  # same topic vector, different phrasing
+    llm = FakeLLM()
+    hit = await compile_aim(deps(llm, cache), "Understand Bayes' theorem")
+    assert hit.cached and hit.graph == first.graph
+    assert llm.calls == ["SafetyVerdict"]  # the aim type comes from the cached map
+    refused = await compile_aim(deps(FakeLLM(safety="refuse"), cache), "Understand Bayes' theorem")
+    assert refused.status == "refused" and not refused.cached
+
+
+class _NoEmbed(HashEmbedder):
+    async def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        raise ConnectionError("retrieval role down")
+
+
+async def test_D_037_embeddings_down_still_runs_the_safety_gate() -> None:
+    d = deps(FakeLLM(safety="refuse"), InMemoryCompileCache())
+    d.embedder = _NoEmbed()
+    res = await compile_aim(d, "harmful")
+    assert res.status == "refused"

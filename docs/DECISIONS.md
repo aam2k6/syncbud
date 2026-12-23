@@ -456,3 +456,22 @@ NFR-PRIV-2 were updated accordingly.
   fill and the cache key was skipped; a later compile of the same aim caches normally); an e2e
   test of the real fill (the replay cassette has no recording for the small fill calls, so it
   would test cassette misses rather than the feature).
+
+## D-037 Cached aims open with no model call (ADR-007 condition b)
+- **Decision:** the compile looks up the shared cache first (embedding of the canonical key).
+  If the best row's own key equals this aim's canonical key, the map is served with no model
+  call. If it matches only by similarity (>= 0.92), the safety gate runs (output budget 384
+  tokens, leaving room for gpt-oss's low-effort reasoning) and the cached map, with its stored
+  aim type, is served. On a miss the order is safety, aim type, grounding as before. If the
+  embedder is down, the cache step is skipped and safety still runs. Production keeps the local
+  model loaded (`OLLAMA_KEEP_ALIVE=-1`; dev stays 10m). A `compile.cache_hit` log line records
+  exact or near.
+- **Why:** p95 <= 5 s for cached aims (Akul's ADR-007 condition b). Measured CPU-only: exact
+  0.5-2.6 s (n=13), near 2.6 s warm, 19.2 s on a cold model load (n=3).
+- **Safety argument for skipping the gate on exact keys:** a cacheable row is written only by
+  a compile that passed the safety gate for that canonical key, or by a seed phrasing from the
+  reviewed seed list (ADR-009). The same normalised text gets the same verdict.
+- **Rejected:** storing verdicts per seed phrasing (way 2 in ADR-007; not needed, see above);
+  serving near matches without a safety check (a different text needs its own verdict);
+  skipping the cache when the aim type is vague (a near match to a compiled aim is specific
+  enough); a 64-token safety budget (gpt-oss counts reasoning tokens in the budget).
