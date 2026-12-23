@@ -504,3 +504,9 @@ NFR-PRIV-2 were updated accordingly.
 - **Rejected:** a database trigger for the 10-hobby cap (an error the API cannot explain; the
   service refuses with a clear message); hard delete (the selector log refers to hobbies);
   storing preference P instead of raw strengths (P depends on the whole profile).
+- **Hobby cache (FR-INT-4):** nodes are unique per (QID, depth) through `INSERT ... ON
+  CONFLICT DO NOTHING` + read-back, so two learners adding the same hobby at once share one
+  node; free-text and category nodes (no QID) are never merged. Schemas are versioned per
+  node (the node row is locked while the next version is numbered); the newest is served
+  even when older than 30 days, marked stale, and the caller queues a refresh, so a learner
+  never waits on one. Same scenario on the in-memory and Postgres caches.
