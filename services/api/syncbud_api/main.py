@@ -7,6 +7,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
 
+import httpx
 import structlog
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,6 +16,7 @@ from redis.asyncio import Redis
 from syncbud_core.compiler.kernels import HttpKernelClient, KernelClient
 from syncbud_core.profile.store import PostgresProfileStore, ProfileStore
 from syncbud_core.profiler.cache import HobbyCache, PostgresHobbyCache
+from syncbud_core.retrieval.wikipedia import client as wikimedia_client
 from syncbud_core.store import LearningStore, PostgresLearningStore
 
 from syncbud_api.db import PostgresUserRepository, UserRepository
@@ -37,6 +39,7 @@ def create_app(
     jobs: Enqueuer | None = None,
     profiles: ProfileStore | None = None,
     hobby_cache: HobbyCache | None = None,
+    wiki_http: httpx.AsyncClient | None = None,
     stream_once: bool = False,
 ) -> FastAPI:
     """Build the app. Tests pass in-memory `users` and a fake `redis`."""
@@ -56,6 +59,9 @@ def create_app(
         if app.state.hobby_cache is None:
             app.state.hobby_cache = PostgresHobbyCache.from_url(settings.database_url)
             owned.append(app.state.hobby_cache.dispose)
+        if app.state.wiki_http is None:
+            app.state.wiki_http = wikimedia_client()
+            owned.append(app.state.wiki_http.aclose)
         if app.state.kernels is None:
             app.state.kernels = HttpKernelClient(settings.kernels_url)
             owned.append(app.state.kernels.aclose)
@@ -86,6 +92,7 @@ def create_app(
     app.state.jobs = jobs
     app.state.profiles = profiles
     app.state.hobby_cache = hobby_cache
+    app.state.wiki_http = wiki_http
     app.state.stream_once = stream_once
 
     app.add_middleware(

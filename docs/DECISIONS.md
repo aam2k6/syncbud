@@ -577,3 +577,15 @@ NFR-PRIV-2 were updated accordingly.
   may be spike A's "Dune" miss; the golden linking set will tell.
 - **Rejected:** letting the model pick seed items (not needed: the titles are exact); Wikidata
   search by label (ambiguous: "Friends", "Go").
+
+## D-052 Hobby typeahead (FR-HOB-3, NFR-PERF-6) (2026-12-23)
+- **Choice:** `GET /v1/hobbies/search?q=&category=`: seed matches in memory first (word
+  prefix on chip label or article title; the learner's category first), then Wikidata
+  `wbsearchentities` (label and short description in one call), cached in Redis for a day per
+  normalised query. The Wikidata call is capped at 1.0 s; past that the seed matches return
+  with `partial: true`, so the 1.2 s p95 holds even when Wikidata is slow. Queries under 2
+  characters return nothing. Wikidata labels or descriptions containing a link are dropped
+  (FR-UI-6; outside text is data). Up to 8 results.
+- **Rejected:** a Postgres trigram index over seeds (381 rows fit in memory); waiting for
+  Wikidata (misses NFR-PERF-6 on a slow day); Wikipedia search (no short descriptions).
+- **To measure:** the p95 targets with `make load` once the stack runs M2 (NFR-PERF-6).

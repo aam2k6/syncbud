@@ -47,6 +47,8 @@ export { HobbyChildren } from "./api/HobbyChildren";
 export type { HobbyChildren as HobbyChildrenType } from "./api/HobbyChildren";
 export { HobbyCreate } from "./api/HobbyCreate";
 export type { HobbyCreate as HobbyCreateType } from "./api/HobbyCreate";
+export { HobbySearch } from "./api/HobbySearch";
+export type { HobbySearch as HobbySearchType } from "./api/HobbySearch";
 export { Me } from "./api/Me";
 export type { Me as MeType } from "./api/Me";
 export { MeSettings } from "./api/MeSettings";

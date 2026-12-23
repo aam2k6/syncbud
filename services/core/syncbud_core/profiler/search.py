@@ -1,0 +1,120 @@
+"""FR-HOB-3 / NFR-PERF-6: hobby typeahead over the seeds, then Wikidata.
+
+Seeds are matched in memory (the learner's category first). Wikidata's `wbsearchentities`
+gives label and short description in one call; its hits are cached in Redis for a day and
+the call is capped at WIKIDATA_BUDGET_S, so a slow Wikidata answer returns the seed matches
+marked `partial` instead of missing the 1.2 s target. Labels and descriptions that would fail
+the no-URL rule (FR-UI-6) are dropped: Wikidata text is outside data.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import re
+from dataclasses import asdict, dataclass
+from typing import Any
+
+import httpx
+import structlog
+
+from ..retrieval.wikipedia import WikipediaAPIError, get
+from . import seeds
+from .linking import WIKIDATA_API, _params
+
+log = structlog.get_logger()
+
+LIMIT = 8
+MAX_QUERY = 80
+MIN_QUERY = 2
+WIKIDATA_BUDGET_S = 1.0
+CACHE_TTL_S = 86_400
+_URL = re.compile(r"://")
+_SPACE = re.compile(r"\s+")
+
+
+@dataclass(frozen=True, slots=True)
+class Hit:
+    qid: str
+    label: str
+    description: str | None
+    seed: bool
+
+
+def normalise(q: str) -> str:
+    return _SPACE.sub(" ", q).strip()[:MAX_QUERY]
+
+
+def seed_hits(q: str, category: str | None, limit: int = LIMIT) -> list[Hit]:
+    """Word-prefix matches on chip label or article title; the learner's category first,
+    then matches at the start of the label before matches inside it."""
+    needle = q.casefold()
+    scored: list[tuple[int, int, int, Hit]] = []
+    for ci, (cat, c) in enumerate(seeds.load().items()):
+        for i, h in enumerate(c["hobbies"]):
+            names = [h["label"].casefold(), h["title"].casefold()]
+            if any(n.startswith(needle) for n in names):
+                where = 0
+            elif any(f" {needle}" in f" {n}" for n in names):
+                where = 1
+            else:
+                continue
+            hit = Hit(h["qid"], seeds.chip(h["label"]), h["description"] or None, True)
+            scored.append((0 if cat == category else 1, where, ci * 100 + i, hit))
+    out: list[Hit] = []
+    for *_, hit in sorted(scored, key=lambda s: s[:3]):
+        if hit.qid not in {h.qid for h in out}:
+            out.append(hit)
+    return out[:limit]
+
+
+def _clean(x: dict[str, Any]) -> Hit | None:
+    qid = str(x.get("id", ""))
+    label = str(x.get("label") or x.get("display", {}).get("label", {}).get("value") or "")
+    desc = str(x.get("description") or "") or None
+    if not re.fullmatch(r"Q[1-9][0-9]*", qid) or not label or _URL.search(label):
+        return None
+    if desc and _URL.search(desc):
+        desc = None
+    return Hit(qid, seeds.chip(label)[:120], desc[:280] if desc else None, False)
+
+
+async def wikidata_hits(http: httpx.AsyncClient, redis: Any, q: str) -> list[Hit]:
+    key = f"syncbud:hobby-search:v1:{q.casefold()}"
+    cached = await redis.get(key)
+    if cached is not None:
+        return [Hit(**h) for h in json.loads(cached)]
+    r = await get(
+        http,
+        _params(
+            action="wbsearchentities",
+            search=q,
+            language="en",
+            uselang="en",
+            type="item",
+            limit=str(LIMIT),
+        ),
+        WIKIDATA_API,
+    )
+    hits = [h for x in r.json().get("search", []) if (h := _clean(x))]
+    await redis.set(key, json.dumps([asdict(h) for h in hits]), ex=CACHE_TTL_S)
+    return hits
+
+
+async def search(
+    http: httpx.AsyncClient, redis: Any, q: str, category: str | None = None
+) -> tuple[list[Hit], bool]:
+    """(hits, partial). Seeds first; Wikidata fills the rest unless it is slow or down."""
+    q = normalise(q)
+    if len(q) < MIN_QUERY:
+        return [], False
+    hits = seed_hits(q, category)
+    if len(hits) >= LIMIT:
+        return hits, False
+    try:
+        more = await asyncio.wait_for(wikidata_hits(http, redis, q), WIKIDATA_BUDGET_S)
+    except (TimeoutError, httpx.HTTPError, WikipediaAPIError) as exc:
+        log.info("hobby_search.partial", error=type(exc).__name__)
+        return hits, True
+    seen = {h.qid for h in hits}
+    return hits + [h for h in more if h.qid not in seen][: LIMIT - len(hits)], False

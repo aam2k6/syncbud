@@ -19,9 +19,11 @@ from syncbud_core.profile.service import (
     profile_hash,
 )
 from syncbud_core.profile.store import ProfileStore
+from syncbud_core.profiler import search as hobby_search
 from syncbud_core.profiler.cache import HobbyCache, category_node_id
 from syncbud_schemas.api.HobbyChildren import HobbyChildren
 from syncbud_schemas.api.HobbyCreate import HobbyCreate
+from syncbud_schemas.api.HobbySearch import HobbySearch
 from syncbud_schemas.api.PairwiseRequest import PairwiseRequest
 from syncbud_schemas.HobbyProfile import HobbyProfile
 from syncbud_schemas.UserHobby import UserHobby
@@ -120,6 +122,30 @@ async def pairwise(request: Request, body: PairwiseRequest, user: CurrentUser) -
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
     return await my_hobbies(request, user)
+
+
+@router.get("/hobbies/search", response_model=HobbySearch)
+async def search(
+    request: Request,
+    user: CurrentUser,
+    q: Annotated[str, Query(max_length=200)] = "",
+    category: Annotated[str | None, Query(max_length=40)] = None,
+) -> HobbySearch:
+    """FR-HOB-3: seeds first, then Wikidata (cached; partial when Wikidata is slow)."""
+    await ratelimit.enforce(request, user.id, ratelimit.SEARCH)
+    hits, partial = await hobby_search.search(
+        request.app.state.wiki_http, request.app.state.redis, q, category
+    )
+    return HobbySearch.model_validate(
+        {
+            "query": hobby_search.normalise(q),
+            "partial": partial,
+            "results": [
+                {"qid": h.qid, "label": h.label, "description": h.description, "seed": h.seed}
+                for h in hits
+            ],
+        }
+    )
 
 
 @router.get("/hobbies/{node_id}/children", response_model=HobbyChildren)
