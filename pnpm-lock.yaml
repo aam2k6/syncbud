@@ -212,6 +212,12 @@ importers:
       '@dnd-kit/utilities':
         specifier: 3.2.2
         version: 3.2.2(react@19.3.1)
+      '@fontsource-variable/atkinson-hyperlegible-next':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource-variable/bricolage-grotesque':
+        specifier: 5.3.2
+        version: 5.3.2
       '@syncbud/schemas':
         specifier: workspace:*
         version: link:../../packages/schemas
@@ -490,6 +496,12 @@ packages:
     peerDependenciesMeta:
       '@noble/hashes':
         optional: true
+
+  '@fontsource-variable/atkinson-hyperlegible-next@5.3.1':
+    resolution: {integrity: sha512-5WrRLGrLfPmNgLWayN2e5PF7VUk6UE9D1FhQ0QVWZJ4vvCyet5+4n0egqBYTtituEr6JGl/L3DUk2Rd11sl3uA==}
+
+  '@fontsource-variable/bricolage-grotesque@5.3.2':
+    resolution: {integrity: sha512-Q4zdPkiFwxUc4xSvYU5fUrmBErcyiB/Il1ovE91Esz5GG/IzVHRK5GJsYmc/TINqlWnoM8UVqJkpjP7x2awYIQ==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -3194,6 +3206,10 @@ snapshots:
       levn: 0.4.1
 
   '@exodus/bytes@1.16.0': {}
+
+  '@fontsource-variable/atkinson-hyperlegible-next@5.3.1': {}
+
+  '@fontsource-variable/bricolage-grotesque@5.3.2': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

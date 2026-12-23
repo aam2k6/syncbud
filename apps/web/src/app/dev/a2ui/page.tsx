@@ -11,7 +11,7 @@ export default function A2uiDemoPage() {
       <Header />
       <main className="mx-auto max-w-3xl px-4 py-8">
         <h1 className="text-xl font-bold">A2UI renderer demo</h1>
-        <p className="mt-1 text-sm text-ink-600">
+        <p className="mt-1 text-sm text-fg-muted">
           A recorded stream with one valid MathBlock and one invalid component, which is replaced by a fallback card.
         </p>
         <div className="mt-6">

@@ -37,7 +37,7 @@ export function PreviewStep({ top, aim, teachPlain }: { top: MockHobby | null; a
       <h2 className="text-2xl font-bold">
         {top && !teachPlain ? `Ready to learn through ${top.label}` : "Ready to learn"}
       </h2>
-      <p className="mt-1 text-sm text-ink-700">
+      <p className="mt-1 text-sm text-fg">
         {aim ? `Your aim: ${aim}` : "You can add an aim from Home."} This preview uses example data.
       </p>
       <svg viewBox="0 0 300 200" role="img" aria-label="Example concept map" className="mt-4 w-full max-w-md">
@@ -47,7 +47,7 @@ export function PreviewStep({ top, aim, teachPlain }: { top: MockHobby | null; a
         {MOCK_MAP.map((n) => (
           <g key={n.id}>
             <circle cx={n.x} cy={n.y} r="30" fill="white" stroke={`hsl(${hue} 64% 42%)`} strokeWidth="2" />
-            <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="11" fill="#151922">
+            <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="11" fill="var(--color-fg)">
               {n.label}
             </text>
           </g>

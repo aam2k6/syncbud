@@ -21,13 +21,13 @@ export function HobbyRow({ hobby, index, total }: { hobby: MockHobby; index: num
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`rounded-xl border border-ink-100 bg-white p-3 ${isDragging ? "shadow-lg" : ""}`}
+      className={`rounded-xl border border-line bg-surface p-3 ${isDragging ? "shadow-lg" : ""}`}
       data-testid="hobby-row"
     >
       <div className="flex items-start gap-3">
         <button
           type="button"
-          className="mt-1 cursor-grab rounded px-1 text-ink-600"
+          className="mt-1 cursor-grab rounded px-1 text-fg-muted"
           aria-label={`Reorder ${hobby.label}. Press space to pick up, arrows to move, space to drop.`}
           {...attributes}
           {...listeners}
@@ -39,7 +39,7 @@ export function HobbyRow({ hobby, index, total }: { hobby: MockHobby; index: num
             <span className="font-semibold">{hobby.label}</span>
             <StatusChip status={hobby.status} />
           </div>
-          <nav aria-label={`${hobby.label} path`} className="mt-1 text-xs text-ink-600">
+          <nav aria-label={`${hobby.label} path`} className="mt-1 text-xs text-fg-muted">
             {hobby.path.map((p, i) => (
               <span key={`${p}-${i}`}>
                 {i > 0 ? " › " : ""}
@@ -50,16 +50,16 @@ export function HobbyRow({ hobby, index, total }: { hobby: MockHobby; index: num
             ))}
           </nav>
           <div className="mt-2 flex flex-wrap gap-2 text-sm">
-            <button type="button" className="rounded-full bg-ink-100 px-3 py-1" onClick={() => setPanel(panel === "deeper" ? "none" : "deeper")} aria-expanded={panel === "deeper"}>
+            <button type="button" className="rounded-full bg-sunken px-3 py-1" onClick={() => setPanel(panel === "deeper" ? "none" : "deeper")} aria-expanded={panel === "deeper"}>
               Go deeper
             </button>
-            <button type="button" className="rounded-full bg-ink-100 px-3 py-1" onClick={() => setPanel(panel === "remove" ? "none" : "remove")} aria-expanded={panel === "remove"}>
+            <button type="button" className="rounded-full bg-sunken px-3 py-1" onClick={() => setPanel(panel === "remove" ? "none" : "remove")} aria-expanded={panel === "remove"}>
               Remove
             </button>
-            <button type="button" className="rounded-full px-2 py-1 text-ink-700 disabled:opacity-40" onClick={() => move(index, index - 1)} disabled={index === 0} aria-label={`Move ${hobby.label} up`}>
+            <button type="button" className="rounded-full px-2 py-1 text-fg disabled:opacity-40" onClick={() => move(index, index - 1)} disabled={index === 0} aria-label={`Move ${hobby.label} up`}>
               ↑
             </button>
-            <button type="button" className="rounded-full px-2 py-1 text-ink-700 disabled:opacity-40" onClick={() => move(index, index + 1)} disabled={index === total - 1} aria-label={`Move ${hobby.label} down`}>
+            <button type="button" className="rounded-full px-2 py-1 text-fg disabled:opacity-40" onClick={() => move(index, index + 1)} disabled={index === total - 1} aria-label={`Move ${hobby.label} down`}>
               ↓
             </button>
           </div>
@@ -76,7 +76,7 @@ export function HobbyRow({ hobby, index, total }: { hobby: MockHobby; index: num
                 deepen(hobby.id, part);
                 setPanel("none");
               }}
-              className="rounded-full border border-ink-300 px-3 py-1 text-sm aria-pressed:border-brand-600 aria-pressed:bg-brand-50"
+              className="rounded-full border border-line-strong px-3 py-1 text-sm aria-pressed:border-primary aria-pressed:bg-primary-soft"
             >
               {part}
             </button>
@@ -84,14 +84,14 @@ export function HobbyRow({ hobby, index, total }: { hobby: MockHobby; index: num
         </div>
       ) : null}
       {panel === "remove" ? (
-        <div className="mt-3 rounded-lg bg-bad-50 p-3 text-sm">
+        <div className="mt-3 rounded-lg bg-bad-soft p-3 text-sm">
           <p>Remove {hobby.label}? It will not be used for new concepts.</p>
           <label htmlFor={purgeId} className="mt-2 flex items-center gap-2">
             <input id={purgeId} type="checkbox" checked={purge} onChange={(e) => setPurge(e.target.checked)} />
             Also delete history for this hobby
           </label>
           <div className="mt-2 flex gap-2">
-            <button type="button" className="rounded-full bg-bad-700 px-3 py-1 font-semibold text-white" onClick={() => remove(hobby.id, purge)}>
+            <button type="button" className="rounded-full bg-bad px-3 py-1 font-semibold text-on-bad" onClick={() => remove(hobby.id, purge)}>
               Remove {hobby.label}
             </button>
             <button type="button" className="rounded-full px-3 py-1" onClick={() => setPanel("none")}>

@@ -36,19 +36,19 @@ export default function HomePage() {
       <Header />
       <main className="mx-auto grid max-w-5xl gap-6 px-4 py-8 md:grid-cols-3">
         <h1 className="sr-only">Home</h1>
-        <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm md:col-span-2" aria-labelledby="aims-h">
+        <section className="space-y-4 rounded-2xl bg-surface p-5 shadow-sm md:col-span-2" aria-labelledby="aims-h">
           <h2 id="aims-h" className="text-lg font-bold">
             Your aims
           </h2>
           <AimComposer />
-          {aims === null ? <p className="text-sm text-ink-600">Loading…</p> : <AimCards aims={aims} progress={byAim} />}
+          {aims === null ? <p className="text-sm text-fg-muted">Loading…</p> : <AimCards aims={aims} progress={byAim} />}
         </section>
-        <section className="rounded-2xl bg-white p-5 shadow-sm" aria-labelledby="hobbies-h">
+        <section className="rounded-2xl bg-surface p-5 shadow-sm" aria-labelledby="hobbies-h">
           <h2 id="hobbies-h" className="text-lg font-bold">
             Your hobbies
           </h2>
           {hobbies.length === 0 ? (
-            <p className="mt-2 text-sm text-ink-600">Learning plain. Add hobbies any time.</p>
+            <p className="mt-2 text-sm text-fg-muted">Learning plain. Add hobbies any time.</p>
           ) : (
             <ul className="mt-3 space-y-2" data-testid="home-hobbies">
               {hobbies.map((h) => (
@@ -60,7 +60,7 @@ export default function HomePage() {
             </ul>
           )}
         </section>
-        <p className="text-xs text-ink-600 md:col-span-3" role="status" data-testid="stream-status">
+        <p className="text-xs text-fg-muted md:col-span-3" role="status" data-testid="stream-status">
           Live updates: {stream}
           {" · "}
           <Link href="/dev/a2ui" className="underline">

@@ -35,7 +35,7 @@ export function VersusStep({
   return (
     <div>
       <h2 className="text-2xl font-bold">Which would you rather learn through?</h2>
-      <p className="mt-1 text-sm text-ink-600">
+      <p className="mt-1 text-sm text-fg-muted">
         Round {round} · tap a card, swipe, or press ← / →
       </p>
       <motion.div
@@ -53,10 +53,10 @@ export function VersusStep({
             key={h.id}
             type="button"
             onClick={() => onChoose(h, other)}
-            className="flex h-40 flex-col items-center justify-center rounded-2xl border-2 border-ink-100 bg-white p-4 text-xl font-bold shadow-sm hover:border-brand-600"
+            className="flex h-40 flex-col items-center justify-center rounded-2xl border-2 border-line bg-surface p-4 text-xl font-bold shadow-sm hover:border-primary"
           >
             {h.label}
-            <span className="mt-2 text-sm font-normal text-ink-600" aria-hidden="true">
+            <span className="mt-2 text-sm font-normal text-fg-muted" aria-hidden="true">
               {side}
             </span>
           </button>

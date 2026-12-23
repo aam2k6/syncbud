@@ -79,7 +79,7 @@ export function HobbyDrawer({ open, onClose, addCap }: { open: boolean; onClose:
       {open ? (
         <div className="fixed inset-0 z-40">
           <motion.div
-            className="absolute inset-0 bg-ink-900/40"
+            className="absolute inset-0 bg-stack/50"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -97,22 +97,22 @@ export function HobbyDrawer({ open, onClose, addCap }: { open: boolean; onClose:
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 40, opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl sm:inset-y-0 sm:left-auto sm:right-0 sm:max-h-none sm:w-[26rem] sm:rounded-none sm:rounded-l-2xl"
+            className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-2xl bg-surface p-5 shadow-xl sm:inset-y-0 sm:left-auto sm:right-0 sm:max-h-none sm:w-[26rem] sm:rounded-none sm:rounded-l-2xl"
           >
             <div className="flex items-center justify-between">
               <h2 id="hobby-drawer-title" className="text-lg font-bold">
                 Your hobbies
               </h2>
-              <button type="button" onClick={onClose} className="rounded-full px-3 py-1 text-sm text-ink-700 hover:bg-ink-100">
+              <button type="button" onClick={onClose} className="rounded-full px-3 py-1 text-sm text-fg hover:bg-sunken">
                 Close
               </button>
             </div>
-            <p className="mt-1 text-sm text-ink-600">
+            <p className="mt-1 text-sm text-fg-muted">
               {hobbies.length} of {cap}. Drag to reorder; the order tells SyncBud which you prefer.
             </p>
 
             {hobbies.length === 0 ? (
-              <p className="mt-6 rounded-xl bg-ink-50 p-4 text-sm text-ink-700">No hobbies yet. Add one below.</p>
+              <p className="mt-6 rounded-xl bg-sunken p-4 text-sm text-fg">No hobbies yet. Add one below.</p>
             ) : (
               <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
                 <SortableContext items={hobbies.map((h) => h.id)} strategy={verticalListSortingStrategy}>
@@ -125,13 +125,13 @@ export function HobbyDrawer({ open, onClose, addCap }: { open: boolean; onClose:
               </DndContext>
             )}
 
-            <div className="mt-6 border-t border-ink-100 pt-4">
+            <div className="mt-6 border-t border-line pt-4">
               {!adding ? (
                 <button
                   type="button"
                   onClick={() => setAdding(true)}
                   disabled={hobbies.length >= cap}
-                  className="w-full rounded-xl border-2 border-dashed border-brand-600 py-3 font-semibold text-brand-700 disabled:border-ink-300 disabled:text-ink-600"
+                  className="w-full rounded-xl border-2 border-dashed border-primary py-3 font-semibold text-primary-strong disabled:border-line-strong disabled:text-fg-muted"
                 >
                   {hobbies.length >= cap ? `Hobby limit reached (${cap})` : "Add a hobby"}
                 </button>
@@ -149,9 +149,9 @@ export function HobbyDrawer({ open, onClose, addCap }: { open: boolean; onClose:
                   }}
                 />
               ) : (
-                <p className="text-sm text-ink-600">Loading suggestions…</p>
+                <p className="text-sm text-fg-muted">Loading suggestions…</p>
               )}
-              <p role="status" aria-live="polite" className="mt-2 text-sm text-ink-700">
+              <p role="status" aria-live="polite" className="mt-2 text-sm text-fg">
                 {notice}
               </p>
             </div>

@@ -26,9 +26,9 @@ export function AimStep({ aim, onChange }: { aim: string; onChange: (v: string) 
         onChange={(e) => onChange(e.target.value)}
         maxLength={500}
         placeholder="e.g. Bayes' theorem, recursion, supply and demand"
-        className="w-full rounded-xl border border-ink-300 bg-white px-4 py-3 text-lg"
+        className="w-full rounded-xl border border-line-strong bg-surface px-4 py-3 text-lg"
       />
-      <p className="text-sm text-ink-600">Uploading your own notes is coming soon. Not sure yet? You can decide later.</p>
+      <p className="text-sm text-fg-muted">Uploading your own notes is coming soon. Not sure yet? You can decide later.</p>
     </div>
   );
 }
@@ -46,7 +46,7 @@ export function CategoriesStep({
   return (
     <div>
       <h2 className="text-2xl font-bold">Pick what you love</h2>
-      <p className="mt-1 text-sm text-ink-600">
+      <p className="mt-1 text-sm text-fg-muted">
         Choose 1 to {MAX_CATEGORIES}. {selected.length} chosen.
       </p>
       <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -64,11 +64,11 @@ export function CategoriesStep({
                 transition={{ duration: 0.25 }}
                 style={{ transformStyle: "preserve-3d" }}
                 className={`flex h-24 w-full items-center justify-center rounded-2xl border-2 p-3 text-center font-semibold transition-colors disabled:opacity-50 ${
-                  on ? "border-brand-600 bg-brand-600 text-white" : "border-ink-100 bg-white hover:border-brand-600"
+                  on ? "border-primary bg-primary text-on-primary" : "border-line bg-surface hover:border-primary"
                 }`}
               >
                 <span style={{ transform: on && !reduce ? "rotateY(180deg)" : undefined }}>
-                  <span aria-hidden="true" className="mr-1 inline-block w-6 rounded bg-white/20 text-xs">
+                  <span aria-hidden="true" className="mr-1 inline-block w-6 rounded bg-surface/20 text-xs">
                     {i + 1}
                   </span>
                   {c.label}
@@ -102,7 +102,7 @@ export function FavouritesStep({
     <div className="space-y-5">
       <div>
         <h2 className="text-2xl font-bold">Your favourites</h2>
-        <p className="mt-1 text-sm text-ink-600">
+        <p className="mt-1 text-sm text-fg-muted">
           Pick up to {ONBOARDING_CAP}. They drop into your loadout below.
         </p>
       </div>
@@ -123,7 +123,7 @@ export function FavouritesStep({
         }}
       />
       {latest ? (
-        <div className="rounded-xl bg-brand-50 p-3" role="group" aria-label={`Optional: favourite part of ${latest.label}`}>
+        <div className="rounded-xl bg-primary-soft p-3" role="group" aria-label={`Optional: favourite part of ${latest.label}`}>
           <p className="text-sm font-medium">Optional: what do you like most about {latest.label}?</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {partsFor(categoryFor(categories, latest)).map((part) => (
@@ -132,7 +132,7 @@ export function FavouritesStep({
                 type="button"
                 aria-pressed={latest.path[2] === part}
                 onClick={() => deepen(latest.id, part)}
-                className="rounded-full border border-ink-300 bg-white px-3 py-1 text-sm aria-pressed:border-brand-600 aria-pressed:bg-brand-600 aria-pressed:text-white"
+                className="rounded-full border border-line-strong bg-surface px-3 py-1 text-sm aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary"
               >
                 {part}
               </button>
@@ -149,7 +149,7 @@ export function FavouritesStep({
         />
         Teach me plain (no hobby for now; you can add hobbies later)
       </label>
-      <p role="status" aria-live="polite" className="text-sm text-ink-700">
+      <p role="status" aria-live="polite" className="text-sm text-fg">
         {notice}
       </p>
     </div>

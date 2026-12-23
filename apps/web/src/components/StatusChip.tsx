@@ -1,10 +1,10 @@
 import type { HobbyStatus } from "@/lib/profile-store";
 
 const STYLES: Record<HobbyStatus, { label: string; cls: string }> = {
-  resolving: { label: "Resolving", cls: "bg-brand-50 text-brand-700" },
-  ready: { label: "Ready", cls: "bg-ok-50 text-ok-700" },
-  thin_sources: { label: "Thin sources", cls: "bg-warn-50 text-warn-700" },
-  not_found: { label: "Not found", cls: "bg-bad-50 text-bad-700" },
+  resolving: { label: "Resolving", cls: "bg-primary-soft text-primary-strong" },
+  ready: { label: "Ready", cls: "bg-ok-soft text-ok" },
+  thin_sources: { label: "Thin sources", cls: "bg-warn-soft text-warn" },
+  not_found: { label: "Not found", cls: "bg-bad-soft text-bad" },
 };
 
 export function StatusChip({ status }: { status: HobbyStatus }) {

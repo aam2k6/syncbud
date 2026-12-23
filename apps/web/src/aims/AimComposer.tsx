@@ -69,19 +69,19 @@ export function AimComposer({ compact = false }: { compact?: boolean }) {
           maxLength={500}
           onChange={(e) => setText(e.target.value)}
           placeholder="For example: Bayes' theorem, or how binary search works"
-          className="min-w-0 flex-1 rounded-xl border border-ink-300 px-3 py-2"
+          className="min-w-0 flex-1 rounded-xl border border-line-strong px-3 py-2"
           data-testid="aim-input"
         />
         <button
           type="submit"
           disabled={busy || text.trim().length < 3 || session.status !== "ready"}
-          className="rounded-full bg-brand-600 px-5 py-2 font-semibold text-white disabled:bg-ink-300"
+          className="rounded-full bg-primary px-5 py-2 font-semibold text-on-primary disabled:bg-sunken disabled:text-fg-muted"
         >
           {busy ? "Starting…" : "Build my map"}
         </button>
       </div>
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <label htmlFor={fileId} className="cursor-pointer rounded-full border border-ink-300 px-3 py-1 text-ink-700 hover:border-brand-600">
+        <label htmlFor={fileId} className="cursor-pointer rounded-full border border-line-strong px-3 py-1 text-fg hover:border-primary">
           Add notes (optional)
         </label>
         <input
@@ -99,14 +99,14 @@ export function AimComposer({ compact = false }: { compact?: boolean }) {
           }}
         />
         {files.map((f) => (
-          <span key={f.name} className="rounded-full bg-ink-100 px-3 py-1 text-ink-700">
+          <span key={f.name} className="rounded-full bg-sunken px-3 py-1 text-fg">
             {f.name}
           </span>
         ))}
         {files.length > 0 ? (
           <button
             type="button"
-            className="text-ink-600 underline"
+            className="text-fg-muted underline"
             onClick={() => {
               setFiles([]);
               if (fileInput.current) fileInput.current.value = "";
@@ -117,22 +117,22 @@ export function AimComposer({ compact = false }: { compact?: boolean }) {
         ) : null}
       </div>
       {/* ADR-008: notes stay local unless the learner opts in. */}
-      <p className="text-xs text-ink-600" data-testid="notes-privacy">
+      <p className="text-xs text-fg-muted" data-testid="notes-privacy">
         Your notes are read only by SyncBud&apos;s own model unless you turn on the setting below.
       </p>
-      <label htmlFor={optInId} className="flex items-center gap-2 text-sm text-ink-700">
+      <label htmlFor={optInId} className="flex items-center gap-2 text-sm text-fg">
         <input
           id={optInId}
           type="checkbox"
           checked={optIn}
           disabled={savingOptIn || session.status !== "ready"}
           onChange={(e) => void toggleOptIn(e.target.checked)}
-          className="h-4 w-4 accent-brand-600"
+          className="h-4 w-4 accent-primary"
           data-testid="notes-opt-in"
         />
         Use my uploaded notes with the online AI for better results
       </label>
-      <p role="alert" className="text-sm text-bad-700">
+      <p role="alert" className="text-sm text-bad">
         {error}
       </p>
     </form>

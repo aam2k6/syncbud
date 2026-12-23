@@ -402,3 +402,22 @@ NFR-PRIV-2 were updated accordingly.
 - **Rejected:** keeping `false` and changing the prompt (would contradict the multi-concept
   rule the aims are scored with); marking it a close call (`null`, ungated), which hides a
   clear case; dropping the pair.
+
+## D-040 Design system (M2 step 1)
+- **Decision:** `docs/design/DESIGN.md` + Tailwind 4 tokens in `globals.css`, semantic names
+  (canvas, surface, fg, primary, reward, ok/warn/bad, code, skin), light and dark. Palette:
+  Fog canvas, Ink text, Pine primary, Marigold reward. Signature: game objects (cards,
+  slots, versus cards, primary buttons) get a 2 px edge and a hard offset "card stack"
+  shadow; content stays on flat panels. Type: Bricolage Grotesque (display) and Atkinson
+  Hyperlegible Next (body), self-hosted via @fontsource (OFL-1.1). Hobby skins come from
+  `skinTokens(hue, theme)`, which walks lightness until every pair is >= 4.5:1, so all 360
+  hues pass (tested). A contrast test parses the CSS and checks every listed pair in both
+  themes. Existing screens migrated from ink/brand shades to semantic tokens.
+- **Dark mode** follows the system; `data-theme` pins one. A visible switch waits for the M8
+  polish pass: a pre-paint script to avoid a flash needs inline script, which the lint rule
+  against raw HTML forbids; not worth an exception now.
+- **Rejected:** keeping the M0 blue/grey tokens (default-template look PROMPT.md rules out);
+  one radius and soft shadow on every card (no hierarchy); cream + terracotta, near-black +
+  acid accent (generic generated looks); Inter/system fonts (no character); next/font/google
+  (fetches from Google at build); a skin palette per hobby picked by hand (cannot guarantee
+  contrast for new hobbies).

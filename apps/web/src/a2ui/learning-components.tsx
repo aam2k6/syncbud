@@ -22,8 +22,8 @@ const CodeBlockApi = {
 };
 
 export const CodeBlockView = createComponentImplementation(CodeBlockApi, ({ props }) => (
-  <figure className="overflow-hidden rounded-xl bg-ink-900 text-sm text-ink-50 shadow-sm">
-    {props.label ? <figcaption className="px-4 pt-3 text-xs text-ink-300">{props.label}</figcaption> : null}
+  <figure className="overflow-hidden rounded-xl bg-code text-sm text-on-code shadow-sm">
+    {props.label ? <figcaption className="px-4 pt-3 text-xs text-code-muted">{props.label}</figcaption> : null}
     <pre className="overflow-x-auto p-4 font-mono leading-6" tabIndex={0} aria-label={props.label ?? "Code"}>
       <code>{props.code}</code>
     </pre>
@@ -36,13 +36,13 @@ type GNode = { id: string; label: string; kind: string; state: string };
 type GEdge = { source: string; target: string; kind: string };
 
 type StateStyle = { fill: string; stroke: string; text: string; word: string };
-const LOCKED: StateStyle = { fill: "#eceef2", stroke: "#b9bfcb", text: "#4a5263", word: "Needs earlier concepts" };
+const LOCKED: StateStyle = { fill: "var(--color-sunken)", stroke: "var(--color-line-strong)", text: "var(--color-fg-muted)", word: "Needs earlier concepts" };
 const STATE_STYLE: Record<string, StateStyle> = {
-  understood: { fill: "#e9f7ef", stroke: "#17663a", text: "#17663a", word: "Understood" },
-  in_progress: { fill: "#dbe7ff", stroke: "#2443ad", text: "#2443ad", word: "In progress" },
-  available: { fill: "#ffffff", stroke: "#2f55d4", text: "#151922", word: "Ready to start" },
+  understood: { fill: "var(--color-ok-soft)", stroke: "var(--color-ok)", text: "var(--color-ok)", word: "Understood" },
+  in_progress: { fill: "var(--color-primary-soft)", stroke: "var(--color-primary)", text: "var(--color-primary-strong)", word: "In progress" },
+  available: { fill: "var(--color-surface)", stroke: "var(--color-primary)", text: "var(--color-fg)", word: "Ready to start" },
   locked: LOCKED,
-  pending: { fill: "#fff4e5", stroke: "#8a4b00", text: "#8a4b00", word: "Pending" },
+  pending: { fill: "var(--color-warn-soft)", stroke: "var(--color-warn)", text: "var(--color-warn)", word: "Pending" },
 };
 
 /** Layer = longest prerequisite chain before the node; order inside a layer is stable. */
@@ -95,7 +95,7 @@ export const ConceptGraphView = createComponentImplementation(ConceptGraphApi, (
     return { x: 8 + p.x * (W + GX), y: 8 + p.y * (H + GY) };
   };
   return (
-    <figure className="rounded-2xl bg-white p-4 shadow-sm" aria-labelledby={titleId}>
+    <figure className="rounded-2xl bg-surface p-4 shadow-sm" aria-labelledby={titleId}>
       <figcaption id={titleId} className="mb-3 text-base font-bold">
         {props.title ?? "Concept map"}
       </figcaption>
@@ -103,7 +103,7 @@ export const ConceptGraphView = createComponentImplementation(ConceptGraphApi, (
         <svg viewBox={`0 0 ${vbW} ${vbH}`} width={vbW} height={vbH} className="max-w-none" data-testid="concept-graph-svg">
           <defs>
             <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-              <path d="M0,0 L10,5 L0,10 z" fill="#b9bfcb" />
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--color-line-strong)" />
             </marker>
           </defs>
           {edges.map((e) => {
@@ -114,7 +114,7 @@ export const ConceptGraphView = createComponentImplementation(ConceptGraphApi, (
                 key={`${e.source}-${e.target}`}
                 d={`M${a.x + W},${a.y + H / 2} C${a.x + W + GX / 2},${a.y + H / 2} ${b.x - GX / 2},${b.y + H / 2} ${b.x},${b.y + H / 2}`}
                 fill="none"
-                stroke="#b9bfcb"
+                stroke="var(--color-line-strong)"
                 strokeWidth={2}
                 markerEnd="url(#arrow)"
               />
@@ -126,7 +126,7 @@ export const ConceptGraphView = createComponentImplementation(ConceptGraphApi, (
             const selected = props.selected === n.id;
             return (
               <g key={n.id} transform={`translate(${p.x},${p.y})`} className="cursor-pointer" onClick={() => open(n.id)}>
-                <rect width={W} height={H} rx={14} fill={st.fill} stroke={selected ? "#151922" : st.stroke} strokeWidth={selected ? 3 : 2} />
+                <rect width={W} height={H} rx={14} fill={st.fill} stroke={selected ? "var(--color-edge)" : st.stroke} strokeWidth={selected ? 3 : 2} />
                 <text x={W / 2} y={H / 2 + 5} textAnchor="middle" fontSize={13} fontWeight={600} fill={st.text}>
                   {n.label.length > 24 ? `${n.label.slice(0, 23)}…` : n.label}
                 </text>
@@ -144,10 +144,10 @@ export const ConceptGraphView = createComponentImplementation(ConceptGraphApi, (
                 type="button"
                 onClick={() => open(n.id)}
                 aria-current={props.selected === n.id ? "step" : undefined}
-                className="flex w-full items-center justify-between gap-2 rounded-xl border border-ink-100 px-3 py-2 text-left text-sm hover:border-brand-600"
+                className="flex w-full items-center justify-between gap-2 rounded-xl border border-line px-3 py-2 text-left text-sm hover:border-primary"
               >
                 <span>
-                  <span className="mr-2 text-ink-600">{i + 1}.</span>
+                  <span className="mr-2 text-fg-muted">{i + 1}.</span>
                   {n.label}
                 </span>
                 <span className="shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold" style={{ background: st.fill, color: st.text }}>
@@ -185,7 +185,7 @@ function FeedbackPanel({ feedback }: { feedback: NonNullable<Feedback> }) {
   return (
     <div
       role="status"
-      className={`mt-4 rounded-xl p-3 text-sm ${feedback.correct ? "bg-ok-50 text-ok-700" : "bg-bad-50 text-bad-700"}`}
+      className={`mt-4 rounded-xl p-3 text-sm ${feedback.correct ? "bg-ok-soft text-ok" : "bg-bad-soft text-bad"}`}
     >
       <p className="font-semibold">{feedback.correct ? "Correct" : "Not quite"}</p>
       {feedback.message ? <p>{feedback.message}</p> : null}
@@ -214,7 +214,7 @@ export const ScenarioCardView = createComponentImplementation(ScenarioCardApi, (
           {(answer.options ?? []).map((o) => (
             <label
               key={o.id}
-              className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm ${value === o.id ? "border-brand-600 bg-brand-50" : "border-ink-100"}`}
+              className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm ${value === o.id ? "border-primary bg-primary-soft" : "border-line"}`}
             >
               <input type="radio" name={`choice-${props.item_id}`} value={o.id} checked={value === o.id} onChange={() => setValue(o.id)} />
               {o.label}
@@ -240,21 +240,21 @@ export const ScenarioCardView = createComponentImplementation(ScenarioCardApi, (
           placeholder={answer.placeholder ?? ""}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && submit()}
-          className="w-full rounded-xl border border-ink-300 px-3 py-2 font-mono"
+          className="w-full rounded-xl border border-line-strong px-3 py-2 font-mono"
         />
       </div>
     );
   }
   return (
-    <article className="rounded-2xl bg-white p-5 shadow-sm" aria-label={props.title ?? "Question"} data-testid="scenario-card">
+    <article className="rounded-2xl bg-surface p-5 shadow-sm" aria-label={props.title ?? "Question"} data-testid="scenario-card">
       <header className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-bold uppercase tracking-wide text-ink-600">{props.title ?? "Question"}</h3>
+        <h3 className="text-sm font-bold uppercase tracking-wide text-fg-muted">{props.title ?? "Question"}</h3>
         {props.judged ? (
-          <span className="rounded-full bg-warn-50 px-2 py-0.5 text-xs font-semibold text-warn-700" title="Checked against a rubric, not proven by a kernel">
+          <span className="rounded-full bg-warn-soft px-2 py-0.5 text-xs font-semibold text-warn" title="Checked against a rubric, not proven by a kernel">
             judged, not proven
           </span>
         ) : (
-          <span className="rounded-full bg-ok-50 px-2 py-0.5 text-xs font-semibold text-ok-700">checked exactly</span>
+          <span className="rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">checked exactly</span>
         )}
       </header>
       <p className="mt-2 text-lg">{props.prompt}</p>
@@ -271,12 +271,12 @@ export const ScenarioCardView = createComponentImplementation(ScenarioCardApi, (
         <FeedbackPanel feedback={feedback} />
       ) : (
         <div className="mt-4 flex justify-end gap-2">
-          <button type="button" className="rounded-full px-4 py-2 text-sm font-semibold text-ink-700" onClick={() => send(context, "skip", { item_id: props.item_id })}>
+          <button type="button" className="rounded-full px-4 py-2 text-sm font-semibold text-fg" onClick={() => send(context, "skip", { item_id: props.item_id })}>
             Skip
           </button>
           <button
             type="button"
-            className="rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold text-white disabled:bg-ink-300"
+            className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-on-primary disabled:bg-sunken disabled:text-fg-muted"
             disabled={!value.trim()}
             onClick={submit}
           >
@@ -303,7 +303,7 @@ export const TraceStepperView = createComponentImplementation(TraceStepperApi, (
   const step = steps[Math.min(i, steps.length - 1)];
   const lines = props.code.split("\n");
   return (
-    <section className="rounded-xl border border-ink-100 p-3" aria-label={props.title ?? "Traced run"}>
+    <section className="rounded-xl border border-line p-3" aria-label={props.title ?? "Traced run"}>
       <div className="flex items-center justify-between gap-2">
         <h4 className="text-sm font-bold">{props.title ?? "Traced run"}</h4>
         <div className="flex items-center gap-2 text-sm">
@@ -318,21 +318,21 @@ export const TraceStepperView = createComponentImplementation(TraceStepperApi, (
           </button>
         </div>
       </div>
-      <pre className="mt-2 overflow-x-auto rounded-lg bg-ink-900 p-3 font-mono text-xs leading-5 text-ink-50" tabIndex={0}>
+      <pre className="mt-2 overflow-x-auto rounded-lg bg-code p-3 font-mono text-xs leading-5 text-on-code" tabIndex={0}>
         {lines.map((l, n) => (
-          <div key={n} className={n + 1 === step?.line ? "bg-brand-700" : undefined} aria-current={n + 1 === step?.line ? "true" : undefined}>
-            <span className="mr-3 inline-block w-6 text-right text-ink-300">{n + 1}</span>
+          <div key={n} className={n + 1 === step?.line ? "bg-code-mark" : undefined} aria-current={n + 1 === step?.line ? "true" : undefined}>
+            <span className="mr-3 inline-block w-6 text-right text-code-muted">{n + 1}</span>
             {l || " "}
           </div>
         ))}
       </pre>
       {step ? (
         <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
-          <dt className="text-ink-600">event</dt>
+          <dt className="text-fg-muted">event</dt>
           <dd>{step.note}</dd>
           {(step.vars ?? []).map((v) => (
             <div key={v.name} className="contents">
-              <dt className="font-mono text-ink-600">{v.name}</dt>
+              <dt className="font-mono text-fg-muted">{v.name}</dt>
               <dd className="font-mono">{v.value}</dd>
             </div>
           ))}

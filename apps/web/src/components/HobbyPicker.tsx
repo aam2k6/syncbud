@@ -53,8 +53,8 @@ export function HobbyPicker({
         onClick={() => !picked && onPick({ label, category: c.id, categoryLabel: c.label, seed: true })}
         className={`rounded-full border px-3 py-1.5 text-sm transition ${
           picked
-            ? "border-brand-600 bg-brand-600 text-white"
-            : "border-ink-300 bg-white text-ink-900 hover:border-brand-600 disabled:opacity-50"
+            ? "border-primary bg-primary text-on-primary"
+            : "border-line-strong bg-surface text-fg hover:border-primary disabled:opacity-50"
         }`}
       >
         {label}
@@ -65,7 +65,7 @@ export function HobbyPicker({
   return (
     <div className="space-y-5">
       <div>
-        <label htmlFor={inputId} className="block text-sm font-medium text-ink-700">
+        <label htmlFor={inputId} className="block text-sm font-medium text-fg">
           Search for any hobby
         </label>
         <div className="mt-1 flex gap-2">
@@ -75,7 +75,7 @@ export function HobbyPicker({
             onChange={(e) => setQ(e.target.value)}
             maxLength={80}
             placeholder="e.g. badminton, One Piece, sourdough"
-            className="w-full rounded-lg border border-ink-300 bg-white px-3 py-2"
+            className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2"
           />
         </div>
         {query.length >= 2 ? (
@@ -89,7 +89,7 @@ export function HobbyPicker({
                   onPick({ label: q.trim(), category: "something_else", categoryLabel: "Something else", seed: false });
                   setQ("");
                 }}
-                className="rounded-full border border-dashed border-brand-600 px-3 py-1.5 text-sm text-brand-700 disabled:opacity-50"
+                className="rounded-full border border-dashed border-primary px-3 py-1.5 text-sm text-primary-strong disabled:opacity-50"
               >
                 Add “{q.trim()}”
               </button>
@@ -99,7 +99,7 @@ export function HobbyPicker({
       </div>
       {shown.map((c) => (
         <section key={c.id} aria-labelledby={`${inputId}-${c.id}`}>
-          <h3 id={`${inputId}-${c.id}`} className="mb-2 text-sm font-semibold text-ink-700">
+          <h3 id={`${inputId}-${c.id}`} className="mb-2 text-sm font-semibold text-fg">
             {c.label}
           </h3>
           <div className="flex flex-wrap gap-2">{c.suggestions.map((s) => chip(c, s.label, s.id))}</div>
