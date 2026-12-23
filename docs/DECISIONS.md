@@ -486,3 +486,21 @@ NFR-PRIV-2 were updated accordingly.
 - **Rejected:** letting the model write citations or hashes (unverifiable); fuzzy quote
   matching (lets paraphrases through as citations); history-first article order (spike C:
   knitting's lean pass spent its budget on history).
+
+## D-047 Hobby tables and the profile service (FR-INT-4, FR-INT-5, FR-INT-8) (2026-12-23)
+- **Migration 0007** (hobby_nodes, hobby_schemas, hobby_seeds, user_hobbies,
+  pairwise_choices, schema_patches, as SRS 9.1). Numbered 0007 because M1.5 adds 0006; it
+  revises 0005 on this branch and is re-parented on 0006 when M2 is rebased after M1.5
+  merges. One global node per (Wikidata QID, depth) (unique index, FR-INT-4). Additions to
+  SRS 9.1: `user_hobbies.position` (the learner's drawer order, needed to turn a reorder into
+  adjacent swaps) and `hobby_schemas.lean` (lean vs full pass, FR-INT-10).
+- **Profile service:** at most 10 active hobbies (an 11th is refused, not silently dropped);
+  the same hobby (same L1 node, or same label when unlinked) is not added twice; versus 1.0,
+  reorder 1.0 per adjacent swap, override 0.5 (D-043), each followed by a refit; remove is a
+  soft delete, with an optional purge of that hobby's pairwise history; `profile_hash` is
+  sha256 over sorted (id, node_path, status, removed_at), so weights alone never change it.
+  One scripted session runs against both stores (in-memory unit test, Postgres integration
+  test).
+- **Rejected:** a database trigger for the 10-hobby cap (an error the API cannot explain; the
+  service refuses with a clear message); hard delete (the selector log refers to hobbies);
+  storing preference P instead of raw strengths (P depends on the whole profile).
