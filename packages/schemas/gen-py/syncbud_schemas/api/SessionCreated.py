@@ -14,9 +14,9 @@ class SessionCreated(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     user_id: UUID
     token: Annotated[str, Field(min_length=20)]
-    token_type: Literal["bearer"]
+    token_type: Literal['bearer']
     expires_at: AwareDatetime

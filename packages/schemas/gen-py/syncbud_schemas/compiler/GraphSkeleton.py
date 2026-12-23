@@ -9,15 +9,19 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 class Concept(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     label: Annotated[
         str,
-        Field(max_length=120, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(
+            max_length=120, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
+        ),
     ]
     summary: Annotated[
         str,
-        Field(max_length=280, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(
+            max_length=280, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
+        ),
     ]
 
 
@@ -27,20 +31,22 @@ class Concept3(RootModel[int]):
 
 class FailureMode(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     label: Annotated[
         str,
-        Field(max_length=120, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(
+            max_length=120, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
+        ),
     ]
     concepts: Annotated[list[Concept3], Field(max_length=5, min_length=1)]
 
 
 class Prereq(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
-    from_: Annotated[int, Field(alias="from", ge=0, le=39)]
+    from_: Annotated[int, Field(alias='from', ge=0, le=39)]
     to: Annotated[int, Field(ge=0, le=39)]
 
 
@@ -50,7 +56,7 @@ class GraphSkeleton(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     concepts: Annotated[list[Concept], Field(max_length=40, min_length=3)]
     failure_modes: Annotated[list[FailureMode], Field(max_length=15)]

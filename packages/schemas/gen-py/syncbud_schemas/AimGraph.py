@@ -16,29 +16,31 @@ class Description(RootModel[str]):
 
 class Node(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     id: Annotated[str, Field(max_length=64, min_length=1)]
-    type: Literal["Concept", "Skill", "FailureMode", "FeedbackLoop", "OracleBinding"]
+    type: Literal['Concept', 'Skill', 'FailureMode', 'FeedbackLoop', 'OracleBinding']
     label: Annotated[
         str,
-        Field(max_length=120, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(
+            max_length=120, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
+        ),
     ]
     description: Description | None = None
 
 
 class Edge(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     source: str
     target: str
-    type: Literal["prereq", "part_of", "causes", "contrasts", "precedes"]
+    type: Literal['prereq', 'part_of', 'causes', 'contrasts', 'precedes']
 
 
 class Relation(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     id: Annotated[str, Field(min_length=1)]
     subject: str
@@ -49,33 +51,33 @@ class Relation(BaseModel):
 
 class OracleBinding(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
-    kind: Literal["kernel", "rubric"]
-    kernel_id: Literal["code", "math"] | None
+    kind: Literal['kernel', 'rubric']
+    kernel_id: Literal['code', 'math'] | None
 
 
 class SourceId(RootModel[str]):
-    root: Annotated[str, Field(pattern="^[0-9a-f]{64}$")]
+    root: Annotated[str, Field(pattern='^[0-9a-f]{64}$')]
 
 
 class Url(RootModel[str]):
-    root: Annotated[str, Field(max_length=2048, pattern="^https?://")]
+    root: Annotated[str, Field(max_length=2048, pattern='^https?://')]
 
 
 class Source(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     url: Url | None
     title: Annotated[str, Field(max_length=300)]
-    passage_hash: Annotated[str, Field(pattern="^[0-9a-f]{64}$")]
-    kind: Literal["wikipedia", "upload"]
+    passage_hash: Annotated[str, Field(pattern='^[0-9a-f]{64}$')]
+    kind: Literal['wikipedia', 'upload']
 
 
 class ConceptDetail(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     node_id: str
     relations: list[Relation]
@@ -92,7 +94,7 @@ class AimGraph(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     canonical_key: Annotated[str, Field(max_length=200, min_length=1)]
     version: Annotated[int, Field(ge=1)]

@@ -14,18 +14,18 @@ class UserHobby(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     id: UUID
     label: Annotated[
         str,
-        Field(max_length=80, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(max_length=80, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'),
     ]
     node_path: Annotated[
         list[UUID],
-        Field(description="L0..L3 hobby_node ids", max_length=4, min_length=1),
+        Field(description='L0..L3 hobby_node ids', max_length=4, min_length=1),
     ]
-    weight: Annotated[float, Field(description="Raw Bradley-Terry score")]
-    status: Literal["resolving", "ready", "thin_sources", "not_found"]
-    source: Literal["onboarding", "drawer", "switcher"]
+    weight: Annotated[float, Field(description='Raw Bradley-Terry score')]
+    status: Literal['resolving', 'ready', 'thin_sources', 'not_found']
+    source: Literal['onboarding', 'drawer', 'switcher']
     removed_at: AwareDatetime | None

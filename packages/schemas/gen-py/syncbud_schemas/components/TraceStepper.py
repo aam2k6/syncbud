@@ -9,40 +9,48 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class FieldAccessibility(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     label: Annotated[
         str | None,
-        Field(max_length=280, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(
+            max_length=280, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
+        ),
     ] = None
     description: Annotated[
         str | None,
-        Field(max_length=280, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(
+            max_length=280, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
+        ),
     ] = None
 
 
 class Var(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     name: Annotated[
         str,
-        Field(max_length=40, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(max_length=40, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'),
     ]
     value: Annotated[
         str,
-        Field(max_length=120, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(
+            max_length=120, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
+        ),
     ]
 
 
 class Step(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     line: Annotated[int, Field(ge=0)]
     note: Annotated[
         str,
-        Field(max_length=280, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(
+            max_length=280, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
+        ),
     ]
     vars: Annotated[list[Var], Field(max_length=12)]
 
@@ -53,17 +61,25 @@ class TraceStepper(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
-    id: Annotated[str, Field(max_length=64, min_length=1, pattern="^[A-Za-z_][A-Za-z0-9_-]*$")]
-    component: Literal["TraceStepper"]
-    field_accessibility: Annotated[FieldAccessibility | None, Field(alias="@accessibility")] = None
+    id: Annotated[
+        str, Field(max_length=64, min_length=1, pattern='^[A-Za-z_][A-Za-z0-9_-]*$')
+    ]
+    component: Literal['TraceStepper']
+    field_accessibility: Annotated[
+        FieldAccessibility | None, Field(alias='@accessibility')
+    ] = None
     title: Annotated[
         str | None,
-        Field(max_length=280, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(
+            max_length=280, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
+        ),
     ] = None
     code: Annotated[
         str,
-        Field(max_length=4000, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(
+            max_length=4000, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
+        ),
     ]
     steps: Annotated[list[Step], Field(max_length=200, min_length=1)]

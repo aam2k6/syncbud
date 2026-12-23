@@ -13,7 +13,7 @@ class HobbyLinkPick(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     reason: Annotated[str, Field(max_length=300, min_length=1)]
     choice: Annotated[int, Field(ge=0, le=5)]

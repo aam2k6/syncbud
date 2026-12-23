@@ -15,22 +15,22 @@ class KernelTask1(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
-    kind: Literal["math"]
+    kind: Literal['math']
     family: Literal[
-        "prob.bayes",
-        "prob.independent_events",
-        "prob.combinations",
-        "prob.expected_value",
-        "algebra.linear_equation",
-        "algebra.quadratic_roots",
-        "calculus.derivative_at_point",
-        "calculus.definite_integral",
-        "stats.mean",
-        "stats.median",
-        "linalg.determinant",
-        "arith.fraction_ops",
+        'prob.bayes',
+        'prob.independent_events',
+        'prob.combinations',
+        'prob.expected_value',
+        'algebra.linear_equation',
+        'algebra.quadratic_roots',
+        'calculus.derivative_at_point',
+        'calculus.definite_integral',
+        'stats.mean',
+        'stats.median',
+        'linalg.determinant',
+        'arith.fraction_ops',
     ]
 
 
@@ -40,16 +40,18 @@ class KernelTask2(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
-    kind: Literal["code"]
+    kind: Literal['code']
     spec: CodeSpec
 
 
 class RubricItem(RootModel[str]):
     root: Annotated[
         str,
-        Field(max_length=280, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(
+            max_length=280, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
+        ),
     ]
 
 
@@ -59,9 +61,9 @@ class KernelTask3(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
-    kind: Literal["rubric"]
+    kind: Literal['rubric']
     rubric: Annotated[list[RubricItem], Field(max_length=6, min_length=1)]
 
 
@@ -70,6 +72,6 @@ class KernelTask(RootModel[KernelTask1 | KernelTask2 | KernelTask3]):
         KernelTask1 | KernelTask2 | KernelTask3,
         Field(
             description="How a concept's Transfer items are generated and checked (FR-KER-1, FR-KER-5).",
-            title="KernelTask",
+            title='KernelTask',
         ),
     ]

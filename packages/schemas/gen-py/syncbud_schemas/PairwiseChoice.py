@@ -14,12 +14,12 @@ class PairwiseChoice(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     winner_hobby_id: UUID
     loser_hobby_id: UUID
-    source: Literal["versus", "reorder", "override"]
+    source: Literal['versus', 'reorder', 'override']
     weight: Annotated[
         float,
-        Field(description="1.0 versus, 1.0 reorder, 0.5 override", gt=0.0, le=1.0),
+        Field(description='1.0 versus, 1.0 reorder, 0.5 override', gt=0.0, le=1.0),
     ]

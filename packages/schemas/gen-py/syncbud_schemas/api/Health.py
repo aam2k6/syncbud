@@ -13,7 +13,7 @@ class Health(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
-    status: Literal["ok", "degraded"]
-    checks: dict[str, Literal["ok", "fail"]]
+    status: Literal['ok', 'degraded']
+    checks: dict[str, Literal['ok', 'fail']]

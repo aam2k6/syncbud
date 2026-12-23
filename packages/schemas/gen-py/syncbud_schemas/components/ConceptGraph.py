@@ -9,42 +9,56 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 class FieldAccessibility(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     label: Annotated[
         str | None,
-        Field(max_length=280, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(
+            max_length=280, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
+        ),
     ] = None
     description: Annotated[
         str | None,
-        Field(max_length=280, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(
+            max_length=280, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
+        ),
     ] = None
 
 
 class Node(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
-    id: Annotated[str, Field(max_length=64, min_length=1, pattern="^[A-Za-z_][A-Za-z0-9_-]*$")]
+    id: Annotated[
+        str, Field(max_length=64, min_length=1, pattern='^[A-Za-z_][A-Za-z0-9_-]*$')
+    ]
     label: Annotated[
         str,
-        Field(max_length=120, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(
+            max_length=120, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
+        ),
     ]
-    kind: Literal["Concept", "Skill", "FailureMode", "FeedbackLoop", "OracleBinding"]
-    state: Literal["locked", "available", "in_progress", "understood", "pending"]
+    kind: Literal['Concept', 'Skill', 'FailureMode', 'FeedbackLoop', 'OracleBinding']
+    state: Literal['locked', 'available', 'in_progress', 'understood', 'pending']
 
 
 class Edge(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
-    source: Annotated[str, Field(max_length=64, min_length=1, pattern="^[A-Za-z_][A-Za-z0-9_-]*$")]
-    target: Annotated[str, Field(max_length=64, min_length=1, pattern="^[A-Za-z_][A-Za-z0-9_-]*$")]
-    kind: Literal["prereq", "part_of", "causes", "contrasts", "precedes"]
+    source: Annotated[
+        str, Field(max_length=64, min_length=1, pattern='^[A-Za-z_][A-Za-z0-9_-]*$')
+    ]
+    target: Annotated[
+        str, Field(max_length=64, min_length=1, pattern='^[A-Za-z_][A-Za-z0-9_-]*$')
+    ]
+    kind: Literal['prereq', 'part_of', 'causes', 'contrasts', 'precedes']
 
 
 class Selected(RootModel[str]):
-    root: Annotated[str, Field(max_length=64, min_length=1, pattern="^[A-Za-z_][A-Za-z0-9_-]*$")]
+    root: Annotated[
+        str, Field(max_length=64, min_length=1, pattern='^[A-Za-z_][A-Za-z0-9_-]*$')
+    ]
 
 
 class ConceptGraph(BaseModel):
@@ -53,14 +67,20 @@ class ConceptGraph(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
-    id: Annotated[str, Field(max_length=64, min_length=1, pattern="^[A-Za-z_][A-Za-z0-9_-]*$")]
-    component: Literal["ConceptGraph"]
-    field_accessibility: Annotated[FieldAccessibility | None, Field(alias="@accessibility")] = None
+    id: Annotated[
+        str, Field(max_length=64, min_length=1, pattern='^[A-Za-z_][A-Za-z0-9_-]*$')
+    ]
+    component: Literal['ConceptGraph']
+    field_accessibility: Annotated[
+        FieldAccessibility | None, Field(alias='@accessibility')
+    ] = None
     title: Annotated[
         str | None,
-        Field(max_length=280, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(
+            max_length=280, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
+        ),
     ] = None
     nodes: Annotated[list[Node], Field(max_length=60)]
     edges: Annotated[list[Edge], Field(max_length=150)]

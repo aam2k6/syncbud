@@ -14,14 +14,14 @@ class Me(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     user_id: UUID
-    kind: Literal["guest", "oauth"]
+    kind: Literal['guest', 'oauth']
     onboarding_completed: bool
     hosted_notes_opt_in: Annotated[
         bool,
         Field(
-            description="Learner allows excerpts of uploaded notes to be sent to the optional online AI (ADR-008). Off by default."
+            description='Learner allows excerpts of uploaded notes to be sent to the optional online AI (ADR-008). Off by default.'
         ),
     ]

@@ -9,19 +9,19 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 class Relation(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     subject: Annotated[
         str,
-        Field(max_length=80, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(max_length=80, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'),
     ]
     relation: Annotated[
         str,
-        Field(max_length=60, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(max_length=60, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'),
     ]
     object: Annotated[
         str,
-        Field(max_length=80, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(max_length=80, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'),
     ]
     essential: bool
 
@@ -29,31 +29,33 @@ class Relation(BaseModel):
 class RubricItem(RootModel[str]):
     root: Annotated[
         str,
-        Field(max_length=200, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(
+            max_length=200, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
+        ),
     ]
 
 
 class Concept(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     index: Annotated[int, Field(ge=0, le=39)]
     relations: Annotated[list[Relation], Field(max_length=6, min_length=1)]
-    oracle: Literal["math", "code", "rubric"]
+    oracle: Literal['math', 'code', 'rubric']
     math_family: (
         Literal[
-            "prob.bayes",
-            "prob.independent_events",
-            "prob.combinations",
-            "prob.expected_value",
-            "algebra.linear_equation",
-            "algebra.quadratic_roots",
-            "calculus.derivative_at_point",
-            "calculus.definite_integral",
-            "stats.mean",
-            "stats.median",
-            "linalg.determinant",
-            "arith.fraction_ops",
+            'prob.bayes',
+            'prob.independent_events',
+            'prob.combinations',
+            'prob.expected_value',
+            'algebra.linear_equation',
+            'algebra.quadratic_roots',
+            'calculus.derivative_at_point',
+            'calculus.definite_integral',
+            'stats.mean',
+            'stats.median',
+            'linalg.determinant',
+            'arith.fraction_ops',
         ]
         | None
     )
@@ -66,6 +68,6 @@ class ConceptDetails(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     concepts: Annotated[list[Concept], Field(max_length=6, min_length=1)]

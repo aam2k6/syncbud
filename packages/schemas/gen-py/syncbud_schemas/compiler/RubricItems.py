@@ -10,23 +10,29 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 class Choice(RootModel[str]):
     root: Annotated[
         str,
-        Field(max_length=120, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(
+            max_length=120, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
+        ),
     ]
 
 
 class Item(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     prompt: Annotated[
         str,
-        Field(max_length=280, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(
+            max_length=280, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
+        ),
     ]
     choices: Annotated[list[Choice], Field(max_length=5, min_length=3)]
     correct: Annotated[int, Field(ge=0, le=4)]
     why: Annotated[
         str,
-        Field(max_length=280, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(
+            max_length=280, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
+        ),
     ]
 
 
@@ -36,6 +42,6 @@ class RubricItems(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     items: Annotated[list[Item], Field(max_length=5, min_length=3)]

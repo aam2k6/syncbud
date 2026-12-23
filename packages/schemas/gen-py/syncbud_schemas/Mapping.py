@@ -10,7 +10,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 class Correspondence(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     aim_element: str
     hobby_element: str
@@ -18,7 +18,7 @@ class Correspondence(BaseModel):
 
 class RelationMatch(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     id: str
     aim_relation_id: str
@@ -31,12 +31,12 @@ class Mapping(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     id: UUID
     concept_id: UUID
     hobby_schema_id: UUID
-    provenance: Literal["system", "user", "co_built"]
+    provenance: Literal['system', 'user', 'co_built']
     user_id: UUID | None
     correspondences: list[Correspondence]
     relation_matches: list[RelationMatch]

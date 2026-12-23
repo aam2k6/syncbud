@@ -13,37 +13,37 @@ class Description(RootModel[str]):
 
 class Suggestion(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     id: str
     label: Annotated[
         str,
-        Field(max_length=80, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(max_length=80, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'),
     ]
     description: Description | None
 
 
 class Category(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     id: Literal[
-        "tv_film",
-        "anime_manga",
-        "sports",
-        "music",
-        "games",
-        "books_stories",
-        "cooking_food",
-        "fitness_outdoors",
-        "art_craft",
-        "tech_making",
-        "science_nature",
-        "something_else",
+        'tv_film',
+        'anime_manga',
+        'sports',
+        'music',
+        'games',
+        'books_stories',
+        'cooking_food',
+        'fitness_outdoors',
+        'art_craft',
+        'tech_making',
+        'science_nature',
+        'something_else',
     ]
     label: Annotated[
         str,
-        Field(max_length=40, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(max_length=40, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'),
     ]
     suggestions: Annotated[list[Suggestion], Field(max_length=12)]
 
@@ -54,6 +54,6 @@ class OnboardingCategories(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     categories: Annotated[list[Category], Field(max_length=12, min_length=12)]

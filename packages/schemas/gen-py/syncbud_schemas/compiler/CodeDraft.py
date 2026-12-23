@@ -21,16 +21,20 @@ class CodeDraft(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
-    function_name: Annotated[str, Field(pattern="^[a-z_][a-z0-9_]{0,40}$")]
+    function_name: Annotated[str, Field(pattern='^[a-z_][a-z0-9_]{0,40}$')]
     signature: Annotated[
         str,
-        Field(max_length=200, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(
+            max_length=200, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
+        ),
     ]
     description: Annotated[
         str,
-        Field(max_length=280, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(
+            max_length=280, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
+        ),
     ]
     code: Annotated[str, Field(max_length=4000, min_length=1)]
     cases: Annotated[list[Case], Field(max_length=10, min_length=5)]

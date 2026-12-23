@@ -13,7 +13,7 @@ class FitWeights(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     coverage: Annotated[float, Field(ge=0.0, le=1.0)] = 0.35
     systematicity: Annotated[float, Field(ge=0.0, le=1.0)] = 0.3

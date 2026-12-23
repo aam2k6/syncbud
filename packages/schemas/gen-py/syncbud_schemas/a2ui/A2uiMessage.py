@@ -15,29 +15,29 @@ from ..components.TraceStepper import TraceStepper
 
 
 class SurfaceId(RootModel[str]):
-    root: Annotated[str, Field(max_length=64, min_length=1, pattern="^[A-Za-z0-9_-]+$")]
+    root: Annotated[str, Field(max_length=64, min_length=1, pattern='^[A-Za-z0-9_-]+$')]
 
 
 class CreateSurface(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     surfaceId: SurfaceId
-    catalogId: Literal["https://syncbud.dev/catalogs/learning/v1.json"]
+    catalogId: Literal['https://syncbud.dev/catalogs/learning/v1.json']
 
 
 class UpdateDataModel(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     surfaceId: SurfaceId
-    path: Annotated[str, Field(pattern="^/")]
+    path: Annotated[str, Field(pattern='^/')]
     value: Any
 
 
 class DeleteSurface(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     surfaceId: SurfaceId
 
@@ -48,9 +48,9 @@ class A2uiMessage1(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
-    version: Literal["1.0"]
+    version: Literal['1.0']
     createSurface: CreateSurface
 
 
@@ -60,9 +60,9 @@ class A2uiMessage3(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
-    version: Literal["1.0"]
+    version: Literal['1.0']
     updateDataModel: UpdateDataModel
 
 
@@ -72,19 +72,26 @@ class A2uiMessage4(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
-    version: Literal["1.0"]
+    version: Literal['1.0']
     deleteSurface: DeleteSurface
 
 
 class UpdateComponents(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     surfaceId: SurfaceId
     components: Annotated[
-        list[FallbackCard | MathBlock | CodeBlock | ConceptGraph | ScenarioCard | TraceStepper],
+        list[
+            FallbackCard
+            | MathBlock
+            | CodeBlock
+            | ConceptGraph
+            | ScenarioCard
+            | TraceStepper
+        ],
         Field(max_length=200, min_length=1),
     ]
 
@@ -95,9 +102,9 @@ class A2uiMessage2(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
-    version: Literal["1.0"]
+    version: Literal['1.0']
     updateComponents: UpdateComponents
 
 
@@ -105,7 +112,7 @@ class A2uiMessage(RootModel[A2uiMessage1 | A2uiMessage2 | A2uiMessage3 | A2uiMes
     root: Annotated[
         A2uiMessage1 | A2uiMessage2 | A2uiMessage3 | A2uiMessage4,
         Field(
-            description="One A2UI v1.0 agent-to-renderer message as SyncBud sends it (FR-UI-1): exactly one message kind. Only catalog components are allowed.",
-            title="A2uiMessage",
+            description='One A2UI v1.0 agent-to-renderer message as SyncBud sends it (FR-UI-1): exactly one message kind. Only catalog components are allowed.',
+            title='A2uiMessage',
         ),
     ]

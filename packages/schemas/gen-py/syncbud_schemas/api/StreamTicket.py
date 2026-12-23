@@ -13,7 +13,7 @@ class StreamTicket(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     ticket: Annotated[str, Field(min_length=20)]
     expires_at: AwareDatetime

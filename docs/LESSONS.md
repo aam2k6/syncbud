@@ -256,3 +256,12 @@ the root cause, and the rule that prevents it. Newest milestone first.
 - Rule: pick a dependency version at least 7 days old (`pnpm view <pkg> time`), and check
   `git diff pnpm-workspace.yaml` after every `pnpm add`; an exclusion there is never accepted
   silently.
+
+## Never format generated code (2026-12-23)
+- What happened: after codegen I ran `ruff format services packages/schemas/gen-py`; ruff
+  reformatted all 48 generated models and the commit was pushed. CI's codegen-fresh job would
+  have failed (fresh codegen differs from the committed files).
+- Root cause: I added the generated folder to a format command by habit; ruff's config does
+  not exclude it from an explicit path.
+- Rule: run codegen, then format only hand-written paths (`services`, `evals`, `apps`); after
+  codegen, `git diff --stat` must show only the schemas you changed.

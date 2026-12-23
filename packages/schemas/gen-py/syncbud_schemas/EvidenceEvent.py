@@ -14,24 +14,24 @@ class EvidenceEvent(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     id: UUID
     user_id: UUID
     concept_id: UUID
     type: Literal[
-        "transfer",
-        "recheck",
-        "probe",
-        "analogy_break",
-        "build_relation",
-        "teach_prediction",
+        'transfer',
+        'recheck',
+        'probe',
+        'analogy_break',
+        'build_relation',
+        'teach_prediction',
     ]
     outcome: Annotated[float, Field(ge=0.0, le=1.0)]
     weight: Annotated[float, Field(gt=0.0)]
     judged: Annotated[
-        bool, Field(description="true = rubric-judged, not kernel-proven (half weight)")
+        bool, Field(description='true = rubric-judged, not kernel-proven (half weight)')
     ]
     item_id: UUID | None
-    hobby_id: Annotated[UUID | None, Field(description="null for skin-off items")]
+    hobby_id: Annotated[UUID | None, Field(description='null for skin-off items')]
     created_at: AwareDatetime

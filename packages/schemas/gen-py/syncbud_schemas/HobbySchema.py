@@ -10,21 +10,25 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 class Citation(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
-    url: Annotated[str, Field(max_length=2048, pattern="^https?://")]
-    passage_hash: Annotated[str, Field(pattern="^[0-9a-f]{64}$")]
+    url: Annotated[str, Field(max_length=2048, pattern='^https?://')]
+    passage_hash: Annotated[str, Field(pattern='^[0-9a-f]{64}$')]
 
 
 class Element(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     id: Annotated[str, Field(min_length=1)]
-    kind: Literal["entity", "role", "action", "rule", "phase", "tension_mechanic", "iconic_moment"]
+    kind: Literal[
+        'entity', 'role', 'action', 'rule', 'phase', 'tension_mechanic', 'iconic_moment'
+    ]
     name: Annotated[
         str,
-        Field(max_length=120, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(
+            max_length=120, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
+        ),
     ]
     description: Annotated[str, Field(max_length=280, min_length=0)]
     citations: Annotated[list[Citation], Field(min_length=1)]
@@ -32,7 +36,7 @@ class Element(BaseModel):
 
 class HobbyRelation(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     id: Annotated[str, Field(min_length=1)]
     subject: str
@@ -46,13 +50,15 @@ class HobbySchema(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     hobby_node_id: UUID
     depth: Annotated[int, Field(ge=0, le=3)]
     label: Annotated[
         str,
-        Field(max_length=120, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
+        Field(
+            max_length=120, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
+        ),
     ]
     elements: list[Element]
     relations: list[HobbyRelation]

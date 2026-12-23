@@ -16,14 +16,14 @@ class HobbyProfile(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra='forbid',
     )
     user_id: UUID
     hobbies: list[UserHobby]
     profile_hash: Annotated[
         str,
         Field(
-            description="sha256 over sorted (id, node_path, status, removed_at)",
-            pattern="^[0-9a-f]{64}$",
+            description='sha256 over sorted (id, node_path, status, removed_at)',
+            pattern='^[0-9a-f]{64}$',
         ),
     ]
