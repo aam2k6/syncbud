@@ -9,6 +9,6 @@ from .AimSummary import AimSummary
 
 class AimList(BaseModel):
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
     aims: list[AimSummary]

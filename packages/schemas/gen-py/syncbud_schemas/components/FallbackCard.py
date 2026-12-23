@@ -9,19 +9,15 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class FieldAccessibility(BaseModel):
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
     label: Annotated[
         str | None,
-        Field(
-            max_length=280, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
-        ),
+        Field(max_length=280, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
     ] = None
     description: Annotated[
         str | None,
-        Field(
-            max_length=280, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
-        ),
+        Field(max_length=280, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
     ] = None
 
 
@@ -31,18 +27,12 @@ class FallbackCard(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
-    id: Annotated[
-        str, Field(max_length=64, min_length=1, pattern='^[A-Za-z_][A-Za-z0-9_-]*$')
-    ]
-    component: Literal['FallbackCard']
-    field_accessibility: Annotated[
-        FieldAccessibility | None, Field(alias='@accessibility')
-    ] = None
+    id: Annotated[str, Field(max_length=64, min_length=1, pattern="^[A-Za-z_][A-Za-z0-9_-]*$")]
+    component: Literal["FallbackCard"]
+    field_accessibility: Annotated[FieldAccessibility | None, Field(alias="@accessibility")] = None
     message: Annotated[
         str,
-        Field(
-            max_length=280, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
-        ),
+        Field(max_length=280, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
     ]

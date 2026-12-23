@@ -13,11 +13,9 @@ class MeSettings(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
     hosted_notes_opt_in: Annotated[
         bool,
-        Field(
-            description='Use my uploaded notes with the online AI for better results (ADR-008).'
-        ),
+        Field(description="Use my uploaded notes with the online AI for better results (ADR-008)."),
     ]

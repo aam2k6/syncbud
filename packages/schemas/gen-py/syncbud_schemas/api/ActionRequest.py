@@ -9,14 +9,14 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class ActionRequest(BaseModel):
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
     surface_id: Annotated[
-        str, Field(max_length=64, min_length=1, pattern='^[A-Za-z_][A-Za-z0-9_-]*$')
+        str, Field(max_length=64, min_length=1, pattern="^[A-Za-z_][A-Za-z0-9_-]*$")
     ]
     component_id: Annotated[
-        str, Field(max_length=64, min_length=1, pattern='^[A-Za-z_][A-Za-z0-9_-]*$')
+        str, Field(max_length=64, min_length=1, pattern="^[A-Za-z_][A-Za-z0-9_-]*$")
     ]
-    name: Literal['submit_answer', 'skip']
+    name: Literal["submit_answer", "skip"]
     item_id: Annotated[str, Field(max_length=64, min_length=1)]
     answer: Annotated[str, Field(max_length=500)]

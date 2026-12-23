@@ -13,15 +13,13 @@ from ..a2ui.A2uiMessage import A2uiMessage
 class Relation(RootModel[str]):
     root: Annotated[
         str,
-        Field(
-            max_length=280, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
-        ),
+        Field(max_length=280, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
     ]
 
 
 class Progress(BaseModel):
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
     answered: Annotated[int, Field(ge=0)]
     correct: Annotated[int, Field(ge=0)]
@@ -34,28 +32,24 @@ class ConceptView(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
     concept_id: UUID
     aim_id: UUID
     label: Annotated[
         str,
-        Field(
-            max_length=120, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
-        ),
+        Field(max_length=120, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
     ]
     summary: Annotated[
         str,
-        Field(
-            max_length=280, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
-        ),
+        Field(max_length=280, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
     ]
-    oracle: Literal['math', 'code', 'rubric']
+    oracle: Literal["math", "code", "rubric"]
     relations: Annotated[list[Relation], Field(max_length=6)]
-    stage: Literal['NEW', 'TRANSFER', 'UNDERSTOOD']
+    stage: Literal["NEW", "TRANSFER", "UNDERSTOOD"]
     progress: Progress
     score: Annotated[float, Field(ge=0.0, le=1.0)]
     surface_id: Annotated[
-        str, Field(max_length=64, min_length=1, pattern='^[A-Za-z_][A-Za-z0-9_-]*$')
+        str, Field(max_length=64, min_length=1, pattern="^[A-Za-z_][A-Za-z0-9_-]*$")
     ]
     a2ui: list[A2uiMessage]

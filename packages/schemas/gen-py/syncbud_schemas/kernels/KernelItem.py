@@ -10,9 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 class Tex(RootModel[str]):
     root: Annotated[
         str,
-        Field(
-            max_length=280, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
-        ),
+        Field(max_length=280, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
     ]
 
 
@@ -23,9 +21,7 @@ class Code(RootModel[str]):
 class Choice(RootModel[str]):
     root: Annotated[
         str,
-        Field(
-            max_length=120, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
-        ),
+        Field(max_length=120, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
     ]
 
 
@@ -39,26 +35,24 @@ class KernelItem(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
-    kernel: Literal['math', 'code', 'rubric']
+    kernel: Literal["math", "code", "rubric"]
     family: Annotated[str, Field(max_length=64)]
     seed: Annotated[int, Field(ge=0)]
     surface: Annotated[
         int,
         Field(
-            description='Which wording/notation variant; Transfer items use different surfaces (FR-LOOP-8).',
+            description="Which wording/notation variant; Transfer items use different surfaces (FR-LOOP-8).",
             ge=0,
         ),
     ]
     prompt: Annotated[
         str,
-        Field(
-            max_length=280, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
-        ),
+        Field(max_length=280, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
     ]
     tex: Tex | None
     code: Code | None
-    answer_kind: Literal['rational', 'integer', 'choice', 'json', 'text']
+    answer_kind: Literal["rational", "integer", "choice", "json", "text"]
     choices: Choices | None
     params: dict[str, Any]

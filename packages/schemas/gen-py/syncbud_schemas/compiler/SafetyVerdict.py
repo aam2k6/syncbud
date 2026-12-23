@@ -13,7 +13,7 @@ class SafetyVerdict(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
-    verdict: Literal['allow', 'refuse', 'neutral_skin']
-    category: Literal['none', 'sexual', 'hateful', 'violent', 'self_harm', 'other']
+    verdict: Literal["allow", "refuse", "neutral_skin"]
+    category: Literal["none", "sexual", "hateful", "violent", "self_harm", "other"]

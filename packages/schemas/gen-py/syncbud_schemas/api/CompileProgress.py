@@ -14,29 +14,27 @@ class CompileProgress(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
     aim_id: UUID
     stage: Literal[
-        'queued',
-        'safety',
-        'classify',
-        'grounding',
-        'candidates',
-        'consensus',
-        'validate',
-        'details',
-        'kernels',
-        'ready',
-        'partial',
-        'failed',
-        'refused',
-        'needs_rephrase',
+        "queued",
+        "safety",
+        "classify",
+        "grounding",
+        "candidates",
+        "consensus",
+        "validate",
+        "details",
+        "kernels",
+        "ready",
+        "partial",
+        "failed",
+        "refused",
+        "needs_rephrase",
     ]
     message: Annotated[
         str,
-        Field(
-            max_length=280, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
-        ),
+        Field(max_length=280, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
     ]
     concepts_so_far: Annotated[int, Field(ge=0)]

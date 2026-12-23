@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class StepTimings(BaseModel):
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
     aim: Annotated[int | None, Field(ge=0, le=3600000)] = None
     categories: Annotated[int | None, Field(ge=0, le=3600000)] = None
@@ -24,10 +24,10 @@ class OnboardingProgress(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
     step_timings: StepTimings
-    skipped_steps: list[Literal['aim', 'categories', 'favourites', 'versus', 'preview']]
+    skipped_steps: list[Literal["aim", "categories", "favourites", "versus", "preview"]]
     hobby_count: Annotated[int, Field(ge=0, le=5)]
     teach_plain: bool
     completed: bool

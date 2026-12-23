@@ -14,25 +14,25 @@ class AimText(RootModel[str]):
 
 class OnboardingHobby(BaseModel):
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
     label: Annotated[
         str,
-        Field(max_length=80, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'),
+        Field(max_length=80, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
     ]
     category: Literal[
-        'tv_film',
-        'anime_manga',
-        'sports',
-        'music',
-        'games',
-        'books_stories',
-        'cooking_food',
-        'fitness_outdoors',
-        'art_craft',
-        'tech_making',
-        'science_nature',
-        'something_else',
+        "tv_film",
+        "anime_manga",
+        "sports",
+        "music",
+        "games",
+        "books_stories",
+        "cooking_food",
+        "fitness_outdoors",
+        "art_craft",
+        "tech_making",
+        "science_nature",
+        "something_else",
     ]
     node_id: UUID | None
 
@@ -43,25 +43,25 @@ class OnboardingState(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
-    step: Literal['aim', 'categories', 'favourites', 'versus', 'preview', 'done']
+    step: Literal["aim", "categories", "favourites", "versus", "preview", "done"]
     aim_text: AimText | None
     categories: Annotated[
         list[
             Literal[
-                'tv_film',
-                'anime_manga',
-                'sports',
-                'music',
-                'games',
-                'books_stories',
-                'cooking_food',
-                'fitness_outdoors',
-                'art_craft',
-                'tech_making',
-                'science_nature',
-                'something_else',
+                "tv_film",
+                "anime_manga",
+                "sports",
+                "music",
+                "games",
+                "books_stories",
+                "cooking_food",
+                "fitness_outdoors",
+                "art_craft",
+                "tech_making",
+                "science_nature",
+                "something_else",
             ]
         ],
         Field(max_length=5),
@@ -69,4 +69,4 @@ class OnboardingState(BaseModel):
     hobbies: Annotated[list[OnboardingHobby], Field(max_length=5)]
     teach_plain: bool
     versus_rounds: Annotated[int, Field(ge=0, le=4)]
-    skipped_steps: list[Literal['aim', 'categories', 'favourites', 'versus', 'preview']]
+    skipped_steps: list[Literal["aim", "categories", "favourites", "versus", "preview"]]

@@ -14,45 +14,39 @@ from .AimSummary import AimSummary
 
 class Concept(BaseModel):
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
     concept_id: UUID
-    node_id: Annotated[
-        str, Field(max_length=64, min_length=1, pattern='^[A-Za-z_][A-Za-z0-9_-]*$')
-    ]
+    node_id: Annotated[str, Field(max_length=64, min_length=1, pattern="^[A-Za-z_][A-Za-z0-9_-]*$")]
     label: Annotated[
         str,
-        Field(
-            max_length=120, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
-        ),
+        Field(max_length=120, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
     ]
     summary: Annotated[
         str,
-        Field(
-            max_length=280, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
-        ),
+        Field(max_length=280, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
     ]
-    state: Literal['locked', 'available', 'in_progress', 'understood']
-    oracle: Literal['math', 'code', 'rubric']
+    state: Literal["locked", "available", "in_progress", "understood"]
+    oracle: Literal["math", "code", "rubric"]
     score: Annotated[float, Field(ge=0.0, le=1.0)]
 
 
 class Url(RootModel[str]):
-    root: Annotated[str, Field(max_length=2048, pattern='^https?://')]
+    root: Annotated[str, Field(max_length=2048, pattern="^https?://")]
 
 
 class Source(BaseModel):
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
     title: Annotated[str, Field(max_length=300)]
     url: Url | None
-    kind: Literal['wikipedia', 'upload']
+    kind: Literal["wikipedia", "upload"]
 
 
 class AimMap(BaseModel):
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
     aim: AimSummary
     type_mix: AimTypeMix | None
@@ -60,5 +54,5 @@ class AimMap(BaseModel):
     start_concept_id: UUID | None
     sources: list[Source]
     a2ui: Annotated[
-        list[A2uiMessage], Field(description='A2UI v1.0 snapshot that renders the map.')
+        list[A2uiMessage], Field(description="A2UI v1.0 snapshot that renders the map.")
     ]

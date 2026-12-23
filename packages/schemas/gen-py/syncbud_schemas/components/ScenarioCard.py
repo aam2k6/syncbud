@@ -9,78 +9,64 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 class FieldAccessibility(BaseModel):
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
     label: Annotated[
         str | None,
-        Field(
-            max_length=280, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
-        ),
+        Field(max_length=280, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
     ] = None
     description: Annotated[
         str | None,
-        Field(
-            max_length=280, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
-        ),
+        Field(max_length=280, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
     ] = None
 
 
 class MediaItem(RootModel[str]):
-    root: Annotated[
-        str, Field(max_length=64, min_length=1, pattern='^[A-Za-z_][A-Za-z0-9_-]*$')
-    ]
+    root: Annotated[str, Field(max_length=64, min_length=1, pattern="^[A-Za-z_][A-Za-z0-9_-]*$")]
 
 
 class Option(BaseModel):
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
-    id: Annotated[
-        str, Field(max_length=64, min_length=1, pattern='^[A-Za-z_][A-Za-z0-9_-]*$')
-    ]
+    id: Annotated[str, Field(max_length=64, min_length=1, pattern="^[A-Za-z_][A-Za-z0-9_-]*$")]
     label: Annotated[
         str,
-        Field(
-            max_length=120, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
-        ),
+        Field(max_length=120, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
     ]
 
 
 class Answer(BaseModel):
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
-    kind: Literal['choice']
+    kind: Literal["choice"]
     options: Annotated[list[Option], Field(max_length=6, min_length=2)]
 
 
 class Answer1(BaseModel):
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
-    kind: Literal['rational', 'integer', 'json', 'text']
+    kind: Literal["rational", "integer", "json", "text"]
     placeholder: Annotated[
         str,
-        Field(max_length=80, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'),
+        Field(max_length=80, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
     ]
 
 
 class Feedback(BaseModel):
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
     correct: bool
     message: Annotated[
         str,
-        Field(
-            max_length=280, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
-        ),
+        Field(max_length=280, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
     ]
     expected: Annotated[
         str,
-        Field(
-            max_length=280, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
-        ),
+        Field(max_length=280, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
     ]
 
 
@@ -90,32 +76,24 @@ class ScenarioCard(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
-    id: Annotated[
-        str, Field(max_length=64, min_length=1, pattern='^[A-Za-z_][A-Za-z0-9_-]*$')
-    ]
-    component: Literal['ScenarioCard']
-    field_accessibility: Annotated[
-        FieldAccessibility | None, Field(alias='@accessibility')
-    ] = None
+    id: Annotated[str, Field(max_length=64, min_length=1, pattern="^[A-Za-z_][A-Za-z0-9_-]*$")]
+    component: Literal["ScenarioCard"]
+    field_accessibility: Annotated[FieldAccessibility | None, Field(alias="@accessibility")] = None
     item_id: Annotated[str, Field(max_length=64, min_length=1)]
     title: Annotated[
         str | None,
-        Field(
-            max_length=120, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
-        ),
+        Field(max_length=120, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
     ] = None
     prompt: Annotated[
         str,
-        Field(
-            max_length=280, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
-        ),
+        Field(max_length=280, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
     ]
     media: Annotated[
         list[MediaItem] | None,
         Field(
-            description='Ids of MathBlock, CodeBlock or TraceStepper components shown with the prompt.',
+            description="Ids of MathBlock, CodeBlock or TraceStepper components shown with the prompt.",
             max_length=3,
         ),
     ] = None

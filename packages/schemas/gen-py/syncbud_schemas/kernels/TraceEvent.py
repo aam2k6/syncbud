@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class Var(BaseModel):
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
     name: Annotated[str, Field(max_length=40)]
     value: Annotated[str, Field(max_length=120)]
@@ -17,9 +17,9 @@ class Var(BaseModel):
 
 class TraceEvent(BaseModel):
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
     step: Annotated[int, Field(ge=0)]
     line: Annotated[int, Field(ge=0)]
-    event: Literal['call', 'line', 'return']
+    event: Literal["call", "line", "return"]
     vars: Annotated[list[Var], Field(max_length=12)]

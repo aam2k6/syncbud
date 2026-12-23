@@ -89,7 +89,7 @@ def _wait_s(r: httpx.Response, default: float) -> float:
     return min(max(wait, 1.0), RETRY_AFTER_MAX_S)
 
 
-async def _get(http: httpx.AsyncClient, params: dict[str, str]) -> httpx.Response:
+async def get(http: httpx.AsyncClient, params: dict[str, str], api: str = API) -> httpx.Response:
     """GET with one retry, Wikimedia's API etiquette: after HTTP 429/503 or a busy error in
     the body (honouring Retry-After), or after a network error such as a connect timeout (seen
     while recording big-o). A second failure, or any other API error, raises: grounding then
@@ -97,7 +97,7 @@ async def _get(http: httpx.AsyncClient, params: dict[str, str]) -> httpx.Respons
     for attempt in range(2):
         last = attempt == 1
         try:
-            r = await http.get(API, params=params)
+            r = await http.get(api, params=params)
         except httpx.TransportError:
             if last:
                 raise
@@ -129,7 +129,7 @@ def search_query(aim: str) -> str:
 
 
 async def search(http: httpx.AsyncClient, query: str, limit: int = 3) -> list[str]:
-    r = await _get(
+    r = await get(
         http,
         {
             "action": "query",
@@ -147,7 +147,7 @@ async def search(http: httpx.AsyncClient, query: str, limit: int = 3) -> list[st
 async def extracts(http: httpx.AsyncClient, titles: list[str]) -> list[Document]:
     docs = []
     for title in titles:  # one page per request: extracts of whole pages are limited to 1
-        r = await _get(
+        r = await get(
             http,
             {
                 "action": "query",

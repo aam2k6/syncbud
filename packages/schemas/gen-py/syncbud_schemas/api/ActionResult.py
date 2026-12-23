@@ -10,7 +10,7 @@ from .ConceptView import ConceptView
 
 class ActionResult(BaseModel):
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
     verdict: KernelVerdict
     concept: ConceptView

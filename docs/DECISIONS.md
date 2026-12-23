@@ -433,3 +433,19 @@ NFR-PRIV-2 were updated accordingly.
 - **Rejected:** SciPy's optimizer (a dependency for a 10-item problem, and a step size to
   tune); Elo-style online updates (order-dependent: the same choices in another order give
   other weights); no prior (an unbeaten hobby's strength diverges).
+
+## D-044 Hobby linking (FR-INT-1) (2026-12-23)
+- **Choice:** candidates are the union of a Wikipedia search hinted with the picker's category
+  word (articles mapped to Wikidata items through redirects) and Wikidata's entity search,
+  interleaved hinted-first, deduplicated, top 5, labels and descriptions from Wikidata; the
+  model (`hobby_link.v1`, schema `profiler/HobbyLinkPick`) picks one or 0. No candidates, or
+  0, or a number naming no candidate: a free-text L1 node with low confidence. MediaWiki
+  errors propagate (the job retries), so an outage never turns a hobby into free text.
+  Learner text and wiki descriptions reach the model only inside `<data>` blocks.
+- **First live check** (spike A's 8 strings, local qwen3-4b on CPU, real Wikimedia): 7/8; the
+  miss is "Dune" in Books & stories, linked to the franchise instead of the novel. Median
+  7 s a link (36 s cold). Tuning waits for the 60-string golden linking set (plan step 8).
+- **Rejected:** Wikidata search alone (spike A: misses "Go", "knitting", "Taylor Swift");
+  ranking candidates by search order without the model (cannot read the category);
+  a Wikidata full-text search with the hint (slower, and its hits are no better than
+  Wikipedia's for short names).

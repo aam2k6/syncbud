@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class AimCreate(BaseModel):
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
     text: Annotated[str, Field(max_length=500, min_length=3)]
     upload_ids: Annotated[list[UUID] | None, Field(max_length=5)] = None

@@ -14,7 +14,7 @@ class HobbyCandidate(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
     hobby_id: UUID
     coverage: Annotated[float, Field(ge=0.0, le=1.0)]
@@ -22,6 +22,6 @@ class HobbyCandidate(BaseModel):
     verifier: Annotated[float, Field(ge=0.0, le=1.0)]
     preference: Annotated[float, Field(ge=0.0, le=1.0)]
     fit: Annotated[float, Field(ge=0.0, le=1.0)]
-    fit_band: Literal['great', 'good', 'stretch']
-    verified: Annotated[bool | None, Field(description='null = not fully verified yet')]
+    fit_band: Literal["great", "good", "stretch"]
+    verified: Annotated[bool | None, Field(description="null = not fully verified yet")]
     mapping_id: UUID | None

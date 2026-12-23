@@ -18,18 +18,16 @@ class LearnerState(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
     user_id: UUID
     concept_id: UUID
-    stage: Literal[
-        'NEW', 'TEACH', 'BUILD', 'PROBE', 'TRANSFER', 'UNDERSTOOD', 'RETAINED'
-    ]
+    stage: Literal["NEW", "TEACH", "BUILD", "PROBE", "TRANSFER", "UNDERSTOOD", "RETAINED"]
     ladder_level: Annotated[int, Field(ge=1, le=5)]
     selected_hobby_id: UUID | None
     alpha: Annotated[float, Field(ge=1.0)]
     beta: Annotated[float, Field(ge=1.0)]
-    level: Literal['not_yet', 'intuition', 'can_explain', 'can_apply', 'retained']
+    level: Literal["not_yet", "intuition", "can_explain", "can_apply", "retained"]
     fsrs_stability: FsrsStability | None
     fsrs_difficulty: float | None
     next_review_at: AwareDatetime | None

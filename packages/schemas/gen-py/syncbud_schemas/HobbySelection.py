@@ -20,12 +20,12 @@ class HobbySelection(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
     concept_id: UUID
-    profile_hash: Annotated[str, Field(pattern='^[0-9a-f]{64}$')]
+    profile_hash: Annotated[str, Field(pattern="^[0-9a-f]{64}$")]
     chosen_hobby_id: UUID | None
-    kind: Literal['auto', 'override']
+    kind: Literal["auto", "override"]
     candidates: list[HobbyCandidate]
     verifications_run: Annotated[int, Field(ge=0, le=3)]
     fallback_plain: bool

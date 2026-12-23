@@ -13,7 +13,7 @@ class AimTypeMix(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
     knowledge: Annotated[float, Field(ge=0.0, le=1.0)]
     skill: Annotated[float, Field(ge=0.0, le=1.0)]

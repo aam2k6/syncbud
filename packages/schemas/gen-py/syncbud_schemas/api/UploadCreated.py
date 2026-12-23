@@ -10,14 +10,12 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class UploadCreated(BaseModel):
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
     upload_id: UUID
     filename: Annotated[
         str,
-        Field(
-            max_length=200, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
-        ),
+        Field(max_length=200, min_length=1, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
     ]
-    kind: Literal['pdf', 'txt', 'md']
+    kind: Literal["pdf", "txt", "md"]
     size: Annotated[int, Field(ge=1)]

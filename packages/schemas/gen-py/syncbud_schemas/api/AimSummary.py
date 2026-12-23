@@ -11,20 +11,18 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, RootModel
 class Message(RootModel[str]):
     root: Annotated[
         str,
-        Field(
-            max_length=280, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
-        ),
+        Field(max_length=280, min_length=0, pattern="^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"),
     ]
 
 
 class AimSummary(BaseModel):
     model_config = ConfigDict(
-        extra='forbid',
+        extra="forbid",
     )
     aim_id: UUID
     text: Annotated[str, Field(max_length=500)]
     status: Literal[
-        'queued', 'compiling', 'ready', 'partial', 'failed', 'refused', 'needs_rephrase'
+        "queued", "compiling", "ready", "partial", "failed", "refused", "needs_rephrase"
     ]
     message: Message | None
     concept_count: Annotated[int, Field(ge=0)]
