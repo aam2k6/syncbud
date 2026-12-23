@@ -84,7 +84,8 @@ async def add_hobby(
     if h.id in before:  # the same hobby again: nothing new to profile
         response.status_code = status.HTTP_200_OK
     else:
-        await request.app.state.jobs.resolve_hobby(user.id, h.id, h.label, body.category)
+        qid = body.qid.root if body.qid is not None else None
+        await request.app.state.jobs.resolve_hobby(user.id, h.id, h.label, body.category, qid)
     return _hobby(h)
 
 

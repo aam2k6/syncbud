@@ -25,7 +25,7 @@ from .. import events
 from ..profile.store import ProfileStore
 from ..retrieval.documents import Document
 from ..retrieval.wikipedia import extracts
-from . import archetypes, extraction, linking, tree
+from . import archetypes, extraction, linking, seeds, tree
 from .cache import HobbyCache, HobbyNode, category_node_id
 from .tree import Node as TreeNode
 
@@ -84,8 +84,27 @@ class Resolution:
     archetype: str | None = None  # FR-INT-9: the fallback for thin or unknown hobbies
 
 
+async def picked(deps: ProfilerDeps, text: str, qid: str) -> linking.Link | None:
+    """FR-HOB-10: the learner picked this item (seed chip or search result). Its label and
+    description come from the seed file or Wikidata, never from the client."""
+    for cat in seeds.load():
+        for s in seeds.seeds(cat):
+            if s.qid == qid:
+                return linking.Link(text, qid, s.label, s.description, "linked", "seed pick")
+    info = await linking.describe(deps.http, [qid])
+    if qid not in info:
+        return None
+    label, desc = info[qid]
+    return linking.Link(text, qid, label, desc, "linked", "picked from search")
+
+
 async def resolve(
-    deps: ProfilerDeps, user_id: uuid.UUID, hobby_id: uuid.UUID, text: str, category: str
+    deps: ProfilerDeps,
+    user_id: uuid.UUID,
+    hobby_id: uuid.UUID,
+    text: str,
+    category: str,
+    qid: str | None = None,
 ) -> Resolution:
     fallback = archetypes.BY_CATEGORY.get(category, "game")
 
@@ -103,7 +122,9 @@ async def resolve(
 
     await status("resolving", text, [])
     l0 = await deps.cache.put_node(HobbyNode(category_node_id(category), category, 0))
-    found = await deps.link(deps.http, deps.router, text, category)
+    found = (await picked(deps, text, qid) if qid else None) or await deps.link(
+        deps.http, deps.router, text, category
+    )
     if found.qid is None:  # FR-INT-1: a free-text L1 node with low confidence
         l1 = await deps.cache.put_node(HobbyNode(uuid.uuid4(), found.label, 1, None, "", l0.id))
         path = [l0.id, l1.id]

@@ -697,3 +697,8 @@ NFR-PRIV-2 were updated accordingly.
   links it again with a model call; the chip should send its QID so a seed pick skips
   linking and hits the warmed node. Next, with the web wiring.
 - **Rejected:** hosted tiers for pre-warming (would spend the learners' daily quota).
+- **Done (2026-12-23):** `POST /v1/me/hobbies` takes an optional `qid` (seed chip or
+  search result). Resolve then uses that item directly: label and description come from the
+  seed file, or from Wikidata for a search result, never from the client; an unknown item
+  falls back to linking. The web chips send it when the UI work resumes (after Akul's design
+  review); until then the API accepts it.

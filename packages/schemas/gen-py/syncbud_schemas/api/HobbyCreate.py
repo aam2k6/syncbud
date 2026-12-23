@@ -4,7 +4,17 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, RootModel
+
+
+class Qid(RootModel[str]):
+    root: Annotated[
+        str,
+        Field(
+            description='Set when the learner picked a seed chip or a search result: that Wikidata item is used without a linking call (FR-HOB-10).',
+            pattern='^Q[1-9][0-9]{0,11}$',
+        ),
+    ]
 
 
 class HobbyCreate(BaseModel):
@@ -34,3 +44,9 @@ class HobbyCreate(BaseModel):
         'something_else',
     ]
     source: Literal['onboarding', 'drawer']
+    qid: Annotated[
+        Qid | None,
+        Field(
+            description='Set when the learner picked a seed chip or a search result: that Wikidata item is used without a linking call (FR-HOB-10).'
+        ),
+    ] = None

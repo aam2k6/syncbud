@@ -57,8 +57,8 @@ Plan: [docs/plans/M2.md](docs/plans/M2.md). Local model and cassettes only.
     `evals/linking.py`; real-model injection fixture `evals/injection.py` (FR-INT-6).
 
 ### Next (backend, while the design is in review)
-- Chips send their QID so seed picks skip linking (FR-HOB-10 hit rate); full extraction
-  pass; run the first pre-warm overnight.
+- Web: chips and search results send their QID (the API takes it since D-058); full
+  extraction pass; run the first pre-warm overnight.
 - Web e2e against the real seed chips (the API test checks the chips the e2e picks).
 - After M1.5 merges: rebase; migration 0007 revises 0006.
 

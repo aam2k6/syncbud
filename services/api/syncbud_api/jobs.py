@@ -9,7 +9,12 @@ from typing import Any, Protocol
 class Enqueuer(Protocol):
     async def compile(self, aim_id: uuid.UUID) -> None: ...
     async def resolve_hobby(
-        self, user_id: uuid.UUID, hobby_id: uuid.UUID, text: str, category: str
+        self,
+        user_id: uuid.UUID,
+        hobby_id: uuid.UUID,
+        text: str,
+        category: str,
+        qid: str | None = None,
     ) -> None: ...
     async def deepen_hobby(
         self, user_id: uuid.UUID, hobby_id: uuid.UUID, node_id: uuid.UUID
@@ -33,7 +38,12 @@ class ArqEnqueuer:
         await self.pool.enqueue_job("compile_aim_job", str(aim_id), _job_id=f"compile:{aim_id}")
 
     async def resolve_hobby(
-        self, user_id: uuid.UUID, hobby_id: uuid.UUID, text: str, category: str
+        self,
+        user_id: uuid.UUID,
+        hobby_id: uuid.UUID,
+        text: str,
+        category: str,
+        qid: str | None = None,
     ) -> None:
         await self.pool.enqueue_job(
             "resolve_hobby_job",
@@ -41,6 +51,7 @@ class ArqEnqueuer:
             str(hobby_id),
             text,
             category,
+            qid,
             _job_id=f"hobby:{hobby_id}",
         )
 

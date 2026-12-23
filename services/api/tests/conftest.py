@@ -56,14 +56,21 @@ class FakeJobs:
         self.compiled: list[uuid.UUID] = []
         self.resolving: list[tuple[uuid.UUID, uuid.UUID, str, str]] = []
         self.deepening: list[tuple[uuid.UUID, uuid.UUID, uuid.UUID]] = []
+        self.picked: list[str | None] = []
 
     async def compile(self, aim_id: uuid.UUID) -> None:
         self.compiled.append(aim_id)
 
     async def resolve_hobby(
-        self, user_id: uuid.UUID, hobby_id: uuid.UUID, text: str, category: str
+        self,
+        user_id: uuid.UUID,
+        hobby_id: uuid.UUID,
+        text: str,
+        category: str,
+        qid: str | None = None,
     ) -> None:
         self.resolving.append((user_id, hobby_id, text, category))
+        self.picked.append(qid)
 
     async def deepen_hobby(
         self, user_id: uuid.UUID, hobby_id: uuid.UUID, node_id: uuid.UUID

@@ -216,3 +216,22 @@ async def test_FR_PROF_2_going_deeper_caches_the_next_chips_and_the_nodes_schema
     await svc.remove(user, hid)
     with pytest.raises(LookupError):
         await deepen(deps, user, hid, l2.id)
+
+
+async def test_FR_HOB_10_a_seed_pick_skips_linking_and_uses_the_seed_label() -> None:
+    s, user = Setup("Q999"), uuid.uuid4()
+    hid = await add(s, user, "Chess")
+    res = await resolve(s.deps(), user, hid, "Chess", "games", qid="Q718")
+    assert s.lookups["link"] == 0 and res.status == "ready"
+    l1 = await s.cache.get_node(res.node_path[1])
+    assert l1 is not None and (l1.qid, l1.label) == ("Q718", "chess")  # from the seed file
+
+
+async def test_FR_HOB_10_an_unknown_picked_item_falls_back_to_linking() -> None:
+    s, user = Setup("Q718"), uuid.uuid4()
+    deps = s.deps()
+    deps.http = httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda r: httpx.Response(200, json={"entities": {}}))
+    )
+    res = await resolve(deps, user, await add(s, user), "chess", "games", qid="Q123456789")
+    assert s.lookups["link"] == 1 and res.node_path and res.status == "ready"

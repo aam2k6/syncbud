@@ -137,3 +137,20 @@ def test_FR_PROF_2_go_deeper_and_rename(
         f"/v1/me/hobbies/{hid}", json={"label": "x", "node_id": str(l2)}, headers=bearer(token)
     )
     assert both.status_code == 422
+
+
+def test_FR_HOB_10_a_chip_pick_sends_its_item_to_the_profiler(
+    client: TestClient, token: str, jobs: FakeJobs
+) -> None:
+    r = client.post(
+        "/v1/me/hobbies",
+        json={"label": "Chess", "category": "games", "source": "onboarding", "qid": "Q718"},
+        headers=bearer(token),
+    )
+    assert r.status_code == 201 and jobs.picked == ["Q718"]
+    bad = client.post(
+        "/v1/me/hobbies",
+        json={"label": "Go", "category": "games", "source": "onboarding", "qid": "Q0; drop"},
+        headers=bearer(token),
+    )
+    assert bad.status_code == 422

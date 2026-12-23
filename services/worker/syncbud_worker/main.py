@@ -130,14 +130,19 @@ def profiler_deps(ctx: dict[str, Any]) -> ProfilerDeps:
 
 
 async def resolve_hobby_job(
-    ctx: dict[str, Any], user_id: str, hobby_id: str, text: str, category: str
+    ctx: dict[str, Any],
+    user_id: str,
+    hobby_id: str,
+    text: str,
+    category: str,
+    qid: str | None = None,
 ) -> str:
     """FR-INT-10 / FR-PROF-4: link, tree and lean schema for one hobby. Wikimedia or model
     trouble is retried twice, a minute apart; after that the hobby stays "resolving" and the
     failure is logged (it is never marked not found)."""
     try:
         res = await resolve(
-            profiler_deps(ctx), uuid.UUID(user_id), uuid.UUID(hobby_id), text, category
+            profiler_deps(ctx), uuid.UUID(user_id), uuid.UUID(hobby_id), text, category, qid
         )
     except (httpx.HTTPError, WikipediaAPIError) as exc:
         tries = int(ctx.get("job_try", 1))
