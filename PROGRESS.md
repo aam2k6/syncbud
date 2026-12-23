@@ -3,10 +3,11 @@
 Updated after every working step, so work can resume from here.
 
 ## Active branch (Akul, 2026-12-23: M2 in parallel while M1.5 waits on hosted quota)
-- Active: `m2-hobbies` since 2026-12-23 ~19:30 UTC, because M1.5's hosted quota for the day
-  is spent (run 1: partial, 7/15 aims; see PROGRESS on `m1.5-recall`).
-- Switch back to `m1.5-recall` when the quota resets (Groq 00:00 UTC; Cloudflare may reset
-  later): hosted run 2, the other 8 tuning aims. Never two Docker stacks at once.
+- Active: `m2-hobbies` (backend only) 21:10-00:00 UTC 2026-12-23, while M1.5 waits for the
+  hosted quota reset; worked in a separate worktree, M2's own Compose project (Postgres only).
+- M2 UI paused until Akul reviews docs/design/review/ (screenshots, 2bd5089).
+- Switch back to `m1.5-recall` at 00:00 UTC (Groq reset): judge.v4 decisions, local v2
+  scoring, hosted run 2. Never two Docker stacks at once.
 
 ## M2 Interest Profiler, onboarding and hobby drawer (branch `m2-hobbies`)
 Plan: [docs/plans/M2.md](docs/plans/M2.md). Local model and cassettes only.
@@ -22,7 +23,26 @@ Plan: [docs/plans/M2.md](docs/plans/M2.md). Local model and cassettes only.
   and checked from screenshots (desktop/mobile, light/dark; `e2e/screens.spec.ts`). e2e 10/10
   with axe. M2 runs its own Compose project (`COMPOSE_PROJECT_NAME=syncbud-m2`): the
   `syncbud` volume holds M1.5's migration 0006, which main does not have.
-- Next: spikes A-C (Wikidata linking, tree depth, cited extraction on the local model).
+- Spikes A-D (docs/plans/M2.md). Screenshots for Akul's review: docs/design/review/.
+- Backend (2026-12-23 evening):
+  - D-043 Bradley-Terry weights (FR-INT-8): MM fit with a weak prior, reorder as adjacent
+    swaps; synthetic choices recover the true order.
+  - D-044 linking (FR-INT-1): hinted Wikipedia + Wikidata candidates, the local model picks;
+    live 7/8 on spike A's strings (miss: Dune -> franchise).
+  - D-045 tree (FR-INT-2): depth >= 2 for 15/15 of spike B's hobbies (13/15 before fixes).
+  - D-046 cited extraction (FR-INT-3, FR-INT-6): lean pass 15/15 cited elements on Knitting,
+    Badminton, Chess, 47-56 s each on CPU; instruction-like passages never sent.
+  - D-047 migration 0007 (hobby tables) + profile store/service (FR-INT-5, FR-INT-8): cap 10,
+    soft delete + purge, profile hash; same scenario on memory and Postgres.
+  - FR-INT-4 global cache (nodes by QID+depth, versioned schemas, stale after 30 days).
+  - D-048 resolve job (FR-INT-10, FR-PROF-4): statuses + hobby_status events, retries.
+
+### Next (backend, while the design is in review)
+- FR-INT-9 archetype fallback (design the archetype schemas; FR-INT-3 requires citations).
+- Profile API (add/remove/reorder/versus, enqueue resolve), seeds + pre-warm (rule-6 job),
+  the full extraction pass and the 30-day refresh job.
+- Golden linking set (60 strings, DRAFT for Akul) and the real-model injection fixture.
+- After M1.5 merges: rebase; migration 0007 revises 0006.
 
 ## Merged: M1 Aim Compiler, kernels and plain loop (branch `m1-aim-compiler`)
 
