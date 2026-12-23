@@ -421,3 +421,15 @@ NFR-PRIV-2 were updated accordingly.
   acid accent (generic generated looks); Inter/system fonts (no character); next/font/google
   (fetches from Google at build); a skin palette per hobby picked by hand (cannot guarantee
   contrast for new hobbies).
+
+## D-041-M2 Bradley-Terry fit for preference weights (FR-INT-8) (2026-12-23)
+- **Choice:** weighted Bradley-Terry fitted with Hunter's MM iteration (monotone likelihood
+  ascent, no step size), plain Python (at most 10 hobbies). A weak prior, one virtual game per
+  hobby against a fixed reference of strength 1 (half won, half lost), keeps an unbeaten or a
+  winless hobby finite, and with no choices every strength is 1.0, so a skipped versus pair
+  leaves weights equal (FR-HOB-6). Weights: versus 1.0, reorder 1.0 per adjacent swap,
+  override 0.5. P in the fit score = strength / highest strength (SRS 4.4.1). A drawer
+  reorder becomes the adjacent swaps a bubble sort needs, each won by the hobby moving up.
+- **Rejected:** SciPy's optimizer (a dependency for a 10-item problem, and a step size to
+  tune); Elo-style online updates (order-dependent: the same choices in another order give
+  other weights); no prior (an unbeaten hobby's strength diverges).
