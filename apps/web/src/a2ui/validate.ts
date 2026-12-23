@@ -49,7 +49,8 @@ function repairComponents(message: unknown, rejections: Rejection[], index: numb
   if (!body || !Array.isArray(body.components)) return message;
   const components = body.components.map((c: unknown, i: number) => {
     const name = (c as { component?: unknown } | null)?.component;
-    const schema = typeof name === "string" ? COMPONENT_SCHEMAS[name] : undefined;
+    // Own keys only: "__proto__" or "constructor" must not reach Object.prototype (fuzz finding).
+    const schema = typeof name === "string" && Object.hasOwn(COMPONENT_SCHEMAS, name) ? COMPONENT_SCHEMAS[name] : undefined;
     if (schema?.safeParse(c).success) return c;
     rejections.push({ index, reason: `component ${i} (${String(name)}) replaced by FallbackCard` });
     return fallbackFor(c, i);

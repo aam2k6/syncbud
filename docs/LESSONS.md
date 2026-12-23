@@ -254,3 +254,12 @@ the root cause, and the rule that prevents it. Newest milestone first.
 - Rule: before e2e after any timing run, clear the local counters
   (`redis-cli --scan --pattern 'rl:aims:*ip:*' | xargs redis-cli del`, dev stack only), and
   read a 429 in the API log before debugging a UI timeout.
+
+## Read the gate before committing (2026-12-23)
+- What happened: I ran `make lint typecheck test` in the background, then committed and pushed
+  242aa8d before reading its result. It had failed: the A2UI fuzz test found that a component
+  named `__proto__` made the validator throw (a plain-object lookup reached Object.prototype).
+- Root cause: commit was chained after a background job instead of after its result; and the
+  validator used `COMPONENT_SCHEMAS[name]` on untrusted names.
+- Rule: commit only after reading `exit=0` from the gate. Look up untrusted names in objects
+  with `Object.hasOwn` (or a `Map`), never by plain indexing.
