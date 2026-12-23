@@ -14,7 +14,7 @@ import structlog
 from arq import cron, func
 from syncbud_core import events
 from syncbud_core.compiler.kernels import HttpKernelClient
-from syncbud_core.compiler.pipeline import CompileResult, Deps, compile_aim
+from syncbud_core.compiler.pipeline import CompileResult, Deps, compile_aim, fill_concepts
 from syncbud_core.llm import Router
 from syncbud_core.llm.config import from_env
 from syncbud_core.llm.factory import transport_from_env
@@ -25,6 +25,12 @@ from .queues import QueueEmbedder, QueueGrounder, arq_redis_settings
 from .seeds import SEED_JOB_TIMEOUT_S, seed_aims_job
 
 log = structlog.get_logger()
+
+# D-036: concepts a compile left "preparing" are filled in the background. A few attempts with
+# growing gaps, then the job gives up loudly (CLAUDE.md rule 6: never retry forever).
+FILL_ATTEMPTS = 3
+FILL_DELAYS_S = (0, 120, 600)  # before attempt 1, 2, 3
+FILL_JOB_TIMEOUT_S = 1800
 
 
 async def ping(ctx: dict[str, Any]) -> str:
@@ -67,6 +73,7 @@ async def run_compile(
                 "aim_type": result.aim_type,
                 "status": result.status,
                 "message": result.message,
+                "preparing": result.preparing,
             },
             None if result.cached or result.preparing else result.key_vector,
         )
@@ -82,7 +89,70 @@ async def run_compile(
         )
     n = len(result.graph["concepts"]) if result.graph else 0
     await progress(result.status, result.message or "Your concept map is ready", n)
+    if result.status == "partial":
+        await enqueue_fill(ctx, aim.id, 1)
     return result
+
+
+async def enqueue_fill(ctx: dict[str, Any], aim_id: uuid.UUID, attempt: int) -> bool:
+    enqueue = getattr(ctx["redis"], "enqueue_job", None)
+    if enqueue is None:  # only in tests that pass a plain Redis client
+        log.warning("compile.fill_not_enqueued", aim_id=str(aim_id))
+        return False
+    await enqueue(
+        "fill_aim_job",
+        str(aim_id),
+        attempt,
+        _job_id=f"fill:{aim_id}:{attempt}",
+        _defer_by=FILL_DELAYS_S[attempt - 1],
+    )
+    log.info("compile.fill_queued", aim_id=str(aim_id), attempt=attempt)
+    return True
+
+
+async def run_fill(
+    ctx: dict[str, Any], store: LearningStore, deps_for: Any, aim_id: uuid.UUID, attempt: int
+) -> tuple[int, int] | None:
+    """D-036: fill the "preparing" concepts of a partial map; (left, total) or None if not due."""
+    aim = await store.get_aim(aim_id)
+    if aim is None or aim.status != "partial":
+        return None  # deleted, recompiled or already complete
+    graph = await store.aim_graph(aim.id)
+    todo = [c.node_id for c in await store.concepts(aim.id) if c.preparing]
+    if graph is None or not todo:
+        return None
+    deps = deps_for(aim, None)  # quiet: the learner sees one event when the fill ends
+    deps.notes_to_hosted = await store.notes_to_hosted(aim.user_id)
+    try:
+        filled = await fill_concepts(deps, aim.text, graph, todo)
+    except Exception:
+        log.exception("compile.fill_crashed", aim_id=str(aim.id), attempt=attempt)
+        filled = None
+    entries = filled.concepts if filled else {}
+    left, total = await store.fill_concepts(aim.id, entries, filled.items if filled else {})
+    log.info("compile.fill", aim_id=str(aim.id), attempt=attempt, filled=len(entries), left=left)
+    redis = ctx["redis"]
+    if left == 0:
+        msg, stage = "Your concept map is ready", "ready"
+    elif attempt < FILL_ATTEMPTS:
+        msg, stage = f"{left} of {total} concepts are still being prepared.", "partial"
+        await enqueue_fill(ctx, aim.id, attempt + 1)
+    else:
+        log.error("compile.fill_gave_up", aim_id=str(aim.id), left=left, total=total)
+        msg, stage = f"{left} of {total} concepts could not be prepared yet.", "partial"
+        await store.set_aim_status(aim.id, "partial", msg)
+    await events.publish(redis, aim.user_id, events.compile_progress(aim.id, stage, msg, total))
+    return left, total
+
+
+async def fill_aim_job(ctx: dict[str, Any], aim_id: str, attempt: int = 1) -> str:
+    make = compile_deps(ctx)
+
+    def deps_for(aim: Any, progress: Any) -> Deps:
+        return make(ctx["router"], aim, progress)  # type: ignore[no-any-return]
+
+    out = await run_fill(ctx, ctx["store"], deps_for, uuid.UUID(aim_id), attempt)
+    return "skipped" if out is None else f"{out[0]} of {out[1]} left"
 
 
 def compile_deps(ctx: dict[str, Any]) -> Any:
@@ -133,6 +203,7 @@ class WorkerSettings:
     functions: ClassVar[list[Any]] = [
         ping,
         compile_aim_job,
+        func(fill_aim_job, timeout=FILL_JOB_TIMEOUT_S),  # D-036
         func(seed_aims_job, timeout=SEED_JOB_TIMEOUT_S),  # `make seed-aims`
     ]
     # ADR-009: nightly aim seeds at 03:00 UTC, one seed at a time within a time budget.

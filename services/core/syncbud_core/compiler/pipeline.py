@@ -120,6 +120,7 @@ class State(TypedDict, total=False):
     skeleton: Skeleton
     details: dict[int, Any]
     details_missing: list[int]
+    only: list[int]  # fill mode (D-036): the concepts to (re)build; all when absent
     tasks: dict[int, dict[str, Any]]
     items: dict[int, list[dict[str, Any]]]
     result: CompileResult
@@ -164,7 +165,37 @@ def _passages_text(passages: Sequence[Passage], limit: int = 6000) -> str:
     return "\n\n".join(out) or "(no sources found)"
 
 
-def build(deps: Deps) -> Any:
+def _relations(
+    nid: str, label: str, summary: str, d: Any | None
+) -> tuple[list[dict[str, Any]], list[str]]:
+    """A concept's relations and essential relation ids; one placeholder when details are missing."""
+    rels = (
+        [(r.subject, r.relation, r.object, r.essential) for r in d.relations]
+        if d is not None
+        else [(label, "means", summary[:80] or label, True)]
+    )
+    if not any(e for *_, e in rels):
+        rels[0] = (rels[0][0], rels[0][1], rels[0][2], True)
+    relations = [
+        {
+            "id": f"{nid}r{k}",
+            "subject": clean_text(s, 80),
+            "relation": clean_text(r, 60),
+            "object": clean_text(o, 80),
+            "order": k,
+        }
+        for k, (s, r, o, _) in enumerate(rels, 1)
+    ]
+    return relations, [f"{nid}r{k}" for k, (*_, e) in enumerate(rels, 1) if e]
+
+
+def _binding(task: dict[str, Any]) -> dict[str, Any]:
+    if task["kind"] == "rubric":
+        return {"kind": "rubric", "kernel_id": None}
+    return {"kind": "kernel", "kernel_id": task["kind"]}
+
+
+def build(deps: Deps, fill: bool = False) -> Any:
     """Return the compiled LangGraph app. Imported lazily (compile role only)."""
     from langgraph.graph import END, START, StateGraph
 
@@ -319,7 +350,9 @@ def build(deps: Deps) -> Any:
         sk = state["skeleton"]
         await progress("details", "Adding the key ideas of each concept", len(sk.concepts))
         out: dict[int, Any] = {}
-        indexes = list(range(len(sk.concepts)))
+        indexes = list(state.get("only") or range(len(sk.concepts)))
+        # fill mode (D-036) starts with the small calls that already failed once at full size
+        first, retry = (DETAIL_RETRY_BATCH, 1) if fill else (DETAIL_BATCH, DETAIL_RETRY_BATCH)
 
         async def batch(idx: list[int]) -> None:
             listing = "\n".join(f"{i}: {sk.concepts[i][0]} - {sk.concepts[i][1]}" for i in idx)
@@ -339,11 +372,11 @@ def build(deps: Deps) -> Any:
                     out[c.index] = c
 
         await asyncio.gather(
-            *(batch(indexes[i : i + DETAIL_BATCH]) for i in range(0, len(indexes), DETAIL_BATCH))
+            *(batch(indexes[i : i + first]) for i in range(0, len(indexes), first))
         )
         missing = [i for i in indexes if i not in out]
         if missing:  # one retry, split into smaller calls (D-032)
-            step = DETAIL_RETRY_BATCH
+            step = retry
             await asyncio.gather(
                 *(batch(missing[i : i + step]) for i in range(0, len(missing), step))
             )
@@ -441,7 +474,7 @@ def build(deps: Deps) -> Any:
                 "property_checks": checks,
             }
 
-        await asyncio.gather(*(one(i) for i in range(len(sk.concepts))))
+        await asyncio.gather(*(one(i) for i in state.get("only") or range(len(sk.concepts))))
         return {"tasks": tasks}
 
     async def rubric_items(state: State) -> State:
@@ -507,31 +540,9 @@ def build(deps: Deps) -> Any:
             nodes.append(
                 {"id": nid, "type": "Concept", "label": label, "description": summary or None}
             )
-            d = det.get(i)
-            rels = (
-                [(r.subject, r.relation, r.object, r.essential) for r in d.relations]
-                if d is not None
-                else [(label, "means", summary[:80] or label, True)]
-            )
-            if not any(e for *_, e in rels):
-                rels[0] = (rels[0][0], rels[0][1], rels[0][2], True)
-            relations = [
-                {
-                    "id": f"{nid}r{k}",
-                    "subject": clean_text(s, 80),
-                    "relation": clean_text(r, 60),
-                    "object": clean_text(o, 80),
-                    "order": k,
-                }
-                for k, (s, r, o, _) in enumerate(rels, 1)
-            ]
-            essential = [f"{nid}r{k}" for k, (*_, e) in enumerate(rels, 1) if e]
+            relations, essential = _relations(nid, label, summary, det.get(i))
             task = tasks[i]
-            binding = (
-                {"kind": "rubric", "kernel_id": None}
-                if task["kind"] == "rubric"
-                else {"kind": "kernel", "kernel_id": task["kind"]}
-            )
+            binding = _binding(task)
             hits = sorted(
                 ((round(cosine(cvecs[i], pv), 6), j) for j, pv in enumerate(pvecs)),
                 key=lambda x: (-x[0], x[1]),
@@ -607,6 +618,18 @@ def build(deps: Deps) -> Any:
         return lambda s: END if "result" in s else next_node
 
     g = StateGraph(State)
+    if fill:  # D-036: only the per-concept stages, for concepts a compile left "preparing"
+        for name, fn in [
+            ("details", details),
+            ("kernel_tasks", kernel_tasks),
+            ("rubric_items", rubric_items),
+        ]:
+            g.add_node(name, fn)
+        g.add_edge(START, "details")
+        g.add_edge("details", "kernel_tasks")
+        g.add_edge("kernel_tasks", "rubric_items")
+        g.add_edge("rubric_items", END)
+        return g.compile()
     for name, fn in [
         ("safety", safety),
         ("classify", classify),
@@ -657,3 +680,77 @@ async def compile_aim(deps: Deps, aim: str, upload_ids: Sequence[str] = ()) -> C
         )
     result: CompileResult = state["result"]
     return result
+
+
+@dataclass
+class FillResult:
+    """D-036: the concepts a background fill rebuilt, as AimGraph concept entries."""
+
+    concepts: dict[str, dict[str, Any]]  # node_id -> concept entry (relations, task, binding)
+    items: dict[str, list[dict[str, Any]]]  # node_id -> rubric check questions
+    missing: list[str]  # node ids still without details
+
+
+def skeleton_of(graph: dict[str, Any]) -> Skeleton:
+    """The skeleton a saved graph was assembled from (labels, failure modes, prerequisites)."""
+    nodes = {n["id"]: n for n in graph["nodes"]}
+    order = [c["node_id"] for c in graph["concepts"]]
+    pos = {nid: i for i, nid in enumerate(order)}
+    concepts = [
+        (nodes[nid]["label"], c.get("summary") or nodes[nid].get("description") or "")
+        for nid, c in zip(order, graph["concepts"], strict=True)
+    ]
+    fms: dict[str, list[int]] = {}
+    for e in graph["edges"]:
+        if e["type"] == "contrasts" and e["target"] in pos:
+            fms.setdefault(e["source"], []).append(pos[e["target"]])
+    failure_modes = [
+        (n["label"], fms.get(n["id"], [])) for n in graph["nodes"] if n["type"] == "FailureMode"
+    ]
+    prereqs = [
+        (pos[e["source"]], pos[e["target"]])
+        for e in graph["edges"]
+        if e["type"] == "prereq" and e["source"] in pos and e["target"] in pos
+    ]
+    return Skeleton(concepts, failure_modes, prereqs)
+
+
+async def fill_concepts(
+    deps: Deps, aim: str, graph: dict[str, Any], node_ids: Sequence[str]
+) -> FillResult:
+    """Rebuild the details, task and check questions of the given concepts (D-036).
+
+    Starts with the small calls (2 concepts, then 1), so a CPU model that timed out on the
+    full batch gets the best chance. Never raises for a model outage: the concepts stay missing.
+    """
+    sk = skeleton_of(graph)
+    pos = {c["node_id"]: i for i, c in enumerate(graph["concepts"])}
+    only = [pos[n] for n in node_ids if n in pos]
+    if not only:
+        return FillResult({}, {}, [])
+    try:
+        state = await build(deps, fill=True).ainvoke({"aim": aim, "skeleton": sk, "only": only})
+    except LLMError as exc:
+        log.warning("compile.fill_llm_failed", error=str(exc)[:300])
+        return FillResult({}, {}, [f"c{i}" for i in only])
+    det, tasks, items = state["details"], state["tasks"], state["items"]
+    entries: dict[str, dict[str, Any]] = {}
+    for i in only:
+        if i not in det:
+            continue
+        nid = graph["concepts"][i]["node_id"]
+        label, summary = sk.concepts[i]
+        relations, essential = _relations(nid, label, summary, det[i])
+        entries[nid] = {
+            **graph["concepts"][i],
+            "relations": relations,
+            "essential_relation_ids": essential,
+            "oracle_binding": _binding(tasks[i]),
+            "kernel_task": tasks[i],
+        }
+    missing = [graph["concepts"][i]["node_id"] for i in only if i not in det]
+    return FillResult(
+        entries,
+        {graph["concepts"][i]["node_id"]: v for i, v in items.items() if i in only and i in det},
+        missing,
+    )

@@ -14,7 +14,7 @@ from syncbud_core.retrieval.embed import HashEmbedder, OverlapReranker
 from syncbud_core.store import InMemoryLearningStore
 from syncbud_core.testing import FakeKernels, FakeLLM, ground
 from syncbud_worker import queues
-from syncbud_worker.main import WorkerSettings, compile_aim_job, run_compile
+from syncbud_worker.main import WorkerSettings, compile_aim_job, run_compile, run_fill
 from syncbud_worker.retrieval import RetrievalWorkerSettings, embed_texts, ground_aim
 
 
@@ -212,3 +212,66 @@ async def test_D_032_a_map_with_missing_details_is_saved_as_partial() -> None:
     assert [e["value"]["stage"] for e in await _drain(pubsub)][-1] == "partial"
     assert ("done", "partial") in [(s, st) for _, s, st, _ in store.jobs]
     assert store.cache.rows == []  # never served to another learner from the cache
+
+
+class _ArqLikeRedis(fakeredis.FakeAsyncRedis):
+    """fakeredis plus arq's enqueue_job, recording the deferred fill jobs."""
+
+    def __init__(self, *a: Any, **kw: Any) -> None:
+        super().__init__(*a, **kw)
+        self.enqueued: list[tuple[str, tuple[Any, ...], dict[str, Any]]] = []
+
+    async def enqueue_job(self, name: str, *args: Any, **kw: Any) -> None:
+        self.enqueued.append((name, args, kw))
+
+
+async def _partial_aim(redis: Any, store: InMemoryLearningStore) -> Any:
+    aim = await store.create_aim(uuid.uuid4(), "Understand Bayes' theorem", [])
+    await run_compile({"redis": redis}, store, _deps_for(_NoDetailsFor(), store), aim.id)
+    return aim
+
+
+async def test_D_036_a_partial_map_is_filled_in_the_background() -> None:
+    redis, store = _ArqLikeRedis(), InMemoryLearningStore()
+    aim = await _partial_aim(redis, store)
+    concepts = await store.concepts(aim.id)
+    assert [c.node_id for c in concepts if c.preparing] == ["c2", "c3"]
+    assert redis.enqueued == [
+        ("fill_aim_job", (str(aim.id), 1), {"_job_id": f"fill:{aim.id}:1", "_defer_by": 0})
+    ]
+    pubsub = await _listen(redis, aim.user_id)
+    out = await run_fill({"redis": redis}, store, _deps_for(FakeLLM(), store), aim.id, 1)
+    assert out == (0, 6)
+    saved = await store.get_aim(aim.id)
+    assert saved is not None and saved.status == "ready" and saved.message is None
+    after = {c.node_id: c for c in await store.concepts(aim.id)}
+    assert not any(c.preparing for c in after.values())
+    c2 = after["c2"]
+    assert not (len(c2.relations) == 1 and c2.relations[0]["relation"] == "means")
+    graph = await store.aim_graph(aim.id)
+    assert graph is not None and graph["concepts"][2]["relations"][0]["relation"] != "means"
+    assert [e["value"]["stage"] for e in await _drain(pubsub)] == ["ready"]
+    # a second run (duplicate job) does nothing
+    assert await run_fill({"redis": redis}, store, _deps_for(FakeLLM(), store), aim.id, 2) is None
+
+
+async def test_D_036_fill_retries_then_gives_up_loudly() -> None:
+    redis, store = _ArqLikeRedis(), InMemoryLearningStore()
+    aim = await _partial_aim(redis, store)
+    redis.enqueued.clear()
+    still_down = _deps_for(_NoDetailsFor(), store)
+    assert await run_fill({"redis": redis}, store, still_down, aim.id, 1) == (1, 6)  # c3 filled
+    assert [(a, kw["_defer_by"]) for _, a, kw in redis.enqueued] == [((str(aim.id), 2), 120)]
+    saved = await store.get_aim(aim.id)
+    assert saved is not None and saved.message == "1 of 6 concepts are still being prepared."
+    redis.enqueued.clear()
+    assert await run_fill({"redis": redis}, store, still_down, aim.id, 3) == (1, 6)
+    assert redis.enqueued == []  # the last attempt never queues another
+    saved = await store.get_aim(aim.id)
+    assert saved is not None and saved.status == "partial"
+    assert saved.message == "1 of 6 concepts could not be prepared yet."
+
+
+async def test_D_036_fill_job_is_registered_with_a_timeout() -> None:
+    names = {getattr(f, "name", getattr(f, "__name__", "")) for f in WorkerSettings.functions}
+    assert "fill_aim_job" in names

@@ -15,7 +15,17 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_en
 
 from ..retrieval.chunking import Chunk
 from ..retrieval.search import StoredChunk
-from .models import Aim, Concept, ConceptState, Evidence, Item, Upload, concepts_from_graph
+from .models import (
+    Aim,
+    Concept,
+    ConceptState,
+    Evidence,
+    Item,
+    Upload,
+    concepts_from_graph,
+    filled_fields,
+    preparing_message,
+)
 
 CACHE_MATCH = 0.92
 
@@ -223,7 +233,9 @@ class PostgresLearningStore:
         self, aim_id: uuid.UUID, result: dict[str, Any], key_vector: Sequence[float] | None
     ) -> list[Concept]:
         graph = result["graph"]
-        concepts = concepts_from_graph(aim_id, graph, result.get("items") or {})
+        concepts = concepts_from_graph(
+            aim_id, graph, result.get("items") or {}, frozenset(result.get("preparing") or ())
+        )
         graph_id = uuid.uuid4()
         async with self._engine.begin() as c:
             await c.execute(
@@ -263,8 +275,8 @@ class PostgresLearningStore:
             await c.execute(
                 text(
                     "INSERT INTO concepts (id, aim_id, node_id, position, label, summary, oracle, kernel_task, "
-                    "relations, prereqs, mcq) VALUES (:id, :a, :n, :p, :l, :s, :o, CAST(:kt AS jsonb), "
-                    "CAST(:r AS jsonb), CAST(:pr AS jsonb), CAST(:mcq AS jsonb))"
+                    "relations, prereqs, mcq, preparing) VALUES (:id, :a, :n, :p, :l, :s, :o, CAST(:kt AS jsonb), "
+                    "CAST(:r AS jsonb), CAST(:pr AS jsonb), CAST(:mcq AS jsonb), :prep)"
                 ),
                 {
                     "id": k.id,
@@ -278,8 +290,86 @@ class PostgresLearningStore:
                     "r": _j(k.relations),
                     "pr": _j(k.prereqs),
                     "mcq": _j(k.mcq),
+                    "prep": k.preparing,
                 },
             )
+
+    async def aim_graph(self, aim_id: uuid.UUID) -> dict[str, Any] | None:
+        async with self._engine.connect() as c:
+            g: dict[str, Any] | None = await c.scalar(
+                text(
+                    "SELECT g.graph FROM aims a JOIN aim_graphs g ON g.id = a.graph_id WHERE a.id = :id"
+                ),
+                {"id": aim_id},
+            )
+        return g
+
+    async def fill_concepts(
+        self,
+        aim_id: uuid.UUID,
+        entries: dict[str, dict[str, Any]],
+        items: dict[str, list[dict[str, Any]]],
+    ) -> tuple[int, int]:
+        """D-036: save filled concepts, patch the stored graph, and update the aim status."""
+        async with self._engine.begin() as c:
+            for nid, entry in entries.items():
+                f = filled_fields(entry, items.get(nid, []))
+                await c.execute(
+                    text(
+                        "UPDATE concepts SET oracle = :o, kernel_task = CAST(:kt AS jsonb), "
+                        "relations = CAST(:r AS jsonb), mcq = CAST(:mcq AS jsonb), preparing = false "
+                        "WHERE aim_id = :a AND node_id = :n AND preparing"
+                    ),
+                    {
+                        "o": f["oracle"],
+                        "kt": _j(f["kernel_task"]),
+                        "r": _j(f["relations"]),
+                        "mcq": _j(f["mcq"]),
+                        "a": aim_id,
+                        "n": nid,
+                    },
+                )
+            row = (
+                await c.execute(
+                    text(
+                        "SELECT g.id, g.graph, g.items FROM aims a JOIN aim_graphs g "
+                        "ON g.id = a.graph_id WHERE a.id = :id FOR UPDATE OF g"
+                    ),
+                    {"id": aim_id},
+                )
+            ).first()
+            if row is not None:
+                graph = dict(row.graph)
+                graph["concepts"] = [entries.get(x["node_id"], x) for x in graph["concepts"]]
+                await c.execute(
+                    text(
+                        "UPDATE aim_graphs SET graph = CAST(:g AS jsonb), items = CAST(:i AS jsonb) "
+                        "WHERE id = :id"
+                    ),
+                    {"g": _j(graph), "i": _j({**(row.items or {}), **items}), "id": row.id},
+                )
+            counts = (
+                await c.execute(
+                    text(
+                        "SELECT count(*) FILTER (WHERE preparing) AS n_left, count(*) AS total "
+                        "FROM concepts WHERE aim_id = :a"
+                    ),
+                    {"a": aim_id},
+                )
+            ).one()
+            left, total = int(counts.n_left), int(counts.total)
+            await c.execute(
+                text(
+                    "UPDATE aims SET status = :s, message = :m, updated_at = now() "
+                    "WHERE id = :id AND status = 'partial'"
+                ),
+                {
+                    "s": "partial" if left else "ready",
+                    "m": preparing_message(left, total),
+                    "id": aim_id,
+                },
+            )
+        return left, total
 
     async def graph_sources(self, aim_id: uuid.UUID) -> list[dict[str, Any]]:
         async with self._engine.connect() as c:
@@ -337,7 +427,7 @@ class PostgresLearningStore:
         return None  # written by save_compiled together with the aim's concepts
 
     # ---- concepts and learning ----------------------------------------------------------
-    _CONCEPT = "SELECT id, aim_id, node_id, position, label, summary, oracle, kernel_task, relations, prereqs, mcq FROM concepts "
+    _CONCEPT = "SELECT id, aim_id, node_id, position, label, summary, oracle, kernel_task, relations, prereqs, mcq, preparing FROM concepts "
 
     @staticmethod
     def _concept(r: Any) -> Concept:
@@ -353,6 +443,7 @@ class PostgresLearningStore:
             r.relations,
             r.prereqs,
             r.mcq,
+            r.preparing,
         )
 
     async def concepts(self, aim_id: uuid.UUID) -> list[Concept]:

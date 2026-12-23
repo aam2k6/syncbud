@@ -8,7 +8,18 @@ from typing import Any
 
 from ..compiler.cache import InMemoryCompileCache
 from ..retrieval.search import InMemoryChunkStore, StoredChunk
-from .models import Aim, Concept, ConceptState, Evidence, Item, Upload, concepts_from_graph, now
+from .models import (
+    Aim,
+    Concept,
+    ConceptState,
+    Evidence,
+    Item,
+    Upload,
+    concepts_from_graph,
+    filled_fields,
+    now,
+    preparing_message,
+)
 
 
 @dataclass
@@ -108,7 +119,12 @@ class InMemoryLearningStore:
     async def save_compiled(
         self, aim_id: uuid.UUID, result: dict[str, Any], key_vector: Sequence[float] | None
     ) -> list[Concept]:
-        concepts = concepts_from_graph(aim_id, result["graph"], result.get("items") or {})
+        concepts = concepts_from_graph(
+            aim_id,
+            result["graph"],
+            result.get("items") or {},
+            frozenset(result.get("preparing") or ()),
+        )
         for c in concepts:
             self.concept_rows[c.id] = c
         a = self.aims[aim_id]
@@ -125,6 +141,31 @@ class InMemoryLearningStore:
 
     async def graph_sources(self, aim_id: uuid.UUID) -> list[dict[str, Any]]:
         return list(self.graphs.get(aim_id, {}).get("sources", []))
+
+    async def aim_graph(self, aim_id: uuid.UUID) -> dict[str, Any] | None:
+        return self.graphs.get(aim_id)
+
+    async def fill_concepts(
+        self,
+        aim_id: uuid.UUID,
+        entries: dict[str, dict[str, Any]],
+        items: dict[str, list[dict[str, Any]]],
+    ) -> tuple[int, int]:
+        rows = await self.concepts(aim_id)
+        for c in rows:
+            if c.preparing and c.node_id in entries:
+                for k, v in filled_fields(entries[c.node_id], items.get(c.node_id, [])).items():
+                    setattr(c, k, v)
+                c.preparing = False
+        g = self.graphs.get(aim_id)
+        if g is not None:
+            g["concepts"] = [entries.get(c["node_id"], c) for c in g["concepts"]]
+        left = sum(c.preparing for c in rows)
+        a = self.aims[aim_id]
+        if a.status == "partial":
+            a.status = "partial" if left else "ready"
+            a.message = preparing_message(left, len(rows))
+        return left, len(rows)
 
     async def record_job(
         self, aim_id: uuid.UUID, status: str, stage: str, error: str | None, notes: list[str]

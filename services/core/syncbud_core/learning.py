@@ -47,7 +47,9 @@ def node_states(
     out = {}
     for c in concepts:
         s = states.get(c.id)
-        if s is not None and s.stage == "UNDERSTOOD":
+        if c.preparing:  # D-036: details still being filled in the background
+            out[c.node_id] = "preparing"
+        elif s is not None and s.stage == "UNDERSTOOD":
             out[c.node_id] = "understood"
         elif s is not None and s.stage == "TRANSFER":
             out[c.node_id] = "in_progress"
@@ -68,7 +70,8 @@ def start_concept(
             if ns[c.node_id] == want:
                 return c
     return next(
-        (c for c in concepts if ns[c.node_id] != "understood"), concepts[0] if concepts else None
+        (c for c in concepts if ns[c.node_id] not in ("understood", "preparing")),
+        next((c for c in concepts if not c.preparing), None),
     )
 
 

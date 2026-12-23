@@ -219,9 +219,19 @@ def _kernel_unavailable(exc: Exception) -> HTTPException:
     )
 
 
+PREPARING = "This concept is still being prepared. Try another one; it will be ready soon."
+
+
+def _not_preparing(concept: Concept) -> Concept:
+    """D-036: a concept with placeholder details has no lesson or questions yet."""
+    if concept.preparing:
+        raise HTTPException(status.HTTP_409_CONFLICT, PREPARING)
+    return concept
+
+
 @router.get("/concepts/{concept_id}", response_model=ConceptView, response_model_exclude_unset=True)
 async def get_concept(concept_id: uuid.UUID, request: Request, user: CurrentUser) -> ConceptView:
-    concept = await _own_concept(request, user.id, concept_id)
+    concept = _not_preparing(await _own_concept(request, user.id, concept_id))
     try:
         return ConceptView.model_validate(await _loop(request).view(user.id, concept))
     except (KernelCallError, OSError) as exc:
@@ -232,7 +242,7 @@ async def get_concept(concept_id: uuid.UUID, request: Request, user: CurrentUser
     "/concepts/{concept_id}/start", response_model=ConceptView, response_model_exclude_unset=True
 )
 async def start(concept_id: uuid.UUID, request: Request, user: CurrentUser) -> ConceptView:
-    concept = await _own_concept(request, user.id, concept_id)
+    concept = _not_preparing(await _own_concept(request, user.id, concept_id))
     try:
         return ConceptView.model_validate(await _loop(request).start(user.id, concept))
     except (KernelCallError, OSError) as exc:

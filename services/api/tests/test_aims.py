@@ -359,3 +359,39 @@ def test_answer_key_comes_from_the_kernel_and_is_owner_only(
         }
         res = c.post("/v1/actions", json=body, headers=auth(token)).json()
     assert res["verdict"]["correct"] is True
+
+
+def test_D_036_preparing_concepts_show_on_the_map_and_cannot_be_opened(
+    client: TestClient, token: str, ready_aim: dict[str, Any], store: InMemoryLearningStore
+) -> None:
+    aim_id = uuid.UUID(ready_aim["aim_id"])
+    a = store.aims[aim_id]
+    a.status, a.message = "partial", "1 of 6 concepts are still being prepared."
+    rows = {c.node_id: c for c in store.concept_rows.values() if c.aim_id == aim_id}
+    rows["c0"].preparing = True  # the first concept: start must move past it
+    m = client.get(f"/v1/aims/{aim_id}/map", headers=auth(token)).json()
+    assert wire_errors("api/AimMap.json", m) == []
+    assert m["aim"]["status"] == "partial" and m["aim"]["message"].startswith("1 of 6")
+    states = {c["node_id"]: c["state"] for c in m["concepts"]}
+    assert states["c0"] == "preparing"
+    assert m["start_concept_id"] != str(rows["c0"].id)
+    graph = m["a2ui"][1]["updateComponents"]["components"][0]
+    assert {n["id"]: n["state"] for n in graph["nodes"]}["c0"] == "pending"
+    for r in (
+        client.get(f"/v1/concepts/{rows['c0'].id}", headers=auth(token)),
+        client.post(f"/v1/concepts/{rows['c0'].id}/start", headers=auth(token)),
+    ):
+        assert r.status_code == 409 and "still being prepared" in r.json()["detail"]
+    # once the fill saves it, it opens normally
+    assert client.portal is not None
+    entry = {
+        "node_id": "c0",
+        "relations": [{"id": "c0r1", "subject": "A", "relation": "is", "object": "B", "order": 1}],
+        "essential_relation_ids": ["c0r1"],
+        "oracle_binding": {"kind": "rubric", "kernel_id": None},
+        "kernel_task": {"kind": "rubric", "rubric": ["Explains A"]},
+    }
+    assert client.portal.call(store.fill_concepts, aim_id, {"c0": entry}, {}) == (0, 6)
+    assert client.get(f"/v1/concepts/{rows['c0'].id}", headers=auth(token)).status_code == 200
+    m = client.get(f"/v1/aims/{aim_id}/map", headers=auth(token)).json()
+    assert m["aim"]["status"] == "ready" and m["aim"].get("message") is None

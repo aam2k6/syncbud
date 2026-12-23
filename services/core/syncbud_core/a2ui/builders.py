@@ -63,7 +63,8 @@ def concept_graph(
                         "id": safe_id(i, "n"),
                         "label": plain(label, 120) or "Concept",
                         "kind": "Concept",
-                        "state": state,
+                        # the A2UI graph calls a concept still being prepared "pending"
+                        "state": "pending" if state == "preparing" else state,
                     }
                     for i, label, state in nodes[:60]
                 ],

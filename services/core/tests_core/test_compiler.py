@@ -11,8 +11,11 @@ from syncbud_core.compiler.consensus import consensus
 from syncbud_core.compiler.pipeline import (
     CompileResult,
     Deps,
+    FillResult,
     canonical_key,
     compile_aim,
+    fill_concepts,
+    skeleton_of,
 )
 from syncbud_core.compiler.skeleton import Skeleton
 from syncbud_core.llm import Router
@@ -385,3 +388,40 @@ async def test_D_032_missing_details_make_the_map_partial_and_uncached() -> None
     # with every detail present the same aim is "ready" and cacheable
     ok = await compile_aim(deps(FakeLLM(), cache), "Understand Bayes")
     assert ok.status == "ready" and ok.preparing == [] and len(cache.rows) == 1
+
+
+async def test_D_036_fill_rebuilds_only_the_preparing_concepts() -> None:
+    res = await compile_aim(deps(_NoDetails({LABELS[2]})), "Understand Bayes")
+    assert res.status == "partial" and res.graph is not None
+    graph = res.graph
+    sk = skeleton_of(graph)
+    assert [c[0] for c in sk.concepts] == [
+        n["label"] for n in graph["nodes"] if n["type"] == "Concept"
+    ]
+    # the model has recovered: the fill call is small and returns real details
+    llm = _SlowBigBatches()
+    filled = await fill_concepts(deps(llm), "Understand Bayes", graph, res.preparing)
+    assert filled.missing == [] and set(filled.concepts) == {"c2", "c3"}
+    assert all(n <= 2 for n in llm.detail_sizes)  # starts with the small calls
+    for nid, entry in filled.concepts.items():
+        assert not (len(entry["relations"]) == 1 and entry["relations"][0]["relation"] == "means")
+        assert entry["node_id"] == nid and entry["kernel_task"]["kind"] in {
+            "math",
+            "code",
+            "rubric",
+        }
+    patched = {
+        **graph,
+        "concepts": [filled.concepts.get(c["node_id"], c) for c in graph["concepts"]],
+    }
+    _validator().validate(patched)  # still a valid AimGraph
+
+
+async def test_D_036_fill_that_still_fails_reports_the_missing_concepts() -> None:
+    res = await compile_aim(deps(_NoDetails({LABELS[2]})), "Understand Bayes")
+    assert res.graph is not None
+    filled = await fill_concepts(
+        deps(_NoDetails({LABELS[2]})), "Understand Bayes", res.graph, res.preparing
+    )
+    assert filled.missing == ["c2"] and set(filled.concepts) == {"c3"}
+    assert await fill_concepts(deps(FakeLLM()), "x", res.graph, ["zz"]) == FillResult({}, {}, [])
