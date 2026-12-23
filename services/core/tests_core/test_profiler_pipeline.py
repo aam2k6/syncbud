@@ -112,7 +112,8 @@ async def test_FR_INT_10_a_linked_hobby_becomes_ready_from_its_lean_schema() -> 
     s, user = Setup("Q718"), uuid.uuid4()
     hid = await add(s, user)
     res = await resolve(s.deps(), user, hid, "chess", "games")
-    assert res.status == "ready" and not res.schema_cached
+    assert res.status == "ready" and not res.schema_cached and res.archetype is None
+    assert "archetype" not in s.events[-1]
     (row,) = await s.store.hobbies(user)
     assert row.status == "ready" and row.node_path == res.node_path
     assert res.node_path[0] == category_node_id("games")
@@ -151,7 +152,8 @@ async def test_FR_INT_4_a_stale_schema_is_served_and_a_refresh_is_flagged() -> N
 async def test_FR_INT_9_few_cited_elements_mean_thin_sources() -> None:
     s, user = Setup("Q1", reply={"elements": REPLY["elements"][:2]}), uuid.uuid4()
     res = await resolve(s.deps(), user, await add(s, user), "chess", "games")
-    assert res.status == "thin_sources"
+    assert res.status == "thin_sources" and res.archetype == "game"
+    assert s.events[-1]["archetype"] == "game" and "one line" in s.events[-1]["invite"]
     s2, user2 = Setup("Q2", doc=False), uuid.uuid4()
     res2 = await resolve(s2.deps(), user2, await add(s2, user2), "chess", "games")
     assert res2.status == "thin_sources" and s2.model.calls == 0
@@ -160,7 +162,7 @@ async def test_FR_INT_9_few_cited_elements_mean_thin_sources() -> None:
 async def test_FR_INT_1_unlinked_text_is_a_free_text_node_not_found() -> None:
     s, user = Setup(None), uuid.uuid4()
     res = await resolve(s.deps(), user, await add(s, user, "zorbing"), "zorbing", "games")
-    assert res.status == "not_found" and len(res.node_path) == 2
+    assert res.status == "not_found" and len(res.node_path) == 2 and res.archetype == "game"
     l1 = await s.cache.get_node(res.node_path[1])
     assert l1 is not None and l1.qid is None and l1.label == "zorbing"
     assert s.lookups["tree"] == 0 and s.model.calls == 0

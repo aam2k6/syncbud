@@ -12,6 +12,7 @@ from syncbud_core.llm.config import Provider, RouterConfig
 from syncbud_core.llm.transport import ChatReply, ChatRequest
 from syncbud_core.profiler.linking import (
     CATEGORY_HINT,
+    describe,
     link,
     merge,
     wikipedia_items,
@@ -142,3 +143,26 @@ def test_FR_INT_1_every_onboarding_category_has_a_hint() -> None:
     enum = json.dumps(cats)
     assert all(f'"{c}"' in enum for c in CATEGORY_HINT)
     assert len(CATEGORY_HINT) == 12
+
+
+async def test_FR_INT_1_proper_names_with_only_a_multilingual_label_are_kept() -> None:
+    """Wikidata keeps many names only under `mul` (seen live: Tetris, Harry Potter)."""
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        assert "mul" in req.url.params["languages"].split("|")
+        return httpx.Response(
+            200,
+            json={
+                "entities": {
+                    "Q71910": {
+                        "labels": {"mul": {"value": "Tetris"}},
+                        "descriptions": {"en": {"value": "tile-matching video game series"}},
+                    },
+                    "Q1": {"labels": {}, "descriptions": {}},
+                }
+            },
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
+        got = await describe(http, ["Q71910", "Q1"])
+    assert got == {"Q71910": ("Tetris", "tile-matching video game series")}

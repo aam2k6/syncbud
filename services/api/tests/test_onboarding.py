@@ -13,7 +13,11 @@ def test_categories_are_the_twelve_cards(client: TestClient) -> None:
     ids = [c["id"] for c in body["categories"]]
     assert len(ids) == 12
     assert ids[-1] == "something_else"
-    assert all(8 <= len(c["suggestions"]) <= 12 for c in body["categories"])
+    assert all(len(c["suggestions"]) == 12 for c in body["categories"])
+    games = next(c for c in body["categories"] if c["id"] == "games")
+    assert {"Among Us", "Minecraft", "League of Legends", "Valorant"} <= {
+        s["label"] for s in games["suggestions"]
+    }  # the onboarding e2e picks these
 
 
 def test_FR_ONB_1_completing_onboarding_marks_the_learner(

@@ -32,15 +32,24 @@ def compile_progress(
 
 
 def hobby_status(
-    hobby_id: uuid.UUID | str, status: str, label: str, node_path: list[str] | None = None
+    hobby_id: uuid.UUID | str,
+    status: str,
+    label: str,
+    node_path: list[str] | None = None,
+    archetype: str | None = None,
+    invite: str | None = None,
 ) -> str:
-    """FR-PROF-4: the drawer and switcher update live as a hobby resolves."""
-    value = {
+    """FR-PROF-4: the drawer and switcher update live as a hobby resolves. A thin or unknown
+    hobby names its fallback archetype and the one-line invite (FR-INT-9)."""
+    value: dict[str, Any] = {
         "hobby_id": str(hobby_id),
         "status": status,
         "label": label[:80],
         "node_path": node_path or [],
     }
+    if archetype:
+        value["archetype"] = archetype
+        value["invite"] = (invite or "")[:200]
     return CustomEvent(name="syncbud.hobby_status", value=value).model_dump_json(
         by_alias=True, exclude_none=True
     )

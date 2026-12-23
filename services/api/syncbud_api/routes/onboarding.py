@@ -1,12 +1,11 @@
-"""Onboarding endpoints (SRS 10.1). M0 serves mock categories (real seeds arrive in M2)."""
+"""Onboarding endpoints (SRS 10.1). Categories and chips come from the seed file (FR-HOB-2)."""
 
 from __future__ import annotations
 
-import json
 from functools import cache
-from importlib.resources import files
 
 from fastapi import APIRouter, Request, status
+from syncbud_core.profiler import seeds
 from syncbud_schemas.api.OnboardingCategories import OnboardingCategories
 from syncbud_schemas.api.OnboardingProgress import OnboardingProgress
 
@@ -17,15 +16,13 @@ router = APIRouter(prefix="/v1/onboarding", tags=["onboarding"])
 
 
 @cache
-def _mock_categories() -> OnboardingCategories:
-    raw = json.loads(files("syncbud_api").joinpath("mock_onboarding.json").read_text("utf-8"))
-    raw.pop("_comment", None)
-    return OnboardingCategories.model_validate(raw)
+def _categories() -> OnboardingCategories:
+    return OnboardingCategories.model_validate({"categories": seeds.categories()})
 
 
 @router.get("/categories", response_model=OnboardingCategories)
 async def categories() -> OnboardingCategories:
-    return _mock_categories()
+    return _categories()
 
 
 @router.post("/progress", status_code=status.HTTP_204_NO_CONTENT)

@@ -127,19 +127,24 @@ async def wikidata_search(http: httpx.AsyncClient, text: str) -> list[str]:
 
 
 async def describe(http: httpx.AsyncClient, qids: Sequence[str]) -> dict[str, tuple[str, str]]:
-    """English label and description per item (items without an English label are dropped)."""
+    """English label and description per item. Wikidata keeps many proper names only under
+    the multilingual `mul` label, so that is the fallback; items with neither are dropped."""
     if not qids:
         return {}
     r = await get(
         http,
         _params(
-            action="wbgetentities", ids="|".join(qids), props="labels|descriptions", languages="en"
+            action="wbgetentities",
+            ids="|".join(qids),
+            props="labels|descriptions",
+            languages="en|mul",
         ),
         WIKIDATA_API,
     )
     out = {}
     for qid, e in r.json().get("entities", {}).items():
-        label = e.get("labels", {}).get("en", {}).get("value", "")
+        labels = e.get("labels", {})
+        label = (labels.get("en") or labels.get("mul") or {}).get("value", "")
         if label:
             out[qid] = (str(label), str(e.get("descriptions", {}).get("en", {}).get("value", "")))
     return out

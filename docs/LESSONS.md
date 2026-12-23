@@ -265,3 +265,28 @@ the root cause, and the rule that prevents it. Newest milestone first.
   not exclude it from an explicit path.
 - Rule: run codegen, then format only hand-written paths (`services`, `evals`, `apps`); after
   codegen, `git diff --stat` must show only the schemas you changed.
+
+## uv --env-file echoes part of a value it cannot parse (2026-12-23, M2)
+- **What happened:** `uv run --env-file .env` failed on an unquoted value with spaces and
+  printed the value's start in its warning, so part of SYNCBUD_HTTP_USER_AGENT reached the
+  terminal; the variable was also not set for the run.
+- **Root cause:** uv's dotenv parser is stricter than python-dotenv, and its warning quotes
+  the input.
+- **Rule:** never pass `.env` to `uv --env-file`. Load the keys a script needs with
+  python-dotenv in a wrapper that prints nothing (or the harness's own `--env-file`).
+
+## Wikidata labels may be under `mul`, not `en` (2026-12-23, M2)
+- **What happened:** 13 of 384 seed titles "had no item"; their items existed but had only a
+  multilingual (`mul`) label, so the `en`-only label lookup dropped them, in linking as well.
+- **Root cause:** Wikidata moved many proper-name labels to `mul`; the code assumed `en`.
+- **Rule:** request `languages=en|mul` and fall back to `mul`. When a lookup "finds nothing"
+  for a well-known item, dump the raw response before blaming the input.
+
+## A new file overwrote an existing test module of the same name (2026-12-23, M2)
+- **What happened:** writing `tests_core/test_seeds.py` for hobby seeds replaced the aim-seed
+  tests (ADR-009) with the same name; the gate still passed because the new tests passed.
+  Caught at staging (`M`, not `A`).
+- **Root cause:** writing with a heredoc does not warn about an existing file.
+- **Rule:** before creating a file with a shell heredoc, check it does not exist (`ls` or
+  `test -e`); read `git status` before committing: a new file must show `A`.
+

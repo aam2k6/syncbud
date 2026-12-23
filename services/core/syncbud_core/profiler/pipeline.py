@@ -24,7 +24,7 @@ from .. import events
 from ..profile.store import ProfileStore
 from ..retrieval.documents import Document
 from ..retrieval.wikipedia import extracts
-from . import extraction, linking, tree
+from . import archetypes, extraction, linking, tree
 from .cache import HobbyCache, HobbyNode, category_node_id
 
 log = structlog.get_logger()
@@ -60,20 +60,33 @@ class Resolution:
     label: str
     schema_cached: bool = False
     refresh: bool = False  # the cached schema is older than 30 days: queue a refresh
+    archetype: str | None = None  # FR-INT-9: the fallback for thin or unknown hobbies
 
 
 async def resolve(
     deps: ProfilerDeps, user_id: uuid.UUID, hobby_id: uuid.UUID, text: str, category: str
 ) -> Resolution:
+    fallback = archetypes.BY_CATEGORY.get(category, "game")
+
     async def status(s: str, label: str, path: list[uuid.UUID]) -> None:
-        await deps.publish(user_id, events.hobby_status(hobby_id, s, label, [str(p) for p in path]))
+        thin = s in ("thin_sources", "not_found")
+        payload = events.hobby_status(
+            hobby_id,
+            s,
+            label,
+            [str(p) for p in path],
+            fallback if thin else None,
+            archetypes.INVITE.format(label=label[:60]) if thin else None,
+        )
+        await deps.publish(user_id, payload)
 
     await status("resolving", text, [])
     l0 = await deps.cache.put_node(HobbyNode(category_node_id(category), category, 0))
     found = await deps.link(deps.http, deps.router, text, category)
     if found.qid is None:  # FR-INT-1: a free-text L1 node with low confidence
         l1 = await deps.cache.put_node(HobbyNode(uuid.uuid4(), found.label, 1, None, "", l0.id))
-        return await _finish(deps, hobby_id, status, "not_found", found.label, [l0.id, l1.id])
+        path = [l0.id, l1.id]
+        return await _finish(deps, hobby_id, status, "not_found", found.label, path, fallback)
     l1 = await deps.cache.put_node(
         HobbyNode(uuid.uuid4(), found.label, 1, found.qid, found.description, l0.id)
     )
@@ -89,8 +102,8 @@ async def resolve(
     if cached is not None:
         n = len(cached.schema.get("elements", []))
         s = "ready" if n >= THIN_ELEMENTS else "thin_sources"
-        res = await _finish(deps, hobby_id, status, s, found.label, path)
-        return Resolution(res.status, path, found.label, True, cached.stale())
+        res = await _finish(deps, hobby_id, status, s, found.label, path, fallback)
+        return Resolution(res.status, path, found.label, True, cached.stale(), res.archetype)
     doc = await deps.article(deps.http, found.qid)
     n = 0
     if doc is not None:
@@ -104,7 +117,7 @@ async def resolve(
                 l1.id, schema.model_dump(mode="json"), True, datetime.now(UTC)
             )
     s = "ready" if n >= THIN_ELEMENTS else "thin_sources"
-    return await _finish(deps, hobby_id, status, s, found.label, path)
+    return await _finish(deps, hobby_id, status, s, found.label, path, fallback)
 
 
 async def _finish(
@@ -114,8 +127,9 @@ async def _finish(
     s: str,
     label: str,
     path: list[uuid.UUID],
+    fallback: str,
 ) -> Resolution:
     await deps.profiles.update_hobby(hobby_id, status=s, node_path=path)
     await status(s, label, path)
     log.info("profiler.resolved", hobby_id=str(hobby_id), status=s)
-    return Resolution(s, path, label)
+    return Resolution(s, path, label, archetype=None if s == "ready" else fallback)

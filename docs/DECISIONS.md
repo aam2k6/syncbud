@@ -540,3 +540,40 @@ NFR-PRIV-2 were updated accordingly.
   deeper chips; `GET /v1/hobbies/search` with the seeds; onboarding categories with seeds.
 - **Rejected:** returning 422 for a duplicate add (the onboarding chips may send the same
   hobby twice, and that is not an error).
+
+## D-050 Archetype fallback (FR-INT-9) (2026-12-23)
+- **Choice:** six archetype schemas (sport, story, music, game, craft, collection), each the
+  cited lean extraction of its own Wikipedia article (Sport, Narrative, Music, Game,
+  Handicraft, Collecting), built once with the local model and committed as data
+  (`profiler/data/archetypes.json`). So FR-INT-3 holds with no exception: every archetype
+  element is cited. Categories map to archetypes (sports and fitness -> sport; film, anime,
+  books -> story; cooking, art, making -> craft; science and nature -> collection; something
+  else -> game, whose rules, goals and players fit the widest range of aims). A
+  `thin_sources` or `not_found` hobby names its archetype; its `hobby_status` event carries
+  the one-line invite ("Describe it in one line so we can use it"), which becomes a schema
+  patch (FR-INT-7). The archetype is never stored as the node's own schema: that would mark
+  the node ready for the next learner.
+- **Rejected:** hand-written archetype elements (uncited, so against FR-INT-3, or quotes
+  picked by hand); a model call to pick the archetype per hobby (one more call per thin hobby
+  for little gain; the learner's category is a good signal and the invite corrects it).
+- **Build result (2026-12-23, local model, 294 s CPU):** sport 5, story 3, music 4, game 5,
+  craft 5, collection 5 cited elements, all cited to their own article. Some elements are
+  narrower than an archetype should be (craft: "Dhokra"; game: "checkmate"); the full
+  extraction pass (8-14 elements) replaces them when the seeds job lands, and the test keeps
+  every element cited.
+
+## D-051 Seeds (FR-HOB-2) (2026-12-23)
+- **Choice:** a curated source list of exact English Wikipedia titles (32 per category,
+  `data/seeds/hobby_seeds.src.yaml`, DRAFT for Akul), resolved without a model through
+  Wikipedia page props (redirects followed, disambiguation pages dropped) and Wikidata labels
+  into `profiler/data/hobby_seeds.yaml` (shipped with the package). Repeated items are dropped;
+  the resolver fails when a category has fewer than 30. Result: 381 seeds, 31-32 per
+  category; 3 titles dropped (Vinland Saga, Overwatch, Learning languages). Onboarding cards
+  show each category's first 12 (the schema's limit), capitalised; search will cover all.
+  The mock chip file is gone.
+- **Found on the way:** Wikidata keeps many proper names only under the multilingual `mul`
+  label (Tetris, Harry Potter, Beyoncé had no `en` label), and linking's `describe` dropped
+  them. It now asks for `en|mul` (a regression test uses the live response's shape). This
+  may be spike A's "Dune" miss; the golden linking set will tell.
+- **Rejected:** letting the model pick seed items (not needed: the titles are exact); Wikidata
+  search by label (ambiguous: "Friends", "Go").

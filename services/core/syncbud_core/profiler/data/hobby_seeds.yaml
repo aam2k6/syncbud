@@ -1,0 +1,1607 @@
+# Generated from hobby_seeds.src.yaml by python -m syncbud_core.profiler.seeds
+tv_film:
+  label: TV and film
+  hobbies:
+  - title: Star Wars
+    qid: Q462
+    label: Star Wars
+    description: epic space opera multimedia franchise created by George Lucas
+  - title: The Office (American TV series)
+    qid: Q23831
+    label: The Office
+    description: American sitcom broadcast on NBC
+  - title: Breaking Bad
+    qid: Q1079
+    label: Breaking Bad
+    description: American crime drama television series (2008–2013)
+  - title: Marvel Cinematic Universe
+    qid: Q642878
+    label: Marvel Cinematic Universe
+    description: media franchise and shared universe
+  - title: Stranger Things
+    qid: Q19798734
+    label: Stranger Things
+    description: American science fiction horror television series
+  - title: Studio Ghibli
+    qid: Q182950
+    label: Studio Ghibli
+    description: Japanese animation studio
+  - title: Sherlock (TV series)
+    qid: Q192837
+    label: Sherlock
+    description: British crime drama television series, first broadcast in 2010
+  - title: Friends
+    qid: Q79784
+    label: Friends
+    description: American sitcom (1994–2004)
+  - title: Game of Thrones
+    qid: Q23572
+    label: Game of Thrones
+    description: American fantasy drama television series (2011–2019)
+  - title: The Simpsons
+    qid: Q886
+    label: The Simpsons
+    description: American animated sitcom created by Matt Groening
+  - title: Doctor Who
+    qid: Q34316
+    label: Doctor Who
+    description: British science fiction television series
+  - title: Star Trek
+    qid: Q1092
+    label: Star Trek
+    description: science fiction media franchise
+  - title: Harry Potter (film series)
+    qid: Q216930
+    label: Harry Potter
+    description: film series of eight fantasy films from 2001–2011 based on the novels of the same name
+      by writer J. K. Rowling
+  - title: The Lord of the Rings (film series)
+    qid: Q190214
+    label: The Lord of the Rings
+    description: 2001-2003 three films directed by Peter Jackson
+  - title: The Mandalorian
+    qid: Q56876444
+    label: The Mandalorian
+    description: American space opera streaming television series from 2019
+  - title: Better Call Saul
+    qid: Q14925221
+    label: Better Call Saul
+    description: American crime drama television series (2015–2022)
+  - title: The Crown (TV series)
+    qid: Q20707362
+    label: The Crown
+    description: British–American television drama series
+  - title: Squid Game
+    qid: Q106582931
+    label: Squid Game
+    description: 2021 South Korean television series
+  - title: The Last of Us (TV series)
+    qid: Q87131973
+    label: The Last of Us
+    description: 2023 American TV series based on the video game The Last of Us
+  - title: Wednesday (TV series)
+    qid: Q105553568
+    label: Wednesday
+    description: American horror comedy television series
+  - title: Succession (TV series)
+    qid: Q30599007
+    label: Succession
+    description: American comedy-drama television series (2018–2023)
+  - title: Ted Lasso
+    qid: Q96407897
+    label: Ted Lasso
+    description: American sports comedy-drama television series
+  - title: The Bear (TV series)
+    qid: Q112761982
+    label: The Bear
+    description: American comedy-drama television series
+  - title: Bluey (2018 TV series)
+    qid: Q39071378
+    label: Bluey
+    description: Australian animated preschool education television series
+  - title: Pixar
+    qid: Q127552
+    label: Pixar
+    description: American computer animation studio
+  - title: James Bond
+    qid: Q844
+    label: James Bond
+    description: series of books about a British spy
+  - title: Jurassic Park
+    qid: Q167726
+    label: Jurassic Park
+    description: 1993 film directed by Steven Spielberg
+  - title: 'Mission: Impossible'
+    qid: Q87816991
+    label: 'Mission: Impossible'
+    description: multimedia franchise
+  - title: Fast & Furious
+    qid: Q1576873
+    label: Fast & Furious
+    description: American action film franchise
+  - title: Christopher Nolan
+    qid: Q25191
+    label: Christopher Nolan
+    description: British and American filmmaker (born 1970)
+  - title: Planet Earth (2006 TV series)
+    qid: Q377165
+    label: Planet Earth
+    description: 2006 British television series
+  - title: MasterChef
+    qid: Q5861276
+    label: MasterChef
+    description: reality TV program franchise
+anime_manga:
+  label: Anime and manga
+  hobbies:
+  - title: One Piece
+    qid: Q28667972
+    label: One Piece
+    description: Japanese manga series
+  - title: Naruto
+    qid: Q26971382
+    label: Naruto
+    description: Japanese manga series
+  - title: Attack on Titan
+    qid: Q586025
+    label: Attack on Titan
+    description: Japanese manga series
+  - title: 'Demon Slayer: Kimetsu no Yaiba'
+    qid: Q24862683
+    label: 'Demon Slayer: Kimetsu no Yaiba'
+    description: Japanese manga series
+  - title: My Hero Academia
+    qid: Q18047903
+    label: My Hero Academia
+    description: Japanese manga series
+  - title: Dragon Ball
+    qid: Q2020
+    label: Dragon Ball
+    description: Japanese media franchise
+  - title: Pokémon (TV series)
+    qid: Q239937
+    label: Pokémon
+    description: Japanese anime television series
+  - title: Death Note
+    qid: Q1834
+    label: Death Note
+    description: Japanese manga series
+  - title: Fullmetal Alchemist
+    qid: Q189562
+    label: Fullmetal Alchemist
+    description: Japanese manga series
+  - title: Jujutsu Kaisen
+    qid: Q55522899
+    label: Jujutsu Kaisen
+    description: Japanese manga series
+  - title: Spy × Family
+    qid: Q65231576
+    label: Spy × Family
+    description: Japanese manga series
+  - title: Chainsaw Man
+    qid: Q65240543
+    label: Chainsaw Man
+    description: Japanese manga series
+  - title: Haikyu!!
+    qid: Q326642
+    label: Haikyu!!
+    description: Japanese manga series
+  - title: Hunter × Hunter
+    qid: Q696071
+    label: Hunter × Hunter
+    description: Japanese manga series
+  - title: Bleach (manga)
+    qid: Q904
+    label: Bleach
+    description: Japanese media franchise
+  - title: Sailor Moon
+    qid: Q1643098
+    label: Sailor Moon
+    description: Japanese manga series
+  - title: Neon Genesis Evangelion
+    qid: Q662
+    label: Neon Genesis Evangelion
+    description: Japanese anime television series
+  - title: Cowboy Bebop
+    qid: Q101244908
+    label: Cowboy Bebop
+    description: Japanese anime television series
+  - title: Spirited Away
+    qid: Q155653
+    label: Spirited Away
+    description: 2001 anime film directed by Hayao Miyazaki
+  - title: My Neighbor Totoro
+    qid: Q39571
+    label: My Neighbor Totoro
+    description: 1988 anime film directed by Hayao Miyazaki
+  - title: Your Name
+    qid: Q21697406
+    label: Your Name
+    description: 2016 anime film directed by Makoto Shinkai
+  - title: Frieren
+    qid: Q98642652
+    label: Frieren
+    description: Japanese manga series
+  - title: Mob Psycho 100
+    qid: Q11344543
+    label: Mob Psycho 100
+    description: Japanese manga series
+  - title: One-Punch Man
+    qid: Q5102879
+    label: One-Punch Man
+    description: Japanese media franchise
+  - title: Tokyo Ghoul
+    qid: Q11102941
+    label: Tokyo Ghoul
+    description: Japanese manga series
+  - title: Sword Art Online
+    qid: Q27863
+    label: Sword Art Online
+    description: Japanese light novel series
+  - title: JoJo's Bizarre Adventure
+    qid: Q696918
+    label: JoJo's Bizarre Adventure
+    description: Japanese manga series
+  - title: Blue Lock
+    qid: Q62414782
+    label: Blue Lock
+    description: Japanese manga series
+  - title: Slam Dunk (manga)
+    qid: Q714760
+    label: Slam Dunk
+    description: Japanese manga series
+  - title: Yu-Gi-Oh!
+    qid: Q192015
+    label: Yu-Gi-Oh!
+    description: Japanese media franchise
+  - title: Cardcaptor Sakura
+    qid: Q49182
+    label: Cardcaptor Sakura
+    description: Japanese manga series
+sports:
+  label: Sports
+  hobbies:
+  - title: Association football
+    qid: Q2736
+    label: association football
+    description: sport that is practiced between two teams of eleven players
+  - title: Basketball
+    qid: Q5372
+    label: basketball
+    description: team sport played on a court with baskets on either end
+  - title: Cricket
+    qid: Q5375
+    label: cricket
+    description: team sport played with a bat and ball
+  - title: Tennis
+    qid: Q847
+    label: tennis
+    description: racket sport played on a court bisected by a net
+  - title: Badminton
+    qid: Q7291
+    label: badminton
+    description: racquet sport
+  - title: Baseball
+    qid: Q5369
+    label: baseball
+    description: American-originated sport in which teams compete to score runs by hitting a thrown ball
+      and advancing around bases
+  - title: American football
+    qid: Q41323
+    label: American football
+    description: form of team game played with an oval ball on a field marked out as a gridiron
+  - title: Rugby union
+    qid: Q5849
+    label: rugby union
+    description: team sport, code of rugby football
+  - title: Volleyball
+    qid: Q1734
+    label: volleyball
+    description: team sport
+  - title: Table tennis
+    qid: Q3930
+    label: table tennis
+    description: racket sport
+  - title: Golf
+    qid: Q5377
+    label: golf
+    description: club-and-ball sport
+  - title: Formula One
+    qid: Q1968
+    label: Formula One
+    description: motorsport championship held worldwide
+  - title: Ice hockey
+    qid: Q41466
+    label: ice hockey
+    description: team sport played on ice using sticks, skates, and a puck
+  - title: Boxing
+    qid: Q32112
+    label: boxing
+    description: combat sport and martial art
+  - title: Mixed martial arts
+    qid: Q114466
+    label: mixed martial arts
+    description: full-contact combat sport
+  - title: Swimming (sport)
+    qid: Q31920
+    label: competitive swimming
+    description: water-based sport
+  - title: Athletics (sport)
+    qid: Q542
+    label: athletics
+    description: sports involving running, jumping, throwing and walking
+  - title: Cycle sport
+    qid: Q2215841
+    label: cycle sport
+    description: competitive physical activity using bicycles
+  - title: Skateboarding
+    qid: Q842284
+    label: skateboarding
+    description: action sport on skateboards
+  - title: Surfing
+    qid: Q159992
+    label: surfing
+    description: sport that consists of riding a wave
+  - title: Snowboarding
+    qid: Q178131
+    label: snowboarding
+    description: snow sport involving a single board
+  - title: Skiing
+    qid: Q130949
+    label: skiing
+    description: recreational activity and sport using skis
+  - title: Field hockey
+    qid: Q1455
+    label: field hockey
+    description: team sport version of hockey played on grass or artificial turf with sticks and a round
+      ball
+  - title: Netball
+    qid: Q231200
+    label: netball
+    description: ball sport
+  - title: Handball
+    qid: Q8418
+    label: handball
+    description: team sport played with a thrown ball and goals
+  - title: Fencing
+    qid: Q12100
+    label: fencing
+    description: type of armed combat sport
+  - title: Gymnastics
+    qid: Q43450
+    label: gymnastics
+    description: sport; includes artistic, rhythmic, trampoline, and other versions
+  - title: Judo
+    qid: Q11420
+    label: judo
+    description: modern martial art, combat and Olympic/Paralympic sport
+  - title: Karate
+    qid: Q11419
+    label: karate
+    description: martial art
+  - title: Archery
+    qid: Q108429
+    label: archery
+    description: art, sport, practice or skill of using a bow to shoot arrows
+  - title: Rowing (sport)
+    qid: Q159354
+    label: rowing
+    description: sport where individuals or teams row boats by oar or steer them as a coxswain
+  - title: Squash (sport)
+    qid: Q133201
+    label: squash
+    description: racquet sport
+music:
+  label: Music
+  hobbies:
+  - title: Guitar
+    qid: Q6607
+    label: guitar
+    description: fretted string instrument
+  - title: Piano
+    qid: Q5994
+    label: piano
+    description: musical keyboard instrument
+  - title: Drum kit
+    qid: Q128309
+    label: drum kit
+    description: musical instrument made up of a group of percussion instruments
+  - title: Violin
+    qid: Q8355
+    label: violin
+    description: bowed string instrument
+  - title: Singing
+    qid: Q27939
+    label: singing
+    description: act of producing musical sounds with the voice
+  - title: Hip-hop
+    qid: Q11401
+    label: hip-hop
+    description: rhythmic music accompanied by rhyming speech
+  - title: Jazz
+    qid: Q8341
+    label: jazz
+    description: musical style and genre
+  - title: Rock music
+    qid: Q11399
+    label: rock music
+    description: popular music genre
+  - title: Pop music
+    qid: Q37073
+    label: pop music
+    description: popular music genre originating in the mid-1950s in the US and UK; initially overlapping
+      with rock and roll, later becoming associated with more commercial, accessible, and ephemeral styles
+      distinct from rock
+  - title: Classical music
+    qid: Q9730
+    label: classical music
+    description: broad tradition of Western art music
+  - title: Electronic dance music
+    qid: Q851213
+    label: electronic dance music
+    description: broad genre of electronic music
+  - title: K-pop
+    qid: Q213665
+    label: K-pop
+    description: popular music originating in South Korea
+  - title: Heavy metal music
+    qid: Q38848
+    label: heavy metal music
+    description: genre of rock music
+  - title: Blues
+    qid: Q9759
+    label: blues
+    description: vocal and instrumental music form
+  - title: Country music
+    qid: Q83440
+    label: country music
+    description: genre of American popular music
+  - title: Reggae
+    qid: Q9794
+    label: reggae
+    description: music genre that originated in Jamaica in the late 1960s
+  - title: Taylor Swift
+    qid: Q26876
+    label: Taylor Swift
+    description: American singer-songwriter (born 1989)
+  - title: The Beatles
+    qid: Q1299
+    label: The Beatles
+    description: English pop rock band (1960–1970)
+  - title: BTS
+    qid: Q13580495
+    label: BTS
+    description: South Korean musical group; boy band
+  - title: Beyoncé
+    qid: Q36153
+    label: Beyoncé
+    description: American singer-songwriter (born 1981)
+  - title: Music production
+    qid: Q183945
+    label: record producer
+    description: individual who oversees and manages the recording of an artist's music
+  - title: DJing
+    qid: Q130857
+    label: disc jockey
+    description: person who plays recorded music for an audience
+  - title: Bass guitar
+    qid: Q46185
+    label: bass guitar
+    description: electric or acoustic bass instrument
+  - title: Ukulele
+    qid: Q61285
+    label: ukulele
+    description: member of the guitar family
+  - title: Saxophone
+    qid: Q9798
+    label: saxophone
+    description: single-reed woodwind instrument
+  - title: Choir
+    qid: Q131186
+    label: choir
+    description: ensemble of singers
+  - title: Opera
+    qid: Q1344
+    label: opera
+    description: artform combining sung text and musical score in a theatrical setting
+  - title: Musical theatre
+    qid: Q2743
+    label: musical play
+    description: stage work that combines songs, music, spoken dialogue, acting, and dance
+  - title: Lo-fi music
+    qid: Q1507298
+    label: lo-fi music
+    description: music aesthetic
+  - title: Ed Sheeran
+    qid: Q47447
+    label: Ed Sheeran
+    description: English singer-songwriter (born 1991)
+  - title: Queen (band)
+    qid: Q15862
+    label: Queen
+    description: British musical group; rock band
+  - title: Film score
+    qid: Q492264
+    label: film score
+    description: original music written specifically to accompany a film, part of the film's soundtrack
+games:
+  label: Games
+  hobbies:
+  - title: Chess
+    qid: Q718
+    label: chess
+    description: strategy board game
+  - title: Minecraft
+    qid: Q49740
+    label: Minecraft
+    description: 2011 video game
+  - title: Fortnite
+    qid: Q349375
+    label: Fortnite
+    description: 2017 video game
+  - title: League of Legends
+    qid: Q223341
+    label: League of Legends
+    description: 2009 multiplayer online battle arena video game
+  - title: The Legend of Zelda
+    qid: Q12393
+    label: The Legend of Zelda
+    description: video game series
+  - title: Super Mario
+    qid: Q4802838
+    label: Super Mario
+    description: video game series
+  - title: Pokémon
+    qid: Q864
+    label: Pokémon
+    description: Japanese media franchise
+  - title: Tetris
+    qid: Q71910
+    label: Tetris
+    description: 1985 tile-matching puzzle video game series
+  - title: Among Us
+    qid: Q96417649
+    label: Among Us
+    description: 2018 video game developed by InnerSloth
+  - title: Roblox
+    qid: Q692989
+    label: Roblox
+    description: multiplayer game creation platform
+  - title: Valorant
+    qid: Q86919275
+    label: Valorant
+    description: 2020 free-to-play multiplayer first-person shooter video game developed by Riot Games
+  - title: Counter-Strike
+    qid: Q15717790
+    label: Counter-Strike
+    description: video game series by Valve Corporation
+  - title: Dota 2
+    qid: Q771541
+    label: Dota 2
+    description: 2013 video game
+  - title: Elden Ring
+    qid: Q64826862
+    label: Elden Ring
+    description: 2022 action role-playing video game developed by FromSoftware
+  - title: Animal Crossing
+    qid: Q1139803
+    label: Animal Crossing
+    description: video game series developed by Nintendo
+  - title: Stardew Valley
+    qid: Q23013817
+    label: Stardew Valley
+    description: 2016 indie farming simulation role-playing video game
+  - title: The Sims
+    qid: Q4897444
+    label: The Sims
+    description: video game series
+  - title: Grand Theft Auto
+    qid: Q132730
+    label: Grand Theft Auto
+    description: action-adventure video game series
+  - title: Call of Duty
+    qid: Q192156
+    label: Call of Duty
+    description: video game franchise
+  - title: Rocket League
+    qid: Q20031743
+    label: Rocket League
+    description: 2015 video game
+  - title: Hearthstone
+    qid: Q8262784
+    label: Hearthstone
+    description: 2014 digital collectible card game by Blizzard Entertainment
+  - title: 'Magic: The Gathering'
+    qid: Q207302
+    label: 'Magic: The Gathering'
+    description: 1993 collectible card game
+  - title: Dungeons & Dragons
+    qid: Q1375
+    label: Dungeons & Dragons
+    description: first fantasy tabletop role-playing game
+  - title: Catan
+    qid: Q17271
+    label: The Settlers of Catan
+    description: board game (1995)
+  - title: Monopoly (game)
+    qid: Q17243
+    label: Monopoly
+    description: economics-themed board game
+  - title: Scrabble
+    qid: Q170436
+    label: Scrabble
+    description: board game with words
+  - title: Poker
+    qid: Q80131
+    label: poker
+    description: family of card games
+  - title: Sudoku
+    qid: Q44914
+    label: sudoku
+    description: logic-based number-placement puzzle
+  - title: Go (game)
+    qid: Q11413
+    label: go
+    description: board game for two players that originated in China more than 2,500 years ago
+  - title: Rubik's Cube
+    qid: Q47043
+    label: Rubik's Cube
+    description: 3-D combination puzzle with many different permutations
+  - title: Speedrunning
+    qid: Q1500337
+    label: speedrunning
+    description: play-through of a video game performed as fast as possible
+books_stories:
+  label: Books and stories
+  hobbies:
+  - title: Harry Potter
+    qid: Q8337
+    label: Harry Potter
+    description: 1997–2007 fantasy book series by J. K. Rowling
+  - title: The Lord of the Rings
+    qid: Q15228
+    label: The Lord of the Rings
+    description: 1954–1955 fantasy novel trilogy by J. R. R. Tolkien
+  - title: The Hunger Games
+    qid: Q11679
+    label: The Hunger Games
+    description: pentalogy of books by Suzanne Collins (2008–2025)
+  - title: Percy Jackson & the Olympians
+    qid: Q213167
+    label: Percy Jackson & the Olympians
+    description: children's fantasy adventure series
+  - title: A Song of Ice and Fire
+    qid: Q45875
+    label: A Song of Ice and Fire
+    description: series of epic fantasy novels by George R. R. Martin
+  - title: Sherlock Holmes
+    qid: Q4653
+    label: Sherlock Holmes
+    description: fictional character (consulting detective) created by Sir Arthur Conan Doyle
+  - title: Pride and Prejudice
+    qid: Q170583
+    label: Pride and Prejudice
+    description: 1813 novel by Jane Austen
+  - title: Nineteen Eighty-Four
+    qid: Q208460
+    label: Nineteen Eighty-Four
+    description: 1949 dystopian social science fiction novel by George Orwell
+  - title: Dune (novel)
+    qid: Q190192
+    label: Dune
+    description: 1965 science fiction novel by Frank Herbert
+  - title: The Hitchhiker's Guide to the Galaxy
+    qid: Q25169
+    label: The Hitchhiker's Guide to the Galaxy
+    description: 1979–1992 series of five books by Douglas Adams
+  - title: Discworld
+    qid: Q3257270
+    label: Discworld
+    description: fantasy book series by Terry Pratchett
+  - title: The Chronicles of Narnia
+    qid: Q483412
+    label: The Chronicles of Narnia
+    description: series of children's fantasy novels by C. S. Lewis, 1950–1956
+  - title: Agatha Christie
+    qid: Q35064
+    label: Agatha Christie
+    description: English mystery and detective writer (1890–1976)
+  - title: Greek mythology
+    qid: Q34726
+    label: Greek mythology
+    description: myths of ancient Greece
+  - title: Norse mythology
+    qid: Q128285
+    label: Norse mythology
+    description: the body of myths belonging to the North Germanic peoples
+  - title: Comics
+    qid: Q1004
+    label: comic
+    description: creative work in which images and text convey information such as narratives
+  - title: Graphic novel
+    qid: Q725377
+    label: graphic novel
+    description: book with primarily comics contents
+  - title: Poetry
+    qid: Q482
+    label: poetry
+    description: literary style characterized by a strong expressiveness of words
+  - title: Science fiction
+    qid: Q24925
+    label: science fiction
+    description: genre of speculative fiction that imagines advanced and futuristic changes in technology,
+      scientific knowledge, or biological systems
+  - title: Fantasy literature
+    qid: Q1057172
+    label: fantasy literature
+    description: literary genre
+  - title: Mystery fiction
+    qid: Q6585139
+    label: mystery fiction
+    description: genre of fiction where nature of an event, usually a murder or other crime, remains mysterious
+      until the end of the story
+  - title: Horror fiction
+    qid: Q16575965
+    label: horror fiction
+    description: genre of speculative fiction that is intended to disturb, frighten, or scare an audience
+  - title: Romance novel
+    qid: Q858330
+    label: romance novel
+    description: genre novel on the theme of romantic love
+  - title: Shakespeare's plays
+    qid: Q6624392
+    label: William Shakespeare's plays
+    description: list of the plays written by playwright William Shakespeare
+  - title: Fan fiction
+    qid: Q461524
+    label: fan fiction
+    description: unauthorised amateur derivative fiction
+  - title: The Hobbit
+    qid: Q74287
+    label: The Hobbit
+    description: 1937 fantasy novel by J. R. R. Tolkien
+  - title: Twilight (novel series)
+    qid: Q44523
+    label: Twilight
+    description: series of vampire romance novels by Stephenie Meyer
+  - title: Diary of a Wimpy Kid
+    qid: Q1339580
+    label: Diary of a Wimpy Kid
+    description: comic style book series by Jeff Kinney
+  - title: Roald Dahl
+    qid: Q25161
+    label: Roald Dahl
+    description: British writer and poet (1916–1990)
+  - title: Stephen King
+    qid: Q39829
+    label: Stephen King
+    description: American novelist and writer (born 1947)
+  - title: Brandon Sanderson
+    qid: Q457608
+    label: Brandon Sanderson
+    description: American fantasy writer (born 1975)
+  - title: Batman
+    qid: Q2695156
+    label: Batman
+    description: fictional character in DC Comics
+cooking_food:
+  label: Cooking and food
+  hobbies:
+  - title: Baking
+    qid: Q720398
+    label: baking
+    description: food production method using prolonged dry heat acting by convection
+  - title: Sourdough
+    qid: Q3360560
+    label: sourdough bread
+    description: bread made with a sourdough starter
+  - title: Bread
+    qid: Q7802
+    label: bread
+    description: baked food made of flour, water and other ingredients
+  - title: Pizza
+    qid: Q177
+    label: pizza
+    description: Italian universal popular dish with a flat dough-based base and toppings
+  - title: Sushi
+    qid: Q46383
+    label: sushi
+    description: portioned prepared vinegared rice topped or rolled with other ingredients
+  - title: Barbecue
+    qid: Q461696
+    label: barbecue
+    description: cooking method
+  - title: Coffee
+    qid: Q8486
+    label: coffee
+    description: brewed beverage made from seeds of Coffea genus
+  - title: Tea
+    qid: Q6097
+    label: tea
+    description: brewed drink made from tea leaves
+  - title: Cake decorating
+    qid: Q1189351
+    label: cake decorating
+    description: the artistic practice of baking and decorating cakes
+  - title: Pastry
+    qid: Q477248
+    label: pastry
+    description: various baked products made of dough
+  - title: Curry
+    qid: Q164606
+    label: curry
+    description: dish whose origins are in South Asian, Southeast Asian and British cuisines
+  - title: Ramen
+    qid: Q234646
+    label: ramen
+    description: Japanese noodle soup of Chinese origin
+  - title: Pasta
+    qid: Q178
+    label: pasta
+    description: Italian food made from flour, eggs and water and shaped in different forms, usually cooked
+      and served with a sauce
+  - title: Fermentation in food processing
+    qid: Q6950796
+    label: fermented food
+    description: food produced by a method converting substrates to fermentation end products
+  - title: Chocolate
+    qid: Q195
+    label: chocolate
+    description: nutritionally dense or sweet food product from the seed of Theobroma cacao - cocoa bean
+  - title: Cheese
+    qid: Q10943
+    label: cheese
+    description: yellow or white, creamy or solid food made from the pressed curds of milk
+  - title: Vegetarian cuisine
+    qid: Q638022
+    label: vegetarian cuisine
+    description: preparation of food without meat or other animal flesh
+  - title: Italian cuisine
+    qid: Q192786
+    label: Italian cuisine
+    description: culinary traditions of Italy
+  - title: Indian cuisine
+    qid: Q192087
+    label: Indian cuisine
+    description: culinary traditions of India
+  - title: Mexican cuisine
+    qid: Q207965
+    label: Mexican cuisine
+    description: culinary traditions of Mexico
+  - title: Japanese cuisine
+    qid: Q234138
+    label: Japanese cuisine
+    description: culinary traditions of Japan
+  - title: Chinese cuisine
+    qid: Q10876842
+    label: Chinese cuisine
+    description: culinary traditions of the China
+  - title: French cuisine
+    qid: Q6661
+    label: French cuisine
+    description: сulinary traditions of France
+  - title: Thai cuisine
+    qid: Q841984
+    label: Thai cuisine
+    description: Culinary traditions of Siam
+  - title: Cocktail
+    qid: Q134768
+    label: cocktail
+    description: alcoholic mixed drink
+  - title: Homebrewing
+    qid: Q1621599
+    label: homebrewing
+    description: beer brewing on a small scale for personal purposes
+  - title: Grilling
+    qid: Q264619
+    label: grilling
+    description: form of cooking that involves dry heat applied to the surface of food
+  - title: Smoking (cooking)
+    qid: Q193713
+    label: smoking
+    description: exposing food to the smoke to flavour or preserve it
+  - title: Food photography
+    qid: Q1321148
+    label: food photography
+    description: photography genre denoting the activity of creating photographs of food
+  - title: Street food
+    qid: Q1316209
+    label: street food
+    description: ready-to-eat food or drink served on a street
+  - title: Spice
+    qid: Q42527
+    label: spice
+    description: dried seed, fruit, root, bark, or vegetable substance primarily used for flavoring, coloring
+      or preserving food
+  - title: Dessert
+    qid: Q182940
+    label: dessert
+    description: course that concludes a meal, usually sweet
+fitness_outdoors:
+  label: Fitness and outdoors
+  hobbies:
+  - title: Running
+    qid: Q105674
+    label: running
+    description: activity that involves the rapid terrestrial locomotion of feet
+  - title: Hiking
+    qid: Q12014035
+    label: hiking
+    description: walking as a hobby, sport, or leisure activity
+  - title: Rock climbing
+    qid: Q1154336
+    label: rock climbing
+    description: sporting activity that involves climbing natural rock formations using physical strength,
+      technique and balance, with hands and feet, and employing safety systems according to the type of
+      climbing practised
+  - title: Bouldering
+    qid: Q852989
+    label: bouldering
+    description: form of climbing practised on natural rock blocks or low artificial walls, without the
+      use of ropes, in which safety is ensured by crash pads
+  - title: Yoga
+    qid: Q9350
+    label: yoga
+    description: group of physical, mental and spiritual practices originating from ancient India
+  - title: Weight training
+    qid: Q12834857
+    label: strength training
+    description: performance of physical exercises designed to improve strength
+  - title: CrossFit
+    qid: Q2072840
+    label: CrossFit
+    description: American branded fitness regimen
+  - title: Calisthenics
+    qid: Q2471790
+    label: calisthenics
+    description: form of exercise consisting of a variety of exercises, often rhythmical
+  - title: Pilates
+    qid: Q272460
+    label: pilates
+    description: physical fitness system
+  - title: Marathon
+    qid: Q40244
+    label: marathon
+    description: long-distance running event with an official distance of 42.195 km
+  - title: Cycling
+    qid: Q53121
+    label: cycling
+    description: riding a bicycle (transportation, sport, exercise, recreation...)
+  - title: Mountain biking
+    qid: Q520611
+    label: mountain biking
+    description: bicycle sport
+  - title: Camping
+    qid: Q455550
+    label: camping
+    description: outdoor recreational activity
+  - title: Backpacking (hiking)
+    qid: Q12014173
+    label: wilderness backpacking
+    description: outdoor recreation of carrying gear on one's back, while hiking for more than a day.
+      It is often but not always an extended journey, and may or may not involve camping outdoors
+  - title: Kayaking
+    qid: Q2094083
+    label: kayaking
+    description: act of using a kayak
+  - title: Canoeing
+    qid: Q171529
+    label: canoe
+    description: light boat that is paddled
+  - title: Sailing
+    qid: Q192520
+    label: sailing
+    description: propulsion of a vehicle and the control of its movement with large (usually fabric) foils
+      called sails
+  - title: Scuba diving
+    qid: Q1096878
+    label: scuba diving
+    description: underwater diving where the diver breathes from apparatus (scuba) which is completely
+      independent of surface supply
+  - title: Fishing
+    qid: Q14373
+    label: fishing
+    description: activity of trying to catch fish
+  - title: Trail running
+    qid: Q2093999
+    label: trail running
+    description: mountain and forest sport
+  - title: Triathlon
+    qid: Q10980
+    label: triathlon
+    description: sport which combines swimming, cycling and distance running
+  - title: Parkour
+    qid: Q483693
+    label: parkour
+    description: urban athletic holistic training discipline
+  - title: Orienteering
+    qid: Q29358
+    label: orienteering
+    description: group of sports that requires navigational skills
+  - title: Mountaineering
+    qid: Q36908
+    label: mountaineering
+    description: sport of mountain climbing
+  - title: Skipping rope
+    qid: Q244158
+    label: skipping rope
+    description: game in which one or more participants jump over a swung rope
+  - title: Dance
+    qid: Q11639
+    label: dance
+    description: rhythmic movement of the body
+  - title: Tai chi
+    qid: Q167987
+    label: Tai chi chuan
+    description: Chinese martial art practiced for defense training, health benefits and meditation
+  - title: Bodybuilding
+    qid: Q124100
+    label: bodybuilding
+    description: use of progressive resistance exercise to control and develop musculature
+  - title: Powerlifting
+    qid: Q213796
+    label: powerlifting
+    description: strength sport
+  - title: Walking
+    qid: Q6537379
+    label: walking
+    description: one of the main gaits of locomotion among legged animals, typically slower than running
+      and other gaits; characterized by a 'vaulting' movement of the body over the legs, frequently described
+      as an inverted pendulum
+  - title: Geocaching
+    qid: Q14930
+    label: geocaching
+    description: outdoor recreational activity
+  - title: Stand up paddle surfing
+    qid: Q2035123
+    label: standup paddleboarding
+    description: water sport
+art_craft:
+  label: Art and craft
+  hobbies:
+  - title: Drawing
+    qid: Q93184
+    label: drawing
+    description: visual artwork in two-dimensional medium
+  - title: Painting
+    qid: Q11629
+    label: painting
+    description: practice of applying paint, pigment, color or other medium to a surface
+  - title: Watercolor painting
+    qid: Q50030
+    label: watercolor
+    description: practice of applying watercolor to a surface
+  - title: Knitting
+    qid: Q193188
+    label: knitting
+    description: forming and interlacing of loops using needles according to a prescribed manner or pattern,
+      either by machine or by hand
+  - title: Crocheting
+    qid: Q208386
+    label: crocheting
+    description: technique of creating lace or fabric from thread using a hook
+  - title: Sewing
+    qid: Q652122
+    label: sewing
+    description: craft of fastening or attaching objects using stitches made with a needle and thread
+  - title: Embroidery
+    qid: Q18281
+    label: embroidery
+    description: art or handicraft of decorating fabric or other materials with needle and thread or yarn
+  - title: Origami
+    qid: Q83357
+    label: origami
+    description: traditional Japanese art of paper folding
+  - title: Pottery
+    qid: Q11642
+    label: pottery
+    description: craft of making objects from clay
+  - title: Calligraphy
+    qid: Q12681
+    label: calligraphy
+    description: visual art related to writing
+  - title: Photography
+    qid: Q11633
+    label: photography
+    description: art, science, and practice of creating durable images by recording light or other electromagnetic
+      radiation
+  - title: Sculpture
+    qid: Q11634
+    label: art of sculpture
+    description: branch of the visual arts that operates in three dimensions
+  - title: Woodworking
+    qid: Q816871
+    label: woodworking
+    description: process of making objects from wood
+  - title: Quilting
+    qid: Q1920065
+    label: quilting
+    description: process of sewing layers of fabric together to make a padded material
+  - title: Jewellery
+    qid: Q161439
+    label: jewelry
+    description: creation of objects of personal adornment, which may fulfill both decorative and functional
+      purposes
+  - title: Digital art
+    qid: Q860372
+    label: digital art
+    description: collective term for art that is generated digitally with the computer
+  - title: Animation
+    qid: Q11425
+    label: animation
+    description: method of creating moving pictures
+  - title: Graffiti
+    qid: Q17514
+    label: graffiti
+    description: genre of writing or drawing etched, scratched, scribbled, or sprayed (often, but not
+      always illicitly) on a wall or other surface in a public place
+  - title: Scrapbooking
+    qid: Q266177
+    label: scrapbooking
+    description: method for preserving personal and family history in the form of a scrapbook
+  - title: Cross-stitch
+    qid: Q18282
+    label: cross stitch
+    description: form of counted-thread embroidery.
+  - title: Printmaking
+    qid: Q271588
+    label: printmaking
+    description: activity or occupation of making prints from plates or blocks
+  - title: Ceramic art
+    qid: Q13464614
+    label: ceramic art
+    description: art objects made from clay and other raw materials by the process of pottery
+  - title: Stained glass
+    qid: Q1473346
+    label: stained glass
+    description: colored glass used as an art material
+  - title: Leather crafting
+    qid: Q1186844
+    label: leather crafting
+    description: practice of making leather into craft objects or works of art
+  - title: Macramé
+    qid: Q1161827
+    label: macramé
+    description: technique of knotting cords or thick yarns to make lace or fringe
+  - title: Glassblowing
+    qid: Q12185286
+    label: glass blowing
+    description: technique of shaping and decorating hot and cold glass to produce hollow glass objects,
+      flat glass and crown glass
+  - title: Soap making
+    qid: Q34396
+    label: soap
+    description: salt of fatty acids, used for washing and cleaning
+  - title: Bookbinding
+    qid: Q240471
+    label: bookbinding
+    description: process of physically assembling a book
+  - title: Miniature wargaming
+    qid: Q532716
+    label: miniature wargaming
+    description: form of wargaming which incorporates miniature figures, miniature armor and modeled terrain
+  - title: Model building
+    qid: Q917912
+    label: model building
+    description: hobby of building physical models
+  - title: Cosplay
+    qid: Q142554
+    label: cosplay
+    description: dressing as and/or acting like a character
+  - title: Comics artist
+    qid: Q1114448
+    label: cartoonist
+    description: visual artist who creates cartoons (single images, animation film stills, comics, graphic
+      novels and so on), not necessarily in a humorous style
+tech_making:
+  label: Tech and making
+  hobbies:
+  - title: Computer programming
+    qid: Q80006
+    label: computer programming
+    description: the process of designing and building an executable computer program to accomplish a
+      specific computing result or to perform a specific task
+  - title: Arduino
+    qid: Q175957
+    label: Arduino
+    description: open-source microcontroller hardware platform
+  - title: Raspberry Pi
+    qid: Q245
+    label: Raspberry Pi
+    description: series of low-cost single-board computers used for educational purposes and embedded
+      systems
+  - title: 3D printing
+    qid: Q229367
+    label: 3D printing
+    description: layer-by-layer additive process used to make a three-dimensional object
+  - title: Robotics
+    qid: Q170978
+    label: robotics
+    description: design, construction, operation, and application of robots
+  - title: Video game development
+    qid: Q1061635
+    label: video game development
+    description: process of creating a computer game or video game
+  - title: Web development
+    qid: Q386275
+    label: web development
+    description: development of a website for the Internet
+  - title: Electronics
+    qid: Q11650
+    label: electronics
+    description: physics, engineering, technology and applications that deal with the emission, flow and
+      control of electrons in vacuum and matter
+  - title: Amateur radio
+    qid: Q185727
+    label: amateur radio
+    description: use of designated radio frequency spectrum for purposes of non-commercial exchange of
+      messages
+  - title: Drone racing
+    qid: Q22907956
+    label: drone racing
+    description: a sport where participants control drones
+  - title: Unmanned aerial vehicle
+    qid: Q484000
+    label: unmanned aerial vehicle
+    description: aircraft intended for use without onboard human crew members
+  - title: Microcontroller
+    qid: Q165678
+    label: microcontroller
+    description: small computer on a single integrated circuit
+  - title: Linux
+    qid: Q388
+    label: Linux
+    description: family of Unix-like operating systems
+  - title: Cybersecurity
+    qid: Q3510521
+    label: computer security
+    description: protection of computer systems and networks from theft, damage, misuse or data leak
+  - title: Artificial intelligence
+    qid: Q11660
+    label: artificial intelligence
+    description: field that develops and studies software enabling machines to exhibit intelligent behavior
+  - title: Machine learning
+    qid: Q2539
+    label: machine learning
+    description: scientific study of algorithms and statistical models that computer systems use to perform
+      tasks without explicit instructions
+  - title: Personal computer
+    qid: Q16338
+    label: personal computer
+    description: computer intended for use by an individual person
+  - title: Home automation
+    qid: Q848436
+    label: home automation
+    description: building automation for a home
+  - title: Soldering
+    qid: Q211387
+    label: soldering or brazing
+    description: process of joining metal pieces with heated filler metal
+  - title: Lego Technic
+    qid: Q2301641
+    label: LEGO Technic
+    description: advanced range of plastic toys
+  - title: Model rocketry
+    qid: Q1503383
+    label: model rocket
+    description: small recreational rocket
+  - title: Model railway
+    qid: Q623272
+    label: rail transport modelling
+    description: modeling trains hobby
+  - title: Car tuning
+    qid: Q753025
+    label: car tuning
+    description: modification of an automobile's performance
+  - title: Motorcycle
+    qid: Q34493
+    label: motorcycle
+    description: two- or three-wheeled motor vehicle
+  - title: Bicycle mechanic
+    qid: Q233053
+    label: bicycle mechanic
+    description: profession
+  - title: Retrocomputing
+    qid: Q389525
+    label: retrocomputing
+    description: running old computer technology in modern times as heritage and as a hobby
+  - title: Video editing
+    qid: Q1154312
+    label: video editing
+    description: editing live television and video production
+  - title: Blender (software)
+    qid: Q173136
+    label: Blender
+    description: 3D computer graphics software (free and open-source)
+  - title: Open-source software
+    qid: Q1130645
+    label: open-source software
+    description: software that anyone is free to use and redistribute in its current state with a permissive
+      licence giving a libre access to its original source code (but not necessarily to modify it)
+  - title: Capture the flag (cybersecurity)
+    qid: Q109701278
+    label: capture the flag
+    description: computer security exercise in which "flags" are hidden in purposefully vulnerable programs
+      or websites
+  - title: Competitive programming
+    qid: Q2112179
+    label: programming contest
+    description: mind sport
+  - title: Virtual reality
+    qid: Q170519
+    label: virtual reality
+    description: computer-simulated environment simulating physical presence in real or imagined worlds
+science_nature:
+  label: Science and nature
+  hobbies:
+  - title: Astronomy
+    qid: Q333
+    label: astronomy
+    description: natural science studying celestial objects and phenomena in the cosmos
+  - title: Birdwatching
+    qid: Q685629
+    label: birdwatching
+    description: observation of birds as a recreational activity or citizen science
+  - title: Gardening
+    qid: Q124946
+    label: gardening
+    description: practice of growing and cultivating plants
+  - title: Dinosaur
+    qid: Q430
+    label: dinosaur
+    description: clade of archosaurian reptiles (Archosauria)
+  - title: Space exploration
+    qid: Q180046
+    label: space exploration
+    description: discovery and exploration of outer space and celestial objects outside Earth
+  - title: Amateur astronomy
+    qid: Q560575
+    label: amateur astronomy
+    description: hobby whose participants enjoy watching the sky
+  - title: Botany
+    qid: Q441
+    label: botany
+    description: science of plant life
+  - title: Entomology
+    qid: Q39286
+    label: entomology
+    description: scientific study of insects
+  - title: Marine biology
+    qid: Q7173
+    label: marine biology
+    description: scientific study of organisms in the ocean or other marine or brackish bodies of water
+  - title: Geology
+    qid: Q1069
+    label: geology
+    description: study of the composition, structure, physical properties, and history of Earth's components,
+      and the processes by which they are shaped
+  - title: Volcano
+    qid: Q8072
+    label: volcano
+    description: natural, surface vent or fissure usually in a mountainous form
+  - title: Weather
+    qid: Q11663
+    label: weather
+    description: state of the atmosphere
+  - title: Meteorology
+    qid: Q25261
+    label: meteorology
+    description: branch of science dealing with the study of atmospheric phenomena and the short term
+      variation of weather conditions including wind, precipitation, temperature, humidity, cloud cover,
+      and air pressure
+  - title: Chemistry
+    qid: Q2329
+    label: chemistry
+    description: branch of physical science concerned with the composition, structure and properties of
+      matter
+  - title: Physics
+    qid: Q413
+    label: physics
+    description: study of matter and its motion, along with related concepts such as energy and force
+  - title: Mathematics
+    qid: Q395
+    label: mathematics
+    description: field of study
+  - title: Evolution
+    qid: Q1063
+    label: evolution
+    description: change in heritable characteristics of biological populations over successive generations
+  - title: Ecology
+    qid: Q7150
+    label: ecology
+    description: scientific study of the relationships between living organisms
+  - title: Zoology
+    qid: Q431
+    label: zoology
+    description: scientific study of animals
+  - title: Fossil
+    qid: Q40614
+    label: fossil
+    description: preserved remains or traces of organisms from a past geological age
+  - title: Mineral
+    qid: Q7946
+    label: mineral
+    description: naturally occurring usually inorganic substance that has a (more or less) definite chemical
+      composition and a crystal structure
+  - title: Aquarium
+    qid: Q45782
+    label: aquarium
+    description: transparent tank of water for fish and water-dwelling species
+  - title: Beekeeping
+    qid: Q176353
+    label: beekeeping
+    description: care and breeding of honey bees
+  - title: Houseplant
+    qid: Q203834
+    label: houseplant
+    description: plant that is grown indoors
+  - title: Bonsai
+    qid: Q64365
+    label: bonsai
+    description: miniature tree
+  - title: Mushroom
+    qid: Q83093
+    label: mushroom
+    description: spore-bearing fruiting body of a fungus
+  - title: Ornithology
+    qid: Q44703
+    label: ornithology
+    description: study of birds
+  - title: Paleontology
+    qid: Q7205
+    label: paleontology
+    description: scientific study of the past of life on Earth through fossils
+  - title: Black hole
+    qid: Q589
+    label: black hole
+    description: astronomical object so massive, that anything falling into it, including light, cannot
+      escape its gravity
+  - title: Mars
+    qid: Q111
+    label: Mars
+    description: fourth planet from the Sun, tellurian and orange-red due to iron oxide
+  - title: Genetics
+    qid: Q7162
+    label: genetics
+    description: science of genes, heredity, and variation in living organisms
+  - title: Wildlife
+    qid: Q241741
+    label: wildlife
+    description: undomesticated organisms that grow or live wild in an area without being introduced by
+      humans
+something_else:
+  label: Something else
+  hobbies:
+  - title: Magic (illusion)
+    qid: Q148442
+    label: stage magic
+    description: performing art involving the use of illusion
+  - title: Juggling
+    qid: Q194326
+    label: juggling
+    description: circus skill
+  - title: Lego
+    qid: Q170484
+    label: Lego
+    description: construction toy
+  - title: Genealogy
+    qid: Q47307
+    label: genealogy
+    description: study of families, family history, and lineages using oral interviews, historical records,
+      and genetic analysis; results displayed in charts or narratives demonstrating kinship and pedigrees
+      among family members
+  - title: Philately
+    qid: Q131026
+    label: philately
+    description: study of stamps and postal history and other related items
+  - title: Coin collecting
+    qid: Q1437510
+    label: coin collecting
+    description: collecting of coins or other forms of minted legal tender
+  - title: Trading card
+    qid: Q1067203
+    label: trading card
+    description: card part of a set of collectible, may be used as part of a game
+  - title: Escape room
+    qid: Q17015069
+    label: escape room
+    description: physical puzzle game played by a team of players
+  - title: Puzzle
+    qid: Q13698
+    label: puzzle
+    description: problem or enigma that tests the ingenuity of the solver
+  - title: Crossword
+    qid: Q83207
+    label: crossword
+    description: word puzzle game
+  - title: Stand-up comedy
+    qid: Q145806
+    label: stand-up comedy
+    description: comedy style where the performer addresses the audience directly
+  - title: Improvisational theatre
+    qid: Q1140700
+    label: improvisational theatre
+    description: theatrical genre
+  - title: Theatre
+    qid: Q11635
+    label: theatre
+    description: art of creating stories and performing them live in front of public
+  - title: Podcast
+    qid: Q20899
+    label: podcast
+    description: type of digital broadcasting method
+  - title: Blogging
+    qid: Q30849
+    label: blog
+    description: discussion or informational website consisting of discrete, often informal diary-style
+      text entries (posts)
+  - title: YouTube
+    qid: Q866
+    label: YouTube
+    description: American video-sharing platform owned by Alphabet Inc.
+  - title: Travel
+    qid: Q61509
+    label: travel
+    description: movement of people between geographical locations
+  - title: Constructed language
+    qid: Q33215
+    label: constructed language
+    description: human language whose phonology, grammar, and vocabulary have been consciously devised
+      for human or human-like communication
+  - title: History
+    qid: Q309
+    label: history
+    description: past events and their documentation, studied through historiography, archaeology, and
+      related disciplines
+  - title: Ancient Egypt
+    qid: Q11768
+    label: Ancient Egypt
+    description: Egyptian civilization from the 4th millennium BC
+  - title: Ancient Rome
+    qid: Q1747689
+    label: Ancient Rome
+    description: country that began growing on the Italian Peninsula from the 8th century BC
+  - title: Architecture
+    qid: Q12271
+    label: architecture
+    description: process of planning, designing and construction
+  - title: Fashion
+    qid: Q12684
+    label: fashion
+    description: popular style or practice in clothing, personal adornment, or decorative arts
+  - title: Makeup
+    qid: Q131207
+    label: cosmetics
+    description: substances used to enhance the appearance or odor of the human body
+  - title: Skincare
+    qid: Q1294114
+    label: skin care
+    description: grooming behavior
+  - title: Interior design
+    qid: Q179232
+    label: interior design
+    description: design of the interiors, sometimes including the exterior, of a space or building, to
+      achieve a better environment
+  - title: Volunteering
+    qid: Q188844
+    label: volunteering
+    description: work undertaken freely by individuals as a service to others
+  - title: Debate
+    qid: Q179875
+    label: debate
+    description: argument, or discussion, usually in an ordered or formal setting, often with more than
+      two people, generally ending with a vote or other decision
+  - title: Public speaking
+    qid: Q18342738
+    label: public speaking
+    description: process and act of speaking or giving a lecture to a group of people in a structured,
+      deliberate manner intended to inform, influence, or entertain a listening audience
+  - title: Meditation
+    qid: Q108458
+    label: meditation
+    description: mental practice of focus on a particular object, thought or activity
+  - title: Board game
+    qid: Q131436
+    label: board game
+    description: game that involves counters or pieces moved or placed on a pre-marked surface or "board",
+      according to a set of rules

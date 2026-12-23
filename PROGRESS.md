@@ -13,7 +13,7 @@ Updated after every working step, so work can resume from here.
 Plan: [docs/plans/M2.md](docs/plans/M2.md). Local model and cassettes only.
 
 ### Running jobs
-- None.
+- None. (Archetype build 21:38-21:43 UTC: exit 0, 294 s.)
 
 ### Done
 - Plan with pre-mortem (spikes A-E). LESSONS.md read.
@@ -36,11 +36,16 @@ Plan: [docs/plans/M2.md](docs/plans/M2.md). Local model and cassettes only.
     soft delete + purge, profile hash; same scenario on memory and Postgres.
   - FR-INT-4 global cache (nodes by QID+depth, versioned schemas, stale after 30 days).
   - D-048 resolve job (FR-INT-10, FR-PROF-4): statuses + hobby_status events, retries.
+  - D-049 profile API: list, add (queues profiling), remove/purge, pairwise, child chips.
+  - D-050 archetype fallback (FR-INT-9): six cited archetypes from their own articles; thin
+    and unknown hobbies carry the archetype and a one-line invite.
+  - D-051 seeds (FR-HOB-2): 381 resolved seeds (DRAFT for Akul), served on the onboarding
+    cards; fixed linking's label lookup (Wikidata `mul` labels).
 
 ### Next (backend, while the design is in review)
-- FR-INT-9 archetype fallback (design the archetype schemas; FR-INT-3 requires citations).
-- Profile API (add/remove/reorder/versus, enqueue resolve), seeds + pre-warm (rule-6 job),
-  the full extraction pass and the 30-day refresh job.
+- Pre-warm (rule-6 job) for the 381 seeds, the full extraction pass, the 30-day refresh;
+  `GET /v1/hobbies/search` (seeds + Wikidata), `PATCH /v1/me/hobbies/{id}`.
+- Web e2e against the real seed chips (the API test checks the chips the e2e picks).
 - Golden linking set (60 strings, DRAFT for Akul) and the real-model injection fixture.
 - After M1.5 merges: rebase; migration 0007 revises 0006.
 
