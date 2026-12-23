@@ -17,7 +17,7 @@ from syncbud_core.profile.service import ProfileService
 from syncbud_core.profile.store import InMemoryProfileStore
 from syncbud_core.profiler.cache import InMemoryHobbyCache, category_node_id
 from syncbud_core.profiler.linking import Link
-from syncbud_core.profiler.pipeline import ProfilerDeps, deepen, node_title, resolve
+from syncbud_core.profiler.pipeline import ProfilerDeps, deepen, fill, node_title, resolve
 from syncbud_core.profiler.tree import Node
 from syncbud_core.retrieval.documents import Document, Section
 
@@ -235,3 +235,23 @@ async def test_FR_HOB_10_an_unknown_picked_item_falls_back_to_linking() -> None:
     )
     res = await resolve(deps, user, await add(s, user), "chess", "games", qid="Q123456789")
     assert s.lookups["link"] == 1 and res.node_path and res.status == "ready"
+
+
+async def test_FR_INT_3_the_full_schema_replaces_the_lean_one_only_when_richer() -> None:
+    s, user = Setup("Q718"), uuid.uuid4()
+    res = await resolve(s.deps(), user, await add(s, user), "chess", "games")
+    l1 = res.node_path[1]
+    assert await fill(s.deps(), l1) == "thin"  # the same 3 elements: lean stays
+    extra = {
+        "kind": "entity",
+        "name": "Sixteen pieces",
+        "description": "d",
+        "passage": "1",
+        "quote": "Each player begins with sixteen pieces",
+    }
+    s.model.reply = {"elements": [*REPLY["elements"], extra]}
+    assert await fill(s.deps(), l1) == "full"
+    cached = await s.cache.schema(l1)
+    assert cached is not None and not cached.lean and len(cached.schema["elements"]) == 4
+    assert await fill(s.deps(), l1) == "kept"
+    assert await fill(s.deps(), uuid.uuid4()) == "kept"  # an unknown node: nothing to do

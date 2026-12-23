@@ -248,3 +248,25 @@ def archetypes_category(path: list[uuid.UUID]) -> str:
         if path and path[0] == category_node_id(cat):
             return cat
     return "something_else"
+
+
+async def fill(deps: ProfilerDeps, node_id: uuid.UUID) -> str:
+    """FR-INT-3: the full schema (8-14 cited elements) replaces the lean one in the
+    background. "full" if written; "kept" when the newest schema is already full or there is
+    none; "thin" when the full pass found fewer elements than the lean one (lean stays)."""
+    node = await deps.cache.get_node(node_id)
+    cached = await deps.cache.schema(node_id)
+    if node is None or cached is None or not cached.lean:
+        return "kept"
+    doc = await (deps.article(deps.http, node.qid) if node.qid else _none())
+    title = node_title(node)
+    if doc is None and title:
+        doc = await deps.page(deps.http, title)
+    if doc is None:
+        return "thin"
+    schema = await extraction.extract(deps.router, node.id, node.label, node.depth, doc, lean=False)
+    if len(schema.elements) <= len(cached.schema.get("elements", [])):
+        log.info("profiler.full_not_better", node=str(node_id), n=len(schema.elements))
+        return "thin"
+    await deps.cache.put_schema(node.id, schema.model_dump(mode="json"), False, datetime.now(UTC))
+    return "full"

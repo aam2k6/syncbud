@@ -53,12 +53,13 @@ Plan: [docs/plans/M2.md](docs/plans/M2.md). Local model and cassettes only.
   - D-053 go deeper / rename (FR-PROF-2): PATCH route, deepen job (next chips + node schema).
   - D-058 seed pre-warm: nightly cron + `make prewarm`, local model only, rule-6 progress
     and stall error (not run yet: ~5.3 h CPU for a cold cache).
+  - D-059 full schema in the background after Ready (kept only when richer).
   - Golden linking set (60 strings, DRAFT for Akul; QIDs pinned by `--freeze`) and
     `evals/linking.py`; real-model injection fixture `evals/injection.py` (FR-INT-6).
 
 ### Next (backend, while the design is in review)
-- Web: chips and search results send their QID (the API takes it since D-058); full
-  extraction pass; run the first pre-warm overnight.
+- Web: chips and search results send their QID (the API takes it since D-058); run the
+  first pre-warm overnight; measure FR-HOB-10's 95% seed hit rate after it.
 - Web e2e against the real seed chips (the API test checks the chips the e2e picks).
 - After M1.5 merges: rebase; migration 0007 revises 0006.
 

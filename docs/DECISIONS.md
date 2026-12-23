@@ -702,3 +702,13 @@ NFR-PRIV-2 were updated accordingly.
   seed file, or from Wikidata for a search result, never from the client; an unknown item
   falls back to linking. The web chips send it when the UI work resumes (after Akul's design
   review); until then the API accepts it.
+
+## D-059 Full schema in the background (FR-INT-3) (2026-12-23)
+- **Choice:** when a hobby resolves Ready, `fill_schema_job` runs the full extraction pass
+  (8-14 cited elements) on its L1 node and stores it as a new, non-lean version only when it
+  has more cited elements than the lean one; otherwise the lean schema stays. ARQ runs jobs
+  in order, so a learner's onboarding resolves come before the fills. One try; a failure
+  keeps the lean schema and the next resolve of that node queues it again.
+- **Rejected:** the full pass inside the resolve job (Ready would wait ~2-3 min more on
+  CPU); a separate low-priority queue (a second worker role only for this; later if the
+  fills ever delay learners).

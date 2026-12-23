@@ -22,7 +22,7 @@ from syncbud_core.llm.factory import transport_from_env
 from syncbud_core.llm.usage import RedisUsageStore
 from syncbud_core.profile.store import PostgresProfileStore
 from syncbud_core.profiler.cache import PostgresHobbyCache
-from syncbud_core.profiler.pipeline import ProfilerDeps, deepen, resolve
+from syncbud_core.profiler.pipeline import ProfilerDeps, deepen, fill, resolve
 from syncbud_core.retrieval.wikipedia import WikipediaAPIError, client
 from syncbud_core.store import LearningStore, PostgresLearningStore
 
@@ -152,8 +152,21 @@ async def resolve_hobby_job(
         log.error("profiler.gave_up", hobby_id=hobby_id, error=type(exc).__name__)
         return "resolving"
     if res.refresh:
-        log.info("profiler.refresh_due", hobby_id=hobby_id)  # the refresh job comes with seeds
+        log.info("profiler.refresh_due", hobby_id=hobby_id)  # the nightly pre-warm refreshes
+    if res.status == "ready" and len(res.node_path) > 1:
+        # FR-INT-3: the full schema follows in the background (queued after this learner's
+        # other resolves, so onboarding stays fast)
+        node = str(res.node_path[1])
+        await ctx["redis"].enqueue_job("fill_schema_job", node, _job_id=f"fill:{node}")
     return res.status
+
+
+async def fill_schema_job(ctx: dict[str, Any], node_id: str) -> str:
+    try:
+        return await fill(profiler_deps(ctx), uuid.UUID(node_id))
+    except (httpx.HTTPError, WikipediaAPIError, ValueError) as exc:
+        log.warning("profiler.fill_failed", node=node_id, error=type(exc).__name__)
+        return "failed"  # the lean schema stays; the next resolve of this node queues it again
 
 
 async def deepen_hobby_job(ctx: dict[str, Any], user_id: str, hobby_id: str, node_id: str) -> str:
@@ -208,6 +221,7 @@ class WorkerSettings:
         compile_aim_job,
         func(resolve_hobby_job, max_tries=RESOLVE_TRIES),  # LLM-backed: shares max_jobs = 2
         func(deepen_hobby_job, max_tries=RESOLVE_TRIES),
+        func(fill_schema_job, max_tries=1),
         func(seed_aims_job, timeout=SEED_JOB_TIMEOUT_S),  # `make seed-aims`
         func(prewarm_hobbies_job, timeout=PREWARM_JOB_TIMEOUT_S),  # FR-HOB-10
     ]
