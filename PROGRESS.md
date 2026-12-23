@@ -6,6 +6,13 @@ Updated after every working step, so work can resume from here.
 
 Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops only.
 
+### Active branch (Akul, 2026-12-23: parallel M2 while M1.5 waits on hosted quota)
+- Active: `m1.5-recall`. Next: the hosted baseline with today's Groq + Cloudflare quota
+  (M1.5 has first claim on hosted quota), after the budget plan (plan section 1).
+- When the day's hosted quota is spent: switch to `m2-hobbies` (from main; plan
+  docs/plans/M2.md; design system first; local model and cassettes only). Switch back to
+  M1.5 as soon as quota frees up. One thing at a time; never two Docker stacks at once.
+
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
 - None.
 
