@@ -7,8 +7,8 @@ Updated after every working step, so work can resume from here.
 Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops only.
 
 ### Active branch (Akul, 2026-12-23: parallel M2 while M1.5 waits on hosted quota)
-- Active now: `m1.5-recall` (Akul approved fixes 1-5 of the hosted-vs-local analysis;
-  M2 UI paused until Akul reviews docs/design/review/ on `m2-hobbies`).
+- Active now: `m2-hobbies` backend (21:10-00:00 UTC; M1.5 waits on hosted quota). M2 UI
+  paused until Akul reviews docs/design/review/. Back to `m1.5-recall` at 00:00 UTC.
 - Hosted run 1 (2026-12-23): partial (7/15 aims), mean 0.644 over the 6 ready; not the hosted
   recall. Analysis: docs/analysis/hosted-vs-local-2026-12-23.md (Cloudflare replies truncated
   by reasoning tokens; gpt-oss drafts coarser than qwen's).
@@ -25,10 +25,10 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
   (backend only until the design review). One thing at a time; never two Docker stacks.
 
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
-- Local skeleton.v2 re-record, 15 tuning aims, GPU (quality only, ADR-005), judge collect
-  (no hosted calls). Started 19:45 UTC, expected finish ~21:50 UTC (revised at 20:02: the code-heavy aims are slower). Log:
-  /tmp/claude-1000/s/082880598490/scratchpad/record-v2.log (progress line every minute; an
-  aim stalled 30 min fails).
+- None. (Local skeleton.v2 re-record finished 21:05 UTC: 15/15 ready, details 1.0, mean map
+  size 7.3 vs 8.9 under v1, max 12; no hosted calls; 162 judge questions queued. Recall
+  before the judge (lower bound, auto matches only): v1 0.357, v2 0.433. Uncommitted:
+  cassette + VERSIONS bump, committed with the judged eval-smoke after 00:00 UTC.)
 
 ### Done
 - 2026-12-23: rebased onto main (squash of PR #3), force-pushed with lease (Akul-approved).
