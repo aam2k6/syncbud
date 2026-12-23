@@ -177,7 +177,9 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--freeze", action="store_true")
     p.add_argument("--out", type=Path)
-    p.add_argument("--heldout", type=int, choices=(1, 2, 3, 4), help="a frozen held-out set instead")
+    p.add_argument(
+        "--heldout", type=int, choices=(1, 2, 3, 4), help="a frozen held-out set instead"
+    )
     a = p.parse_args()
     path = {None: GOLDEN, 1: HELDOUT, 2: HELDOUT2, 3: HELDOUT3, 4: HELDOUT4}[a.heldout]
     return asyncio.run(freeze(path) if a.freeze else run(a.out, path))

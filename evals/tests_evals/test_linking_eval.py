@@ -24,7 +24,8 @@ def test_FR_INT_1_no_prompt_borrows_a_golden_linking_string() -> None:
     text = " ".join(p.read_text(encoding="utf-8").casefold() for p in PROMPTS.glob("hobby_*.txt"))
     words = re.findall(r"[a-z0-9&']+", text)
     joined = " " + " ".join(words) + " "
-    for c in linking.load():
+    sets = [linking.GOLDEN, linking.HELDOUT, linking.HELDOUT2, linking.HELDOUT3, linking.HELDOUT4]
+    for c in [c for path in sets for c in linking.load(path)]:
         t = c["text"].casefold()
         if " " in t or len(t) >= 5:  # short single words ("bach", "f1") are too common to ban
             assert f" {t} " not in joined, c["text"]

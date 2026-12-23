@@ -663,3 +663,22 @@ NFR-PRIV-2 were updated accordingly.
   ("lino printing" -> "linocut", "half marathons" -> "half marathon") and that name is
   searched too, ~1 h; then (c) a hosted pick once M1.5 releases the hosted quota. Each is
   measured once on a new frozen held-out set. Target unchanged (rule 1).
+
+## D-057 Restate-then-search: tried and reverted (FR-INT-1) (2026-12-23)
+- **Tried:** a local-model call that names the article the learner means, searched
+  alongside the text (prompt example taken from no golden or held-out set).
+- **Result on held-out 4** (frozen and committed before the change, 8d7473e): **0.667**
+  (16/24), median 17.1 s (double). Worse on both counts, so reverted; the report is kept
+  (evals/reports/m2-linking-heldout4-restate-reverted.json). Held-out 4 is spent.
+- **Confound found (for Akul):** across held-out 1-4 many misses are the model choosing an
+  exact, narrower Wikidata item that really exists ("indoor climbing", "needle felting",
+  "stamp collecting", "pencil drawing", "quantum physics") where the answer keys (written by
+  me) expect the broader article. The linking score depends on that convention. Proposed
+  rule, not applied until Akul decides: an exact-name item with an English article counts
+  as correct; a different thing (robot kit for electronics kits, fossil collecting for rock
+  collecting, Magic: The Gathering for card magic) does not. Scores are not re-computed
+  under a rule chosen after seeing them.
+- **Status:** FR-INT-1 target 0.85 not reached; honest held-out top-1 0.667-0.792 with the
+  current code (D-054..D-056). Remaining options: (c) a hosted pick once M1.5 releases the
+  hosted quota; (b) the article's first sentence instead of the short description. Each on
+  a fresh frozen held-out set, after Akul's decision on the answer-key convention.
