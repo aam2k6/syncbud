@@ -106,7 +106,11 @@ eval-hosted: env ## Golden aims with the free hosted tiers first (keys in .env: 
 	$(UV) run python -m evals.harness --env-file .env --suite aims --mode record --no-gate --hosted env --out evals/reports/eval-hosted.json
 
 # ---- Stubs for later milestones. They fail so nobody mistakes them for passing. ----
-replay seed prewarm:
+prewarm: env ## Pre-warm the hobby cache for all seeds now (FR-HOB-10; ARGS="--budget-s 600")
+	$(COMPOSE) up -d --wait postgres redis ollama
+	$(COMPOSE) run --rm worker python -m syncbud_worker.prewarm $(ARGS)
+
+replay seed:
 	@echo "make $@: not implemented until a later milestone (see PROMPT.md)"; exit 1
 
 # Benchmarks and load tests measure NFRs, so they must run CPU-only (ADR-005).

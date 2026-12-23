@@ -51,11 +51,14 @@ Plan: [docs/plans/M2.md](docs/plans/M2.md). Local model and cassettes only.
     cards; fixed linking's label lookup (Wikidata `mul` labels).
   - D-052 typeahead (FR-HOB-3): seeds then Wikidata, cached a day, Wikidata capped at 1 s.
   - D-053 go deeper / rename (FR-PROF-2): PATCH route, deepen job (next chips + node schema).
+  - D-058 seed pre-warm: nightly cron + `make prewarm`, local model only, rule-6 progress
+    and stall error (not run yet: ~5.3 h CPU for a cold cache).
   - Golden linking set (60 strings, DRAFT for Akul; QIDs pinned by `--freeze`) and
     `evals/linking.py`; real-model injection fixture `evals/injection.py` (FR-INT-6).
 
 ### Next (backend, while the design is in review)
-- Pre-warm (rule-6 job) for the 381 seeds, the full extraction pass, the 30-day refresh.
+- Chips send their QID so seed picks skip linking (FR-HOB-10 hit rate); full extraction
+  pass; run the first pre-warm overnight.
 - Web e2e against the real seed chips (the API test checks the chips the e2e picks).
 - After M1.5 merges: rebase; migration 0007 revises 0006.
 

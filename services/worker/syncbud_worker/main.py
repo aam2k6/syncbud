@@ -26,6 +26,7 @@ from syncbud_core.profiler.pipeline import ProfilerDeps, deepen, resolve
 from syncbud_core.retrieval.wikipedia import WikipediaAPIError, client
 from syncbud_core.store import LearningStore, PostgresLearningStore
 
+from .prewarm import PREWARM_JOB_TIMEOUT_S, prewarm_hobbies_job
 from .queues import QueueEmbedder, QueueGrounder, arq_redis_settings
 from .seeds import SEED_JOB_TIMEOUT_S, seed_aims_job
 
@@ -203,10 +204,20 @@ class WorkerSettings:
         func(resolve_hobby_job, max_tries=RESOLVE_TRIES),  # LLM-backed: shares max_jobs = 2
         func(deepen_hobby_job, max_tries=RESOLVE_TRIES),
         func(seed_aims_job, timeout=SEED_JOB_TIMEOUT_S),  # `make seed-aims`
+        func(prewarm_hobbies_job, timeout=PREWARM_JOB_TIMEOUT_S),  # FR-HOB-10
     ]
     # ADR-009: nightly aim seeds at 03:00 UTC, one seed at a time within a time budget.
     cron_jobs: ClassVar[list[Any]] = [
-        cron(seed_aims_job, hour={3}, minute={0}, timeout=SEED_JOB_TIMEOUT_S, unique=True)
+        cron(seed_aims_job, hour={3}, minute={0}, timeout=SEED_JOB_TIMEOUT_S, unique=True),
+        # FR-HOB-10: hobby seeds at 23:30 UTC; the default 3 h budget ends at 02:30, before
+        # the aim seeds at 03:00 (a seed still running then finishes alongside)
+        cron(
+            prewarm_hobbies_job,
+            hour={23},
+            minute={30},
+            timeout=PREWARM_JOB_TIMEOUT_S,
+            unique=True,
+        ),
     ]
     on_startup = startup
     on_shutdown = shutdown

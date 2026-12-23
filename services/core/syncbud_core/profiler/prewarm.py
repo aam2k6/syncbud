@@ -1,0 +1,108 @@
+"""FR-HOB-10: pre-warm the hobby cache for every seed, so seed picks are Ready at once.
+
+For each seed: the L0 category and L1 item nodes, the L2 chips, and the lean L1 schema (the
+seed's Wikipedia title is known, so no linking call). Fresh schemas are kept; schemas older
+than 30 days are refreshed (FR-INT-4). Runs inside a time budget, one seed at a time (the
+LLM worker's other slot stays free for learners); what is left carries over to the next run.
+CLAUDE.md rule 6: a progress line with an ETA at least every 10 minutes (and every 10
+seeds), and a loud failure when no seed has finished for 30 minutes.
+"""
+
+from __future__ import annotations
+
+import time
+import uuid
+from collections import Counter
+from collections.abc import Callable
+from datetime import UTC, datetime
+from typing import Any
+
+import structlog
+
+from . import extraction
+from .cache import HobbyNode, category_node_id
+from .pipeline import THIN_ELEMENTS, WIKI, ProfilerDeps
+from .seeds import Seed, load, seeds
+
+log = structlog.get_logger()
+
+PROGRESS_EVERY_S = 600
+PROGRESS_EVERY_N = 10
+STALL_S = 1800
+
+
+class PrewarmStalledError(RuntimeError):
+    """No seed finished for STALL_S seconds: stop and say so (rule 6)."""
+
+
+async def warm(deps: ProfilerDeps, seed: Seed, category: str) -> str:
+    """One seed: "kept" (fresh in cache), "ready", "thin" or "refreshed"."""
+    l0 = await deps.cache.put_node(HobbyNode(category_node_id(category), category, 0))
+    url = WIKI + seed.title.replace(" ", "_")
+    l1 = await deps.cache.put_node(
+        HobbyNode(uuid.uuid4(), seed.label, 1, seed.qid, seed.description, l0.id, [url])
+    )
+    if not await deps.cache.children(l1.id):
+        root = await deps.tree(deps.http, category, seed.label, seed.qid)
+        for kid in root.children[0].children if root.children else []:
+            urls = [WIKI + kid.title.replace(" ", "_")] if kid.title else []
+            await deps.cache.put_node(
+                HobbyNode(uuid.uuid4(), kid.label, 2, kid.qid, "", l1.id, urls)
+            )
+    cached = await deps.cache.schema(l1.id)
+    if cached is not None and not cached.stale():
+        return "kept"
+    doc = await deps.page(deps.http, seed.title)
+    n = 0
+    if doc is not None:
+        try:
+            schema = await extraction.extract(deps.router, l1.id, seed.label, 1, doc, lean=True)
+        except ValueError:
+            log.info("prewarm.no_passages", qid=seed.qid)
+        else:
+            n = len(schema.elements)
+            await deps.cache.put_schema(
+                l1.id, schema.model_dump(mode="json"), True, datetime.now(UTC)
+            )
+    if cached is not None:
+        return "refreshed"
+    return "ready" if n >= THIN_ELEMENTS else "thin"
+
+
+async def prewarm(
+    deps: ProfilerDeps,
+    budget_s: float,
+    *,
+    clock: Callable[[], float] = time.monotonic,
+    report: Callable[[str], Any] = print,
+) -> Counter[str]:
+    todo = [(cat, s) for cat in load() for s in seeds(cat)]
+    counts: Counter[str] = Counter()
+    start = last_progress = last_done = clock()
+    for i, (cat, seed) in enumerate(todo, 1):
+        now = clock()
+        if now - start > budget_s:
+            counts["left_for_next_run"] = len(todo) - i + 1
+            break
+        if now - last_done > STALL_S:
+            raise PrewarmStalledError(
+                f"no seed finished for {now - last_done:.0f} s (at {i}/{len(todo)}); stopping"
+            )
+        try:
+            counts[await warm(deps, seed, cat)] += 1
+            last_done = clock()
+        except Exception as exc:  # counted per seed; a stall stops the run
+            counts["error"] += 1
+            log.warning("prewarm.seed_failed", qid=seed.qid, error=type(exc).__name__)
+        now = clock()
+        if now - last_done > STALL_S:
+            raise PrewarmStalledError(
+                f"no seed finished for {now - last_done:.0f} s (at {i}/{len(todo)}); stopping"
+            )
+        if i % PROGRESS_EVERY_N == 0 or now - last_progress >= PROGRESS_EVERY_S or i == len(todo):
+            done = now - start
+            eta = done / i * (len(todo) - i)
+            report(f"prewarm: {i}/{len(todo)} seeds; {dict(counts)}; {done:.0f} s, ETA {eta:.0f} s")
+            last_progress = now
+    report(f"prewarm: finished {dict(counts)}")
+    return counts

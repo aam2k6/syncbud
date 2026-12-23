@@ -682,3 +682,18 @@ NFR-PRIV-2 were updated accordingly.
   current code (D-054..D-056). Remaining options: (c) a hosted pick once M1.5 releases the
   hosted quota; (b) the article's first sentence instead of the short description. Each on
   a fresh frozen held-out set, after Akul's decision on the answer-key convention.
+
+## D-058 Seed pre-warm (FR-HOB-10, FR-INT-4) (2026-12-23)
+- **Choice:** a nightly ARQ cron (23:30 UTC, 3 h budget by default, `SYNCBUD_PREWARM_BUDGET_S`)
+  and `make prewarm` warm every seed: L0/L1 nodes, L2 chips and the lean L1 schema from the
+  seed's known Wikipedia title (no linking call). Fresh schemas are kept, those older than
+  30 days refreshed; what the budget leaves carries over. Local model only (`local_only`):
+  the hosted free tiers stay for learners. Rule 6: a progress line with ETA every 10 seeds
+  and at least every 10 minutes, and `PrewarmStalledError` when no seed has finished for 30
+  minutes (each seed is bounded by HTTP and model timeouts).
+- **Expected:** ~381 seeds x ~50 s CPU = ~5.3 h for a cold cache, so two nights; then only
+  the monthly refresh. Not run yet (needs the full stack; it would hold the model for hours).
+- **Still open for FR-HOB-10's 95% hit rate:** onboarding chips send a label, and resolve
+  links it again with a model call; the chip should send its QID so a seed pick skips
+  linking and hits the warmed node. Next, with the web wiring.
+- **Rejected:** hosted tiers for pre-warming (would spend the learners' daily quota).

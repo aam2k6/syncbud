@@ -38,3 +38,25 @@ async def test_FR_INT_10_resolve_job_returns_the_status(monkeypatch: pytest.Monk
     assert fns["resolve_hobby_job"].max_tries == main.RESOLVE_TRIES
     assert fns["deepen_hobby_job"].max_tries == main.RESOLVE_TRIES
     assert main.WorkerSettings.max_jobs == 2
+
+
+def test_FR_HOB_10_prewarm_runs_nightly_within_its_budget() -> None:
+    from syncbud_worker import prewarm
+
+    crons = [c for c in main.WorkerSettings.cron_jobs if "prewarm" in c.name]
+    assert len(crons) == 1 and crons[0].hour == {23}
+    assert prewarm.PREWARM_JOB_TIMEOUT_S > prewarm.PREWARM_BUDGET_S
+
+
+def test_FR_HOB_10_prewarm_never_uses_the_hosted_tiers(monkeypatch: pytest.MonkeyPatch) -> None:
+    from syncbud_core.llm import Router
+    from syncbud_core.llm.config import Provider, RouterConfig
+    from syncbud_core.profiler.pipeline import ProfilerDeps
+    from syncbud_worker import prewarm
+
+    hosted = Provider("groq", "groq/x", hosted=True, key_env="GROQ_API_KEY")
+    local = Provider("l", "ollama_chat/t", hosted=False)
+    router = Router(RouterConfig(local=local, hosted=(hosted,)), None)  # type: ignore[arg-type]
+    deps: Any = ProfilerDeps(None, router, None, None, None)  # type: ignore[arg-type]
+    monkeypatch.setattr(main, "profiler_deps", lambda ctx: deps)
+    assert prewarm.local_deps({}).router.config.hosted == ()
