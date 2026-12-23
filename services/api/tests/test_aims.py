@@ -395,3 +395,26 @@ def test_D_036_preparing_concepts_show_on_the_map_and_cannot_be_opened(
     assert client.get(f"/v1/concepts/{rows['c0'].id}", headers=auth(token)).status_code == 200
     m = client.get(f"/v1/aims/{aim_id}/map", headers=auth(token)).json()
     assert m["aim"]["status"] == "ready" and m["aim"].get("message") is None
+
+
+def test_D_036_test_route_marks_a_concept_preparing_owner_only(
+    monkeypatch: pytest.MonkeyPatch,
+    client: TestClient,
+    token: str,
+    ready_aim: dict[str, Any],
+    settings: Settings,
+    store: InMemoryLearningStore,
+    users: Any,
+) -> None:
+    assert client.post(f"/v1/test/concepts/{uuid.uuid4()}/preparing").status_code in (401, 404)
+    monkeypatch.setenv("SYNCBUD_E2E_ANSWER_KEY", "1")
+    m = client.get(f"/v1/aims/{ready_aim['aim_id']}/map", headers=auth(token)).json()
+    cid = m["concepts"][1]["concept_id"]
+    with make(settings, store, users) as c:
+        other = c.post("/v1/sessions").json()["token"]
+        assert c.post(f"/v1/test/concepts/{cid}/preparing", headers=auth(other)).status_code == 404
+        assert c.post(f"/v1/test/concepts/{cid}/preparing", headers=auth(token)).status_code == 204
+        m = c.get(f"/v1/aims/{ready_aim['aim_id']}/map", headers=auth(token)).json()
+    assert m["aim"]["status"] == "partial"
+    assert m["aim"]["message"] == "1 of 6 concepts are still being prepared."
+    assert m["concepts"][1]["state"] == "preparing"

@@ -16,6 +16,7 @@ export default function ConceptPage() {
   const [view, setView] = useState<ConceptViewType | null>(null);
   const [verdict, setVerdict] = useState<KernelVerdictType | null>(null);
   const [error, setError] = useState("");
+  const [preparing, setPreparing] = useState(false);
   const [busy, setBusy] = useState(false);
   const token = session.status === "ready" ? session.token : null;
 
@@ -24,7 +25,11 @@ export default function ConceptPage() {
     let cancelled = false;
     startConcept(token, conceptId)
       .then((v) => !cancelled && setView(v))
-      .catch((err: unknown) => !cancelled && setError(err instanceof ApiError ? err.message : "This concept could not be loaded."));
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        if (err instanceof ApiError && err.status === 409) setPreparing(true); // D-036
+        else setError(err instanceof ApiError ? err.message : "This concept could not be loaded.");
+      });
     return () => {
       cancelled = true;
     };
@@ -68,6 +73,15 @@ export default function ConceptPage() {
         <p role="alert" className="text-sm text-bad-700">
           {error}
         </p>
+        {preparing ? (
+          <section className="rounded-2xl bg-warn-50 p-5 text-warn-700" role="status" data-testid="concept-preparing">
+            <p className="font-semibold">Still being prepared</p>
+            <p className="mt-1">The lesson and questions for this concept are still being written and checked. Try another concept for now.</p>
+            <Link href="/home" className="mt-3 inline-block underline">
+              ← All aims
+            </Link>
+          </section>
+        ) : null}
         {view ? (
           <>
             <section className="rounded-2xl bg-white p-5 shadow-sm" aria-labelledby="concept-h" data-testid="teach-card">

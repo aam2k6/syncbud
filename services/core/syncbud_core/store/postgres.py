@@ -304,6 +304,26 @@ class PostgresLearningStore:
             )
         return g
 
+    async def mark_preparing(self, concept_id: uuid.UUID) -> None:
+        async with self._engine.begin() as c:
+            aim_id = await c.scalar(
+                text("UPDATE concepts SET preparing = true WHERE id = :id RETURNING aim_id"),
+                {"id": concept_id},
+            )
+            counts = (
+                await c.execute(
+                    text(
+                        "SELECT count(*) FILTER (WHERE preparing) AS n_left, count(*) AS total "
+                        "FROM concepts WHERE aim_id = :a"
+                    ),
+                    {"a": aim_id},
+                )
+            ).one()
+            await c.execute(
+                text("UPDATE aims SET status = 'partial', message = :m WHERE id = :id"),
+                {"m": preparing_message(int(counts.n_left), int(counts.total)), "id": aim_id},
+            )
+
     async def fill_concepts(
         self,
         aim_id: uuid.UUID,

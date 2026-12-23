@@ -158,3 +158,55 @@ async def test_ADR_009_seed_rows_provenance_and_system_user() -> None:
     finally:
         await users.dispose()
         await store.dispose()
+
+
+async def test_D_036_partial_map_fill_and_mark_preparing() -> None:
+    assert URL
+    users = PostgresUserRepository.from_url(URL)
+    store = PostgresLearningStore.from_url(URL)
+    try:
+        user = await users.create_guest()
+        aim = await store.create_aim(user.id, "Understand Bayes' theorem", [])
+        router = Router(RouterConfig(local=Provider("local", "m", hosted=False)), FakeLLM())
+        res = await compile_aim(Deps(router, HashEmbedder(), ground, FakeKernels(), None), aim.text)
+        assert res.graph is not None
+        await store.save_compiled(
+            aim.id,
+            {
+                "graph": res.graph,
+                "items": res.items,
+                "aim_type": res.aim_type,
+                "status": "partial",
+                "message": "1 of 6 concepts are still being prepared.",
+                "preparing": ["c2"],
+            },
+            None,
+        )
+        rows = {c.node_id: c for c in await store.concepts(aim.id)}
+        assert [n for n, c in rows.items() if c.preparing] == ["c2"]
+        graph = await store.aim_graph(aim.id)
+        assert graph is not None and graph["canonical_key"] == res.graph["canonical_key"]
+        entry = {
+            **graph["concepts"][2],
+            "relations": [
+                {"id": "c2r1", "subject": "Prior", "relation": "scales", "object": "x", "order": 1}
+            ],
+            "essential_relation_ids": ["c2r1"],
+            "kernel_task": {"kind": "rubric", "rubric": ["Explains the prior"]},
+            "oracle_binding": {"kind": "rubric", "kernel_id": None},
+        }
+        mcq = [{"prompt": "Which?", "choices": ["a", "b"], "correct": 0, "why": "a"}]
+        assert await store.fill_concepts(aim.id, {"c2": entry}, {"c2": mcq}) == (0, 6)
+        got = await store.get_aim(aim.id)
+        assert got is not None and got.status == "ready" and got.message is None
+        c2 = next(c for c in await store.concepts(aim.id) if c.node_id == "c2")
+        assert not c2.preparing and c2.relations[0]["relation"] == "scales" and c2.mcq == mcq
+        g2 = await store.aim_graph(aim.id)
+        assert g2 is not None and g2["concepts"][2]["relations"][0]["relation"] == "scales"
+        await store.mark_preparing(c2.id)
+        got = await store.get_aim(aim.id)
+        assert got is not None and got.status == "partial"
+        assert got.message == "1 of 6 concepts are still being prepared."
+    finally:
+        await store.dispose()
+        await users.dispose()

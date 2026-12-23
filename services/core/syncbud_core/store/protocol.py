@@ -48,6 +48,7 @@ class LearningStore(Protocol):
         entries: dict[str, dict[str, Any]],
         items: dict[str, list[dict[str, Any]]],
     ) -> tuple[int, int]: ...
+    async def mark_preparing(self, concept_id: uuid.UUID) -> None: ...  # test-only route (D-036)
     async def record_job(
         self, aim_id: uuid.UUID, status: str, stage: str, error: str | None, notes: list[str]
     ) -> None: ...

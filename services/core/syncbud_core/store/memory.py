@@ -145,6 +145,16 @@ class InMemoryLearningStore:
     async def aim_graph(self, aim_id: uuid.UUID) -> dict[str, Any] | None:
         return self.graphs.get(aim_id)
 
+    async def mark_preparing(self, concept_id: uuid.UUID) -> None:
+        c = self.concept_rows[concept_id]
+        c.preparing = True
+        rows = await self.concepts(c.aim_id)
+        a = self.aims[c.aim_id]
+        a.status, a.message = (
+            "partial",
+            preparing_message(sum(x.preparing for x in rows), len(rows)),
+        )
+
     async def fill_concepts(
         self,
         aim_id: uuid.UUID,

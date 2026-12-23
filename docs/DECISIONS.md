@@ -429,3 +429,30 @@ NFR-PRIV-2 were updated accordingly.
   Akul asked for the guard to be in the plan, with a check.
 - **Rejected:** a review-only rule (no check); scanning every prompt for the reference list
   (concept names appear in Wikipedia text by nature, so it would flag honest compiles).
+
+## D-036 Concepts left "preparing" are filled in the background
+- **Decision:** a compile that ends with missing details saves the map as `partial` and marks
+  those concepts `preparing` (column `concepts.preparing`, migration 0006). The compile worker
+  then queues `fill_aim_job`, which re-runs only the per-concept stages (details, kernel task,
+  check questions) for those concepts, starting with calls of 2 concepts and retrying 1 at a
+  time. It saves them, patches the stored graph, and sets the aim to `ready` when none are
+  left. Attempts: 3, at 0 s, +2 min and +10 min; after the third, `compile.fill_gave_up` is
+  logged as an error and the aim message says "N of M concepts could not be prepared yet."
+  (rule 6: never retry forever). The map shows these concepts as "Being prepared" (API state
+  `preparing`, A2UI `pending`); opening one returns 409 and the web shows a notice; the start
+  concept skips them; a partial map page refreshes every 15 s and on the live event.
+- **Why:** ADR-007 condition (Akul): no concept may silently end without questions; mark it
+  "preparing" and fill it in the background. The per-concept stages reuse the compile code
+  (`build(deps, fill=True)`), so a filled concept is built exactly like a compiled one.
+- **Tests:** core (fill only the given concepts, small calls first, still-failing concepts
+  reported), worker (partial -> fill -> ready with one event; retries then a loud give-up;
+  duplicate jobs are no-ops), API (map states, 409, start skips), Postgres integration (fill,
+  graph patch, status), web unit tests, and an e2e test that marks a compiled concept with a
+  test-only route (registered only with the e2e answer-key flag, D-018).
+- **Rejected:** recompiling the whole aim (minutes of CPU and new drafts for 1-2 concepts);
+  keeping the placeholder details as a usable lesson (the D-032 problem); filling inside the
+  compile job before saving (the learner would wait for the slowest concept); retrying until
+  it works (rule 6); making a filled map cacheable again (its graph was assembled before the
+  fill and the cache key was skipped; a later compile of the same aim caches normally); an e2e
+  test of the real fill (the replay cassette has no recording for the small fill calls, so it
+  would test cassette misses rather than the feature).

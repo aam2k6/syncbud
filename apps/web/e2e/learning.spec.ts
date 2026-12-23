@@ -85,3 +85,40 @@ test("M1: aim to concept map to UNDERSTOOD with checked Transfer items", async (
   await page.getByRole("link", { name: "Back to the map for the next concept" }).click();
   await expect(page.getByTestId("concept-list")).toContainText("Understood");
 });
+
+// D-036 (ADR-007 condition): a concept whose details are still being filled in is shown as
+// "Being prepared", cannot be opened, and the rest of the map stays usable. The fill job
+// itself is covered by the worker tests; here the test-only route marks a compiled concept.
+test("D-036: concepts still being prepared are marked and stay closed", async ({ page }) => {
+  test.setTimeout(6 * 60_000); // a cache hit after the test above; a full compile when run alone
+  await finishOnboardingPlain(page);
+  await page.getByTestId("aim-input").fill(E2E_AIM);
+  await page.getByRole("button", { name: "Build my map" }).click();
+  await page.waitForURL("**/aims/**");
+  await expect(page.getByTestId("start-here")).toBeVisible({ timeout: 5 * 60_000 });
+
+  const token = await page.evaluate(() => window.localStorage.getItem("syncbud.guestToken"));
+  const headers = { Authorization: `Bearer ${token}` };
+  const aimId = page.url().split("/aims/")[1]!.split(/[?#]/)[0]!;
+  const map = (await (await page.request.get(`${API}/v1/aims/${aimId}/map`, { headers })).json()) as {
+    concepts: { concept_id: string; label: string }[];
+    start_concept_id: string;
+  };
+  const target = map.concepts.find((c) => c.concept_id !== map.start_concept_id)!;
+  const mark = await page.request.post(`${API}/v1/test/concepts/${target.concept_id}/preparing`, { headers });
+  expect(mark.status()).toBe(204);
+
+  await page.reload();
+  await expect(page.getByTestId("aim-partial")).toContainText("1 of");
+  await expect(page.getByTestId("concept-list")).toContainText("Being prepared");
+  await expect(page.getByTestId("start-here")).toBeVisible();
+  await expectNoAxeViolations(page);
+  const escaped = target.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  await page.getByTestId("concept-list").getByRole("button", { name: new RegExp(escaped) }).click();
+  await expect(page.getByTestId("preparing-notice")).toContainText("is still being prepared");
+  expect(page.url()).toContain(`/aims/${aimId}`);
+
+  await page.goto(`/concepts/${target.concept_id}`);
+  await expect(page.getByTestId("concept-preparing")).toBeVisible();
+  await expectNoAxeViolations(page);
+});

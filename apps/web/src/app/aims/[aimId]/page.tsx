@@ -12,6 +12,7 @@ import { getAimMap } from "@/lib/api";
 import { useSession } from "@/lib/session";
 
 const POLL_MS = 4000; // fallback when the live stream is offline (D-006)
+const PARTIAL_POLL_MS = 15000; // D-036: a partial map refreshes while concepts are filled in
 
 export default function AimPage() {
   const { aimId } = useParams<{ aimId: string }>();
@@ -20,6 +21,7 @@ export default function AimPage() {
   const { byAim } = useCompileProgress();
   const [map, setMap] = useState<AimMapType | null>(null);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const token = session.status === "ready" ? session.token : null;
   const live = byAim[aimId];
   const status = map?.aim.status ?? "queued";
@@ -39,16 +41,17 @@ export default function AimPage() {
   }, [token, aimId, live?.stage, tick]);
 
   useEffect(() => {
-    if (done) return;
-    const t = setInterval(() => setTick((n) => n + 1), POLL_MS);
+    if (done && status !== "partial") return;
+    const t = setInterval(() => setTick((n) => n + 1), done ? PARTIAL_POLL_MS : POLL_MS);
     return () => clearInterval(t);
-  }, [done]);
+  }, [done, status]);
 
   const onAction = useCallback(
     (a: LearningAction) => {
       if (a.name !== "open_concept" || !map) return;
       const c = map.concepts.find((x) => x.node_id === a.context.node_id);
-      if (c) router.push(`/concepts/${c.concept_id}`);
+      if (c?.state === "preparing") setNotice(`${c.label} is still being prepared. Pick another concept for now.`);
+      else if (c) router.push(`/concepts/${c.concept_id}`);
     },
     [map, router],
   );
@@ -90,6 +93,12 @@ export default function AimPage() {
           <section className="rounded-2xl bg-warn-50 p-5 text-warn-700" role="status" data-testid="aim-partial">
             <p className="font-semibold">{STAGE_WORDS.partial}</p>
             <p className="mt-1">{map.aim.message ?? "Some concepts are still being prepared."}</p>
+            <p className="mt-1 text-sm">You can start the other concepts now; this page updates when the rest are ready.</p>
+            {notice ? (
+              <p className="mt-2 font-semibold" data-testid="preparing-notice">
+                {notice}
+              </p>
+            ) : null}
           </section>
         ) : null}
         {HAS_MAP.has(status) && map ? (

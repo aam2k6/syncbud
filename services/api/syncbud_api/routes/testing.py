@@ -32,3 +32,14 @@ async def answer_key(item_id: uuid.UUID, request: Request, user: CurrentUser) ->
         return {"answer": f"o{mcq['correct']}"}
     out = await request.app.state.kernels.run(item.kind, "solve", {"item": item.payload})
     return {"answer": str(out["expected"])}
+
+
+@router.post("/concepts/{concept_id}/preparing", status_code=204)
+async def mark_preparing(concept_id: uuid.UUID, request: Request, user: CurrentUser) -> None:
+    """D-036 e2e: put a compiled concept back into "preparing" (no fill job is queued)."""
+    store: LearningStore = request.app.state.store
+    concept = await store.get_concept(concept_id)
+    aim = await store.get_aim(concept.aim_id) if concept else None
+    if concept is None or aim is None or aim.user_id != user.id:
+        raise HTTPException(404, "not found")
+    await store.mark_preparing(concept_id)

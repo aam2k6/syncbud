@@ -239,6 +239,36 @@ describe("Aim page", () => {
     expect((await screen.findByTestId("aim-message")).textContent).toContain("Try naming a concept.");
   });
 
+  it("D-036: a partial map keeps preparing concepts closed and says so", async () => {
+    params.aimId = AIM_ID;
+    push.mockClear();
+    const nodes = readyMap.a2ui[1]!.updateComponents!.components[0]!;
+    mocked(api.getAimMap).mockResolvedValue({
+      ...readyMap,
+      aim: summary("partial", { message: "1 of 2 concepts are still being prepared." }),
+      concepts: [readyMap.concepts[0], { ...readyMap.concepts[1], state: "preparing" }],
+      a2ui: [
+        readyMap.a2ui[0],
+        {
+          ...readyMap.a2ui[1],
+          updateComponents: {
+            surfaceId: "map_1",
+            components: [{ ...nodes, nodes: [nodes.nodes![0], { ...nodes.nodes![1], state: "pending" }] }],
+          },
+        },
+      ],
+    } as never);
+    const { default: AimPage } = await import("@/app/aims/[aimId]/page");
+    wrap(<AimPage />);
+    expect((await screen.findByTestId("aim-partial")).textContent).toContain("1 of 2 concepts are still being prepared.");
+    expect(await screen.findAllByText("Being prepared")).not.toHaveLength(0);
+    fireEvent.click(await screen.findByRole("button", { name: /Posterior/ }));
+    expect((await screen.findByTestId("preparing-notice")).textContent).toContain("Posterior is still being prepared");
+    expect(push).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /Prior/ }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith(`/concepts/${C0}`));
+  });
+
   it("reports a missing aim", async () => {
     params.aimId = "nope";
     mocked(api.getAimMap).mockRejectedValue(new api.ApiError(404, "not found"));
@@ -292,6 +322,15 @@ describe("Concept page runs the learning loop (FR-LOOP)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Skip" }));
     expect(await screen.findByTestId("understood")).toBeTruthy();
     expect(screen.getByTestId("concept-score").textContent).toBe("90%");
+  });
+
+  it("D-036: a concept still being prepared shows a notice instead of an error", async () => {
+    params.conceptId = C1;
+    mocked(api.startConcept).mockRejectedValue(new api.ApiError(409, "This concept is still being prepared."));
+    const { default: ConceptPage } = await import("@/app/concepts/[conceptId]/page");
+    wrap(<ConceptPage />);
+    expect((await screen.findByTestId("concept-preparing")).textContent).toContain("Still being prepared");
+    expect(screen.getByRole("alert").textContent).toBe("");
   });
 
   it("shows an error for a concept that cannot be started", async () => {

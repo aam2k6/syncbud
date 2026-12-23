@@ -42,7 +42,7 @@ const STATE_STYLE: Record<string, StateStyle> = {
   in_progress: { fill: "#dbe7ff", stroke: "#2443ad", text: "#2443ad", word: "In progress" },
   available: { fill: "#ffffff", stroke: "#2f55d4", text: "#151922", word: "Ready to start" },
   locked: LOCKED,
-  pending: { fill: "#fff4e5", stroke: "#8a4b00", text: "#8a4b00", word: "Pending" },
+  pending: { fill: "#fff4e5", stroke: "#8a4b00", text: "#8a4b00", word: "Being prepared" },
 };
 
 /** Layer = longest prerequisite chain before the node; order inside a layer is stable. */

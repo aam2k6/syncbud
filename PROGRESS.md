@@ -14,9 +14,10 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
 - D-033 confirmed by Akul. D-035 leakage guard with tests and a harness check; eval-smoke
   still 15/15 ready, details 1.0, recall 0.753, no leaks.
 - Held-out aims (D-034, DRAFT), `--aims-file`, calls-per-compile baseline (14.1 served).
+- D-036 (blocking ADR-007 condition) done: "preparing" concepts + background fill job
+  (migration 0006), tests in core/worker/API/integration/web/e2e; e2e 11/11, integration 6/6.
 
 ### Next
-- Blocking: per-concept "preparing" + background fill (worker, API, web, e2e tests).
 - Call cuts (batch RubricItems first), hosted baseline when Groq quota allows, then spikes.
 
 ## M1 Aim Compiler, kernels and plain loop (branch `m1-aim-compiler`)
