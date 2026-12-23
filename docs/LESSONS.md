@@ -246,3 +246,11 @@ the root cause, and the rule that prevents it. Newest milestone first.
 - **Root cause:** a shared, long-lived dev database hid a wrong test.
 - **Rule:** before pushing, run `make test-integration` against a fresh, migrated database (or
   rely on CI's fresh stack), and never let a test's assertion be satisfiable by older rows.
+
+## Timing runs use up the e2e aim limit (2026-12-23)
+- What happened: after 22 timed aims from localhost, 4 e2e tests failed with timeouts. The
+  API's per-IP limit (20 new aims a day, NFR-SEC-4) was returning 429 to the browser.
+- Root cause: timing scripts and e2e share one IP and one Redis on the dev stack.
+- Rule: before e2e after any timing run, clear the local counters
+  (`redis-cli --scan --pattern 'rl:aims:*ip:*' | xargs redis-cli del`, dev stack only), and
+  read a 429 in the API log before debugging a UI timeout.
