@@ -114,7 +114,22 @@ async def run(out: Path | None, path: Path = GOLDEN) -> int:
                 got = await link(http, router, c["text"], c["category"])
             except Exception as exc:  # counted; a streak of failures stops the run loudly
                 fails += 1
-                print(f"linking: {c['id']} failed: {type(exc).__name__}", file=sys.stderr)
+                print(f"linking: {c['id']} failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+                rows.append(  # a case that fails is a miss, never left out of the score
+                    {
+                        "id": c["id"],
+                        "text": c["text"],
+                        "category": c["category"],
+                        "want": c["qid"],
+                        "got": None,
+                        "got_label": f"error: {type(exc).__name__}",
+                        "confidence": "error",
+                        "correct": False,
+                        "candidates": [],
+                        "want_in_candidates": False,
+                        "seconds": round(time.monotonic() - t, 2),
+                    }
+                )
                 if fails >= MAX_FAILS_IN_A_ROW:
                     print("linking: 3 failures in a row; stopping", file=sys.stderr)
                     return 3

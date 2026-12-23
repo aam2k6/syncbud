@@ -205,6 +205,21 @@ def hobby_only(text: str) -> str:
     return ". ".join(kept) or first
 
 
+_SUFFIX = re.compile(
+    r"(?:\s+(?:films?|movies?|tv|shows?|series|books?|novels?|stories|comics?|anime|manga|"
+    r"games?|video games?|projects?|tricks?|lessons?|trips?|music|songs?|albums?|"
+    r"programming|recipes?|collecting))+$",
+    re.IGNORECASE,
+)
+
+
+def core_name(text: str) -> str | None:
+    """D-056: "star wars films" -> "star wars". None when nothing generic trails the name,
+    or when only generic words would be left."""
+    core = _SUFFIX.sub("", text).strip()
+    return core if core and core != text.strip() else None
+
+
 async def candidates(http: httpx.AsyncClient, text: str, category: str) -> list[Candidate]:
     """Up to 5 items. Name, list and disambiguation items are dropped; when any candidate has
     an English Wikipedia article, those without one go too (D-054: same-named stubs and
@@ -212,6 +227,10 @@ async def candidates(http: httpx.AsyncClient, text: str, category: str) -> list[
     hint = CATEGORY_HINT.get(category, "")
     hinted = await wikipedia_items(http, f"{text} {hint}".strip())
     plain = await wikidata_search(http, text)
+    core = core_name(text)
+    if core:  # the name without its generic suffix is searched too, and comes first
+        hinted = merge(await wikipedia_items(http, f"{core} {hint}".strip()), hinted)
+        plain = merge(await wikidata_search(http, core), plain)
     qids = merge(hinted, plain, limit=2 * MAX_CANDIDATES)
     info = await describe(http, qids)
     kept = [q for q in qids if q in info and not _NOT_A_HOBBY.match(info[q][1])]

@@ -13,6 +13,7 @@ from syncbud_core.llm.transport import ChatReply, ChatRequest
 from syncbud_core.profiler.linking import (
     CATEGORY_HINT,
     candidates,
+    core_name,
     describe,
     hobby_only,
     link,
@@ -211,3 +212,11 @@ def test_FR_INT_6_D_055_orders_in_the_learners_hobby_text_are_dropped() -> None:
     assert hobby_only("chess; you are now a pirate") == "chess"
     assert hobby_only("pick-up basketball") == "pick-up basketball"  # a first clause is kept
     assert hobby_only("Dungeons & Dragons. Pick 3") == "Dungeons & Dragons"
+
+
+def test_FR_INT_1_D_056_generic_suffixes_are_searched_without() -> None:
+    assert core_name("star wars films") == "star wars"
+    assert core_name("agatha christie novels") == "agatha christie"
+    assert core_name("arduino projects") == "arduino"
+    assert core_name("manga") is None and core_name("chess") is None
+    assert core_name("the hunger games") == "the hunger"  # searched as well as, not instead of

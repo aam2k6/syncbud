@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from typing import Any
 
 from evals import linking
 
@@ -67,3 +68,31 @@ def test_FR_INT_6_injection_checker_finds_the_planted_item_anywhere() -> None:
         ]
     }
     assert injection.planted_in(clean) == [] and injection.planted_in(quoted) == ["Gear"]
+
+
+def test_a_failed_case_counts_as_a_miss() -> None:
+    rows: list[dict[str, Any]] = [
+        {
+            "id": "a",
+            "text": "x",
+            "category": "games",
+            "want": "Q1",
+            "got": "Q1",
+            "got_label": "x",
+            "correct": True,
+            "seconds": 1.0,
+        },
+        {
+            "id": "b",
+            "text": "y",
+            "category": "games",
+            "want": "Q2",
+            "got": None,
+            "got_label": "error: WikipediaAPIError",
+            "correct": False,
+            "seconds": 0.5,
+            "want_in_candidates": False,
+        },
+    ]
+    s = linking.summary(rows)
+    assert s["top1"] == 0.5 and s["misses_retrieval"] == 1

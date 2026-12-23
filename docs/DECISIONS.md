@@ -646,3 +646,20 @@ NFR-PRIV-2 were updated accordingly.
   Gathering). So the first next step is (d): also search with generic suffixes removed
   ("films", "novels", "stories", "series", "projects", "tricks"...), deterministic, ~15 min,
   measured on a third frozen held-out set; then (a)/(b) if still short.
+
+## D-056 Suffix-free search (FR-INT-1) (2026-12-23)
+- **Choice:** when the learner's text ends in generic words ("films", "novels", "stories",
+  "projects", "lessons"...), the core name is searched too and its hits come first
+  (interleaved, so the original phrase's hits stay).
+- **Result on held-out 3** (24 strings, frozen and committed before the change, b2189a4):
+  **0.75** (18/24, one transient Wikimedia error counted as a miss; 0.783 without it).
+  Target 0.85 missed. Misses: retrieval 3 (half marathons: the plural is not a suffix;
+  lino printing -> linocut and speedsolving -> speedcubing are synonyms), pick 2 (Dark Souls:
+  same-named items; minecraft redstone -> the redstone item, arguably what was meant).
+  The eval had left a failed case out of the score; it now counts as a miss (fixed).
+- **Conclusion:** deterministic retrieval fixes have plateaued at 0.75-0.80 on fresh
+  held-out sets; what remains is semantic (synonyms, plurals, a part of a game vs the game).
+  Next M2 session: (a) restate-then-search, where the local model names the intended thing
+  ("lino printing" -> "linocut", "half marathons" -> "half marathon") and that name is
+  searched too, ~1 h; then (c) a hosted pick once M1.5 releases the hosted quota. Each is
+  measured once on a new frozen held-out set. Target unchanged (rule 1).

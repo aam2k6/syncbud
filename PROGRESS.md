@@ -13,13 +13,14 @@ Updated after every working step, so work can resume from here.
 Plan: [docs/plans/M2.md](docs/plans/M2.md). Local model and cassettes only.
 
 ### Running jobs
-- None. (Linking diagnostic 22:33-22:41 UTC.)
+- None. (Held-out 3 eval 22:42-22:47 UTC.)
 
 ### Open: linking below target (FR-INT-1, rule 1)
 - Honest held-out top-1 0.792 twice (held-out 1 after D-054, held-out 2 after D-055);
   target 0.85. Diagnostic: 3 of 8 misses are retrieval (descriptive suffixes such as
   "films", "novels"), 4 are same-named items (golden review for Akul), 1 a real pick error.
-  Next M2 session: (d) suffix-free search, then (a)/(b), each on a fresh frozen held-out set.
+  D-056 (suffix-free search) on fresh held-out 3: 0.75; deterministic fixes have plateaued.
+  Next M2 session: (a) restate-then-search, then (c) hosted pick after M1.5 (D-056).
 
 ### Done
 - Plan with pre-mortem (spikes A-E). LESSONS.md read.
