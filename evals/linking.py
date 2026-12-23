@@ -21,7 +21,8 @@ from pathlib import Path
 from typing import Any
 
 GOLDEN = Path(__file__).parent / "golden" / "hobby_linking.jsonl"
-HELDOUT = Path(__file__).parent / "golden" / "hobby_linking_heldout.jsonl"  # frozen 2026-12-23
+HELDOUT = Path(__file__).parent / "golden" / "hobby_linking_heldout.jsonl"  # spent on D-054
+HELDOUT2 = Path(__file__).parent / "golden" / "hobby_linking_heldout2.jsonl"  # for D-055
 TARGET = 0.85
 MAX_FAILS_IN_A_ROW = 3
 
@@ -153,9 +154,9 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--freeze", action="store_true")
     p.add_argument("--out", type=Path)
-    p.add_argument("--heldout", action="store_true", help="the frozen held-out set instead")
+    p.add_argument("--heldout", type=int, choices=(1, 2), help="a frozen held-out set instead")
     a = p.parse_args()
-    path = HELDOUT if a.heldout else GOLDEN
+    path = {None: GOLDEN, 1: HELDOUT, 2: HELDOUT2}[a.heldout]
     return asyncio.run(freeze(path) if a.freeze else run(a.out, path))
 
 
