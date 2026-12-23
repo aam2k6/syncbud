@@ -638,3 +638,11 @@ NFR-PRIV-2 were updated accordingly.
   the hosted quota. Each is measured on a third fresh held-out set frozen before its run.
   Linking failures are not silent for the learner: a wrong or missing link shows the label
   in the drawer, Go deeper and Remove fix it, and thin results fall back to an archetype.
+- **Diagnostic (spent held-out sets, 48 cases, 22:33-22:41):** 8 misses. 3 are retrieval
+  (the answer was never a candidate): "agatha christie novels", "star wars films", "sherlock
+  holmes stories", a descriptive suffix searched as part of the name. 5 are the pick, 4 of
+  them between same-named items (The Witcher, stamp collecting, Naruto Shippuden, pencil
+  drawing; for Akul's golden review) and 1 a real error (card magic -> Magic: The
+  Gathering). So the first next step is (d): also search with generic suffixes removed
+  ("films", "novels", "stories", "series", "projects", "tricks"...), deterministic, ~15 min,
+  measured on a third frozen held-out set; then (a)/(b) if still short.

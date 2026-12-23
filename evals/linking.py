@@ -72,6 +72,10 @@ def summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "median_s": round(statistics.median(secs), 1) if secs else None,
         "p95_s": round(secs[max(0, int(0.95 * len(secs)) - 1)], 1) if secs else None,
         "by_category": {k: f"{sum(v)}/{len(v)}" for k, v in sorted(by_cat.items())},
+        # a miss with the answer among the candidates is the pick's fault; without, retrieval's
+        "misses_retrieval": sum(
+            1 for r in rows if not r["correct"] and r["want"] and not r.get("want_in_candidates")
+        ),
         "misses": [
             {k: r[k] for k in ("id", "text", "want", "got", "got_label")}
             for r in rows
@@ -125,6 +129,8 @@ async def run(out: Path | None, path: Path = GOLDEN) -> int:
                     "got_label": got.label,
                     "confidence": got.confidence,
                     "correct": got.qid == c["qid"],
+                    "candidates": [x.qid for x in got.candidates],
+                    "want_in_candidates": c["qid"] in {x.qid for x in got.candidates},
                     "seconds": round(time.monotonic() - t, 2),
                 }
             )
