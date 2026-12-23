@@ -524,3 +524,25 @@ NFR-PRIV-2 were updated accordingly.
 - **Rejected:** editing Akul's .env to rename the variable; Cloudflare last (old order).
 - **Watch:** 7.9 s is close to the 8 s learner-facing hosted budget; compile calls use the
   longer background budget. The daily neuron cost per call is still to be measured (plan 1).
+
+## D-039 Hosted budget for M1.5 runs
+- **Limits (official pages, 2026-12-23):** Groq gpt-oss-120b free: 10 RPM, 100 RPD, 8K TPM,
+  200K TPD. Cloudflare Workers AI free: 10,000 neurons/day; gpt-oss-120b costs 31,818 neurons
+  per M input and 68,182 per M output tokens.
+- **Per call:** recorded gpt-oss-120b calls average 777 input + 651 output tokens, so about 70
+  neurons on Cloudflare. Cloudflare's daily cap is set to 120 calls (the router stops at 80%,
+  96 calls, about 6.7K neurons), up from a guessed 40. Groq stays at 100 (stops at 80).
+- **Per day:** about 176 gpt-oss-120b calls. A hosted compile makes about 17-25 calls before
+  the step 2 cuts, plus judge calls on new matches, so about 6-8 aims a day: the 15 tuning
+  aims take two days; held-out runs only at checkpoints.
+- **Run rules:** `--hosted strong` uses only gpt-oss-120b (Groq, then Cloudflare) with the
+  local model unreachable, so a hosted recall number never mixes in the 4B model. The
+  compile router and the judge share one usage counter. Before each aim the harness checks
+  the calls left today; below 25 it stops and marks the rest `not_run` (recall is averaged
+  over the aims that ran). Each case records `calls_by_model`. A progress line with an ETA
+  every minute; an aim with no result in 30 minutes fails (rule 6). Recorded calls replay
+  from the hosted cassette on later days, so a run resumes where it stopped.
+- **Rejected:** the default chain (gpt-oss-20b and qwen fallbacks would blur what the number
+  measures); spending quota on probes; running held-out aims during tuning (D-034).
+- **Known gap:** the usage counter is per process, so it does not know about calls made
+  earlier the same day by another process; one hosted run a day, recorded in PROGRESS.

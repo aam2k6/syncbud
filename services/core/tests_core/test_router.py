@@ -193,7 +193,7 @@ def test_ADR_002_D_038_hosted_chain_keeps_gpt_oss_120b_first_on_both_providers()
     # D-038: the same strong model on Cloudflare comes before the weaker Groq models
     assert [p.name for p in both] == ["groq-oss120", "cf-oss120", "groq-qwen", "groq-oss20"]
     cf = both[1]
-    assert cf.model.startswith("cloudflare/") and cf.rpd == 40
+    assert cf.model.startswith("cloudflare/") and cf.rpd == 120  # D-039
     assert cf.params == ()  # LiteLLM rejects reasoning_effort for Cloudflare
     assert from_env({"GROQ_API_KEY": "k", "SYNCBUD_LLM_HOSTED": "none"}).hosted == ()
     # Cloudflare's own name for the credential works too

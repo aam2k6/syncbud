@@ -5,6 +5,7 @@ hosted provider is only used when its key variable is set."""
 from __future__ import annotations
 
 import os
+from collections.abc import MutableMapping
 from dataclasses import dataclass
 
 DEFAULT_LOCAL_MODEL = "ollama_chat/qwen3:4b-instruct-2507-q4_K_M"  # ADR-002
@@ -19,7 +20,9 @@ DEFAULT_HOSTED = ";".join(
     (
         "groq-oss120|groq/openai/gpt-oss-120b|10|100|GROQ_API_KEY|reasoning_effort=low",
         # D-038: the same model on a second provider comes before any weaker model
-        "cf-oss120|cloudflare/@cf/openai/gpt-oss-120b|300|40|CLOUDFLARE_API_KEY+CLOUDFLARE_ACCOUNT_ID",
+        # D-039: ~70 neurons a call (Cloudflare price x mean recorded tokens, 777 in + 651 out);
+        # 120/day with the 80% cut-off is ~6.7K of the 10K free neurons
+        "cf-oss120|cloudflare/@cf/openai/gpt-oss-120b|300|120|CLOUDFLARE_API_KEY+CLOUDFLARE_ACCOUNT_ID",
         "groq-qwen|groq/qwen/qwen3.8-27b|10|100|GROQ_API_KEY",
         "groq-oss20|groq/openai/gpt-oss-20b|10|100|GROQ_API_KEY|reasoning_effort=low",
     )
@@ -27,6 +30,13 @@ DEFAULT_HOSTED = ";".join(
 
 # Cloudflare calls its credential an "API token"; LiteLLM reads CLOUDFLARE_API_KEY (D-038).
 KEY_ALIASES = {"CLOUDFLARE_API_KEY": "CLOUDFLARE_API_TOKEN"}
+
+
+def apply_key_aliases(env: MutableMapping[str, str]) -> None:
+    """Fill each LiteLLM key variable from its alias when only the alias is set."""
+    for key, alias in KEY_ALIASES.items():
+        if not env.get(key) and env.get(alias):
+            env[key] = env[alias]
 
 
 @dataclass(frozen=True, slots=True)
@@ -91,12 +101,10 @@ def parse_hosted(spec: str) -> tuple[Provider, ...]:
 
 
 def from_env(env: dict[str, str] | None = None) -> RouterConfig:
+    if env is None:  # LiteLLM reads the key from the process environment
+        apply_key_aliases(os.environ)
     e = dict(env) if env is not None else dict(os.environ)
-    for key, alias in KEY_ALIASES.items():
-        if not e.get(key) and e.get(alias):
-            e[key] = e[alias]
-            if env is None:  # LiteLLM reads the key from the process environment
-                os.environ[key] = e[alias]
+    apply_key_aliases(e)
     spec = e.get("SYNCBUD_LLM_HOSTED", "").strip() or DEFAULT_HOSTED
     if spec.lower() == "none":
         spec = ""

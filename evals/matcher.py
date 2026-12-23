@@ -446,7 +446,7 @@ def judge_chain() -> str:
     return ";".join(p for p in DEFAULT_HOSTED.split(";") if "gpt-oss-120b" in p)
 
 
-def build_judge(path: Any, mode: str) -> LLMJudge:
+def build_judge(path: Any, mode: str, usage: Any = None) -> LLMJudge:
     """mode: replay (the decision cache only; nothing leaves the machine), collect or record
     (ask gpt-oss-120b on a miss)."""
     import os
@@ -458,6 +458,9 @@ def build_judge(path: Any, mode: str) -> LLMJudge:
     from syncbud_core.llm.transport import LiteLLMTransport
 
     os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
+    from syncbud_core.llm.config import apply_key_aliases
+
+    apply_key_aliases(os.environ)
     env = {k: v for k, v in os.environ.items() if k.endswith("_API_KEY")}
     if "CLOUDFLARE_ACCOUNT_ID" in os.environ:
         env["CLOUDFLARE_ACCOUNT_ID"] = os.environ["CLOUDFLARE_ACCOUNT_ID"]
@@ -475,4 +478,5 @@ def build_judge(path: Any, mode: str) -> LLMJudge:
     )
     if not config.hosted:
         raise JudgeUnavailableError("no key for the judge's model (GROQ_API_KEY)")
-    return LLMJudge(path, mode, Router(config, LiteLLMTransport(config.api_base)))
+    # `usage`: shared with the compile router, so both count against the same daily quota
+    return LLMJudge(path, mode, Router(config, LiteLLMTransport(config.api_base), usage))

@@ -39,6 +39,41 @@ DEFAULT_MODEL = "ollama_chat/qwen3:4b-instruct-2507-q4_K_M"
 TYPE_GATE = 0.85  # FR-ONB-5
 RECALL_TARGET = 0.90  # SRS 11: essential-concept recall of a compiled aim
 DETAILS_COMPLETE_GATE = 1.0  # D-032 follow-up (Akul): no placeholder details in recorded aims
+# Hosted runs (D-039). "strong": gpt-oss-120b on Groq, then Cloudflare, and no local fallback,
+# so a hosted recall number never silently includes the local model (plan: no weaker fallback).
+HOSTED_HEADROOM = 25  # calls one hosted compile may need: ~17 + repairs + the judge
+AIM_STALL_S = 1800.0  # CLAUDE.md rule 6: an aim with no result for 30 minutes fails loudly
+HEARTBEAT_S = 60.0
+
+
+class CountingTransport:
+    """Counts LLM calls by model, so each case reports which models answered it."""
+
+    def __init__(self, inner: Any) -> None:
+        self.inner = inner
+        self.counts: dict[str, int] = {}
+
+    async def complete(self, req: Any) -> Any:
+        self.counts[req.model] = self.counts.get(req.model, 0) + 1
+        return await self.inner.complete(req)
+
+    def take(self) -> dict[str, int]:
+        out, self.counts = self.counts, {}
+        return out
+
+
+async def hosted_headroom(router: Any) -> int:
+    """Calls left today across the hosted providers, below the 80% cut-off."""
+    from syncbud_core.llm.usage import CUTOFF, window_key
+
+    left = 0
+    for p in router.config.hosted:
+        if p.rpd:
+            key, _ = window_key(p.name, "day")
+            left += max(0, int(p.rpd * CUTOFF) - await router.usage.get(key))
+    return left
+
+
 # D-035 leakage guard (fixed per Akul, 2026-12-23): a golden aim's reference sources (the
 # syllabus or course outline its essential concepts come from) are never compile sources for
 # that aim. Allowed compile sources are listed in config; a source outside the list is
@@ -142,16 +177,25 @@ def load_env_file(path: str) -> None:
 def build_router(model: str, mode: str, hosted: str = "") -> Any:
     if hosted == "env":  # `make eval-hosted`: SYNCBUD_LLM_HOSTED from .env, else the default chain
         hosted = os.environ.get("SYNCBUD_LLM_HOSTED", "").strip() or "default"
+    strong = hosted == "strong"
+    if strong:
+        from evals.matcher import judge_chain
+
+        hosted = judge_chain()  # gpt-oss-120b on Groq, then on Cloudflare
     from syncbud_core.llm.cassette import Cassette, CassetteTransport
-    from syncbud_core.llm.config import DEFAULT_HOSTED, from_env
+    from syncbud_core.llm.config import DEFAULT_HOSTED, apply_key_aliases, from_env
     from syncbud_core.llm.router import Router
     from syncbud_core.llm.transport import LiteLLMTransport
 
     os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
+    apply_key_aliases(os.environ)  # LiteLLM reads keys from the process environment
     config = from_env(
         {
             "SYNCBUD_LLM_LOCAL_MODEL": model,
-            "OLLAMA_URL": os.environ.get("OLLAMA_URL", "http://localhost:11434"),
+            # "strong": the local endpoint is unreachable on purpose (no silent local fallback)
+            "OLLAMA_URL": "http://127.0.0.1:9"
+            if strong
+            else os.environ.get("OLLAMA_URL", "http://localhost:11434"),
             "SYNCBUD_LLM_LOCAL_TIMEOUT_S": os.environ.get("SYNCBUD_LLM_LOCAL_TIMEOUT_S", "600"),
             # Hosted tier (ADR-002): keys come from the caller's environment, never from here.
             # "none": local only even when a key is in the environment; "default": ADR-002 chain.
@@ -168,12 +212,13 @@ def build_router(model: str, mode: str, hosted: str = "") -> Any:
         raise SystemExit("--hosted given but no provider has its API key set")
     live = LiteLLMTransport(config.api_base)
     if mode == "live":
-        return Router(config, live), None
+        return Router(config, CountingTransport(live)), None
     cassette = Cassette(
         CASSETTES / (slug(model) + ("-hosted" if hosted else "")) / "llm.json",
         "replay" if mode == "replay" else "auto",
     )
-    return Router(config, CassetteTransport(None if mode == "replay" else live, cassette)), cassette
+    inner = CassetteTransport(None if mode == "replay" else live, cassette)
+    return Router(config, CountingTransport(inner)), cassette
 
 
 async def suite_types(router: Any, limit: int | None) -> dict[str, Any]:
@@ -242,6 +287,7 @@ async def suite_aims(
     ids: list[str] | None,
     judge: Any,
     aims_file: str = "aims.jsonl",
+    hosted_only: bool = False,
 ) -> dict[str, Any]:
     import httpx
     from syncbud_core.compiler.kernels import HttpKernelClient
@@ -271,9 +317,42 @@ async def suite_aims(
     kernels = HttpKernelClient(os.environ.get("KERNELS_URL", "http://localhost:8001"))
     store = InMemoryLearningStore()
     user = uuid.uuid4()
-    results = []
+    results: list[dict[str, Any]] = []
+    counter = router.transport if isinstance(router.transport, CountingTransport) else None
+    started = time.perf_counter()
+    current: dict[str, Any] = {"id": "", "t0": started}
+
+    async def heartbeat() -> None:  # CLAUDE.md rule 6: a progress line with an ETA, often
+        while True:
+            await asyncio.sleep(HEARTBEAT_S)
+            done = len(results)
+            per = (time.perf_counter() - started) / max(done, 1)
+            eta = per * (len(rows) - done) / 60 if done else float("nan")
+            print(
+                f"  aims {done}/{len(rows)} done; {current['id']} running "
+                f"{time.perf_counter() - current['t0']:.0f}s; ETA ~{eta:.0f} min",
+                file=sys.stderr,
+                flush=True,
+            )
+
+    beat = asyncio.create_task(heartbeat())
+    quota_spent = False
     try:
         for r in rows:
+            if hosted_only and not quota_spent and await hosted_headroom(router) < HOSTED_HEADROOM:
+                quota_spent = True
+                print("  aims: hosted quota for today is spent; stopping", file=sys.stderr)
+            if quota_spent:  # resumed on a later day: recorded aims replay from the cassette
+                results.append(
+                    {
+                        "id": r["id"],
+                        "aim": r["aim"],
+                        "status": "not_run",
+                        "notes": ["hosted quota spent for today"],
+                    }
+                )
+                continue
+            current.update(id=r["id"], t0=time.perf_counter())
             aim_id = uuid.uuid5(uuid.NAMESPACE_URL, f"syncbud-eval:{r['id']}")
 
             async def grounder(aim: str, uploads: Any, _aim_id: uuid.UUID = aim_id) -> Any:
@@ -285,10 +364,15 @@ async def suite_aims(
                 router=router, embedder=embedder, grounder=grounder, kernels=kernels, cache=None
             )
             t0 = time.perf_counter()
+            if counter is not None:
+                counter.take()
             try:
-                res = await compile_aim(deps, r["aim"])
+                res = await asyncio.wait_for(compile_aim(deps, r["aim"]), AIM_STALL_S)
                 status, graph, notes = res.status, res.graph, res.notes
                 preparing = list(res.preparing)
+            except TimeoutError:
+                status, graph, preparing = "error", None, []
+                notes = [f"stalled: no result in {AIM_STALL_S:.0f} s"]
             except Exception as e:
                 status, graph, notes = "error", None, [f"{type(e).__name__}: {e}"[:300]]
                 preparing = []
@@ -303,6 +387,7 @@ async def suite_aims(
                 "status": status,
                 "seconds": secs,
                 "notes": notes,
+                "calls_by_model": counter.take() if counter is not None else {},
             }
             if graph:
                 labels = [n["label"] for n in graph["nodes"] if n.get("type") == "Concept"]
@@ -351,8 +436,11 @@ async def suite_aims(
             if mode == "record":
                 http_cassette.save()
     finally:
+        beat.cancel()
         await http.aclose()
         await kernels.aclose()
+    not_run = [x for x in results if x["status"] == "not_run"]
+    results_run = [x for x in results if x["status"] != "not_run"]
     ready = [x for x in results if x["status"] == "ready"]
     recalls = [x["recall"] for x in ready]
     compiled = [x for x in results if "details_complete" in x]
@@ -366,6 +454,8 @@ async def suite_aims(
         # A "partial" map is not "ready", so it fails the suite; completeness is reported (and
         # gated at 100% for the recorded aims) separately so the cause is visible (D-032).
         "passed": len(ready) == len(results) and completeness == DETAILS_COMPLETE_GATE,
+        "not_run": len(not_run),  # hosted runs stop when the day's quota is spent (D-039)
+        "run": len(results_run),
         "details_complete": completeness,
         "details_complete_gate": DETAILS_COMPLETE_GATE,
         "mean_recall": round(sum(recalls) / len(recalls), 3) if recalls else 0.0,
@@ -424,7 +514,7 @@ async def main(argv: list[str] | None = None) -> int:
 
     router, cassette = build_router(a.model, a.mode, a.hosted)
     judge_mode = a.judge if a.judge != "auto" else ("replay" if a.mode == "replay" else "record")
-    judge = build_judge(JUDGE_CASSETTE, judge_mode)
+    judge = build_judge(JUDGE_CASSETTE, judge_mode, router.usage if a.hosted else None)
     rep = Report(a.model + (" + hosted" if a.hosted else ""), a.mode)
     suites = ["types", "red", "matcher", "aims"] if a.suite == "all" else [a.suite]
     try:
@@ -439,7 +529,7 @@ async def main(argv: list[str] | None = None) -> int:
             else:
                 ids = [x for x in a.aims.split(",") if x] or None
                 rep.suites[s] = await suite_aims(
-                    router, a.model, a.mode, a.limit, ids, judge, a.aims_file
+                    router, a.model, a.mode, a.limit, ids, judge, a.aims_file, a.hosted == "strong"
                 )
             rep.suites[s]["wall_seconds"] = round(time.perf_counter() - t0, 1)
             if not rep.suites[s]["passed"]:
