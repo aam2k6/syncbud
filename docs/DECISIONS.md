@@ -422,7 +422,7 @@ NFR-PRIV-2 were updated accordingly.
   (fetches from Google at build); a skin palette per hobby picked by hand (cannot guarantee
   contrast for new hobbies).
 
-## D-041-M2 Bradley-Terry fit for preference weights (FR-INT-8) (2026-12-23)
+## D-043 Bradley-Terry fit for preference weights (FR-INT-8) (2026-12-23)
 - **Choice:** weighted Bradley-Terry fitted with Hunter's MM iteration (monotone likelihood
   ascent, no step size), plain Python (at most 10 hobbies). A weak prior, one virtual game per
   hobby against a fixed reference of strength 1 (half won, half lost), keeps an unbeaten or a
