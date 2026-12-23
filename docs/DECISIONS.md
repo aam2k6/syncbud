@@ -475,3 +475,52 @@ NFR-PRIV-2 were updated accordingly.
   serving near matches without a safety check (a different text needs its own verdict);
   skipping the cache when the aim type is vague (a near match to a compiled aim is specific
   enough); a 64-token safety budget (gpt-oss counts reasoning tokens in the budget).
+
+## D-035 fix (Akul, 2026-12-23): the guard blocks an aim's own references, not new sources
+- **Decision:** each golden aim (15 tuning, 10 held-out) records `reference_sources`: the
+  syllabus, standard or course outline its essential concepts are checked against (title, URL,
+  section, coverage `concepts` | `course` | `partial`, and what was checked when), plus
+  `reference_gaps` for concepts that reference does not clearly cover. An eval compile is an
+  error only if one of its sources matches that aim's reference (normalised URL prefix, or
+  the same title). The allowed compile sources (English Wikipedia, Simple English Wikipedia,
+  OpenStax) are listed by host in `data/config/compile_sources.yaml`; a source outside it is
+  reported per case (`unlisted_sources`), never an error. The other two checks stay (runtime
+  code never reads golden files; no aim names all its own references). A test also keeps
+  every reference off the allowed hosts, so a reference never blocks an allowed source.
+- **References chosen:** College Board AP Course and Exam Descriptions (Statistics,
+  Microeconomics, Biology, Chemistry, Physics 1, Computer Science A, Music Theory), Common
+  Core (HSA-REI.B.4, 8.G.B, 7.G.B.4), NGSS MS-ESS2-4, the 2021 National Standards for Personal
+  Financial Education, MIT OCW (18.05, 6.006, 6.042J) and NCERT Class XII Biology ch. 7. Each
+  was fetched; PDFs were text-searched for every concept.
+- **Flagged (no aim is unsourced, but these references are partial or course-level):**
+  vaccines (NCERT 7.2 read only in part; herd immunity not seen), recursion (AP CSA is Java;
+  call stack and stack overflow not found), sorting (stability and n log n wording not in AP
+  CSA), binary search (logarithmic time not in AP CSA), compound interest (exponential growth
+  not named), quadratics (discriminant only implied), water cycle (infiltration not named),
+  circle area (the slices argument not named); bayes, big-o, hash tables, modular arithmetic
+  were checked at course-description level only.
+- **Backfilled:** the concept lists were written before any reference was recorded; the
+  references are the documents that best cover them, not their origin.
+- **Rejected:** keeping "non-Wikipedia is an error" (blocks OpenStax and Simple Wikipedia);
+  erroring on sources outside the config (would block new sources, which Akul ruled out);
+  OpenStax or Wikipedia as references (they are allowed compile sources); NCERT for every aim
+  (ncert.nic.in did not answer direct requests; only one chapter was reachable).
+
+## D-034 update: held-out set approved and frozen (Akul, 2026-12-23)
+- Akul's review applied (moles + "the mole as a counting unit", energy-conservation + "law of
+  conservation of energy", comparative advantage optional, budgeting methods optional with the
+  50/30/20 alias moved there, renames for sorting and intervals, new aliases). Review fields
+  removed. `test_D_034_heldout_set_is_frozen` pins the file's SHA-256; changing it needs Akul.
+- Aliases may now name optional concepts too (the matcher already used them).
+
+## D-038 Cloudflare Workers AI is the second gpt-oss-120b provider
+- **Decision:** the hosted chain is Groq gpt-oss-120b, then Cloudflare gpt-oss-120b, then the
+  weaker Groq models, then local. `CLOUDFLARE_API_TOKEN` (Cloudflare's own name) is accepted
+  as an alias of `CLOUDFLARE_API_KEY` (LiteLLM's), in `from_env` and in docker-compose.
+- **Checked:** one small request through the router's LiteLLM path (safety gate, "Learn how
+  fractions work"): `allow`, 7.9 s, provider `cf-oss120`. The key was never printed.
+- **Why:** the plan keeps quality steps on the strongest model; a weaker fallback ahead of the
+  same model on another provider contradicts it.
+- **Rejected:** editing Akul's .env to rename the variable; Cloudflare last (old order).
+- **Watch:** 7.9 s is close to the 8 s learner-facing hosted budget; compile calls use the
+  longer background budget. The daily neuron cost per call is still to be measured (plan 1).

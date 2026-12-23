@@ -1,0 +1,10 @@
+# Sources an aim compile may ground on (D-035). The eval leakage guard reads this list; a
+# compile source on another host is reported (not an error) so new sources are never blocked,
+# but it should be added here when it becomes a real source kind.
+sources:
+  - name: English Wikipedia
+    hosts: [en.wikipedia.org]
+  - name: Simple English Wikipedia
+    hosts: [simple.wikipedia.org]
+  - name: OpenStax
+    hosts: [openstax.org]

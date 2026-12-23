@@ -18,6 +18,11 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
   (migration 0006), tests in core/worker/API/integration/web/e2e; e2e 11/11, integration 6/6.
 - D-037 (ADR-007 condition b) done: cache before any model call; cached aims open in
   0.5-2.6 s CPU-only (exact, n=13; near 2.6 s warm). eval-smoke unchanged (15/15, 0.753).
+- ADR-006 accepted (option A; tofu default kernels_apparmor = complain).
+- D-035 fixed per Akul: reference sources for all 25 aims (8 partial, 4 course-level, none
+  unsourced); error only when a compile source is the aim's own reference; allowed sources in
+  data/config/compile_sources.yaml. Held-out set reviewed and frozen (D-034, hash test).
+- D-038: Cloudflare gpt-oss-120b is the second hosted provider (tested: 1 request, 7.9 s).
 
 ### Next
 - Call cuts (batch RubricItems first), hosted baseline when Groq quota allows, then spikes.

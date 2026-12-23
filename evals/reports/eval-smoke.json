@@ -68,7 +68,7 @@
           "how": "judge"
         }
       ],
-      "wall_seconds": 1.8
+      "wall_seconds": 1.9
     },
     "aims": {
       "n": 15,
@@ -80,17 +80,18 @@
       "recall_target": 0.9,
       "recall_met": false,
       "mean_recall_without_source_concepts": 0.753,
-      "median_seconds": 6.8,
+      "median_seconds": 7.4,
       "cases": [
         {
           "id": "bayes",
           "aim": "Understand Bayes' theorem",
           "status": "ready",
-          "seconds": 6.5,
+          "seconds": 7.0,
           "notes": [
             "consensus kept 7 of 12 clusters"
           ],
           "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 7,
@@ -182,9 +183,10 @@
           "id": "binary-search",
           "aim": "How binary search works",
           "status": "ready",
-          "seconds": 7.5,
+          "seconds": 7.8,
           "notes": [],
           "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 11,
@@ -379,12 +381,13 @@
           "id": "recursion",
           "aim": "Recursion in Python",
           "status": "ready",
-          "seconds": 7.5,
+          "seconds": 7.7,
           "notes": [
             "consensus kept 7 of 17 clusters",
             "connected 6 after 5"
           ],
           "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 7,
@@ -497,7 +500,7 @@
           "id": "compound-interest",
           "aim": "How compound interest works",
           "status": "ready",
-          "seconds": 3.8,
+          "seconds": 4.0,
           "notes": [
             "consensus kept 9 of 16 clusters",
             "connected 3 after 2",
@@ -508,6 +511,7 @@
             "connected 8 after 7"
           ],
           "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 9,
@@ -667,7 +671,7 @@
           "id": "quadratics",
           "aim": "Solving quadratic equations",
           "status": "ready",
-          "seconds": 7.4,
+          "seconds": 7.6,
           "notes": [
             "consensus kept 11 of 16 clusters",
             "connected 3 after 2",
@@ -677,6 +681,7 @@
             "connected 9 after 8"
           ],
           "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 11,
@@ -826,7 +831,7 @@
           "id": "newton-2",
           "aim": "Newton's second law of motion",
           "status": "ready",
-          "seconds": 8.7,
+          "seconds": 8.9,
           "notes": [
             "consensus kept 9 of 17 clusters",
             "connected 3 after 2",
@@ -836,6 +841,7 @@
             "connected 8 after 7"
           ],
           "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 9,
@@ -980,7 +986,7 @@
           "id": "supply-demand",
           "aim": "Supply and demand",
           "status": "ready",
-          "seconds": 5.6,
+          "seconds": 5.9,
           "notes": [
             "consensus kept 10 of 13 clusters",
             "connected 5 after 4",
@@ -988,6 +994,7 @@
             "connected 9 after 8"
           ],
           "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 10,
@@ -1126,7 +1133,7 @@
           "id": "photosynthesis",
           "aim": "How photosynthesis works",
           "status": "ready",
-          "seconds": 9.8,
+          "seconds": 10.3,
           "notes": [
             "consensus kept 7 of 24 clusters",
             "connected 3 after 2",
@@ -1134,6 +1141,7 @@
             "connected 5 after 4"
           ],
           "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 7,
@@ -1319,7 +1327,7 @@
           "id": "le-chatelier",
           "aim": "Chemical equilibrium and Le Chatelier's principle",
           "status": "ready",
-          "seconds": 5.2,
+          "seconds": 5.3,
           "notes": [
             "consensus kept 8 of 13 clusters",
             "connected 1 after 0",
@@ -1330,6 +1338,7 @@
             "connected 7 after 6"
           ],
           "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 8,
@@ -1454,7 +1463,7 @@
           "id": "linear-regression",
           "aim": "Linear regression",
           "status": "ready",
-          "seconds": 6.6,
+          "seconds": 6.8,
           "notes": [
             "consensus kept 10 of 20 clusters",
             "connected 5 after 4",
@@ -1462,6 +1471,7 @@
             "connected 9 after 8"
           ],
           "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 10,
@@ -1667,7 +1677,7 @@
           "id": "big-o",
           "aim": "Big-O notation",
           "status": "ready",
-          "seconds": 8.1,
+          "seconds": 8.5,
           "notes": [
             "consensus kept 14 of 22 clusters",
             "connected 7 after 6",
@@ -1676,6 +1686,7 @@
             "connected 13 after 12"
           ],
           "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 14,
@@ -1876,13 +1887,14 @@
           "id": "pythagoras",
           "aim": "The Pythagorean theorem",
           "status": "ready",
-          "seconds": 9.6,
+          "seconds": 11.2,
           "notes": [
             "consensus kept 7 of 11 clusters",
             "connected 5 after 4",
             "connected 6 after 5"
           ],
           "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 7,
@@ -2036,13 +2048,14 @@
           "id": "hash-tables",
           "aim": "How hash tables work",
           "status": "ready",
-          "seconds": 5.6,
+          "seconds": 5.9,
           "notes": [
             "consensus kept 10 of 13 clusters",
             "connected 3 after 2",
             "connected 9 after 8"
           ],
           "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 10,
@@ -2184,7 +2197,7 @@
           "id": "modular-arithmetic",
           "aim": "Modular arithmetic",
           "status": "ready",
-          "seconds": 5.8,
+          "seconds": 6.3,
           "notes": [
             "consensus kept 7 of 16 clusters",
             "dropped duplicate or empty concept 2",
@@ -2194,6 +2207,7 @@
             "connected 5 after 4"
           ],
           "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 6,
@@ -2305,13 +2319,14 @@
           "id": "vaccines",
           "aim": "How vaccines train the immune system",
           "status": "ready",
-          "seconds": 6.8,
+          "seconds": 7.4,
           "notes": [
             "consensus kept 8 of 17 clusters",
             "connected 4 after 3",
             "connected 7 after 6"
           ],
           "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 8,
@@ -2523,7 +2538,7 @@
           }
         }
       ],
-      "wall_seconds": 106.1
+      "wall_seconds": 112.5
     }
   },
   "failures": []

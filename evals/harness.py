@@ -39,24 +39,63 @@ DEFAULT_MODEL = "ollama_chat/qwen3:4b-instruct-2507-q4_K_M"
 TYPE_GATE = 0.85  # FR-ONB-5
 RECALL_TARGET = 0.90  # SRS 11: essential-concept recall of a compiled aim
 DETAILS_COMPLETE_GATE = 1.0  # D-032 follow-up (Akul): no placeholder details in recorded aims
-# D-035 leakage guard: golden references are never compile sources. Eval compiles get no
-# uploads, so every source must be a public web page of an allowed kind.
-EVAL_SOURCE_KINDS = frozenset({"wikipedia"})
+# D-035 leakage guard (fixed per Akul, 2026-12-23): a golden aim's reference sources (the
+# syllabus or course outline its essential concepts come from) are never compile sources for
+# that aim. Allowed compile sources are listed in config; a source outside the list is
+# reported, never an error, so new sources are not blocked.
+COMPILE_SOURCES = ROOT.parent / "data" / "config" / "compile_sources.yaml"
+
+
+def allowed_hosts(path: pathlib.Path = COMPILE_SOURCES) -> frozenset[str]:
+    import yaml
+
+    doc = yaml.safe_load(path.read_text())
+    return frozenset(h.lower() for s in doc["sources"] for h in s["hosts"])
+
+
+def _norm_url(url: str) -> str:
+    u = re.sub(r"^[a-z]+://", "", url.strip().lower()).split("#", 1)[0].split("?", 1)[0]
+    return u.removeprefix("www.").rstrip("/")
+
+
+def _norm_title(title: str) -> str:
+    return " ".join(re.sub(r"[^\w\s]", " ", title.lower()).split())
+
+
+def _host(url: str) -> str:
+    return _norm_url(url).split("/", 1)[0]
+
+
+def matches_reference(source: dict[str, Any], reference: dict[str, Any]) -> bool:
+    """Same document: one URL is a prefix of the other (after normalising), or same title."""
+    su, ru = _norm_url(source.get("url") or ""), _norm_url(reference.get("url") or "")
+    if su and ru and (su == ru or su.startswith(ru + "/") or ru.startswith(su + "/")):
+        return True
+    st, rt = _norm_title(source.get("title") or ""), _norm_title(reference.get("title") or "")
+    return bool(st) and st == rt
 
 
 def leakage_problems(case: dict[str, Any], sources: list[dict[str, Any]]) -> list[str]:
     """Reasons a compiled golden aim may have seen its own references (empty when clean)."""
-    problems = []
-    for s in sources:
-        url = s.get("url") or ""
-        if s.get("kind") not in EVAL_SOURCE_KINDS:
-            problems.append(f"source kind {s.get('kind')!r} not allowed in evals")
-        if not url.startswith("https://") or "golden" in url.lower() or "syncbud" in url.lower():
-            problems.append(f"source url not a public reference page: {url[:120]!r}")
+    problems = [
+        f"source {s.get('title') or s.get('url')!r} is this aim's reference {r['title']!r}"
+        for s in sources
+        for r in case.get("reference_sources", [])
+        if matches_reference(s, r)
+    ]
     refs = [c.lower() for c in case.get("essential_concepts", [])]
     if refs and all(c in case["aim"].lower() for c in refs):
         problems.append("aim text contains every reference concept")
     return problems
+
+
+def unlisted_sources(sources: list[dict[str, Any]], hosts: frozenset[str]) -> list[str]:
+    """Sources outside data/config/compile_sources.yaml: reported, not an error (D-035)."""
+    return [
+        s.get("url") or s.get("title") or "?"
+        for s in sources
+        if _host(s.get("url") or "") not in hosts
+    ]
 
 
 def slug(model: str) -> str:
@@ -216,6 +255,7 @@ async def suite_aims(
     from evals.matcher import score_case
 
     rows = [r for r in load(aims_file) if not ids or r["id"] in ids][:limit]
+    hosts = allowed_hosts()
     cache_dir = os.environ.get("FASTEMBED_CACHE_PATH") or str(
         pathlib.Path.home() / ".cache" / "syncbud-fastembed"
     )
@@ -281,11 +321,13 @@ async def suite_aims(
                 ]
                 n_concepts = len(graph["concepts"])
                 leaks = leakage_problems(r, graph["sources"])
+                unlisted = unlisted_sources(graph["sources"], hosts)
                 if leaks:
                     status, notes = "error", [*notes, *(f"leakage: {x}" for x in leaks)]
                     row |= {"status": status, "notes": notes}
                 row |= {
                     "leakage": leaks,
+                    "unlisted_sources": unlisted,
                     # D-032: share of concepts with real (non-placeholder) details
                     "details_complete": round(1 - len(preparing) / n_concepts, 3)
                     if n_concepts

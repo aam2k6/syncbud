@@ -18,11 +18,15 @@ DEFAULT_LOCAL_MODEL = "ollama_chat/qwen3:4b-instruct-2507-q4_K_M"  # ADR-002
 DEFAULT_HOSTED = ";".join(
     (
         "groq-oss120|groq/openai/gpt-oss-120b|10|100|GROQ_API_KEY|reasoning_effort=low",
+        # D-038: the same model on a second provider comes before any weaker model
+        "cf-oss120|cloudflare/@cf/openai/gpt-oss-120b|300|40|CLOUDFLARE_API_KEY+CLOUDFLARE_ACCOUNT_ID",
         "groq-qwen|groq/qwen/qwen3.8-27b|10|100|GROQ_API_KEY",
         "groq-oss20|groq/openai/gpt-oss-20b|10|100|GROQ_API_KEY|reasoning_effort=low",
-        "cf-oss120|cloudflare/@cf/openai/gpt-oss-120b|300|40|CLOUDFLARE_API_KEY+CLOUDFLARE_ACCOUNT_ID",
     )
 )
+
+# Cloudflare calls its credential an "API token"; LiteLLM reads CLOUDFLARE_API_KEY (D-038).
+KEY_ALIASES = {"CLOUDFLARE_API_KEY": "CLOUDFLARE_API_TOKEN"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -87,7 +91,12 @@ def parse_hosted(spec: str) -> tuple[Provider, ...]:
 
 
 def from_env(env: dict[str, str] | None = None) -> RouterConfig:
-    e = env if env is not None else dict(os.environ)
+    e = dict(env) if env is not None else dict(os.environ)
+    for key, alias in KEY_ALIASES.items():
+        if not e.get(key) and e.get(alias):
+            e[key] = e[alias]
+            if env is None:  # LiteLLM reads the key from the process environment
+                os.environ[key] = e[alias]
     spec = e.get("SYNCBUD_LLM_HOSTED", "").strip() or DEFAULT_HOSTED
     if spec.lower() == "none":
         spec = ""

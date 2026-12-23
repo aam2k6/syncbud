@@ -183,18 +183,22 @@ async def test_local_calls_fit_the_context_window() -> None:
     assert 256 <= second.max_tokens < 4096 - 3000
 
 
-def test_ADR_002_default_hosted_chain_groq_then_cloudflare() -> None:
+def test_ADR_002_D_038_hosted_chain_keeps_gpt_oss_120b_first_on_both_providers() -> None:
     assert from_env({}).hosted == ()  # no keys: local only
     groq = from_env({"GROQ_API_KEY": "k"}).hosted
     assert [p.name for p in groq] == ["groq-oss120", "groq-qwen", "groq-oss20"]
     half = {"CLOUDFLARE_API_KEY": "k"}  # the account id is needed too
     assert from_env(half).hosted == ()
     both = from_env({"GROQ_API_KEY": "k", **half, "CLOUDFLARE_ACCOUNT_ID": "a"}).hosted
-    assert [p.name for p in both][-1] == "cf-oss120"  # after Groq, before local
-    cf = both[-1]
+    # D-038: the same strong model on Cloudflare comes before the weaker Groq models
+    assert [p.name for p in both] == ["groq-oss120", "cf-oss120", "groq-qwen", "groq-oss20"]
+    cf = both[1]
     assert cf.model.startswith("cloudflare/") and cf.rpd == 40
     assert cf.params == ()  # LiteLLM rejects reasoning_effort for Cloudflare
     assert from_env({"GROQ_API_KEY": "k", "SYNCBUD_LLM_HOSTED": "none"}).hosted == ()
+    # Cloudflare's own name for the credential works too
+    token = {"CLOUDFLARE_API_TOKEN": "t", "CLOUDFLARE_ACCOUNT_ID": "a"}
+    assert [p.name for p in from_env(token).hosted] == ["cf-oss120"]
 
 
 def test_local_ctx_from_env() -> None:

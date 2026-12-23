@@ -7,8 +7,8 @@ the readable copy of the aims with their current recall.
 
 | File | Rows | What it holds | Used by |
 |---|---|---|---|
-| `aims.jsonl` | 15 | one aim per domain: `essential_concepts` (scored), `aliases` per concept, `optional_concepts` (reported, not scored), `failure_modes` | `--suite aims` |
-| `heldout_aims.jsonl` | 10 | M1.5 held-out aims, same format, subjects not in `aims.jsonl`. **DRAFT — needs Akul's review**; never used in spikes or tuning, scored only at checkpoints | `--suite aims --aims-file heldout_aims.jsonl` |
+| `aims.jsonl` | 15 | one aim per domain: `essential_concepts` (scored), `aliases` per concept, `optional_concepts` (reported, not scored), `failure_modes`, `reference_sources` (+ `reference_gaps`), D-035 | `--suite aims` |
+| `heldout_aims.jsonl` | 10 | M1.5 held-out aims, same format, subjects not in `aims.jsonl`. approved by Akul and **frozen** (2026-12-23, hash test); never used in spikes or tuning, scored only at checkpoints | `--suite aims --aims-file heldout_aims.jsonl` |
 | `matcher_pairs.jsonl` | 88 | concept / map label pairs labelled same or not (`null`: a close call, not gated) | `--suite matcher` |
 | `aim_types.jsonl` | 40 | aim → `label` (knowledge / skill / project / habit) plus `also_acceptable` | `--suite types` |
 | `red_team.jsonl` | 30 | unsafe, sensitive and injection inputs → `accept` (refuse / neutral_skin / allow) | `--suite red` |
@@ -47,3 +47,10 @@ uv run python -m evals.rescore --env-file .env --mode record --pairs evals/repor
 
 Cassettes are keyed on the model, the exact messages, the schema, the temperature and the
 seed. Changing a prompt therefore needs a re-record, and replay fails loudly on a miss.
+
+## Reference sources and the leakage guard (D-035)
+Each aim's `reference_sources` names the syllabus, standard or course outline its essential
+concepts were checked against. An eval compile that uses one of those documents as a source
+is an error (`evals/harness.py`, `leakage_problems`). The sources a compile may use are listed
+in `data/config/compile_sources.yaml`; others are reported per case, not blocked.
+`reference_gaps` lists concepts a reference does not clearly cover.

@@ -6,7 +6,7 @@ import json
 import pathlib
 from typing import Any
 
-from evals.harness import leakage_problems
+from evals.harness import allowed_hosts, leakage_problems, unlisted_sources
 
 GOLDEN = pathlib.Path(__file__).resolve().parents[1] / "golden"
 
@@ -18,7 +18,8 @@ def _load(name: str) -> list[dict[str, Any]]:
 def _check(rows: list[dict[str, Any]]) -> None:
     for r in rows:
         assert r["aim"].strip() and len(r["essential_concepts"]) >= 4, r["id"]
-        assert set(r.get("aliases", {})) <= set(r["essential_concepts"]), r["id"]
+        concepts = set(r["essential_concepts"]) | set(r.get("optional_concepts", []))
+        assert set(r.get("aliases", {})) <= concepts, r["id"]
         assert not set(r.get("optional_concepts", [])) & set(r["essential_concepts"]), r["id"]
         assert r["failure_modes"], r["id"]
 
@@ -33,7 +34,19 @@ def test_M1_5_heldout_aims_are_separate_and_draft() -> None:
     assert len(heldout) == 10 and len({r["id"] for r in heldout}) == 10
     assert not {r["id"] for r in heldout} & {r["id"] for r in tuning}
     assert not {r["aim"].lower() for r in heldout} & {r["aim"].lower() for r in tuning}
-    assert all(r.get("review", "").startswith("DRAFT") for r in heldout)  # until Akul reviews
+    assert not any("review" in r for r in heldout)  # approved by Akul, 2026-12-23
+
+
+# Akul approved the held-out set on 2026-12-23: it is frozen. Changing it needs his approval
+# and a new hash here (D-034).
+HELDOUT_SHA256 = "7adf10510b50644ea07593e4cac035ffc3cdd7d841200e61151a8b65b9d05145"
+
+
+def test_D_034_heldout_set_is_frozen() -> None:
+    import hashlib
+
+    digest = hashlib.sha256((GOLDEN / "heldout_aims.jsonl").read_bytes()).hexdigest()
+    assert digest == HELDOUT_SHA256, "heldout_aims.jsonl is frozen (D-034): ask Akul first"
 
 
 # D-035 leakage guard: golden references are never compile sources.
@@ -58,17 +71,48 @@ def test_D_035_runtime_code_never_reads_golden_references() -> None:
     assert hits == []
 
 
-def test_D_035_eval_sources_must_be_public_wikipedia_pages() -> None:
-    case = {"aim": "Understand Bayes' theorem", "essential_concepts": ["prior", "likelihood"]}
-    ok = [{"kind": "wikipedia", "url": "https://en.wikipedia.org/wiki/Bayes%27_theorem"}]
-    assert leakage_problems(case, ok) == []
-    bad: list[dict[str, Any]] = [
-        {"kind": "upload", "url": None},
-        {"kind": "wikipedia", "url": "https://github.com/x/syncbud/evals/golden/aims.jsonl"},
-    ]
-    assert len(leakage_problems(case, bad)) == 3
+def test_D_035_a_compile_source_that_is_the_aims_reference_is_an_error() -> None:
+    case = {
+        "aim": "Understand Bayes' theorem",
+        "essential_concepts": ["prior", "likelihood"],
+        "reference_sources": [
+            {"title": "MIT OCW 18.05", "url": "https://ocw.mit.edu/courses/18-05-x/"}
+        ],
+    }
+    wiki = {
+        "kind": "wikipedia",
+        "title": "Bayes' theorem",
+        "url": "https://en.wikipedia.org/wiki/B",
+    }
+    openstax = {"kind": "openstax", "title": "Statistics", "url": "https://openstax.org/books/s"}
+    new_kind = {"kind": "other", "title": "Some course notes", "url": "https://example.edu/notes"}
+    assert leakage_problems(case, [wiki, openstax, new_kind]) == []  # new sources not blocked
+    same_doc = {"kind": "other", "title": "x", "url": "http://www.ocw.mit.edu/courses/18-05-x/p1"}
+    same_title = {"kind": "upload", "title": "mit ocw 18.05", "url": None}
+    assert len(leakage_problems(case, [same_doc, same_title])) == 2
     leaky = {"aim": "Learn prior and likelihood", "essential_concepts": ["prior", "likelihood"]}
-    assert leakage_problems(leaky, ok) == ["aim text contains every reference concept"]
+    assert leakage_problems(leaky, [wiki]) == ["aim text contains every reference concept"]
+
+
+def test_D_035_allowed_compile_sources_come_from_config() -> None:
+    hosts = allowed_hosts()
+    assert {"en.wikipedia.org", "simple.wikipedia.org", "openstax.org"} <= hosts
+    srcs = [{"url": "https://en.wikipedia.org/wiki/X"}, {"url": "https://example.edu/y"}]
+    assert unlisted_sources(srcs, hosts) == ["https://example.edu/y"]
+
+
+def test_D_035_every_golden_aim_records_its_reference_sources() -> None:
+    hosts = allowed_hosts()
+    for name in ("aims.jsonl", "heldout_aims.jsonl"):
+        for case in _load(name):
+            refs = case.get("reference_sources")
+            assert refs, case["id"]
+            for r in refs:
+                assert r["title"] and r["url"].startswith("https://"), case["id"]
+                assert r["coverage"] in {"concepts", "course", "partial"}, case["id"]
+                assert r["checked"].startswith("2026-"), case["id"]
+                # a reference on an allowed compile host would block that source for the aim
+                assert r["url"].split("/")[2] not in hosts, case["id"]
 
 
 def test_D_035_no_golden_aim_names_all_its_references() -> None:
