@@ -7,20 +7,28 @@ Updated after every working step, so work can resume from here.
 Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops only.
 
 ### Active branch (Akul, 2026-12-23: parallel M2 while M1.5 waits on hosted quota)
-- Active: `m1.5-recall`. Hosted budget done (D-039).
-- Hosted run 1 (2026-12-23): stopped on quota after 7 aims, as planned. Result is
-  partial (7/15 aims), not the hosted recall: 6 ready, mean 0.644 over those; supply-demand
-  partial (details). Report: evals/reports/eval-hosted-partial-2026-12-23.json. Today's
-  calls: Groq 79, Cloudflare 73 (~91 neurons a call; cap lowered to 100/day).
-- Next hosted run: after the UTC day rolls over (Groq resets 00:00 UTC; Cloudflare may reset
-  later, issue #34137): the other 8 tuning aims; recorded aims replay free.
-- Active now: `m2-hobbies` (hosted quota spent for today).
-- When the day's hosted quota is spent: switch to `m2-hobbies` (from main; plan
-  docs/plans/M2.md; design system first; local model and cassettes only). Switch back to
-  M1.5 as soon as quota frees up. One thing at a time; never two Docker stacks at once.
+- Active now: `m1.5-recall` (Akul approved fixes 1-5 of the hosted-vs-local analysis;
+  M2 UI paused until Akul reviews docs/design/review/ on `m2-hobbies`).
+- Hosted run 1 (2026-12-23): partial (7/15 aims), mean 0.644 over the 6 ready; not the hosted
+  recall. Analysis: docs/analysis/hosted-vs-local-2026-12-23.md (Cloudflare replies truncated
+  by reasoning tokens; gpt-oss drafts coarser than qwen's).
+- Fixes 1-3 done (D-041, 93f8c0c). Fix 4 in progress (D-042): precision, map size, cap 15,
+  judge.v4 committed (07dba85, local until its judge decisions exist); skeleton.v2 being
+  re-recorded on local.
+- Today's hosted calls: Groq 79, Cloudflare 76 (3 for the D-041 low-effort check). Both at
+  the 80% stop: nothing hosted until 00:00 UTC.
+- At 00:00 UTC, in order: (1) judge.v4 + precision decisions for the v1 baselines (local
+  eval-smoke, hosted partial) and the matcher pairs; push 07dba85 with them; (2) score the
+  local v2 record; (3) hosted run 2 = fixes 1-3 with prompt v1 on run 1's 7 aims (paired,
+  "partial (7/15)"); then fix 4 on all 15 hosted tuning aims.
+- When the day's hosted quota is spent and nothing local is left: switch to `m2-hobbies`
+  (backend only until the design review). One thing at a time; never two Docker stacks.
 
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
-- None.
+- Local skeleton.v2 re-record, 15 tuning aims, GPU (quality only, ADR-005), judge collect
+  (no hosted calls). Started 19:45 UTC, expected finish ~20:35 UTC. Log:
+  /tmp/claude-1000/s/082880598490/scratchpad/record-v2.log (progress line every minute; an
+  aim stalled 30 min fails).
 
 ### Done
 - 2026-12-23: rebased onto main (squash of PR #3), force-pushed with lease (Akul-approved).
