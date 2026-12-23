@@ -510,3 +510,18 @@ NFR-PRIV-2 were updated accordingly.
   node (the node row is locked while the next version is numbered); the newest is served
   even when older than 30 days, marked stale, and the caller queues a refresh, so a learner
   never waits on one. Same scenario on the in-memory and Postgres caches.
+
+## D-048 Profiler job (FR-INT-10, FR-PROF-4) (2026-12-23)
+- **Choice:** `resolve_hobby_job` on the compile worker (its `max_jobs = 2` is the FR-INT-10
+  limit on LLM-backed jobs): link -> L0 category node (fixed id per category, so global) and
+  L1 item node -> L2 children (skipped when the cached node has them) -> lean L1 schema,
+  extracted only on a cache miss -> status. Ready = a lean schema with >= 3 cited elements;
+  fewer, or no English article, = `thin_sources` (the FR-INT-9 archetype fallback attaches
+  here); unlinked text = `not_found` with a free-text L1 node. A stale cached schema is used
+  at once and `refresh_due` is logged (the refresh job comes with the seeds and pre-warm
+  step). Each status change publishes a `syncbud.hobby_status` AG-UI custom event on the
+  learner's stream. Wikimedia or HTTP trouble: up to 3 tries a minute apart, then the hobby
+  stays `resolving` and an error is logged; it is never marked not found.
+- **Rejected:** a separate profiler worker role (a second limit to keep in step with the
+  compile role's; the SRS limit is on LLM-backed jobs together); marking a failed hobby
+  `not_found` (wrong, and the learner would re-add it); blocking on a stale refresh.

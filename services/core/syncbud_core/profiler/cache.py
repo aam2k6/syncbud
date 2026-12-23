@@ -14,6 +14,12 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
 REFRESH_AFTER = timedelta(days=30)
+_CATEGORY_NS = uuid.UUID("6f1c3c1e-8f0e-4b1a-9a57-5d2f0c9b8a11")
+
+
+def category_node_id(category: str) -> uuid.UUID:
+    """L0 nodes have no Wikidata item: a fixed id per onboarding category makes them global."""
+    return uuid.uuid5(_CATEGORY_NS, f"category:{category}")
 
 
 @dataclass(slots=True)
@@ -66,6 +72,8 @@ class InMemoryHobbyCache:
         """Insert, or return the existing node for the same (qid, depth)."""
         if n.qid and (old := await self.node(n.qid, n.depth)):
             return old
+        if n.id in self.nodes:
+            return self.nodes[n.id]
         self.nodes[n.id] = n
         return n
 
@@ -137,8 +145,7 @@ class PostgresHobbyCache:
                     text(
                         "INSERT INTO hobby_nodes (id, wikidata_qid, label, description, depth, "
                         "parent_id, source_urls) VALUES (:id, :q, :l, :d, :dep, :p, "
-                        "CAST(:s AS jsonb)) ON CONFLICT (wikidata_qid, depth) "
-                        "WHERE wikidata_qid IS NOT NULL DO NOTHING RETURNING id"
+                        "CAST(:s AS jsonb)) ON CONFLICT DO NOTHING RETURNING id"
                     ),
                     {
                         "id": n.id,
@@ -153,9 +160,10 @@ class PostgresHobbyCache:
             ).first()
         if r is not None:
             return n
-        assert n.qid is not None
-        old = await self.node(n.qid, n.depth)
-        assert old is not None
+        # the same (qid, depth), or the same fixed id (category nodes, `category_node_id`)
+        old = await self.node(n.qid, n.depth) if n.qid else await self.get_node(n.id)
+        if old is None:
+            raise RuntimeError(f"hobby node {n.id} conflicted but cannot be read back")
         return old
 
     async def children(self, node_id: uuid.UUID) -> list[HobbyNode]:
@@ -220,7 +228,9 @@ class PostgresHobbyCache:
 
 async def scenario(cache: HobbyCache, qid: str) -> None:
     """Shared by the unit test (in-memory) and the integration test (Postgres)."""
-    root = await cache.put_node(HobbyNode(uuid.uuid4(), "Games", 0))
+    root = await cache.put_node(HobbyNode(category_node_id("games"), "games", 0))
+    same_root = await cache.put_node(HobbyNode(category_node_id("games"), "games", 0))
+    assert same_root.id == root.id
     chess = await cache.put_node(HobbyNode(uuid.uuid4(), "Chess", 1, qid, "a game", root.id))
     # FR-INT-4: the second learner's hobby is the same cached node
     again = await cache.put_node(HobbyNode(uuid.uuid4(), "chess", 1, qid, "", root.id))

@@ -31,6 +31,21 @@ def compile_progress(
     )
 
 
+def hobby_status(
+    hobby_id: uuid.UUID | str, status: str, label: str, node_path: list[str] | None = None
+) -> str:
+    """FR-PROF-4: the drawer and switcher update live as a hobby resolves."""
+    value = {
+        "hobby_id": str(hobby_id),
+        "status": status,
+        "label": label[:80],
+        "node_path": node_path or [],
+    }
+    return CustomEvent(name="syncbud.hobby_status", value=value).model_dump_json(
+        by_alias=True, exclude_none=True
+    )
+
+
 async def publish(redis: Any, user_id: uuid.UUID | str, payload: str) -> None:
     await redis.publish(user_channel(user_id), payload)
 

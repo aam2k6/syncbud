@@ -10,8 +10,9 @@ import os
 import uuid
 from typing import Any, ClassVar
 
+import httpx
 import structlog
-from arq import cron, func
+from arq import Retry, cron, func
 from syncbud_core import events
 from syncbud_core.compiler.kernels import HttpKernelClient
 from syncbud_core.compiler.pipeline import CompileResult, Deps, compile_aim
@@ -19,6 +20,10 @@ from syncbud_core.llm import Router
 from syncbud_core.llm.config import from_env
 from syncbud_core.llm.factory import transport_from_env
 from syncbud_core.llm.usage import RedisUsageStore
+from syncbud_core.profile.store import PostgresProfileStore
+from syncbud_core.profiler.cache import PostgresHobbyCache
+from syncbud_core.profiler.pipeline import ProfilerDeps, resolve
+from syncbud_core.retrieval.wikipedia import WikipediaAPIError, client
 from syncbud_core.store import LearningStore, PostgresLearningStore
 
 from .queues import QueueEmbedder, QueueGrounder, arq_redis_settings
@@ -112,6 +117,39 @@ async def compile_aim_job(ctx: dict[str, Any], aim_id: str) -> str:
     return result.status if result else "missing"
 
 
+RESOLVE_TRIES = 3
+RESOLVE_RETRY_S = 60
+
+
+def profiler_deps(ctx: dict[str, Any]) -> ProfilerDeps:
+    async def publish(user_id: uuid.UUID, payload: str) -> None:
+        await events.publish(ctx["redis"], user_id, payload)
+
+    return ProfilerDeps(ctx["http"], ctx["router"], ctx["hobby_cache"], ctx["profiles"], publish)
+
+
+async def resolve_hobby_job(
+    ctx: dict[str, Any], user_id: str, hobby_id: str, text: str, category: str
+) -> str:
+    """FR-INT-10 / FR-PROF-4: link, tree and lean schema for one hobby. Wikimedia or model
+    trouble is retried twice, a minute apart; after that the hobby stays "resolving" and the
+    failure is logged (it is never marked not found)."""
+    try:
+        res = await resolve(
+            profiler_deps(ctx), uuid.UUID(user_id), uuid.UUID(hobby_id), text, category
+        )
+    except (httpx.HTTPError, WikipediaAPIError) as exc:
+        tries = int(ctx.get("job_try", 1))
+        log.warning("profiler.retry", hobby_id=hobby_id, error=type(exc).__name__, tries=tries)
+        if tries < RESOLVE_TRIES:
+            raise Retry(defer=RESOLVE_RETRY_S) from exc
+        log.error("profiler.gave_up", hobby_id=hobby_id, error=type(exc).__name__)
+        return "resolving"
+    if res.refresh:
+        log.info("profiler.refresh_due", hobby_id=hobby_id)  # the refresh job comes with seeds
+    return res.status
+
+
 async def startup(ctx: dict[str, Any]) -> None:
     config = from_env()
     ctx["store"] = PostgresLearningStore.from_url(
@@ -121,18 +159,28 @@ async def startup(ctx: dict[str, Any]) -> None:
     )
     ctx["router"] = Router(config, transport_from_env(config), RedisUsageStore(ctx["redis"]))
     ctx["kernels"] = HttpKernelClient(os.environ.get("KERNELS_URL", "http://kernels:8001"))
+    db = os.environ.get(
+        "DATABASE_URL", "postgresql+asyncpg://syncbud:syncbud@localhost:5432/syncbud"
+    )
+    ctx["profiles"] = PostgresProfileStore.from_url(db, pool_size=2)
+    ctx["hobby_cache"] = PostgresHobbyCache.from_url(db, pool_size=2)
+    ctx["http"] = client()
     log.info("worker.started", role="compile", hosted=[p.name for p in config.hosted])
 
 
 async def shutdown(ctx: dict[str, Any]) -> None:
     await ctx["store"].dispose()
     await ctx["kernels"].aclose()
+    await ctx["profiles"].dispose()
+    await ctx["hobby_cache"].dispose()
+    await ctx["http"].aclose()
 
 
 class WorkerSettings:
     functions: ClassVar[list[Any]] = [
         ping,
         compile_aim_job,
+        func(resolve_hobby_job, max_tries=RESOLVE_TRIES),  # LLM-backed: shares max_jobs = 2
         func(seed_aims_job, timeout=SEED_JOB_TIMEOUT_S),  # `make seed-aims`
     ]
     # ADR-009: nightly aim seeds at 03:00 UTC, one seed at a time within a time budget.
