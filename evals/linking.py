@@ -23,7 +23,8 @@ from typing import Any
 GOLDEN = Path(__file__).parent / "golden" / "hobby_linking.jsonl"
 HELDOUT = Path(__file__).parent / "golden" / "hobby_linking_heldout.jsonl"  # spent on D-054
 HELDOUT2 = Path(__file__).parent / "golden" / "hobby_linking_heldout2.jsonl"  # spent on D-055
-HELDOUT3 = Path(__file__).parent / "golden" / "hobby_linking_heldout3.jsonl"  # for D-056
+HELDOUT3 = Path(__file__).parent / "golden" / "hobby_linking_heldout3.jsonl"  # spent on D-056
+HELDOUT4 = Path(__file__).parent / "golden" / "hobby_linking_heldout4.jsonl"  # for D-057
 TARGET = 0.85
 MAX_FAILS_IN_A_ROW = 3
 
@@ -176,9 +177,9 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--freeze", action="store_true")
     p.add_argument("--out", type=Path)
-    p.add_argument("--heldout", type=int, choices=(1, 2, 3), help="a frozen held-out set instead")
+    p.add_argument("--heldout", type=int, choices=(1, 2, 3, 4), help="a frozen held-out set instead")
     a = p.parse_args()
-    path = {None: GOLDEN, 1: HELDOUT, 2: HELDOUT2, 3: HELDOUT3}[a.heldout]
+    path = {None: GOLDEN, 1: HELDOUT, 2: HELDOUT2, 3: HELDOUT3, 4: HELDOUT4}[a.heldout]
     return asyncio.run(freeze(path) if a.freeze else run(a.out, path))
 
 
