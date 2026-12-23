@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pathlib
 from typing import Any
 
 import pytest
@@ -105,3 +106,21 @@ def test_D_039_replays_never_touch_the_shared_daily_counts(
     record, _ = build_router("ollama_chat/m", "record", "strong")
     assert not isinstance(replay.usage, FileUsageStore)
     assert isinstance(record.usage, FileUsageStore)
+
+
+def test_D_039_a_local_runs_judge_counts_in_the_shared_daily_file(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from syncbud_core.llm.usage import FileUsageStore
+
+    import evals.harness
+    from evals.harness import judge_usage
+
+    monkeypatch.setattr(evals.harness, "USAGE_DIR", tmp_path)
+    store = judge_usage(object(), None)
+    assert isinstance(store, FileUsageStore) and store.dir == tmp_path
+
+    class R:
+        usage = "the compile router's counter"
+
+    assert judge_usage(R(), "strong") == R.usage

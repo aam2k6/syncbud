@@ -487,3 +487,48 @@ async def test_FR_AIM_4_D_041_a_lost_draft_is_retried_once_with_a_new_seed() -> 
     # 3 drafts asked; one lost after its repair retry; one more draft on a new seed
     assert len(llm.seeds) == 3 + 1 + 1
     assert llm.seeds.count(4) == 1  # the retry draws a seed no first draft used
+
+
+# ---- D-042 map cap ---------------------------------------------------------------------------
+
+
+def test_D_042_truncate_keeps_the_first_concepts_and_their_links() -> None:
+    from syncbud_core.compiler.skeleton import MAP_CAP
+
+    labels = [f"Idea {i}" for i in range(MAP_CAP + 3)]
+    big = sk(
+        labels, [(0, 1), (1, MAP_CAP + 1)], [("Mix-up", [2, MAP_CAP + 2]), ("Late", [MAP_CAP])]
+    )
+    cut = big.truncate(MAP_CAP)
+    assert cut.labels() == labels[:MAP_CAP] and cut.prereqs == [(0, 1)]
+    assert cut.failure_modes == [("Mix-up", [2])]  # "Late" lost its only concept
+    assert big.truncate(100) is big
+
+
+async def test_D_042_consensus_keeps_at_most_the_cap_best_supported_first() -> None:
+    from syncbud_core.compiler.skeleton import MAP_CAP
+
+    shared = [f"Shared idea {chr(65 + i)}" for i in range(MAP_CAP + 2)]
+    a = sk([*shared, "Only in a"], [])
+    b = sk([*shared[: MAP_CAP - 1], "Only in b"], [])
+    c = sk([*shared], [])
+    res = await consensus([a, b, c], HashEmbedder())
+    labels = res.skeleton.labels()
+    assert not res.fallback and len(labels) == MAP_CAP
+    # the clusters all three drafts share beat those only two have
+    assert set(shared[: MAP_CAP - 1]) <= set(labels)
+
+
+async def test_D_042_coverage_adds_only_up_to_the_cap() -> None:
+    from syncbud_core.compiler.coverage import cover_topics
+    from syncbud_core.compiler.skeleton import MAP_CAP
+
+    full = sk([f"Idea {i}" for i in range(MAP_CAP)], [])
+    asked: list[int] = []
+
+    async def ask(concepts: list[str], topics: list[str]) -> Any:
+        asked.append(1)
+        raise AssertionError("no room: the model is never asked")
+
+    out = await cover_topics(full, ["Glaciers", "Volcanic arcs"], "Read a map", HashEmbedder(), ask)
+    assert out is full and asked == []

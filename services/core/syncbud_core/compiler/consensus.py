@@ -15,7 +15,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from ..retrieval.embed import Embedder, cosine
-from .skeleton import MIN_CONCEPTS, Skeleton
+from .skeleton import MAP_CAP, MIN_CONCEPTS, Skeleton
 
 SAME_CONCEPT = 0.85
 MIN_VOTES = 2
@@ -65,11 +65,14 @@ async def consensus(candidates: Sequence[Skeleton], embedder: Embedder) -> Conse
         best_ci = max(
             range(len(candidates)), key=lambda ci: (_agreement(ci, cluster_of, votes), -ci)
         )
-        return Consensus(candidates[best_ci], True, len(kept), len(heads))
+        return Consensus(candidates[best_ci].truncate(MAP_CAP), True, len(kept), len(heads))
     # order kept clusters by mean relative position in the candidates (foundations first)
     pos: dict[int, list[float]] = {}
     for (ci, i), k in cluster_of.items():
         pos.setdefault(k, []).append(i / max(len(candidates[ci].concepts) - 1, 1))
+    if len(kept) > MAP_CAP:  # D-042: keep the best-supported clusters, foundations on ties
+        kept = sorted(kept, key=lambda k: (-len(votes[k]), sum(pos[k]) / len(pos[k]), k))
+        kept = kept[:MAP_CAP]
     kept.sort(key=lambda k: (sum(pos[k]) / len(pos[k]), k))
     new_index = {k: j for j, k in enumerate(kept)}
     concepts = []

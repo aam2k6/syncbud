@@ -409,7 +409,9 @@ async def suite_aims(
                 # D-023: the same compile without the concepts the coverage check added, so
                 # before/after is paired on identical drafts.
                 added = {n.split(": ", 1)[1] for n in notes if n.startswith("added source concept")}
-                scored = await score_case(embedder, judge, r, labels, frozenset(added))
+                scored = await score_case(
+                    embedder, judge, r, labels, frozenset(added), getattr(judge, "rate", None)
+                )
                 oracles = [
                     c["oracle_binding"]["kind"]
                     if isinstance(c.get("oracle_binding"), dict)
@@ -454,6 +456,30 @@ async def suite_aims(
     return summarise_aims(results, total=len(load(aims_file)))
 
 
+def judge_usage(router: Any, hosted: Any) -> Any:
+    """The judge's hosted calls count in the shared daily file in every run (D-039): a hosted
+    run shares the compile router's counter, a local run opens the file itself."""
+    from syncbud_core.llm.usage import FileUsageStore
+
+    return router.usage if hosted else FileUsageStore(USAGE_DIR)
+
+
+def precision_summary(ready: list[dict[str, Any]]) -> dict[str, Any]:
+    """Mean map size and precision over the ready maps (precision None while any is pending)."""
+    from syncbud_core.compiler.skeleton import MAP_CAP
+
+    sizes = [x.get("map_size", x.get("concepts", 0)) for x in ready]
+    precs = [x.get("precision") for x in ready]
+    return {
+        "mean_map_size": round(sum(sizes) / len(sizes), 1) if sizes else 0.0,
+        "max_map_size": max(sizes, default=0),
+        "map_cap": MAP_CAP,
+        "mean_precision": round(sum(p for p in precs if p is not None) / len(precs), 3)
+        if precs and None not in precs
+        else None,
+    }
+
+
 def summarise_aims(results: list[dict[str, Any]], total: int | None = None) -> dict[str, Any]:
     """`total`: aims in the file; a run over fewer (--aims, --limit) is partial too."""
     not_run = [x for x in results if x["status"] == "not_run"]
@@ -481,6 +507,8 @@ def summarise_aims(results: list[dict[str, Any]], total: int | None = None) -> d
         "mean_recall_without_source_concepts": round(sum(base_recalls) / len(base_recalls), 3)
         if base_recalls
         else 0.0,
+        # D-042: reported with recall, so a rise in recall from longer maps shows
+        **precision_summary(ready),
         "median_seconds": sorted(x["seconds"] for x in results_run)[len(results_run) // 2]
         if results_run
         else 0,
@@ -513,10 +541,11 @@ async def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--no-gate", action="store_true", help="report only (model comparison)")
     ap.add_argument(
         "--judge",
-        choices=["auto", "replay", "record"],
+        choices=["auto", "replay", "record", "collect"],
         default="auto",
         help="recall judge (D-026): replay its cassette only, or ask it on a miss; auto follows "
-        "--mode (replay in replay, record otherwise)",
+        "--mode (replay in replay, record otherwise). collect: compile without hosted judge "
+        "calls; scores stay pending, then score the report with evals.rescore --mode record",
     )
     ap.add_argument(
         "--env-file",
@@ -538,7 +567,7 @@ async def main(argv: list[str] | None = None) -> int:
 
     router, cassette = build_router(a.model, a.mode, a.hosted)
     judge_mode = a.judge if a.judge != "auto" else ("replay" if a.mode == "replay" else "record")
-    judge = build_judge(JUDGE_CASSETTE, judge_mode, router.usage if a.hosted else None)
+    judge = build_judge(JUDGE_CASSETTE, judge_mode, judge_usage(router, a.hosted))
     rep = Report(a.model + (" + hosted" if a.hosted else ""), a.mode)
     suites = ["types", "red", "matcher", "aims"] if a.suite == "all" else [a.suite]
     try:
@@ -556,6 +585,12 @@ async def main(argv: list[str] | None = None) -> int:
                     router, a.model, a.mode, a.limit, ids, judge, a.aims_file, a.hosted == "strong"
                 )
             rep.suites[s]["wall_seconds"] = round(time.perf_counter() - t0, 1)
+            if judge_mode == "collect":  # scores are provisional: nothing was judged
+                pending = len(judge.queue) + len(judge.rate_queue)
+                rep.suites[s]["judge_pending"] = pending
+                for key in ("mean_recall", "partial_mean_recall", "recall_met"):
+                    if key in rep.suites[s]:
+                        rep.suites[s][key] = None
             if not rep.suites[s]["passed"]:
                 rep.failures.append(s)
             if cassette is not None and a.mode == "record":

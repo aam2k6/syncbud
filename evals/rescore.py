@@ -21,6 +21,7 @@ import pathlib
 import sys
 from typing import Any
 
+from evals.harness import precision_summary
 from evals.matcher import (
     AUTO_MATCH,
     JUDGE_FLOOR,
@@ -52,7 +53,7 @@ async def rescore_report(embedder: Any, judge: LLMJudge, path: pathlib.Path) -> 
             cases.append({"id": c["id"], "status": c.get("status")})
             continue
         added = frozenset(lbl[:40] for lbl in c.get("source_concepts", []))
-        after = await score_case(embedder, judge, golden[c["id"]], c["labels"], added)
+        after = await score_case(embedder, judge, golden[c["id"]], c["labels"], added, judge.rate)
         cases.append(
             {
                 "id": c["id"],
@@ -75,6 +76,7 @@ async def rescore_report(embedder: Any, judge: LLMJudge, path: pathlib.Path) -> 
         "ready": len(ready),
         "mean_recall_before": mean("before"),
         "mean_recall_after": mean("after"),
+        **precision_summary([x["after"] for x in ready]),
         "cases": cases,
     }
 
@@ -153,7 +155,13 @@ async def main(argv: list[str] | None = None) -> int:
         pathlib.Path.home() / ".cache" / "syncbud-fastembed"
     )
     embedder = FastEmbedEmbedder(cache_dir=cache_dir)
-    judge = build_judge(JUDGE_CASSETTE, "collect" if a.mode == "record" else "replay")
+    from syncbud_core.llm.usage import FileUsageStore
+
+    import evals.harness
+
+    # the judge's calls count in the shared daily file, like every hosted call (D-039)
+    usage = FileUsageStore(evals.harness.USAGE_DIR)
+    judge = build_judge(JUDGE_CASSETTE, "collect" if a.mode == "record" else "replay", usage)
 
     async def run(final: bool) -> bool:
         ok = True

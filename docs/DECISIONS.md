@@ -588,3 +588,47 @@ gpt-oss drafts). Akul approved fixes 1-5 in this order, with a guard on fix 4.
   cassette no longer replays; run 1 stays the "before" number (partial 7/15, 0.644) and the
   hosted recall is measured afresh on all 15 tuning aims with fixes 1-3 (about two days of
   quota, D-039 rules unchanged).
+
+## D-042 Fix 4 with Akul's guard: precision, map size and a concept cap (2026-12-23)
+Akul: "recall must not rise just by listing more concepts. Track map size and precision (share
+of map concepts the judge rates relevant and intro-level) alongside recall, report both, and
+set a sensible concept cap. Keep examples out of golden and held-out aims."
+- **Precision:** the judge model (gpt-oss-120b, as for recall) rates each map label against
+  the aim: `relevant` (needed for the aim or a direct part of it) and `intro` (belongs in a
+  first course on it). Precision = share rated both. One request per map (up to 20 labels),
+  cached per (version, aim, label), so rescoring is free and a label shared by two maps is
+  rated once. A label the judge skips counts as not relevant. Reports carry `precision`,
+  `map_size` and `off_aim` (the labels rated down, with reasons) per aim, and
+  `mean_precision`, `mean_map_size`, `max_map_size` beside `mean_recall`. Rejected: rating the
+  whole map at once (scores not reusable across maps); embedding similarity to the aim (it
+  cannot tell an extension from a basic); counting golden-matched labels only (it would punish
+  correct concepts the golden list does not name). Known bias: on hosted runs the judge is the
+  model that drew the map; the comparisons that matter (v1 vs v2, same compile model) share it.
+- **Cap: 15 concepts** from the model (consensus plus coverage additions; consensus keeps the
+  best-supported clusters, foundations first on ties; a fallback draft is cut to its first
+  15). Headings of the learner's uploads are exempt (FR-AIM-3, Must). 15 is about twice the
+  largest golden essentials list (7, range 4-7 across tuning and held-out), above every v1
+  map so far (local max 14 in eval-smoke, hosted at most 13), so it does not change the
+  baseline; the v2 prompt asks for 5 to 12. Rejected: 10 (would cut v1 maps and move the
+  baseline under the change being measured); 20 (no constraint); a cap on the prompt only
+  (the model does not have to obey it).
+- **Acceptance of skeleton.v2** (on the 15 tuning aims, local first, then hosted): mean recall
+  rises; mean precision does not fall by more than 0.02 from v1 under the same judge; the
+  mean map size is reported next to both, and no map exceeds the cap. A v2 whose recall rises
+  while precision falls is rejected even if it reaches 0.90.
+- **No borrowed examples:** skeleton.v2's examples are about reading a topographic map, outside
+  every golden and held-out domain. The recall judge's prompt (judge.v3) had examples from
+  golden aims ("Prior, Likelihood, and Posterior", "shortage and surplus", supply vs demand
+  curve, B cells); judge.v4 replaces them with map-reading and geography examples. A test
+  fails if any current prompt, or the judge's or the rater's system text, contains a golden or
+  held-out concept or alias (single everyday words under 5 letters, like "work", excepted).
+  All baselines are rescored under judge.v4 before any comparison, and the matcher's labelled
+  pairs are re-checked with it.
+- **Judge calls count in the shared daily file in every run** (D-039): a local run's judge
+  used an in-memory counter, so its hosted calls were invisible to the budget.
+- **`--judge collect`:** the harness compiles without hosted judge calls (scores pending,
+  summary recall withheld); `evals.rescore --mode record` then scores the report in batches.
+  Used to re-record local cassettes while the day's quota is spent.
+- **Order of measurement:** hosted run 2 measures fixes 1-3 alone (prompt v1) on the 7 aims of
+  run 1, a paired before/after reported as "partial (7/15 aims)" (one day of quota instead of
+  two for all 15). Fix 4 is measured on local first, then on all 15 hosted tuning aims.

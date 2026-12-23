@@ -13,7 +13,7 @@ from collections.abc import Awaitable, Callable, Sequence
 from typing import Any
 
 from ..retrieval.embed import Embedder, cosine
-from .skeleton import MAX_CONCEPTS, Skeleton, clean_text
+from .skeleton import MAP_CAP, MAX_CONCEPTS, Skeleton, clean_text
 
 MAX_TOPICS = 40  # schema: topic index <= 39
 MAX_ADDITIONS = 5  # schema: maxItems
@@ -59,7 +59,8 @@ async def cover_topics(
 ) -> Skeleton:
     """Add up to MAX_ADDITIONS essential concepts picked from uncovered source topics."""
     cands = candidate_topics(topics, aim)
-    if not cands or len(sk.concepts) >= MAX_CONCEPTS:
+    room = min(MAX_ADDITIONS, MAP_CAP - len(sk.concepts))  # D-042
+    if not cands or room <= 0:
         return sk
     lines = [f"{label}. {summary}" for label, summary in sk.concepts]
     vecs = await embedder.embed([*lines, *cands])
@@ -76,7 +77,7 @@ async def cover_topics(
         (clean_text(a.label, 120), clean_text(a.summary, 280))
         for a in m.additions
         if 0 <= int(a.topic) < len(open_topics) and clean_text(a.label, 120)
-    ][:MAX_ADDITIONS]
+    ][:room]
     if not picks:
         return sk
     pvecs = await embedder.embed([f"{label}. {summary}" for label, summary in picks])
