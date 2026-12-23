@@ -66,6 +66,13 @@ class LiteLLMTransport:
 
         litellm.telemetry = False
         provider = req.model.split("/", 1)[0]
+        extra = dict(req.extra)
+        # Per-provider endpoint and key (D-041). The spec names environment variables; the
+        # secret is read here, at call time, and never stored in the request or a cassette.
+        key_env = extra.pop("api_key_env", None)
+        base = extra.pop("api_base", None)
+        if base is not None:
+            base = base.format_map(os.environ)
         resp: Any = await litellm.acompletion(
             model=req.model,
             messages=req.messages,
@@ -74,7 +81,8 @@ class LiteLLMTransport:
             max_tokens=req.max_tokens,
             timeout=req.timeout_s,
             num_retries=0,
-            api_base=self._api_base.get(provider),
+            api_base=base or self._api_base.get(provider),
+            **({"api_key": os.environ[key_env]} if key_env else {}),
             response_format={"type": "json_object"}
             if req.json_mode == "object"
             else {
@@ -85,7 +93,7 @@ class LiteLLMTransport:
                     "strict": strict_compatible(req.json_schema),
                 },
             },
-            **req.extra,
+            **extra,
         )
         usage = getattr(resp, "usage", None)
         return ChatReply(

@@ -563,3 +563,28 @@ NFR-PRIV-2 were updated accordingly.
 - **Reporting (Akul):** a run that stops on quota is reported as "partial (N/15 aims)", never
   as the hosted recall. The official hosted recall needs all 15 tuning aims compiled under
   the same code; the same rule applies to the 10 held-out aims.
+
+## D-041 Hosted gpt-oss fixes, in Akul's order (2026-12-23)
+Source: docs/analysis/hosted-vs-local-2026-12-23.md (truncated Cloudflare replies, coarse
+gpt-oss drafts). Akul approved fixes 1-5 in this order, with a guard on fix 4.
+- **1. Reasoning allowance:** hosted gpt-oss calls get `max_tokens` + 2,048
+  (`REASONING_ALLOWANCE` in the router): gpt-oss counts reasoning as output, and Cloudflare
+  replies stopped at exactly the 2,048 cap. Only gpt-oss on hosted providers; local budgets
+  are unchanged (they fit `num_ctx`). Groq's 8K TPM still holds: the largest prompt is about
+  2.5K tokens, so one call stays under 7K. Rejected: raising every schema's budget (the local
+  model would run out of context).
+- **2. Cloudflare through its OpenAI-compatible endpoint** (`/ai/v1/chat/completions`, LiteLLM
+  `openai/` provider, `reasoning_effort=low`), so both providers run gpt-oss at the same
+  effort. The provider spec names its key and account variables; the transport reads them at
+  call time, so neither the request nor a cassette holds them. Verified with 3 requests
+  (counted in the daily file): low effort accepted, JSON mode works. Rejected: staying on the
+  native API (LiteLLM rejects `reasoning_effort` there, so it ran at medium); a raw `httpx`
+  client (a second code path for one provider).
+- **3. A lost draft is retried once** with a new seed before consensus (seeds 4, 5): with 2
+  drafts, 2-of-3 consensus becomes "both agree", a stricter rule than intended. One retry
+  only; if it fails too, consensus runs on what there is, as before. Rejected: drafting 4 up
+  front (a quarter more calls on every aim).
+- **Effect on the hosted baseline:** the requests change (model id, max_tokens), so run 1's
+  cassette no longer replays; run 1 stays the "before" number (partial 7/15, 0.644) and the
+  hosted recall is measured afresh on all 15 tuning aims with fixes 1-3 (about two days of
+  quota, D-039 rules unchanged).

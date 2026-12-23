@@ -193,8 +193,8 @@ def test_ADR_002_D_038_hosted_chain_keeps_gpt_oss_120b_first_on_both_providers()
     # D-038: the same strong model on Cloudflare comes before the weaker Groq models
     assert [p.name for p in both] == ["groq-oss120", "cf-oss120", "groq-qwen", "groq-oss20"]
     cf = both[1]
-    assert cf.model.startswith("cloudflare/") and cf.rpd == 100  # D-039
-    assert cf.params == ()  # LiteLLM rejects reasoning_effort for Cloudflare
+    assert cf.model == "openai/@cf/openai/gpt-oss-120b" and cf.rpd == 100  # D-039, D-041
+    assert dict(cf.params)["reasoning_effort"] == "low"
     assert from_env({"GROQ_API_KEY": "k", "SYNCBUD_LLM_HOSTED": "none"}).hosted == ()
     # Cloudflare's own name for the credential works too
     token = {"CLOUDFLARE_API_TOKEN": "t", "CLOUDFLARE_ACCOUNT_ID": "a"}
@@ -448,3 +448,62 @@ async def test_D_031_queued_local_calls_do_not_time_out_while_waiting() -> None:
         *(r.structured(SafetyVerdict, "S", SCHEMA, MSGS, allow_hosted=False) for _ in range(3))
     )
     assert [x.provider for x in res] == ["local"] * 3 and not t.overlap
+
+
+async def test_D_041_hosted_gpt_oss_gets_room_for_reasoning_tokens() -> None:
+    from syncbud_core.llm.router import REASONING_ALLOWANCE
+
+    oss = Provider("oss", "groq/openai/gpt-oss-120b", hosted=True, rpm=10, rpd=100)
+    t = Scripted({"groq/openai/gpt-oss-120b": [OK], "groq/other": [OK]})
+    r = Router(RouterConfig(local=LOCAL, hosted=(oss,)), t)
+    await r.structured(SafetyVerdict, "compiler/SafetyVerdict.json", SCHEMA, MSGS, max_tokens=512)
+    assert t.calls[-1].max_tokens == 512 + REASONING_ALLOWANCE
+    other = Provider("other", "groq/other", hosted=True, rpm=10, rpd=100)
+    r2 = Router(RouterConfig(local=LOCAL, hosted=(other,)), t)
+    await r2.structured(SafetyVerdict, "compiler/SafetyVerdict.json", SCHEMA, MSGS, max_tokens=512)
+    assert t.calls[-1].max_tokens == 512
+
+
+async def test_D_041_transport_reads_endpoint_and_key_from_env_at_call_time(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import litellm
+    from syncbud_core.llm.transport import LiteLLMTransport
+
+    seen: dict[str, Any] = {}
+
+    async def fake(**kw: Any) -> Any:
+        seen.update(kw)
+
+        class U:
+            prompt_tokens = 1
+            completion_tokens = 2
+
+        class M:
+            content = OK
+
+        class C:
+            message = M()
+
+        class R:
+            def __init__(self) -> None:
+                self.choices = [C()]
+                self.usage = U()
+
+        return R()
+
+    monkeypatch.setattr(litellm, "acompletion", fake)
+    monkeypatch.setenv("CF_ACC", "acc123")
+    monkeypatch.setenv("CF_KEY", "secret-value")
+    (p,) = parse_hosted(
+        "cf|openai/@cf/x|1|1|CF_KEY|reasoning_effort=low,api_key_env=CF_KEY,"
+        "api_base=https://example.test/accounts/{CF_ACC}/ai/v1"
+    )
+    req = ChatRequest(
+        model=p.model, messages=MSGS, schema_name="S", json_schema={}, extra=dict(p.params)
+    )
+    await LiteLLMTransport().complete(req)
+    assert seen["api_base"] == "https://example.test/accounts/acc123/ai/v1"
+    assert seen["api_key"] == "secret-value"
+    assert seen["reasoning_effort"] == "low" and "api_key_env" not in seen
+    assert "secret-value" not in repr(req)  # the request (and any cassette) never holds it

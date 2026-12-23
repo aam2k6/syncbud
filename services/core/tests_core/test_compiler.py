@@ -461,3 +461,29 @@ async def test_D_037_embeddings_down_still_runs_the_safety_gate() -> None:
     d.embedder = _NoEmbed()
     res = await compile_aim(d, "harmful")
     assert res.status == "refused"
+
+
+class LosesOneDraft(FakeLLM):
+    """The first GraphSkeleton call fails twice in a row (first try and repair retry)."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.failures = 2
+        self.seeds: list[int | None] = []
+
+    async def complete(self, req: ChatRequest) -> ChatReply:
+        if req.schema_name == "GraphSkeleton":
+            self.seeds.append(req.seed)
+            if self.failures:
+                self.failures -= 1
+                return ChatReply("{not json")
+        return await super().complete(req)
+
+
+async def test_FR_AIM_4_D_041_a_lost_draft_is_retried_once_with_a_new_seed() -> None:
+    llm = LosesOneDraft()
+    res = await compile_aim(deps(llm), "Understand Bayes' theorem")
+    assert res.status == "ready"
+    # 3 drafts asked; one lost after its repair retry; one more draft on a new seed
+    assert len(llm.seeds) == 3 + 1 + 1
+    assert llm.seeds.count(4) == 1  # the retry draws a seed no first draft used

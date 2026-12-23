@@ -22,7 +22,11 @@ DEFAULT_HOSTED = ";".join(
         # D-038: the same model on a second provider comes before any weaker model
         # D-039: ~91 neurons a call (Cloudflare's billed tokens on 2026-12-23: 409 in + 1145 out
         # incl. reasoning); 100/day with the 80% cut-off is ~7.3K of the 10K free neurons
-        "cf-oss120|cloudflare/@cf/openai/gpt-oss-120b|300|100|CLOUDFLARE_API_KEY+CLOUDFLARE_ACCOUNT_ID",
+        # D-041: Cloudflare's OpenAI-compatible endpoint, so reasoning_effort reaches the model
+        # (LiteLLM's native `cloudflare/` provider rejects it and the model ran at medium).
+        "cf-oss120|openai/@cf/openai/gpt-oss-120b|300|100|CLOUDFLARE_API_KEY+CLOUDFLARE_ACCOUNT_ID"
+        "|reasoning_effort=low,api_key_env=CLOUDFLARE_API_KEY,"
+        "api_base=https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/v1",
         "groq-qwen|groq/qwen/qwen3.8-27b|10|100|GROQ_API_KEY",
         "groq-oss20|groq/openai/gpt-oss-20b|10|100|GROQ_API_KEY|reasoning_effort=low",
     )

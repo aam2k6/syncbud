@@ -316,6 +316,13 @@ def build(deps: Deps, fill: bool = False) -> Any:
             for c in await asyncio.gather(*(one(s) for s in range(1, CANDIDATES + 1)))
             if c is not None
         ]
+        if 0 < len(got) < CANDIDATES:
+            # D-041: a lost draft is retried once (new seeds): consensus on 2 drafts needs
+            # both to agree on every concept, a stricter rule than 2 of 3.
+            lost = CANDIDATES - len(got)
+            log.info("compile.candidate_retry", lost=lost)
+            retried = await asyncio.gather(*(one(CANDIDATES + 1 + k) for k in range(lost)))
+            got += [c for c in retried if c is not None]
         if not got:
             return {
                 "result": CompileResult(

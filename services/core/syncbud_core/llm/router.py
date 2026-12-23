@@ -22,6 +22,8 @@ from .config import Provider, RouterConfig
 from .transport import ChatRequest, Transport
 from .usage import CUTOFF, MemoryUsageStore, UsageStore, window_key
 
+REASONING_ALLOWANCE = 2048  # D-041: extra output tokens for gpt-oss reasoning on hosted calls
+
 log = structlog.get_logger()
 
 
@@ -320,6 +322,10 @@ class Router:
             # the model's first answer is already in context, so key order matters less (D-019).
             json_mode = first_mode if attempt == 0 else "schema"
             limit = max_tokens
+            if p.hosted and "gpt-oss" in p.model:
+                # D-041: reasoning tokens count against max_tokens; without room for them
+                # Cloudflare replies stopped at the cap as truncated JSON.
+                limit = max_tokens + REASONING_ALLOWANCE
             extra: dict[str, Any] = dict(p.params)
             if not p.hosted:
                 limit = local_budget(self.config.local_ctx, msgs, json_schema, max_tokens)
