@@ -29,6 +29,7 @@
 - docs/SRS.md (requirements, IDs) > PROMPT.md (runbook) > this file.
 - docs/adr/ADR-000-revision-2.md records Akul's decisions on upfront onboarding and the selector.
 - ADR-001 A2UI renderer · ADR-003 reranker · ADR-004 new-learner defaults · ADR-005 local GPU ·
+  ADR-006 kernel sandbox (AppArmor option A, complain then enforce) ·
   ADR-007 CPU compile latency · ADR-008 hosted LLM data (notes stay local unless the learner
   opts in).
 

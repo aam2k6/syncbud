@@ -5,8 +5,8 @@ nothing: OCI Always Free, DuckDNS, GHCR, Let's Encrypt and Vercel Hobby are all 
 about 60–90 minutes the first time. Commands run in WSL2 Ubuntu from `~/dev/syncbud` unless a
 step says otherwise.
 
-**Before you start:** decide ADR-006 (kernel sandbox on the host). The kernels pod will not
-start until its AppArmor profile is loaded, so step 4 asks for `kernels_apparmor`.
+**ADR-006 is accepted (option A).** The kernels pod needs its AppArmor profile loaded; the
+OpenTofu default `kernels_apparmor = "complain"` does that, and the end of step 4 switches it to enforce.
 
 ## 1. Tools (one time)
 
@@ -52,7 +52,7 @@ nano terraform.tfvars
 #   region           = "<your home region>"
 #   compartment_ocid = "<tenancy OCID>"
 #   ssh_public_key   = "<contents of ~/.ssh/syncbud_deploy.pub>"
-#   kernels_apparmor = "complain"   # after approving ADR-006 option A (then "enforce")
+#   kernels_apparmor = "complain"   # the default (ADR-006 option A, accepted); later "enforce"
 tofu init
 tofu plan -out m1.tfplan      # read it: 1 VCN, IGW, route table, security list, subnet,
                               # 1 instance, 1 volume + attachment, 1 bucket
