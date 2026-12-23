@@ -178,7 +178,9 @@ async def main(argv: list[str] | None = None) -> int:
                 await asyncio.to_thread(path.with_suffix(".rescored.json").write_text, text)
                 print(
                     f"{out['report']}: before {out['mean_recall_before']} "
-                    f"after {out['mean_recall_after']} ({out['ready']}/{out['n']} ready)",
+                    f"after {out['mean_recall_after']} ({out['ready']}/{out['n']} ready); "
+                    f"precision {out['mean_precision']}, map size {out['mean_map_size']} "
+                    f"(max {out['max_map_size']}, cap {out['map_cap']})",
                     file=sys.stderr,
                 )
         return ok
@@ -186,7 +188,11 @@ async def main(argv: list[str] | None = None) -> int:
     try:
         if a.mode == "record":
             await run(final=False)  # collect the unanswered questions
-            print(f"judge: {len(judge.queue)} new questions", file=sys.stderr)
+            print(
+                f"judge: {len(judge.queue)} new questions, "
+                f"{len(judge.rate_queue)} concepts to rate",
+                file=sys.stderr,
+            )
             print(f"judge: {await judge.flush()} requests", file=sys.stderr)
             judge.mode = "replay"
         judge.log.clear()

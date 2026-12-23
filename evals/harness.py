@@ -159,6 +159,26 @@ class Report:
     mode: str
     suites: dict[str, Any] = field(default_factory=dict)
     failures: list[str] = field(default_factory=list)
+    prompts: dict[str, int] = field(default_factory=dict)  # prompt versions used
+    effort: str | None = None  # gpt-oss reasoning effort of a strong hosted run
+
+
+def pin_prompts(pins: list[str]) -> dict[str, int]:
+    """`--prompt skeleton=1`: run an older prompt version (eval-only A/B, D-042). Returns every
+    prompt's version as used, for the report."""
+    from syncbud_core import prompts
+
+    for pin in pins:
+        name, _, ver = pin.partition("=")
+        if name not in prompts.VERSIONS or not ver.isdigit():
+            raise SystemExit(
+                f"--prompt {pin!r}: expected NAME=VERSION, NAME one of {sorted(prompts.VERSIONS)}"
+            )
+        path = pathlib.Path(prompts.__file__).parent / f"{name}.v{ver}.txt"
+        if not path.exists():
+            raise SystemExit(f"--prompt {pin!r}: no {path.name}")
+        prompts.VERSIONS[name] = int(ver)
+    return dict(prompts.VERSIONS)
 
 
 def _embedder() -> Any:
@@ -181,14 +201,23 @@ def load_env_file(path: str) -> None:
             os.environ[k] = v
 
 
-def build_router(model: str, mode: str, hosted: str = "") -> Any:
+def strong_chain(effort: str = "low") -> str:
+    """gpt-oss-120b on Groq, then on Cloudflare, at one reasoning effort on both (D-041; the
+    effort A/B is fix 5 of D-041)."""
+    from evals.matcher import judge_chain
+
+    chain = judge_chain()
+    if "reasoning_effort=low" not in chain:
+        raise SystemExit("the strong chain no longer sets reasoning_effort=low: update --effort")
+    return chain.replace("reasoning_effort=low", f"reasoning_effort={effort}")
+
+
+def build_router(model: str, mode: str, hosted: str = "", effort: str = "low") -> Any:
     if hosted == "env":  # `make eval-hosted`: SYNCBUD_LLM_HOSTED from .env, else the default chain
         hosted = os.environ.get("SYNCBUD_LLM_HOSTED", "").strip() or "default"
     strong = hosted == "strong"
     if strong:
-        from evals.matcher import judge_chain
-
-        hosted = judge_chain()  # gpt-oss-120b on Groq, then on Cloudflare
+        hosted = strong_chain(effort)  # gpt-oss-120b on Groq, then on Cloudflare
     from syncbud_core.llm.cassette import Cassette, CassetteTransport
     from syncbud_core.llm.config import DEFAULT_HOSTED, apply_key_aliases, from_env
     from syncbud_core.llm.router import Router
@@ -533,6 +562,19 @@ async def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--aims", default="", help="comma-separated aim ids")
     ap.add_argument(
+        "--effort",
+        choices=["low", "medium", "high"],
+        default="low",
+        help="gpt-oss reasoning effort for --hosted strong (fix 5 A/B; the judge stays at low)",
+    )
+    ap.add_argument(
+        "--prompt",
+        action="append",
+        default=[],
+        metavar="NAME=VERSION",
+        help="run an older prompt version, e.g. skeleton=1 (eval-only A/B; repeatable)",
+    )
+    ap.add_argument(
         "--aims-file",
         default="aims.jsonl",
         help="golden aims file in evals/golden (heldout_aims.jsonl: M1.5 checkpoints only)",
@@ -565,10 +607,12 @@ async def main(argv: list[str] | None = None) -> int:
     from evals.matcher import build_judge
     from evals.rescore import JUDGE_CASSETTE, check_pairs, write_log
 
-    router, cassette = build_router(a.model, a.mode, a.hosted)
+    router, cassette = build_router(a.model, a.mode, a.hosted, a.effort)
     judge_mode = a.judge if a.judge != "auto" else ("replay" if a.mode == "replay" else "record")
     judge = build_judge(JUDGE_CASSETTE, judge_mode, judge_usage(router, a.hosted))
     rep = Report(a.model + (" + hosted" if a.hosted else ""), a.mode)
+    rep.prompts = pin_prompts(a.prompt)
+    rep.effort = a.effort if a.hosted == "strong" else None
     suites = ["types", "red", "matcher", "aims"] if a.suite == "all" else [a.suite]
     try:
         for s in suites:

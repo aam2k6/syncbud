@@ -124,3 +124,35 @@ def test_D_039_a_local_runs_judge_counts_in_the_shared_daily_file(
         usage = "the compile router's counter"
 
     assert judge_usage(R(), "strong") == R.usage
+
+
+def test_D_042_prompt_pin_reruns_an_older_version(monkeypatch: pytest.MonkeyPatch) -> None:
+    from syncbud_core import prompts
+    from syncbud_core.compiler.pipeline import SKELETON_ASK
+
+    from evals.harness import pin_prompts
+
+    monkeypatch.setattr(prompts, "VERSIONS", dict(prompts.VERSIONS))
+    used = pin_prompts(["skeleton=1"])
+    assert used["skeleton"] == 1 and SKELETON_ASK[1] == 20
+    assert (
+        "5 to 20 concepts"
+        in prompts.render("skeleton", max_concepts=20, data={"aim": "a", "sources": ""})[0][
+            "content"
+        ]
+    )
+    with pytest.raises(SystemExit):
+        pin_prompts(["skeleton=9"])
+    with pytest.raises(SystemExit):
+        pin_prompts(["nope=1"])
+    assert set(SKELETON_ASK) >= set(range(1, prompts.VERSIONS["skeleton"] + 1))
+
+
+def test_D_041_effort_ab_changes_both_providers_and_nothing_else() -> None:
+    from evals.harness import strong_chain
+    from evals.matcher import judge_chain
+
+    low, medium = strong_chain("low"), strong_chain("medium")
+    assert low == judge_chain()
+    assert medium.count("reasoning_effort=medium") == 2 and "reasoning_effort=low" not in medium
+    assert medium.replace("medium", "low") == low

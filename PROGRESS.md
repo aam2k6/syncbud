@@ -26,7 +26,7 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
 
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
 - Local skeleton.v2 re-record, 15 tuning aims, GPU (quality only, ADR-005), judge collect
-  (no hosted calls). Started 19:45 UTC, expected finish ~20:35 UTC. Log:
+  (no hosted calls). Started 19:45 UTC, expected finish ~21:30 UTC (revised at 20:00). Log:
   /tmp/claude-1000/s/082880598490/scratchpad/record-v2.log (progress line every minute; an
   aim stalled 30 min fails).
 

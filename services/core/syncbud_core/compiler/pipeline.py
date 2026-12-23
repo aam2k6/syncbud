@@ -38,7 +38,9 @@ from .skeleton import MAX_CONCEPTS, Skeleton, clean_text
 log = structlog.get_logger()
 
 CANDIDATES = 3
-MAX_SKELETON = 20  # asked of the model; fits a 4096-token local context with the sources
+# Concepts asked of the model, per skeleton prompt version (D-042: v2 asks 5 to 12; the map
+# itself is capped at MAP_CAP). Keyed by version so an eval can rerun v1 exactly.
+SKELETON_ASK = {1: 20, 2: 12}
 DETAIL_BATCH = 6
 # A failed or skipped batch is retried in smaller calls (D-032): a 6-concept batch can run past
 # the local timeout on CPU, and repeating the same batch fails the same way.
@@ -292,7 +294,7 @@ def build(deps: Deps, fill: bool = False) -> Any:
         ]
         msgs = prompts.render(
             "skeleton",
-            max_concepts=MAX_SKELETON,
+            max_concepts=SKELETON_ASK[prompts.VERSIONS["skeleton"]],
             data={"aim": state["aim"], "sources": _passages_text(uploads)},
         )
 
