@@ -263,3 +263,11 @@ the root cause, and the rule that prevents it. Newest milestone first.
   validator used `COMPONENT_SCHEMAS[name]` on untrusted names.
 - Rule: commit only after reading `exit=0` from the gate. Look up untrusted names in objects
   with `Object.hasOwn` (or a `Map`), never by plain indexing.
+
+## Test the stop path end to end (2026-12-23)
+- What happened: the first hosted run stopped on quota as designed, then crashed in the
+  summary (`KeyError: 'seconds'` on the not-run rows) and wrote no report. The replay meant to
+  rebuild the report then failed 5 of 7 aims, because cassette misses were counted as quota.
+- Root cause: the stop path and replay path were each tested in parts, never as one run.
+- Rule: for any early-stop path, test the summary on a run that stopped (not_run rows), and
+  check that a replay leaves every shared counter unchanged.

@@ -550,6 +550,16 @@ NFR-PRIV-2 were updated accordingly.
   counts stay in memory (they only pace one run). Cassette replays no longer count: replies
   carry `replayed`, and the router counts only calls that reached a provider. Redis was
   rejected for evals: the eval setup runs without it (only the kernels container).
+- **Measured on 2026-12-23 (first run):** 7 aims compiled before the stop, 13-27 calls an aim
+  (about 20). Cloudflare billed tokens for 67 compile calls: 27,414 in + 76,724 out (gpt-oss
+  reasoning counts as output), about 6,100 neurons, so about 91 neurons a call, not the 70
+  estimated. Cloudflare's daily cap is now 100 calls (stops at 80, about 7,300 neurons, room
+  for the estimate's error and the late-reset report in cloudflare-docs issue #34137). The
+  dashboard figure is still to come: the API token cannot read account analytics (Akul).
+  Daily budget: about 160 gpt-oss-120b calls, about 7 aims a day.
+- **Replays:** a replay run uses an in-memory counter and a cassette miss is never counted;
+  before this fix, a replay near the cap counted its misses, cut both providers off and
+  failed 5 of 7 aims.
 - **Reporting (Akul):** a run that stops on quota is reported as "partial (N/15 aims)", never
   as the hosted recall. The official hosted recall needs all 15 tuning aims compiled under
   the same code; the same rule applies to the 10 held-out aims.

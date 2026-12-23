@@ -342,7 +342,7 @@ class Router:
             except Exception as exc:
                 # A request the provider refused for its rate limit was not served: counting it
                 # would cut the provider off for the day after a run of 429s (D-030).
-                if p.hosted and _retry_after(exc) is None:
+                if p.hosted and _retry_after(exc) is None and not _no_network(exc):
                     await self._count(p)
                 raise
             if p.hosted and not reply.replayed:  # a cassette replay used no quota
@@ -380,6 +380,11 @@ def _transient(exc: BaseException) -> bool:
         "ConnectError",
         "RemoteProtocolError",
     }
+
+
+def _no_network(exc: BaseException) -> bool:
+    """A cassette miss in replay never reached the provider, so it used no quota (D-039)."""
+    return type(exc).__name__ == "CassetteMissError"
 
 
 def _retry_after(exc: BaseException) -> float | None:

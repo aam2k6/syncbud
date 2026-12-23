@@ -20,9 +20,9 @@ DEFAULT_HOSTED = ";".join(
     (
         "groq-oss120|groq/openai/gpt-oss-120b|10|100|GROQ_API_KEY|reasoning_effort=low",
         # D-038: the same model on a second provider comes before any weaker model
-        # D-039: ~70 neurons a call (Cloudflare price x mean recorded tokens, 777 in + 651 out);
-        # 120/day with the 80% cut-off is ~6.7K of the 10K free neurons
-        "cf-oss120|cloudflare/@cf/openai/gpt-oss-120b|300|120|CLOUDFLARE_API_KEY+CLOUDFLARE_ACCOUNT_ID",
+        # D-039: ~91 neurons a call (Cloudflare's billed tokens on 2026-12-23: 409 in + 1145 out
+        # incl. reasoning); 100/day with the 80% cut-off is ~7.3K of the 10K free neurons
+        "cf-oss120|cloudflare/@cf/openai/gpt-oss-120b|300|100|CLOUDFLARE_API_KEY+CLOUDFLARE_ACCOUNT_ID",
         "groq-qwen|groq/qwen/qwen3.8-27b|10|100|GROQ_API_KEY",
         "groq-oss20|groq/openai/gpt-oss-20b|10|100|GROQ_API_KEY|reasoning_effort=low",
     )

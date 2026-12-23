@@ -219,7 +219,8 @@ def build_router(model: str, mode: str, hosted: str = "") -> Any:
         raise SystemExit("--hosted given but no provider has its API key set")
     from syncbud_core.llm.usage import FileUsageStore
 
-    usage = FileUsageStore(USAGE_DIR) if hosted else None
+    # Replays use no quota: they count in memory, never in the shared daily file
+    usage = FileUsageStore(USAGE_DIR) if hosted and mode != "replay" else None
     live = LiteLLMTransport(config.api_base)
     if mode == "live":
         return Router(config, CountingTransport(live), usage), None
@@ -349,7 +350,8 @@ async def suite_aims(
     quota_spent = False
     try:
         for r in rows:
-            if hosted_only and not quota_spent and await hosted_headroom(router) < HOSTED_HEADROOM:
+            spends_quota = hosted_only and mode != "replay"  # replays use no quota
+            if spends_quota and not quota_spent and await hosted_headroom(router) < HOSTED_HEADROOM:
                 quota_spent = True
                 print("  aims: hosted quota for today is spent; stopping", file=sys.stderr)
             if quota_spent:  # resumed on a later day: recorded aims replay from the cassette
@@ -449,6 +451,11 @@ async def suite_aims(
         beat.cancel()
         await http.aclose()
         await kernels.aclose()
+    return summarise_aims(results, total=len(load(aims_file)))
+
+
+def summarise_aims(results: list[dict[str, Any]], total: int | None = None) -> dict[str, Any]:
+    """`total`: aims in the file; a run over fewer (--aims, --limit) is partial too."""
     not_run = [x for x in results if x["status"] == "not_run"]
     results_run = [x for x in results if x["status"] != "not_run"]
     ready = [x for x in results if x["status"] == "ready"]
@@ -458,7 +465,7 @@ async def suite_aims(
         round(sum(x["details_complete"] for x in compiled) / len(compiled), 3) if compiled else 0.0
     )
     base_recalls = [x.get("recall_without_source_concepts", x["recall"]) for x in ready]
-    return {
+    out: dict[str, Any] = {
         "n": len(results),
         "ready": len(ready),
         # A "partial" map is not "ready", so it fails the suite; completeness is reported (and
@@ -474,11 +481,18 @@ async def suite_aims(
         "mean_recall_without_source_concepts": round(sum(base_recalls) / len(base_recalls), 3)
         if base_recalls
         else 0.0,
-        "median_seconds": sorted(x["seconds"] for x in results)[len(results) // 2]
-        if results
+        "median_seconds": sorted(x["seconds"] for x in results_run)[len(results_run) // 2]
+        if results_run
         else 0,
         "cases": results,
     }
+    total = max(total or 0, len(results))
+    if len(results_run) < total:  # Akul: "partial (N/15 aims)" is never reported as the recall
+        out["partial"] = f"partial ({len(results_run)}/{total} aims)"
+        out["partial_mean_recall"] = out["mean_recall"]
+        out["mean_recall"] = None
+        out["recall_met"] = None
+    return out
 
 
 async def main(argv: list[str] | None = None) -> int:

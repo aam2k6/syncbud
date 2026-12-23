@@ -75,3 +75,33 @@ async def test_D_039_cassette_replays_use_no_quota(tmp_path: Any) -> None:
     t = CountingTransport(CassetteTransport(None, cas))
     reply = await t.complete(req)
     assert reply.replayed and t.take() == {"replayed": 1}
+
+
+def test_D_039_a_run_stopped_by_quota_is_partial_never_the_recall() -> None:
+    from evals.harness import summarise_aims
+
+    done = {"id": "a", "status": "ready", "seconds": 10.0, "recall": 0.8, "details_complete": 1.0}
+    skipped = {"id": "b", "status": "not_run", "notes": ["hosted quota spent for today"]}
+    s = summarise_aims([done, skipped])
+    assert s["partial"] == "partial (1/2 aims)"
+    assert s["mean_recall"] is None and s["recall_met"] is None
+    assert s["partial_mean_recall"] == 0.8 and s["median_seconds"] == 10.0
+    full = summarise_aims([done])
+    assert "partial" not in full and full["mean_recall"] == 0.8
+    subset = summarise_aims([done], total=15)  # --aims a,b: a subset is partial too
+    assert subset["partial"] == "partial (1/15 aims)" and subset["mean_recall"] is None
+
+
+def test_D_039_replays_never_touch_the_shared_daily_counts(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Any
+) -> None:
+    from syncbud_core.llm.usage import FileUsageStore
+
+    import evals.harness
+
+    monkeypatch.setattr(evals.harness, "USAGE_DIR", tmp_path)
+    monkeypatch.setenv("GROQ_API_KEY", "k")
+    replay, _ = build_router("ollama_chat/m", "replay", "strong")
+    record, _ = build_router("ollama_chat/m", "record", "strong")
+    assert not isinstance(replay.usage, FileUsageStore)
+    assert isinstance(record.usage, FileUsageStore)

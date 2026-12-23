@@ -167,6 +167,12 @@
   "provider": "groq-oss120",
   "reason": "Different concept (formula vs time)"
  },
+ "203bd8571b0e0d10b756e9669f328d8b": {
+  "chose": "Binary Search Procedure",
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "Candidate 2 names the loop invariant concept."
+ },
  "20ba7861d7a18a71a4e7229c79ac0403": {
   "chose": "Compounding Frequency Effects",
   "judge": "judge.v3",
@@ -197,6 +203,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate directly names net force."
  },
+ "22e77ec6f08983d3385687d7763c3237": {
+  "chose": "Sorted Data Requirement",
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 directly names the required concept."
+ },
  "235780979aa9ceb271c0e200a1f6b5b8": {
   "chose": null,
   "judge": "judge.v3",
@@ -220,6 +232,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Candidates describe interest calculations, not the principal amount."
+ },
+ "25a2af2531920d2b411332b007343fae": {
+  "chose": null,
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "No candidate specifically names halving the search interval."
  },
  "272826cd9f398bd03ec4dc951d141f0e": {
   "chose": null,
@@ -275,11 +293,23 @@
   "provider": "groq-oss120",
   "reason": "Candidate 2 uses the synonymous phrase ‘asymptotic behavior’ for asymptotic growth."
  },
+ "2b0c4d84b156cd39dc6bf6911472ae3f": {
+  "chose": null,
+  "judge": "judge.v3",
+  "provider": "cf-oss120",
+  "reason": "No candidate names the concept of force itself."
+ },
  "2bcf8a8cb430042adef856b66b039dae": {
   "chose": "Carbon Fixation Process",
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Candidate 1 directly names the carbon fixation process."
+ },
+ "2c5d26ba4d4888a5600f78d80c3ddc61": {
+  "chose": "Midpoint Calculation",
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 matches the required middle element."
  },
  "2d3a0a1598c17c7876e5fcb4e2c7bc00": {
   "chose": null,
@@ -323,6 +353,18 @@
   "provider": "groq-oss120",
   "reason": "No candidate directly names recursion versus iteration"
  },
+ "332693b6b51f7b9ccd6aa142e924c8ba": {
+  "chose": null,
+  "judge": "judge.v3",
+  "provider": "cf-oss120",
+  "reason": "None of the candidates directly name net (resultant) force."
+ },
+ "339aef868bc863b64645f271880e2d05": {
+  "chose": null,
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "No candidate directly names the interest rate."
+ },
  "33b6f67b03254415bae74d0f57fc3bc6": {
   "chose": null,
   "judge": "judge.v3",
@@ -341,6 +383,18 @@
   "provider": "groq-oss120",
   "reason": "No candidate directly names B cells."
  },
+ "36d08bb6ea9f2c44ee28934602c59d63": {
+  "chose": null,
+  "judge": "judge.v3",
+  "provider": "cf-oss120",
+  "reason": "No candidate describes the distinction between a curve shift and movement along the curve."
+ },
+ "3701b526c88f36f1e7df428e70eac279": {
+  "chose": "Discriminant and Root Types",
+  "judge": "judge.v3",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 includes the discriminant concept."
+ },
  "37790e8025edfc2e7fca1f843686fef2": {
   "chose": null,
   "judge": "judge.v3",
@@ -352,6 +406,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Candidate 1 names the sorted array prerequisite"
+ },
+ "38d69b8296c0a418fc668f672c606a17": {
+  "chose": "Recursive Case Structure",
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 directly names the recursive case."
  },
  "3908cf04cfdbd61d4025999aa0ce4ccd": {
   "chose": "Middle Element Comparison",
@@ -401,6 +461,12 @@
   "provider": "groq-oss120",
   "reason": "Pressure effects are unrelated to temperature effect."
  },
+ "3e6a7510068b335d31487d8f89bd8ed9": {
+  "chose": null,
+  "judge": "judge.v3",
+  "provider": "cf-oss120",
+  "reason": "None of the candidates specifically name shortage and surplus."
+ },
  "417739f41cc0d376b3054adfbf1bcb89": {
   "chose": null,
   "judge": "judge.v3",
@@ -443,6 +509,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate mentions antibody."
  },
+ "494015344a2a57ce144800d5bcfcd38c": {
+  "chose": "Quadratic Standard Form",
+  "judge": "judge.v3",
+  "provider": "cf-oss120",
+  "reason": "Candidate 3 names the quadratic equation itself (standard form)."
+ },
  "4acdda9bd76543eb61afec1f50ff61de": {
   "chose": null,
   "judge": "judge.v3",
@@ -460,6 +532,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Label includes slope"
+ },
+ "4c798ec2eaf43854d310a4c1facde25a": {
+  "chose": "Newton's second law statement",
+  "judge": "judge.v3",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 directly states Newton's second law (F = ma)."
  },
  "4d9f672bc049839be33eee966f3540da": {
   "chose": null,
@@ -491,6 +569,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate explicitly names modular inverse."
  },
+ "4fbb1d61ba8591072b6153ee26700761": {
+  "chose": null,
+  "judge": "judge.v3",
+  "provider": "cf-oss120",
+  "reason": "No candidate names the concept of force itself"
+ },
  "5208fd2d6918268790133c9b4106b275": {
   "chose": "O(1) Average Lookup",
   "judge": "judge.v3",
@@ -508,6 +592,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Synonym for separate chaining"
+ },
+ "539f53eebe4954a79e04534ed7a28969": {
+  "chose": "Midpoint Calculation",
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "Midpoint Calculation refers to the middle element."
  },
  "551baf4ea237663763396197f410527c": {
   "chose": "B Cells and Antibody Production",
@@ -581,6 +671,24 @@
   "provider": "groq-oss120",
   "reason": "No candidate directly names stack overflow or recursion depth limit."
  },
+ "6367235cc1a9a2fe5049c3c5749ef2f6": {
+  "chose": null,
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "No candidate explicitly names stack overflow or recursion depth limit."
+ },
+ "6426435ba256c3a6e75b5492157046a8": {
+  "chose": null,
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "Candidates refer to effects or formulas, not the compounding period itself."
+ },
+ "655c715c1d3c265cd910328c9e771006": {
+  "chose": "Mass and inertia",
+  "judge": "judge.v3",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 includes mass (with a minor qualifier)"
+ },
  "659b207e5d523bdf09b6007316526ebe": {
   "chose": "Ignoring Constant Factors",
   "judge": "judge.v3",
@@ -610,6 +718,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "No candidate directly names a reversible reaction."
+ },
+ "6830ef2bb68aedc9e5766a6a26cd5f02": {
+  "chose": null,
+  "judge": "judge.v3",
+  "provider": "cf-oss120",
+  "reason": "Candidates do not name shortage or surplus directly."
  },
  "69bdf2972c5e531f85d343040befa803": {
   "chose": null,
@@ -659,6 +773,12 @@
   "provider": "groq-oss120",
   "reason": "Different concept"
  },
+ "6d6612543e47b36c501677692f2dec20": {
+  "chose": null,
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "No candidate explicitly names stack overflow or recursion depth limit."
+ },
  "6d79eb6e29793ba6f8e553924c6b82a3": {
   "chose": null,
   "judge": "judge.v3",
@@ -682,6 +802,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Synonymous wording"
+ },
+ "72ff219c56cf4b76a83b89bfb7cc6e8f": {
+  "chose": null,
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "Marginal probability of the evidence (normalizing constant) is not represented by any candidate."
  },
  "739ae1710bad4b806c45cfaf9158c340": {
   "chose": null,
@@ -767,17 +893,47 @@
   "provider": "groq-oss120",
   "reason": "No candidate directly refers to shortage or surplus."
  },
+ "7d4947a2214414625636c9f7243771fd": {
+  "chose": "Sorted Data Requirement",
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 directly names the required concept."
+ },
  "7dd354350d0e4b7151735ab94c49caf9": {
   "chose": null,
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Candidates refer to specific rate measures, not the general interest rate concept."
  },
+ "7e544928e18f7ecc0a5d5a12724434ce": {
+  "chose": "Call Stack Mechanics",
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 directly refers to the call stack."
+ },
+ "82dd2904295d502a4250d7589c40ba58": {
+  "chose": null,
+  "judge": "judge.v3",
+  "provider": "cf-oss120",
+  "reason": "No candidate directly names net force or resultant force"
+ },
+ "8456d5e9cca33816301eb9a06de07208": {
+  "chose": null,
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "Posterior probability is not listed among the candidates."
+ },
  "84864bf5250048225bbdafc399386a4c": {
   "chose": null,
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "No candidate specifies average O(1) lookup time."
+ },
+ "860f6d99da800b643c9d774b8ce43314": {
+  "chose": "Base Case Importance",
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 directly names the base case."
  },
  "872ff2aab9d006123bfd8ef29b4555b3": {
   "chose": "Newton's Second Law Statement + Force and Acceleration Relationship",
@@ -845,11 +1001,23 @@
   "provider": "groq-oss120",
   "reason": "Division Remainder matches remainder."
  },
+ "92b844b4923686d41d40cf9a911a553f": {
+  "chose": "Recursive Case Structure",
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 directly names the recursive case."
+ },
  "93590107724482206fcb1919ebc06956": {
   "chose": "Discriminant and root nature",
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Candidate 1 mentions roots (root nature)"
+ },
+ "94584cf874683c2cfa0b177455f87eae": {
+  "chose": null,
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "No candidate directly names the principal amount."
  },
  "9458eedc7a3d7c1a449184e2de5feba0": {
   "chose": null,
@@ -862,6 +1030,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Candidate 1 is Logarithmic Time Complexity"
+ },
+ "9670ad7fcfed46523a915ba7d0b129e9": {
+  "chose": "Conditional probability",
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "Likelihood is the conditional probability of the data given a hypothesis."
  },
  "971a0670c6abaa689aa19003e05ce371": {
   "chose": null,
@@ -892,6 +1066,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Candidate 1 directly names the temperature change affecting equilibrium."
+ },
+ "9ccb26a011a3894f62efb504f5a19532": {
+  "chose": "Free‑body diagram problem solving",
+  "judge": "judge.v3",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 includes free-body diagram (with a minor qualifier)"
  },
  "9d837ed4b39096383c0577e6bc5d5caa": {
   "chose": null,
@@ -1019,6 +1199,12 @@
   "provider": "groq-oss120",
   "reason": "Chlorophyll is not mentioned in any candidate label."
  },
+ "b19676c3d6aefc879bb1c04a2f4ff725": {
+  "chose": null,
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "Candidates describe related concepts or formulas, not exponential growth itself."
+ },
  "b20030652021c8857c188c97a062e9fb": {
   "chose": "Asymptotic Growth Rates",
   "judge": "judge.v3",
@@ -1042,6 +1228,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Too broad (general time complexity)"
+ },
+ "b862a2bc6e2c069946b92e07f3f1afe8": {
+  "chose": null,
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "No candidate explicitly names halving the search interval."
  },
  "b9f3f13e320c366253f97d050c6d1a78": {
   "chose": null,
@@ -1175,6 +1367,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate labels refer to herd immunity or community immunity."
  },
+ "cdd665ef325a7254592473fbf0be1417": {
+  "chose": "Time Complexity Analysis",
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 covers logarithmic time via time complexity analysis."
+ },
  "ce9d853e3cf59c25760256c8f68309ee": {
   "chose": "Carbon Fixation Process",
   "judge": "judge.v3",
@@ -1217,6 +1415,12 @@
   "provider": "groq-oss120",
   "reason": "Community Immunity is another term for herd immunity."
  },
+ "d196d503f8ade76bc958294bf7ce5524": {
+  "chose": "Acceleration and its vector nature",
+  "judge": "judge.v3",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 includes acceleration (with a minor qualifier)."
+ },
  "d1d91a0090e3313561354fe56c8f975b": {
   "chose": null,
   "judge": "judge.v3",
@@ -1234,6 +1438,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "No candidate directly expresses halving the search interval"
+ },
+ "d21cae3277ffecb648f258a1fe3571b4": {
+  "chose": "Mass and inertia",
+  "judge": "judge.v3",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 includes mass (with a minor qualifier)."
  },
  "d3410d2de4f7d7ba63544bc5b1b1ccfc": {
   "chose": "Discriminant and root nature",
@@ -1265,6 +1475,18 @@
   "provider": "groq-oss120",
   "reason": "Y-intercept is the intercept"
  },
+ "d6962a339f27cdd2595566ac4a0b4fe6": {
+  "chose": "Price Elasticity of Demand",
+  "judge": "judge.v3",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 directly names price elasticity of demand."
+ },
+ "d71385ab722e6dd72465c4ceb443e4ae": {
+  "chose": null,
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "No candidate specifically names boundary updates."
+ },
  "d8286b31dd8b8aa8e9302ba40a9d22f4": {
   "chose": null,
   "judge": "judge.v3",
@@ -1283,11 +1505,29 @@
   "provider": "groq-oss120",
   "reason": "Light-Independent Reactions is another name for the Calvin cycle."
  },
+ "dbf49f20e919c878e375ae99403bf9f5": {
+  "chose": "Acceleration and its vector nature",
+  "judge": "judge.v3",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 includes acceleration (with a minor qualifier)"
+ },
  "dc462cb2305c4add0355d3c538500d8b": {
   "chose": "Quadratic Time O(n²)",
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Candidate 1 is Quadratic Time O(n²), the required concept"
+ },
+ "dc63cf412fb5e603cdf9496ed8b0dece": {
+  "chose": null,
+  "judge": "judge.v3",
+  "provider": "cf-oss120",
+  "reason": "No candidate mentions shift versus movement along a curve."
+ },
+ "deb24784c065b9b1bc4f74d88fab5420": {
+  "chose": null,
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "No candidate directly names the interest rate."
  },
  "df7a473febde06b662351ce5cd285a28": {
   "chose": "Sorted Array Prerequisite",
@@ -1318,6 +1558,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "T-Cell Activation concerns T cells, not B cells."
+ },
+ "e43234b01293080342aabeb94f0f22a9": {
+  "chose": "Discriminant and Root Types",
+  "judge": "judge.v3",
+  "provider": "cf-oss120",
+  "reason": "Candidate includes the discriminant"
  },
  "e5471b813affd17d6fee6cd97526f3ac": {
   "chose": "Slope of Fitted Line",
@@ -1373,6 +1619,12 @@
   "provider": "groq-oss120",
   "reason": "Candidate 1 directly names factoring."
  },
+ "ed0dce51f2cdfe9022e72c0d2c3ecb2b": {
+  "chose": "Discriminant and Root Types",
+  "judge": "judge.v3",
+  "provider": "cf-oss120",
+  "reason": "Candidate 2 includes roots (root types) among its concepts."
+ },
  "ed1cf200fe3b87bea9c2229821a496f2": {
   "chose": "Elasticity of Demand",
   "judge": "judge.v3",
@@ -1391,6 +1643,12 @@
   "provider": "groq-oss120",
   "reason": "Candidate 2 (Stack Overflow) matches the concept"
  },
+ "ee4a0e1a53aeaeb21aae807fc8373676": {
+  "chose": "Factoring Quadratics",
+  "judge": "judge.v3",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 directly names the factoring method for quadratics."
+ },
  "eeedd8a92bb38cddab891728b829a33b": {
   "chose": "Carbon Dioxide Uptake",
   "judge": "judge.v3",
@@ -1408,6 +1666,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Candidate 1 (Compounding Frequency) is synonymous with compounding period."
+ },
+ "f09ba57cc90d48ea018a9e57f144823c": {
+  "chose": "Free‑body diagram problem solving",
+  "judge": "judge.v3",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 names free‑body diagram (with a minor qualifier)."
  },
  "f0e4724a7e8fe35e18e35501b864e250": {
   "chose": "Worst-Case Running Time",
@@ -1432,6 +1696,18 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "No candidate names price elasticity."
+ },
+ "f2928eb86bf8f654acbd00efffe624b5": {
+  "chose": "Discriminant and Root Types",
+  "judge": "judge.v3",
+  "provider": "cf-oss120",
+  "reason": "Candidate mentions root types, covering roots"
+ },
+ "f3c2651210f0229f68563fcd71516aa5": {
+  "chose": null,
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "No candidate directly names boundary updates."
  },
  "f3d1401fdd8931d80d7b4fbf5d04e110": {
   "chose": null,
@@ -1481,6 +1757,12 @@
   "provider": "groq-oss120",
   "reason": "Artificial Photosynthesis is a different concept."
  },
+ "f73b0deecc6e031912c435b1bf8d02ac": {
+  "chose": "Call Stack Mechanics",
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 directly refers to the call stack."
+ },
  "f7eb773e8520a601542d6f08dddf753d": {
   "chose": "Concentration effects on equilibria",
   "judge": "judge.v3",
@@ -1523,6 +1805,18 @@
   "provider": "groq-oss120",
   "reason": "Candidate 1 is about completing the square."
  },
+ "fb34beb34ecc4b8458d22086c7c18601": {
+  "chose": null,
+  "judge": "judge.v3",
+  "provider": "groq-oss120",
+  "reason": "No candidate directly names the principal amount."
+ },
+ "fb86058e6c4e2d2a991f57812662513b": {
+  "chose": "Newton's second law statement",
+  "judge": "judge.v3",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 directly states Newton's second law"
+ },
  "fbd5a13865a715a02079ef20a1c74b2f": {
   "chose": "Excess Demand and Excess Supply",
   "judge": "judge.v3",
@@ -1553,11 +1847,23 @@
   "provider": "groq-oss120",
   "reason": "No candidate directly names marginal probability of the evidence"
  },
+ "fd3dd5337ede026b3b1608a3f87e52c3": {
+  "chose": "Quadratic Standard Form",
+  "judge": "judge.v3",
+  "provider": "cf-oss120",
+  "reason": "Standard form is the quadratic equation itself"
+ },
  "fe47d1ff8fd4cb4fcebf7445433774ac": {
   "chose": "Marginal Probability",
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Candidate 1 names marginal probability"
+ },
+ "fee6a27ca50a32e4c3b23816b83c3021": {
+  "chose": "Factoring Quadratics",
+  "judge": "judge.v3",
+  "provider": "cf-oss120",
+  "reason": "Factoring Quadratics directly names factoring"
  },
  "ffe2f3b95414c91f849f259631199e6a": {
   "chose": null,
