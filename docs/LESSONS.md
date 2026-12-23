@@ -271,3 +271,13 @@ the root cause, and the rule that prevents it. Newest milestone first.
 - Root cause: the stop path and replay path were each tested in parts, never as one run.
 - Rule: for any early-stop path, test the summary on a run that stopped (not_run rows), and
   check that a replay leaves every shared counter unchanged.
+
+## No git stash while a job writes tracked files (2026-12-23)
+- What happened: to gate one commit without another change, I ran `git stash --keep-index`
+  while the local re-record was writing its cassette (a tracked file). The stash captured a
+  snapshot of the cassette, and `stash pop` then refused to run because the job had written
+  more since; no data was lost only because the pop aborted.
+- Root cause: stash saves and restores every changed tracked file, including files another
+  process is writing.
+- Rule: while a job writes tracked files, never stash or check out; split commits with
+  `git add <paths>` and gate in a separate worktree, or wait for the job.
