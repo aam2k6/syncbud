@@ -246,3 +246,13 @@ the root cause, and the rule that prevents it. Newest milestone first.
 - **Root cause:** a shared, long-lived dev database hid a wrong test.
 - **Rule:** before pushing, run `make test-integration` against a fresh, migrated database (or
   rely on CI's fresh stack), and never let a test's assertion be satisfiable by older rows.
+
+## pnpm silently exempted a too-new package from the release-age policy (M2, 2026-12-23)
+- What happened: `pnpm add -E lucide-react@1.96.0` (released that morning) added a
+  `minimumReleaseAgeExclude` entry to pnpm-workspace.yaml instead of refusing, and it was
+  committed (8ade77a). The supply-chain policy was bypassed without anyone deciding to.
+- Root cause: I took the newest version from `pnpm view` and did not read the full diff of
+  workspace files after `pnpm add`.
+- Rule: pick a dependency version at least 7 days old (`pnpm view <pkg> time`), and check
+  `git diff pnpm-workspace.yaml` after every `pnpm add`; an exclusion there is never accepted
+  silently.
