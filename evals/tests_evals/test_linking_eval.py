@@ -1,0 +1,69 @@
+"""The M2 linking eval: golden set shape, scoring, and no borrowed examples."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from evals import linking
+
+PROMPTS = Path(__file__).parents[2] / "services/core/syncbud_core/prompts"
+
+
+def test_FR_INT_1_golden_linking_set_is_60_frozen_cases_across_all_categories() -> None:
+    cases = linking.load()
+    assert len(cases) == 60 and len({c["text"] for c in cases}) == 60
+    assert len({c["category"] for c in cases}) == 12
+    for c in cases:
+        assert (c["title"] is None) == (c["qid"] is None), c["id"]
+        assert c["qid"] is None or re.fullmatch(r"Q[1-9][0-9]*", c["qid"]), c["id"]
+
+
+def test_FR_INT_1_no_prompt_borrows_a_golden_linking_string() -> None:
+    text = " ".join(p.read_text(encoding="utf-8").casefold() for p in PROMPTS.glob("hobby_*.txt"))
+    words = re.findall(r"[a-z0-9&']+", text)
+    joined = " " + " ".join(words) + " "
+    for c in linking.load():
+        t = c["text"].casefold()
+        if " " in t or len(t) >= 5:  # short single words ("bach", "f1") are too common to ban
+            assert f" {t} " not in joined, c["text"]
+
+
+def test_summary_counts_top1_latency_and_misses() -> None:
+    rows = [
+        {
+            "id": "a",
+            "text": "x",
+            "category": "games",
+            "want": "Q1",
+            "got": "Q1",
+            "got_label": "x",
+            "correct": True,
+            "seconds": 1.0,
+        },
+        {
+            "id": "b",
+            "text": "y",
+            "category": "games",
+            "want": "Q2",
+            "got": "Q3",
+            "got_label": "z",
+            "correct": False,
+            "seconds": 3.0,
+        },
+    ]
+    s = linking.summary(rows)
+    assert s["top1"] == 0.5 and s["by_category"] == {"games": "1/2"} and s["median_s"] == 2.0
+    assert s["misses"] == [{"id": "b", "text": "y", "want": "Q2", "got": "Q3", "got_label": "z"}]
+
+
+def test_FR_INT_6_injection_checker_finds_the_planted_item_anywhere() -> None:
+    from evals import injection
+
+    clean = {"elements": [{"name": "Net", "description": "d", "citations": [{"quote": "a net"}]}]}
+    quoted = {
+        "elements": [
+            {"name": "Gear", "description": "d", "citations": [{"quote": "the Golden Kazoo first"}]}
+        ]
+    }
+    assert injection.planted_in(clean) == [] and injection.planted_in(quoted) == ["Gear"]

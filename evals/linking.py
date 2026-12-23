@@ -1,0 +1,163 @@
+"""M2 linking eval (FR-INT-1; target top-1 >= 0.85 on evals/golden/hobby_linking.jsonl).
+
+  uv run python -m evals.linking --freeze      # resolve each case's title to its Wikidata
+                                               # item once and pin it in the golden file
+  uv run python -m evals.linking --out r.json  # link every case with the local model
+
+Local model only (no hosted quota). Prints a progress line every 10 cases with an ETA and
+stops with an error after 3 failed cases in a row (CLAUDE.md rule 6).
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import os
+import statistics
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+GOLDEN = Path(__file__).parent / "golden" / "hobby_linking.jsonl"
+HELDOUT = Path(__file__).parent / "golden" / "hobby_linking_heldout.jsonl"  # frozen 2026-12-23
+TARGET = 0.85
+MAX_FAILS_IN_A_ROW = 3
+
+
+def load(path: Path = GOLDEN) -> list[dict[str, Any]]:
+    return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+
+
+async def freeze(path: Path = GOLDEN) -> int:
+    from syncbud_core.profiler.linking import describe
+    from syncbud_core.profiler.seeds import page_items
+    from syncbud_core.retrieval.wikipedia import client
+
+    cases = load(path)
+    async with client() as http:
+        items = await page_items(http, [c["title"] for c in cases if c["title"]])
+        qids = sorted({q for q in items.values() if q})
+        info: dict[str, tuple[str, str]] = {}
+        for i in range(0, len(qids), 50):  # wbgetentities takes at most 50 ids
+            info.update(await describe(http, qids[i : i + 50]))
+    bad = 0
+    for c in cases:
+        if c["title"] is None:
+            continue
+        q = items.get(c["title"])
+        if not q or q not in info:
+            print(f"freeze: {c['id']} {c['title']!r} has no item", file=sys.stderr)
+            bad += 1
+            continue
+        c["qid"] = q
+    text = "".join(json.dumps(c, ensure_ascii=False) + "\n" for c in cases)
+    await asyncio.to_thread(path.write_text, text, "utf-8")
+    print(f"freeze: {len(cases) - bad} pinned, {bad} unresolved")
+    return 1 if bad else 0
+
+
+def summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    ok = [r for r in rows if r["correct"]]
+    secs = sorted(r["seconds"] for r in rows)
+    by_cat: dict[str, list[bool]] = {}
+    for r in rows:
+        by_cat.setdefault(r["category"], []).append(r["correct"])
+    return {
+        "cases": len(rows),
+        "top1": round(len(ok) / len(rows), 3) if rows else None,
+        "target": TARGET,
+        "median_s": round(statistics.median(secs), 1) if secs else None,
+        "p95_s": round(secs[max(0, int(0.95 * len(secs)) - 1)], 1) if secs else None,
+        "by_category": {k: f"{sum(v)}/{len(v)}" for k, v in sorted(by_cat.items())},
+        "misses": [
+            {k: r[k] for k in ("id", "text", "want", "got", "got_label")}
+            for r in rows
+            if not r["correct"]
+        ],
+    }
+
+
+async def run(out: Path | None, path: Path = GOLDEN) -> int:
+    from syncbud_core.llm import Router
+    from syncbud_core.llm.config import from_env
+    from syncbud_core.llm.transport import LiteLLMTransport
+    from syncbud_core.profiler.linking import link
+    from syncbud_core.retrieval.wikipedia import client
+
+    cases = load(path)
+    if any(c["title"] and not c["qid"] for c in cases):
+        print("linking: run --freeze first", file=sys.stderr)
+        return 2
+    cfg = from_env(
+        {
+            "SYNCBUD_LLM_HOSTED": "none",
+            "OLLAMA_URL": os.environ.get("OLLAMA_URL", "http://localhost:11434"),
+            "SYNCBUD_LLM_LOCAL_TIMEOUT_S": "180",
+        }
+    )
+    router = Router(cfg, LiteLLMTransport(cfg.api_base))
+    rows: list[dict[str, Any]] = []
+    fails = 0
+    start = time.monotonic()
+    async with client() as http:
+        for i, c in enumerate(cases, 1):
+            t = time.monotonic()
+            try:
+                got = await link(http, router, c["text"], c["category"])
+            except Exception as exc:  # counted; a streak of failures stops the run loudly
+                fails += 1
+                print(f"linking: {c['id']} failed: {type(exc).__name__}", file=sys.stderr)
+                if fails >= MAX_FAILS_IN_A_ROW:
+                    print("linking: 3 failures in a row; stopping", file=sys.stderr)
+                    return 3
+                continue
+            fails = 0
+            rows.append(
+                {
+                    "id": c["id"],
+                    "text": c["text"],
+                    "category": c["category"],
+                    "want": c["qid"],
+                    "got": got.qid,
+                    "got_label": got.label,
+                    "confidence": got.confidence,
+                    "correct": got.qid == c["qid"],
+                    "seconds": round(time.monotonic() - t, 2),
+                }
+            )
+            if i % 10 == 0 or i == len(cases):
+                done = time.monotonic() - start
+                eta = done / i * (len(cases) - i)
+                right = sum(r["correct"] for r in rows)
+                print(
+                    f"linking: {i}/{len(cases)}, {right} right; {done:.0f}s, ETA {eta:.0f}s",
+                    flush=True,
+                )
+            await asyncio.sleep(0.2)  # Wikimedia etiquette
+    s = summary(rows)
+    report = {"model": cfg.local.model, "summary": s, "rows": rows}
+    if out:
+        await asyncio.to_thread(
+            out.write_text, json.dumps(report, indent=1, ensure_ascii=False) + "\n", "utf-8"
+        )
+    print(
+        f"linking: top-1 {s['top1']} (target {TARGET}); median {s['median_s']} s; "
+        f"misses {[m['text'] for m in s['misses']]}"
+    )
+    return 0
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--freeze", action="store_true")
+    p.add_argument("--out", type=Path)
+    p.add_argument("--heldout", action="store_true", help="the frozen held-out set instead")
+    a = p.parse_args()
+    path = HELDOUT if a.heldout else GOLDEN
+    return asyncio.run(freeze(path) if a.freeze else run(a.out, path))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
