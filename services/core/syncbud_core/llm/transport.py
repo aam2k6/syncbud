@@ -32,6 +32,7 @@ class ChatReply:
     text: str
     prompt_tokens: int = 0
     completion_tokens: int = 0
+    replayed: bool = False  # served from a cassette: no provider quota was used (D-039)
 
 
 def strict_compatible(schema: Any) -> bool:

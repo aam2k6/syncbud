@@ -44,18 +44,25 @@ DETAILS_COMPLETE_GATE = 1.0  # D-032 follow-up (Akul): no placeholder details in
 HOSTED_HEADROOM = 25  # calls one hosted compile may need: ~17 + repairs + the judge
 AIM_STALL_S = 1800.0  # CLAUDE.md rule 6: an aim with no result for 30 minutes fails loudly
 HEARTBEAT_S = 60.0
+# Daily hosted call counts, per provider and UTC date, shared by all runs (D-039, Akul)
+USAGE_DIR = pathlib.Path(
+    os.environ.get("SYNCBUD_LLM_USAGE_DIR", pathlib.Path.home() / ".cache/syncbud/llm-usage")
+)
 
 
 class CountingTransport:
-    """Counts LLM calls by model, so each case reports which models answered it."""
+    """Counts answered LLM calls by model (cassette replays under "replayed"), so each case
+    reports which models answered it."""
 
     def __init__(self, inner: Any) -> None:
         self.inner = inner
         self.counts: dict[str, int] = {}
 
     async def complete(self, req: Any) -> Any:
-        self.counts[req.model] = self.counts.get(req.model, 0) + 1
-        return await self.inner.complete(req)
+        reply = await self.inner.complete(req)  # refused calls (429) are not counted
+        name = "replayed" if getattr(reply, "replayed", False) else req.model
+        self.counts[name] = self.counts.get(name, 0) + 1
+        return reply
 
     def take(self) -> dict[str, int]:
         out, self.counts = self.counts, {}
@@ -210,15 +217,18 @@ def build_router(model: str, mode: str, hosted: str = "") -> Any:
     )
     if hosted and not config.hosted:
         raise SystemExit("--hosted given but no provider has its API key set")
+    from syncbud_core.llm.usage import FileUsageStore
+
+    usage = FileUsageStore(USAGE_DIR) if hosted else None
     live = LiteLLMTransport(config.api_base)
     if mode == "live":
-        return Router(config, CountingTransport(live)), None
+        return Router(config, CountingTransport(live), usage), None
     cassette = Cassette(
         CASSETTES / (slug(model) + ("-hosted" if hosted else "")) / "llm.json",
         "replay" if mode == "replay" else "auto",
     )
     inner = CassetteTransport(None if mode == "replay" else live, cassette)
-    return Router(config, CountingTransport(inner)), cassette
+    return Router(config, CountingTransport(inner), usage), cassette
 
 
 async def suite_types(router: Any, limit: int | None) -> dict[str, Any]:

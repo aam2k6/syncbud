@@ -544,5 +544,12 @@ NFR-PRIV-2 were updated accordingly.
   from the hosted cassette on later days, so a run resumes where it stopped.
 - **Rejected:** the default chain (gpt-oss-20b and qwen fallbacks would blur what the number
   measures); spending quota on probes; running held-out aims during tuning (D-034).
-- **Known gap:** the usage counter is per process, so it does not know about calls made
-  earlier the same day by another process; one hosted run a day, recorded in PROGRESS.
+- **Persisted counts (Akul, 2026-12-23):** daily counts per provider live in one JSON file
+  per UTC date (`~/.cache/syncbud/llm-usage/YYYY-MM-DD.json`, file-locked;
+  `SYNCBUD_LLM_USAGE_DIR` overrides), shared by every run and kept across restarts. Minute
+  counts stay in memory (they only pace one run). Cassette replays no longer count: replies
+  carry `replayed`, and the router counts only calls that reached a provider. Redis was
+  rejected for evals: the eval setup runs without it (only the kernels container).
+- **Reporting (Akul):** a run that stops on quota is reported as "partial (N/15 aims)", never
+  as the hosted recall. The official hosted recall needs all 15 tuning aims compiled under
+  the same code; the same rule applies to the 10 held-out aims.

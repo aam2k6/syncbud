@@ -345,7 +345,7 @@ class Router:
                 if p.hosted and _retry_after(exc) is None:
                     await self._count(p)
                 raise
-            if p.hosted:
+            if p.hosted and not reply.replayed:  # a cassette replay used no quota
                 await self._count(p)
             try:
                 return model.model_validate(_parse_json(reply.text)), attempt == 1
