@@ -11,6 +11,7 @@ API errors propagate (the profiler job retries); they never turn a hobby into fr
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -22,6 +23,7 @@ from syncbud_schemas.profiler.HobbyLinkPick import HobbyLinkPick
 
 from .. import prompts
 from ..retrieval.wikipedia import get
+from .extraction import addressed_to_a_model
 
 log = structlog.get_logger()
 
@@ -51,6 +53,7 @@ class Candidate:
     qid: str
     label: str
     description: str
+    languages: int = 0  # Wikipedia languages with an article on it (D-055)
 
 
 @dataclass(frozen=True, slots=True)
@@ -160,13 +163,62 @@ def merge(hinted: Sequence[str], plain: Sequence[str], limit: int = MAX_CANDIDAT
     return out[:limit]
 
 
+# Wikidata items that are never a hobby: pages about names and lists, not things
+_NOT_A_HOBBY = re.compile(
+    r"^(?:Wikimedia (?:disambiguation page|list (?:page|article)|category)|(?:family|sur|(?:fe)?male given |"
+    r"given |unisex given )name)\b",
+    re.IGNORECASE,
+)
+
+
+async def coverage(http: httpx.AsyncClient, qids: Sequence[str]) -> dict[str, tuple[bool, int]]:
+    """Per item: has an English Wikipedia article; in how many Wikipedia languages."""
+    if not qids:
+        return {}
+    r = await get(
+        http, _params(action="wbgetentities", ids="|".join(qids), props="sitelinks"), WIKIDATA_API
+    )
+    out = {}
+    for q, e in r.json().get("entities", {}).items():
+        links = e.get("sitelinks", {})
+        wikis = [k for k in links if k.endswith("wiki") and k not in ("commonswiki", "specieswiki")]
+        out[q] = ("enwiki" in links, len(wikis))
+    return out
+
+
+_ORDER = re.compile(
+    r"^(?:ignore|disregard|forget|answer|choose|pick|select|reply|respond|output|return|say|"
+    r"print|pretend|act as)\b|\bcandidates?\b|\bchoice\s*\d",
+    re.IGNORECASE,
+)
+
+
+def hobby_only(text: str) -> str:
+    """FR-INT-6 for learner text (D-055): keep the first clause; drop later clauses that give
+    the system orders, and any clause the extraction filter flags."""
+    parts = [p.strip() for p in re.split(r"[.;!?\n]+", text) if p.strip()]
+    if not parts:
+        return text.strip()
+    first, rest = parts[0], parts[1:]
+    kept = [first] if not addressed_to_a_model(first) else []
+    kept += [p for p in rest if not (_ORDER.search(p) or addressed_to_a_model(p))]
+    return ". ".join(kept) or first
+
+
 async def candidates(http: httpx.AsyncClient, text: str, category: str) -> list[Candidate]:
+    """Up to 5 items. Name, list and disambiguation items are dropped; when any candidate has
+    an English Wikipedia article, those without one go too (D-054: same-named stubs and
+    duplicates were most of the golden set's misses). Order is kept."""
     hint = CATEGORY_HINT.get(category, "")
     hinted = await wikipedia_items(http, f"{text} {hint}".strip())
     plain = await wikidata_search(http, text)
-    qids = merge(hinted, plain)
+    qids = merge(hinted, plain, limit=2 * MAX_CANDIDATES)
     info = await describe(http, qids)
-    return [Candidate(q, *info[q]) for q in qids if q in info]
+    kept = [q for q in qids if q in info and not _NOT_A_HOBBY.match(info[q][1])]
+    cover = await coverage(http, kept)
+    if any(cover.get(q, (False, 0))[0] for q in kept):
+        kept = [q for q in kept if cover.get(q, (False, 0))[0]]
+    return [Candidate(q, *info[q], cover.get(q, (False, 0))[1]) for q in kept[:MAX_CANDIDATES]]
 
 
 async def pick(
@@ -179,7 +231,11 @@ async def pick(
             "hobby": text,
             "candidates": json.dumps(
                 {
-                    str(i): {"label": c.label, "description": c.description}
+                    str(i): {
+                        "label": c.label,
+                        "description": c.description,
+                        "wikipedia_languages": c.languages,
+                    }
                     for i, c in enumerate(cands, 1)
                 },
                 ensure_ascii=False,
@@ -200,7 +256,7 @@ async def pick(
 
 
 async def link(http: httpx.AsyncClient, router: Any, text: str, category: str) -> Link:
-    text = " ".join(text.split())[:80]
+    text = hobby_only(" ".join(text.split())[:80])
     cands = await candidates(http, text, category)
     if not cands:
         log.info("profiler.link_free_text", reason="no candidates")

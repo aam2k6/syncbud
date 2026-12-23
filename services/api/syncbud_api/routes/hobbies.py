@@ -24,6 +24,7 @@ from syncbud_core.profiler.cache import HobbyCache, category_node_id
 from syncbud_schemas.api.HobbyChildren import HobbyChildren
 from syncbud_schemas.api.HobbyCreate import HobbyCreate
 from syncbud_schemas.api.HobbySearch import HobbySearch
+from syncbud_schemas.api.HobbyUpdate import HobbyUpdate
 from syncbud_schemas.api.PairwiseRequest import PairwiseRequest
 from syncbud_schemas.HobbyProfile import HobbyProfile
 from syncbud_schemas.UserHobby import UserHobby
@@ -99,6 +100,31 @@ async def remove_hobby(
     except UnknownHobbyError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, NOT_FOUND) from exc
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.patch("/me/hobbies/{hobby_id}", response_model=UserHobby)
+async def update_hobby(
+    request: Request, hobby_id: uuid.UUID, body: HobbyUpdate, user: CurrentUser
+) -> UserHobby:
+    """FR-PROF-2: go deeper to a child chip (queues that node's profiling) or rename."""
+    if (body.node_id is None) == (body.label is None):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "send node_id or label")
+    svc = _service(request)
+    try:
+        if body.label is not None:
+            return _hobby(await svc.rename(user.id, hobby_id, body.label))
+        cache: HobbyCache = request.app.state.hobby_cache
+        node = await cache.get_node(uuid.UUID(str(body.node_id)))
+        if node is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, NOT_FOUND)
+        await ratelimit.enforce(request, user.id, ratelimit.HOBBIES, ratelimit.LLM)
+        h = await svc.go_deeper(user.id, hobby_id, node.id, node.parent_id, node.label)
+    except UnknownHobbyError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, NOT_FOUND) from exc
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    await request.app.state.jobs.deepen_hobby(user.id, h.id, node.id)
+    return _hobby(h)
 
 
 @router.post("/me/hobbies/pairwise", response_model=HobbyProfile)

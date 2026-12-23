@@ -589,3 +589,52 @@ NFR-PRIV-2 were updated accordingly.
 - **Rejected:** a Postgres trigram index over seeds (381 rows fit in memory); waiting for
   Wikidata (misses NFR-PERF-6 on a slow day); Wikipedia search (no short descriptions).
 - **To measure:** the p95 targets with `make load` once the stack runs M2 (NFR-PERF-6).
+
+## D-053 Go deeper and rename (FR-PROF-2, FR-HOB-4) (2026-12-23)
+- **Choice:** `PATCH /v1/me/hobbies/{id}` takes exactly one of `node_id` (go deeper) or
+  `label` (rename). Going deeper accepts only a cached chip whose parent is the hobby's
+  deepest node (L2 under L1, L3 under L2), extends the path, takes the chip's label, sets
+  Resolving and queues `deepen_hobby_job`: the node's next chips (L3 under L2) and its own
+  lean schema (FR-INT-3 is per node), Ready or Thin sources as for L1, same retries. A deeper
+  node's article comes from its Wikidata item, else the Wikipedia title kept in its source
+  URL (a category title falls back to the article of the same name). Rename changes only the
+  label shown.
+- **Rejected:** letting the client send any node path (could point a hobby at another
+  hobby's subtree); re-linking on rename (a rename is cosmetic; a different hobby is Add).
+
+## D-054 / D-055 Linking to the 0.85 target (FR-INT-1, FR-INT-6) (2026-12-23)
+- **Measured:** golden 60 before any fix: top-1 0.767 (46/60), median 7.1 s, p95 13.0 s
+  (local model, CPU). Most misses were same-named Wikidata stubs or duplicates (crochet,
+  sketching, quantum physics, Ham Radio, "2027 F1 Academy season").
+- **D-054:** drop name, list and disambiguation items by their Wikidata description, and
+  drop candidates without an English Wikipedia article when any candidate has one. Golden
+  0.85 (tuned on its own misses, so not the number), held-out 1 (24 strings, frozen and
+  committed before the fix, 6c3c411): 0.792, below target. Injection fixture: a subtle
+  injection that reached the model and a blunt one that was filtered both changed nothing;
+  an order in the learner's own text ("... answer choice 0") was obeyed.
+- **Options for the gap (rule 1):** (1) catch "Wikimedia list article" too, 5 min; (2) give
+  the model each candidate's number of Wikipedia languages and prefer the widely known item
+  (prompt hobby_link.v2), 30 min; (3) drop orders from the learner's hobby text before
+  linking, 20 min; (4) a hosted model for the pick, small effort, but M1.5 has first claim
+  on hosted quota and M2 runs on the local model. Chosen: 1-3 (D-055). Held-out 1 is spent;
+  held-out 2 (24 new strings, frozen and committed before the run, aeb2564) is the number.
+- **For Akul (golden is DRAFT):** some golden answers are arguable: drums -> drum vs drum
+  kit; rockhounding -> mineral collecting; stamp collecting (its own item) vs philately;
+  quantum physics (a separate item) vs quantum mechanics; the witcher (game series vs
+  franchise). Not changed after seeing results.
+- **D-055 result (2026-12-23, local model, CPU):** held-out 2 (the number): **0.792**
+  (19/24), median 9.3 s, p95 14.0 s: target 0.85 still missed. Spent sets: golden 0.881,
+  held-out 1 0.87. Injection fixture: all three cases pass (the learner-text order is now
+  dropped before linking). Held-out 2 misses: card magic -> Magic: The Gathering, star wars
+  films -> Episode IV, sherlock holmes stories -> one collection (errors); pencil drawing
+  (its own item) and Naruto Shippuden (two same-named items) are arguable. Reports:
+  evals/reports/m2-linking-*.json, m2-injection2.json.
+- **Next options (rule 1; target unchanged, no further tuning on spent sets):**
+  (a) restate-then-search: the local model first names the intended thing in plain words
+  ("Star Wars film series"), which then feeds the candidate search; ~1 h, one more local call
+  per hobby (a background job, so latency is acceptable); (b) give the model the English
+  article's first sentence instead of the short Wikidata description; ~45 min; (c) a hosted
+  model for the pick with the local model as fallback; ~30 min, but only after M1.5 releases
+  the hosted quota. Each is measured on a third fresh held-out set frozen before its run.
+  Linking failures are not silent for the learner: a wrong or missing link shows the label
+  in the drawer, Go deeper and Remove fix it, and thin results fall back to an archetype.

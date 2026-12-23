@@ -11,6 +11,9 @@ class Enqueuer(Protocol):
     async def resolve_hobby(
         self, user_id: uuid.UUID, hobby_id: uuid.UUID, text: str, category: str
     ) -> None: ...
+    async def deepen_hobby(
+        self, user_id: uuid.UUID, hobby_id: uuid.UUID, node_id: uuid.UUID
+    ) -> None: ...
 
 
 class ArqEnqueuer:
@@ -39,6 +42,17 @@ class ArqEnqueuer:
             text,
             category,
             _job_id=f"hobby:{hobby_id}",
+        )
+
+    async def deepen_hobby(
+        self, user_id: uuid.UUID, hobby_id: uuid.UUID, node_id: uuid.UUID
+    ) -> None:
+        await self.pool.enqueue_job(
+            "deepen_hobby_job",
+            str(user_id),
+            str(hobby_id),
+            str(node_id),
+            _job_id=f"deepen:{hobby_id}:{node_id}",
         )
 
     async def aclose(self) -> None:

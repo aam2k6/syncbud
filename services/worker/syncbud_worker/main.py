@@ -22,7 +22,7 @@ from syncbud_core.llm.factory import transport_from_env
 from syncbud_core.llm.usage import RedisUsageStore
 from syncbud_core.profile.store import PostgresProfileStore
 from syncbud_core.profiler.cache import PostgresHobbyCache
-from syncbud_core.profiler.pipeline import ProfilerDeps, resolve
+from syncbud_core.profiler.pipeline import ProfilerDeps, deepen, resolve
 from syncbud_core.retrieval.wikipedia import WikipediaAPIError, client
 from syncbud_core.store import LearningStore, PostgresLearningStore
 
@@ -150,6 +150,26 @@ async def resolve_hobby_job(
     return res.status
 
 
+async def deepen_hobby_job(ctx: dict[str, Any], user_id: str, hobby_id: str, node_id: str) -> str:
+    """FR-PROF-2 "Go deeper": the next chips and the node's lean schema; retried like
+    resolve_hobby_job, then left "resolving" and logged."""
+    try:
+        res = await deepen(
+            profiler_deps(ctx), uuid.UUID(user_id), uuid.UUID(hobby_id), uuid.UUID(node_id)
+        )
+    except LookupError:
+        log.warning("profiler.deepen_gone", hobby_id=hobby_id)  # removed meanwhile
+        return "gone"
+    except (httpx.HTTPError, WikipediaAPIError) as exc:
+        tries = int(ctx.get("job_try", 1))
+        log.warning("profiler.retry", hobby_id=hobby_id, error=type(exc).__name__, tries=tries)
+        if tries < RESOLVE_TRIES:
+            raise Retry(defer=RESOLVE_RETRY_S) from exc
+        log.error("profiler.gave_up", hobby_id=hobby_id, error=type(exc).__name__)
+        return "resolving"
+    return res.status
+
+
 async def startup(ctx: dict[str, Any]) -> None:
     config = from_env()
     ctx["store"] = PostgresLearningStore.from_url(
@@ -181,6 +201,7 @@ class WorkerSettings:
         ping,
         compile_aim_job,
         func(resolve_hobby_job, max_tries=RESOLVE_TRIES),  # LLM-backed: shares max_jobs = 2
+        func(deepen_hobby_job, max_tries=RESOLVE_TRIES),
         func(seed_aims_job, timeout=SEED_JOB_TIMEOUT_S),  # `make seed-aims`
     ]
     # ADR-009: nightly aim seeds at 03:00 UTC, one seed at a time within a time budget.

@@ -16,6 +16,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
+from urllib.parse import unquote
 
 import httpx
 import structlog
@@ -26,6 +27,7 @@ from ..retrieval.documents import Document
 from ..retrieval.wikipedia import extracts
 from . import archetypes, extraction, linking, tree
 from .cache import HobbyCache, HobbyNode, category_node_id
+from .tree import Node as TreeNode
 
 log = structlog.get_logger()
 
@@ -41,6 +43,23 @@ async def _article(http: httpx.AsyncClient, qid: str) -> Document | None:
     return docs[0] if docs else None
 
 
+async def _page(http: httpx.AsyncClient, title: str) -> Document | None:
+    docs = await extracts(http, [title])
+    return docs[0] if docs else None
+
+
+def node_title(n: HobbyNode) -> str | None:
+    """The Wikipedia title kept in a node's source URL; a category's title falls back to the
+    article of the same name ("Category:Chess openings" -> "Chess openings")."""
+    for url in n.source_urls:
+        if url.startswith(WIKI):
+            return unquote(url[len(WIKI) :]).replace("_", " ").removeprefix("Category:")
+    return None
+
+
+_tree_children = tree.children  # the `tree` field below shadows the module in the class body
+
+
 @dataclass
 class ProfilerDeps:
     http: httpx.AsyncClient
@@ -51,6 +70,8 @@ class ProfilerDeps:
     link: Callable[..., Awaitable[linking.Link]] = linking.link
     tree: Callable[..., Awaitable[tree.Node]] = tree.build
     article: Callable[[httpx.AsyncClient, str], Awaitable[Document | None]] = _article
+    page: Callable[[httpx.AsyncClient, str], Awaitable[Document | None]] = _page
+    children: Callable[..., Awaitable[list[TreeNode]]] = _tree_children
 
 
 @dataclass(frozen=True, slots=True)
@@ -133,3 +154,76 @@ async def _finish(
     await status(s, label, path)
     log.info("profiler.resolved", hobby_id=str(hobby_id), status=s)
     return Resolution(s, path, label, archetype=None if s == "ready" else fallback)
+
+
+MAX_DEPTH = 3  # L0..L3
+
+
+async def deepen(
+    deps: ProfilerDeps, user_id: uuid.UUID, hobby_id: uuid.UUID, node_id: uuid.UUID
+) -> Resolution:
+    """FR-PROF-2 "Go deeper": the hobby now names an L2 or L3 node (already on its path).
+    Cache that node's next chips, then its own lean schema (FR-INT-3 is per node)."""
+    hobby = next((h for h in await deps.profiles.hobbies(user_id) if h.id == hobby_id), None)
+    node = await deps.cache.get_node(node_id)
+    if hobby is None or node is None:
+        raise LookupError(f"hobby {hobby_id} or node {node_id} is gone")
+    path = list(hobby.node_path)
+    category = archetypes_category(path)
+    fallback = archetypes.BY_CATEGORY.get(category, "game")
+
+    async def status(s: str, label: str, p: list[uuid.UUID]) -> None:
+        thin = s in ("thin_sources", "not_found")
+        payload = events.hobby_status(
+            hobby_id,
+            s,
+            label,
+            [str(x) for x in p],
+            fallback if thin else None,
+            archetypes.INVITE.format(label=label[:60]) if thin else None,
+        )
+        await deps.publish(user_id, payload)
+
+    await status("resolving", node.label, path)
+    title = node_title(node)
+    if node.depth < MAX_DEPTH and not await deps.cache.children(node.id):
+        kids = await deps.children(deps.http, TreeNode(node.label, node.depth, node.qid, title))
+        for kid in kids:
+            urls = [WIKI + kid.title.replace(" ", "_")] if kid.title else []
+            await deps.cache.put_node(
+                HobbyNode(uuid.uuid4(), kid.label, kid.depth, kid.qid, "", node.id, urls)
+            )
+    cached = await deps.cache.schema(node.id)
+    if cached is not None:
+        n = len(cached.schema.get("elements", []))
+    else:
+        doc = await (deps.article(deps.http, node.qid) if node.qid else _none())
+        if doc is None and title:
+            doc = await deps.page(deps.http, title)
+        n = 0
+        if doc is not None:
+            try:
+                schema = await extraction.extract(
+                    deps.router, node.id, node.label, node.depth, doc, lean=True
+                )
+            except ValueError:
+                log.info("profiler.no_passages", node=str(node.id))
+            else:
+                n = len(schema.elements)
+                await deps.cache.put_schema(
+                    node.id, schema.model_dump(mode="json"), True, datetime.now(UTC)
+                )
+    s = "ready" if n >= THIN_ELEMENTS else "thin_sources"
+    return await _finish(deps, hobby_id, status, s, node.label, path, fallback)
+
+
+async def _none() -> None:
+    return None
+
+
+def archetypes_category(path: list[uuid.UUID]) -> str:
+    """The onboarding category behind a path's L0 node (fixed ids, see category_node_id)."""
+    for cat in archetypes.BY_CATEGORY:
+        if path and path[0] == category_node_id(cat):
+            return cat
+    return "something_else"

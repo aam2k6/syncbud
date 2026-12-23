@@ -36,4 +36,5 @@ async def test_FR_INT_10_resolve_job_returns_the_status(monkeypatch: pytest.Monk
     assert out == "ready"
     fns = {getattr(f, "name", getattr(f, "__name__", "")): f for f in main.WorkerSettings.functions}
     assert fns["resolve_hobby_job"].max_tries == main.RESOLVE_TRIES
+    assert fns["deepen_hobby_job"].max_tries == main.RESOLVE_TRIES
     assert main.WorkerSettings.max_jobs == 2

@@ -55,6 +55,7 @@ class FakeJobs:
     def __init__(self) -> None:
         self.compiled: list[uuid.UUID] = []
         self.resolving: list[tuple[uuid.UUID, uuid.UUID, str, str]] = []
+        self.deepening: list[tuple[uuid.UUID, uuid.UUID, uuid.UUID]] = []
 
     async def compile(self, aim_id: uuid.UUID) -> None:
         self.compiled.append(aim_id)
@@ -63,6 +64,11 @@ class FakeJobs:
         self, user_id: uuid.UUID, hobby_id: uuid.UUID, text: str, category: str
     ) -> None:
         self.resolving.append((user_id, hobby_id, text, category))
+
+    async def deepen_hobby(
+        self, user_id: uuid.UUID, hobby_id: uuid.UUID, node_id: uuid.UUID
+    ) -> None:
+        self.deepening.append((user_id, hobby_id, node_id))
 
 
 @pytest.fixture

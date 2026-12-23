@@ -13,7 +13,12 @@ Updated after every working step, so work can resume from here.
 Plan: [docs/plans/M2.md](docs/plans/M2.md). Local model and cassettes only.
 
 ### Running jobs
-- None. (Archetype build 21:38-21:43 UTC: exit 0, 294 s.)
+- None. (D-055 evals 22:13-22:31 UTC.)
+
+### Open: linking below target (FR-INT-1, rule 1)
+- Honest held-out top-1 0.792 twice (held-out 1 after D-054, held-out 2 after D-055);
+  target 0.85. Options (a)-(c) with estimates in DECISIONS D-054/D-055; next M2 session
+  starts with (a) or (b), measured on a third frozen held-out set. Injection fixture passes.
 
 ### Done
 - Plan with pre-mortem (spikes A-E). LESSONS.md read.
@@ -41,12 +46,14 @@ Plan: [docs/plans/M2.md](docs/plans/M2.md). Local model and cassettes only.
     and unknown hobbies carry the archetype and a one-line invite.
   - D-051 seeds (FR-HOB-2): 381 resolved seeds (DRAFT for Akul), served on the onboarding
     cards; fixed linking's label lookup (Wikidata `mul` labels).
+  - D-052 typeahead (FR-HOB-3): seeds then Wikidata, cached a day, Wikidata capped at 1 s.
+  - D-053 go deeper / rename (FR-PROF-2): PATCH route, deepen job (next chips + node schema).
+  - Golden linking set (60 strings, DRAFT for Akul; QIDs pinned by `--freeze`) and
+    `evals/linking.py`; real-model injection fixture `evals/injection.py` (FR-INT-6).
 
 ### Next (backend, while the design is in review)
-- Pre-warm (rule-6 job) for the 381 seeds, the full extraction pass, the 30-day refresh;
-  `GET /v1/hobbies/search` (seeds + Wikidata), `PATCH /v1/me/hobbies/{id}`.
+- Pre-warm (rule-6 job) for the 381 seeds, the full extraction pass, the 30-day refresh.
 - Web e2e against the real seed chips (the API test checks the chips the e2e picks).
-- Golden linking set (60 strings, DRAFT for Akul) and the real-model injection fixture.
 - After M1.5 merges: rebase; migration 0007 revises 0006.
 
 ## Merged: M1 Aim Compiler, kernels and plain loop (branch `m1-aim-compiler`)

@@ -105,3 +105,35 @@ def test_FR_HOB_4_children_chips_come_from_the_cache(
 
 def test_FR_UI_6_hobby_labels_with_links_are_refused(client: TestClient, token: str) -> None:
     assert add(client, token, "see https://example.com").status_code == 422
+
+
+def test_FR_PROF_2_go_deeper_and_rename(
+    client: TestClient, token: str, jobs: FakeJobs, hobby_cache: InMemoryHobbyCache, profiles: Any
+) -> None:
+    import asyncio
+
+    hid = add(client, token, "Chess").json()["id"]
+    (row,) = asyncio.run(profiles.hobbies(next(iter(profiles.rows.values())).user_id))
+
+    async def seed() -> tuple[uuid.UUID, uuid.UUID]:
+        l1 = await hobby_cache.put_node(HobbyNode(uuid.uuid4(), "Chess", 1, "Q718"))
+        l2 = await hobby_cache.put_node(
+            HobbyNode(uuid.uuid4(), "Chess openings", 2, None, "", l1.id)
+        )
+        await profiles.update_hobby(row.id, node_path=[row.node_path[0], l1.id], status="ready")
+        far = await hobby_cache.put_node(HobbyNode(uuid.uuid4(), "Elsewhere", 2, None, "", None))
+        return l2.id, far.id
+
+    l2, far = asyncio.run(seed())
+    r = client.patch(f"/v1/me/hobbies/{hid}", json={"node_id": str(l2)}, headers=bearer(token))
+    assert r.status_code == 200, r.text
+    assert r.json()["label"] == "Chess openings" and r.json()["status"] == "resolving"
+    assert r.json()["node_path"][-1] == str(l2) and [d[2] for d in jobs.deepening] == [l2]
+    bad = client.patch(f"/v1/me/hobbies/{hid}", json={"node_id": str(far)}, headers=bearer(token))
+    assert bad.status_code == 422
+    r = client.patch(f"/v1/me/hobbies/{hid}", json={"label": "Openings"}, headers=bearer(token))
+    assert r.status_code == 200 and r.json()["label"] == "Openings"
+    both = client.patch(
+        f"/v1/me/hobbies/{hid}", json={"label": "x", "node_id": str(l2)}, headers=bearer(token)
+    )
+    assert both.status_code == 422

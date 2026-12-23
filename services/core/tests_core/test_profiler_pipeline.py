@@ -17,7 +17,7 @@ from syncbud_core.profile.service import ProfileService
 from syncbud_core.profile.store import InMemoryProfileStore
 from syncbud_core.profiler.cache import InMemoryHobbyCache, category_node_id
 from syncbud_core.profiler.linking import Link
-from syncbud_core.profiler.pipeline import ProfilerDeps, resolve
+from syncbud_core.profiler.pipeline import ProfilerDeps, deepen, node_title, resolve
 from syncbud_core.profiler.tree import Node
 from syncbud_core.retrieval.documents import Document, Section
 
@@ -181,3 +181,38 @@ async def test_FR_INT_10_errors_leave_the_hobby_resolving_for_a_retry() -> None:
         await resolve(deps, user, hid, "chess", "games")
     (row,) = await s.store.hobbies(user)
     assert row.status == "resolving" and [e["status"] for e in s.events] == ["resolving"]
+
+
+async def test_FR_PROF_2_going_deeper_caches_the_next_chips_and_the_nodes_schema() -> None:
+    s, user = Setup("Q718"), uuid.uuid4()
+    hid = await add(s, user)
+    deps = s.deps()
+    res = await resolve(deps, user, hid, "chess", "games")
+    (l2,) = await s.cache.children(res.node_path[1])
+    assert node_title(l2) == "Chess openings"
+    svc = ProfileService(s.store)
+    await svc.go_deeper(user, hid, l2.id, l2.parent_id, l2.label)
+    asked: list[str] = []
+
+    async def kids(http: Any, node: Node) -> list[Node]:
+        asked.append(node.label)
+        return [Node("Sicilian Defence", 3, "Q1", "Sicilian Defence")]
+
+    async def page(http: Any, title: str) -> Document | None:
+        url = "https://en.wikipedia.org/wiki/Chess_openings"
+        return Document(title, "wikipedia", [Section(title, P)], url)
+
+    deps.children, deps.page = kids, page
+    out = await deepen(deps, user, hid, l2.id)
+    assert out.status == "ready" and asked == ["Chess openings"]
+    (l3,) = await s.cache.children(l2.id)
+    assert (l3.label, l3.depth, l3.qid) == ("Sicilian Defence", 3, "Q1")
+    cached = await s.cache.schema(l2.id)
+    assert cached is not None and cached.schema["depth"] == 2
+    (row,) = await s.store.hobbies(user)
+    assert row.label == "Chess openings" and row.node_path[-1] == l2.id and row.status == "ready"
+    with pytest.raises(ValueError, match="one level below"):
+        await svc.go_deeper(user, hid, uuid.uuid4(), res.node_path[1], "x")  # not below L2
+    await svc.remove(user, hid)
+    with pytest.raises(LookupError):
+        await deepen(deps, user, hid, l2.id)

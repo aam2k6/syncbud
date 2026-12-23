@@ -123,6 +123,30 @@ class ProfileService:
         await self.refit(user_id)
         return len(swaps)
 
+    async def go_deeper(
+        self,
+        user_id: uuid.UUID,
+        hobby_id: uuid.UUID,
+        node_id: uuid.UUID,
+        parent_id: uuid.UUID | None,
+        label: str,
+    ) -> ProfileHobby:
+        """FR-PROF-2: the hobby moves to a child chip of its deepest node (L2, then L3)."""
+        h = await self._get(user_id, hobby_id)
+        if len(h.node_path) < 2 or parent_id != h.node_path[-1] or len(h.node_path) >= 4:
+            raise ValueError("that chip is not one level below this hobby")
+        path = [*h.node_path, node_id]
+        await self.store.update_hobby(hobby_id, node_path=path, label=label, status="resolving")
+        return await self._get(user_id, hobby_id)
+
+    async def rename(self, user_id: uuid.UUID, hobby_id: uuid.UUID, label: str) -> ProfileHobby:
+        label = " ".join(label.split())[:MAX_LABEL]
+        if not label:
+            raise ValueError("a hobby needs a label")
+        await self._get(user_id, hobby_id)
+        await self.store.update_hobby(hobby_id, label=label)
+        return await self._get(user_id, hobby_id)
+
     async def remove(self, user_id: uuid.UUID, hobby_id: uuid.UUID, purge: bool = False) -> None:
         """Soft delete; `purge` also deletes the hobby's pairwise history."""
         await self._get(user_id, hobby_id)
