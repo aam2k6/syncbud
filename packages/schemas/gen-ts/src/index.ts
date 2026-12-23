@@ -93,5 +93,7 @@ export { KernelVerdict } from "./kernels/KernelVerdict";
 export type { KernelVerdict as KernelVerdictType } from "./kernels/KernelVerdict";
 export { TraceEvent } from "./kernels/TraceEvent";
 export type { TraceEvent as TraceEventType } from "./kernels/TraceEvent";
+export { HobbyExtraction } from "./profiler/HobbyExtraction";
+export type { HobbyExtraction as HobbyExtractionType } from "./profiler/HobbyExtraction";
 export { HobbyLinkPick } from "./profiler/HobbyLinkPick";
 export type { HobbyLinkPick as HobbyLinkPickType } from "./profiler/HobbyLinkPick";

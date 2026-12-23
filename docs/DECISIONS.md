@@ -466,3 +466,23 @@ NFR-PRIV-2 were updated accordingly.
 - **Rejected:** SPARQL on query.wikidata.org (a second endpoint with its own limits and error
   handling; spike B's query took 2-10 s); Wikidata alone (12/15 in spike B); an LLM to rank
   children (a model call per hobby before it is Ready; ranking can come later from usage).
+
+## D-046 Cited Hobby Schema extraction (FR-INT-3, FR-INT-6) (2026-12-23)
+- **Choice:** spike C's method. Passages: the article's lead, then sections about how the
+  hobby works (rules, play, technique, equipment...), then the rest, history last; whole
+  paragraphs of at least 120 characters; 4K characters for the lean pass, 9K for the full.
+  The model (`hobby_extract.v1`, schema `profiler/HobbyExtraction`) returns kind, name,
+  description, passage number and a 4-12 word quote; code keeps an element only when the
+  quote (at least 3 words) is in the passage it names, drops repeats, and computes the
+  citation (article URL + SHA-256 of the passage). The model never writes a citation.
+  Lean pass: exactly one element of each core kind (entity, role, action, rule,
+  tension_mechanic) makes a hobby Ready (FR-INT-10); the full pass (8 to 14) runs later.
+- **FR-INT-6, defence in depth:** passages and the hobby's name are data blocks; paragraphs
+  that address a model ("ignore previous instructions", "you are now", "system prompt") are
+  never sent (logged); a stored element must quote a sent passage. The real-model injection
+  fixture runs with the evals (plan step 8).
+- **Measured** (local qwen3-4b, CPU, lean pass, real articles): Knitting, Badminton, Chess:
+  15/15 elements kept and cited, all 5 kinds each, 47-56 s a hobby (local target 60 s).
+- **Rejected:** letting the model write citations or hashes (unverifiable); fuzzy quote
+  matching (lets paraphrases through as citations); history-first article order (spike C:
+  knitting's lean pass spent its budget on history).

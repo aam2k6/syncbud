@@ -22,6 +22,7 @@ VERSIONS: dict[str, int] = {
     "rubric_items": 1,
     "coverage": 1,
     "hobby_link": 1,
+    "hobby_extract": 1,
 }
 _VAR = re.compile(r"\{\{([a-z_]+)\}\}")
 _CLOSE = re.compile(r"</\s*data", re.IGNORECASE)
