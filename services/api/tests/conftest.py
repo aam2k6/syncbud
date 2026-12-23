@@ -9,6 +9,8 @@ from fastapi.testclient import TestClient
 from syncbud_api.db import InMemoryUserRepository
 from syncbud_api.main import create_app
 from syncbud_api.settings import Settings
+from syncbud_core.profile.store import InMemoryProfileStore
+from syncbud_core.profiler.cache import InMemoryHobbyCache
 from syncbud_core.store import InMemoryLearningStore
 from syncbud_core.testing import FakeKernels
 
@@ -52,14 +54,30 @@ def redis_sync(redis_server: fakeredis.FakeServer) -> fakeredis.FakeRedis:
 class FakeJobs:
     def __init__(self) -> None:
         self.compiled: list[uuid.UUID] = []
+        self.resolving: list[tuple[uuid.UUID, uuid.UUID, str, str]] = []
 
     async def compile(self, aim_id: uuid.UUID) -> None:
         self.compiled.append(aim_id)
+
+    async def resolve_hobby(
+        self, user_id: uuid.UUID, hobby_id: uuid.UUID, text: str, category: str
+    ) -> None:
+        self.resolving.append((user_id, hobby_id, text, category))
 
 
 @pytest.fixture
 def store() -> InMemoryLearningStore:
     return InMemoryLearningStore()
+
+
+@pytest.fixture
+def profiles() -> InMemoryProfileStore:
+    return InMemoryProfileStore()
+
+
+@pytest.fixture
+def hobby_cache() -> InMemoryHobbyCache:
+    return InMemoryHobbyCache()
 
 
 @pytest.fixture
@@ -74,6 +92,8 @@ def client(
     redis: fakeredis.FakeAsyncRedis,
     store: InMemoryLearningStore,
     jobs: FakeJobs,
+    profiles: InMemoryProfileStore,
+    hobby_cache: InMemoryHobbyCache,
 ) -> Iterator[TestClient]:
     app = create_app(
         settings,
@@ -82,6 +102,8 @@ def client(
         store=store,
         kernels=FakeKernels(),
         jobs=jobs,
+        profiles=profiles,
+        hobby_cache=hobby_cache,
         stream_once=True,
     )
     with TestClient(app) as c:

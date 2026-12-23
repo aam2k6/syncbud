@@ -525,3 +525,18 @@ NFR-PRIV-2 were updated accordingly.
 - **Rejected:** a separate profiler worker role (a second limit to keep in step with the
   compile role's; the SRS limit is on LLM-backed jobs together); marking a failed hobby
   `not_found` (wrong, and the learner would re-add it); blocking on a stale refresh.
+
+## D-049 Profile API (SRS 10.1 hobby routes) (2026-12-23)
+- **Choice:** `GET/POST /v1/me/hobbies`, `DELETE /v1/me/hobbies/{id}?purge_history=`,
+  `POST /v1/me/hobbies/pairwise` (versus, override, reorder) and
+  `GET /v1/hobbies/{node_id}/children`, on the existing guest/account auth. Adding a hobby
+  returns 201 and queues `resolve_hobby_job` (job id `hobby:{id}`, so one job per hobby);
+  re-adding the same label returns the existing hobby with 200 and queues nothing. A full
+  profile is 409 with a plain next step. Hobby additions share the per-user LLM limit plus a
+  30/hour hobby limit, since each one queues model calls. Other learners' ids are 404.
+  New API schemas: HobbyCreate (label with the no-URL pattern), PairwiseRequest,
+  HobbyChildren.
+- **Deferred:** `PATCH /v1/me/hobbies/{id}` (go deeper / rename) lands with the drawer's
+  deeper chips; `GET /v1/hobbies/search` with the seeds; onboarding categories with seeds.
+- **Rejected:** returning 422 for a duplicate add (the onboarding chips may send the same
+  hobby twice, and that is not an error).

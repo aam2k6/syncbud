@@ -13,13 +13,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import make_asgi_app
 from redis.asyncio import Redis
 from syncbud_core.compiler.kernels import HttpKernelClient, KernelClient
+from syncbud_core.profile.store import PostgresProfileStore, ProfileStore
+from syncbud_core.profiler.cache import HobbyCache, PostgresHobbyCache
 from syncbud_core.store import LearningStore, PostgresLearningStore
 
 from syncbud_api.db import PostgresUserRepository, UserRepository
 from syncbud_api.jobs import ArqEnqueuer, Enqueuer
 from syncbud_api.logs import configure_logging
 from syncbud_api.metrics import record_metrics
-from syncbud_api.routes import aims, health, onboarding, sessions, stream, testing
+from syncbud_api.routes import aims, health, hobbies, onboarding, sessions, stream, testing
 from syncbud_api.settings import Settings
 
 log = structlog.get_logger()
@@ -33,6 +35,8 @@ def create_app(
     store: LearningStore | None = None,
     kernels: KernelClient | None = None,
     jobs: Enqueuer | None = None,
+    profiles: ProfileStore | None = None,
+    hobby_cache: HobbyCache | None = None,
     stream_once: bool = False,
 ) -> FastAPI:
     """Build the app. Tests pass in-memory `users` and a fake `redis`."""
@@ -46,6 +50,12 @@ def create_app(
         if app.state.store is None:
             app.state.store = PostgresLearningStore.from_url(settings.database_url)
             owned.append(app.state.store.dispose)
+        if app.state.profiles is None:
+            app.state.profiles = PostgresProfileStore.from_url(settings.database_url)
+            owned.append(app.state.profiles.dispose)
+        if app.state.hobby_cache is None:
+            app.state.hobby_cache = PostgresHobbyCache.from_url(settings.database_url)
+            owned.append(app.state.hobby_cache.dispose)
         if app.state.kernels is None:
             app.state.kernels = HttpKernelClient(settings.kernels_url)
             owned.append(app.state.kernels.aclose)
@@ -74,6 +84,8 @@ def create_app(
     app.state.store = store
     app.state.kernels = kernels
     app.state.jobs = jobs
+    app.state.profiles = profiles
+    app.state.hobby_cache = hobby_cache
     app.state.stream_once = stream_once
 
     app.add_middleware(
@@ -84,7 +96,14 @@ def create_app(
         allow_credentials=False,
     )
     app.middleware("http")(record_metrics)
-    for router in (health.router, sessions.router, stream.router, onboarding.router, aims.router):
+    for router in (
+        health.router,
+        sessions.router,
+        stream.router,
+        onboarding.router,
+        aims.router,
+        hobbies.router,
+    ):
         app.include_router(router)
     if os.environ.get("SYNCBUD_E2E_ANSWER_KEY") == "1":
         if settings.env not in testing.ALLOWED_ENVS:

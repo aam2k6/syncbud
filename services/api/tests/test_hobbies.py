@@ -1,0 +1,107 @@
+"""The learner's hobby profile over HTTP (FR-INT-5, FR-INT-8, FR-PROF-1..4, FR-HOB-4)."""
+
+from __future__ import annotations
+
+import uuid
+from typing import Any
+
+from fastapi.testclient import TestClient
+from syncbud_core.profiler.cache import HobbyNode, InMemoryHobbyCache, category_node_id
+
+from .conftest import FakeJobs, bearer
+
+
+def add(client: TestClient, token: str, label: str, category: str = "games") -> Any:
+    return client.post(
+        "/v1/me/hobbies",
+        json={"label": label, "category": category, "source": "onboarding"},
+        headers=bearer(token),
+    )
+
+
+def test_FR_PROF_4_adding_a_hobby_queues_profiling_and_lists_it_resolving(
+    client: TestClient, token: str, jobs: FakeJobs
+) -> None:
+    r = add(client, token, "Chess")
+    assert r.status_code == 201, r.text
+    h = r.json()
+    assert h["status"] == "resolving" and h["label"] == "Chess"
+    assert h["node_path"] == [str(category_node_id("games"))]
+    ((_, hid, text, category),) = jobs.resolving
+    assert (str(hid), text, category) == (h["id"], "Chess", "games")
+    again = add(client, token, "chess")  # the same hobby: no second job
+    assert again.status_code == 200 and again.json()["id"] == h["id"]
+    assert len(jobs.resolving) == 1
+    profile = client.get("/v1/me/hobbies", headers=bearer(token)).json()
+    assert [x["id"] for x in profile["hobbies"]] == [h["id"]] and profile["profile_hash"]
+
+
+def test_FR_INT_5_a_profile_holds_at_most_ten_hobbies(client: TestClient, token: str) -> None:
+    for i in range(10):
+        assert add(client, token, f"Hobby {i}").status_code == 201
+    r = add(client, token, "One more")
+    assert r.status_code == 409 and "Remove one" in r.json()["detail"]
+
+
+def test_FR_PROF_3_remove_with_purge_and_others_get_404(client: TestClient, token: str) -> None:
+    hid = add(client, token, "Chess").json()["id"]
+    other = client.post("/v1/sessions").json()["token"]
+    assert client.delete(f"/v1/me/hobbies/{hid}", headers=bearer(other)).status_code == 404
+    r = client.delete(f"/v1/me/hobbies/{hid}?purge_history=true", headers=bearer(token))
+    assert r.status_code == 204
+    assert client.get("/v1/me/hobbies", headers=bearer(token)).json()["hobbies"] == []
+
+
+def test_FR_INT_8_versus_and_reorder_change_the_weights(client: TestClient, token: str) -> None:
+    a = add(client, token, "Chess").json()["id"]
+    b = add(client, token, "Football", "sports").json()["id"]
+    c = add(client, token, "Baking", "cooking_food").json()["id"]
+    r = client.post(
+        "/v1/me/hobbies/pairwise",
+        json={"kind": "versus", "winner_hobby_id": b, "loser_hobby_id": a},
+        headers=bearer(token),
+    )
+    assert r.status_code == 200, r.text
+    w = {h["id"]: h["weight"] for h in r.json()["hobbies"]}
+    assert w[b] > w[a]
+    r = client.post(
+        "/v1/me/hobbies/pairwise",
+        json={"kind": "reorder", "order": [c, b, a]},
+        headers=bearer(token),
+    )
+    assert r.status_code == 200, r.text
+    w = {h["id"]: h["weight"] for h in r.json()["hobbies"]}
+    assert w[c] > w[b] > w[a]
+    bad = client.post(
+        "/v1/me/hobbies/pairwise",
+        json={"kind": "versus", "winner_hobby_id": a},
+        headers=bearer(token),
+    )
+    assert bad.status_code == 422
+    stranger = client.post(
+        "/v1/me/hobbies/pairwise",
+        json={"kind": "versus", "winner_hobby_id": a, "loser_hobby_id": str(uuid.uuid4())},
+        headers=bearer(token),
+    )
+    assert stranger.status_code == 404
+
+
+def test_FR_HOB_4_children_chips_come_from_the_cache(
+    client: TestClient, token: str, hobby_cache: InMemoryHobbyCache
+) -> None:
+    import asyncio
+
+    async def seed() -> tuple[uuid.UUID, uuid.UUID]:
+        l1 = await hobby_cache.put_node(HobbyNode(uuid.uuid4(), "Chess", 1, "Q718"))
+        await hobby_cache.put_node(HobbyNode(uuid.uuid4(), "Chess openings", 2, None, "", l1.id))
+        return l1.id, uuid.uuid4()
+
+    l1, missing = asyncio.run(seed())
+    r = client.get(f"/v1/hobbies/{l1}/children", headers=bearer(token))
+    assert r.status_code == 200, r.text
+    assert [c["label"] for c in r.json()["children"]] == ["Chess openings"]
+    assert client.get(f"/v1/hobbies/{missing}/children", headers=bearer(token)).status_code == 404
+
+
+def test_FR_UI_6_hobby_labels_with_links_are_refused(client: TestClient, token: str) -> None:
+    assert add(client, token, "see https://example.com").status_code == 422

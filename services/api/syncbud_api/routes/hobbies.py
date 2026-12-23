@@ -1,0 +1,138 @@
+"""The learner's hobby profile (SRS 10.1; FR-INT-5, FR-INT-8, FR-PROF-1..4, FR-HOB-4).
+
+Learners see only their own hobbies (404 otherwise, never 403). Adding a hobby queues the
+profiler job; its progress arrives as `hobby_status` events on the stream (FR-PROF-4).
+"""
+
+from __future__ import annotations
+
+import uuid
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Query, Request, Response, status
+from syncbud_core.profile.models import ProfileHobby
+from syncbud_core.profile.service import (
+    MAX_ACTIVE,
+    ProfileFullError,
+    ProfileService,
+    UnknownHobbyError,
+    profile_hash,
+)
+from syncbud_core.profile.store import ProfileStore
+from syncbud_core.profiler.cache import HobbyCache, category_node_id
+from syncbud_schemas.api.HobbyChildren import HobbyChildren
+from syncbud_schemas.api.HobbyCreate import HobbyCreate
+from syncbud_schemas.api.PairwiseRequest import PairwiseRequest
+from syncbud_schemas.HobbyProfile import HobbyProfile
+from syncbud_schemas.UserHobby import UserHobby
+
+from syncbud_api import ratelimit
+from syncbud_api.auth import CurrentUser
+
+router = APIRouter(prefix="/v1", tags=["hobbies"])
+NOT_FOUND = "not found"
+
+
+def _service(request: Request) -> ProfileService:
+    store: ProfileStore = request.app.state.profiles
+    return ProfileService(store)
+
+
+def _hobby(h: ProfileHobby) -> UserHobby:
+    return UserHobby.model_validate(
+        {
+            "id": str(h.id),
+            "label": h.label,
+            "node_path": [str(n) for n in h.node_path],
+            "weight": h.weight,
+            "status": h.status,
+            "source": h.source,
+            "removed_at": h.removed_at.isoformat() if h.removed_at else None,
+        }
+    )
+
+
+@router.get("/me/hobbies", response_model=HobbyProfile)
+async def my_hobbies(request: Request, user: CurrentUser) -> HobbyProfile:
+    rows = await _service(request).active(user.id)
+    return HobbyProfile.model_validate(
+        {
+            "user_id": str(user.id),
+            "hobbies": [_hobby(h).model_dump(mode="json") for h in rows],
+            "profile_hash": profile_hash(rows),
+        }
+    )
+
+
+@router.post("/me/hobbies", response_model=UserHobby, status_code=status.HTTP_201_CREATED)
+async def add_hobby(
+    request: Request, response: Response, body: HobbyCreate, user: CurrentUser
+) -> UserHobby:
+    await ratelimit.enforce(request, user.id, ratelimit.HOBBIES, ratelimit.LLM)
+    svc = _service(request)
+    before = {h.id for h in await svc.active(user.id)}
+    try:
+        h = await svc.add(user.id, body.label, [category_node_id(body.category)], body.source)
+    except ProfileFullError as exc:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            f"You have {MAX_ACTIVE} hobbies, the most a profile holds. Remove one to add another.",
+        ) from exc
+    if h.id in before:  # the same hobby again: nothing new to profile
+        response.status_code = status.HTTP_200_OK
+    else:
+        await request.app.state.jobs.resolve_hobby(user.id, h.id, h.label, body.category)
+    return _hobby(h)
+
+
+@router.delete("/me/hobbies/{hobby_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def remove_hobby(
+    request: Request,
+    hobby_id: uuid.UUID,
+    user: CurrentUser,
+    purge_history: Annotated[bool, Query()] = False,
+) -> Response:
+    try:
+        await _service(request).remove(user.id, hobby_id, purge=purge_history)
+    except UnknownHobbyError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, NOT_FOUND) from exc
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/me/hobbies/pairwise", response_model=HobbyProfile)
+async def pairwise(request: Request, body: PairwiseRequest, user: CurrentUser) -> HobbyProfile:
+    svc = _service(request)
+    try:
+        if body.kind == "reorder":
+            if not body.order:
+                raise ValueError("a reorder needs the new order")
+            await svc.reorder(user.id, [uuid.UUID(str(x)) for x in body.order])
+        else:
+            if body.winner_hobby_id is None or body.loser_hobby_id is None:
+                raise ValueError(f"{body.kind} needs a winner and a loser")
+            win, lose = uuid.UUID(str(body.winner_hobby_id)), uuid.UUID(str(body.loser_hobby_id))
+            if body.kind == "versus":
+                await svc.versus(user.id, win, lose)
+            else:
+                await svc.override(user.id, win, lose)
+    except UnknownHobbyError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, NOT_FOUND) from exc
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    return await my_hobbies(request, user)
+
+
+@router.get("/hobbies/{node_id}/children", response_model=HobbyChildren)
+async def children(request: Request, node_id: uuid.UUID, user: CurrentUser) -> HobbyChildren:
+    cache: HobbyCache = request.app.state.hobby_cache
+    if await cache.get_node(node_id) is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, NOT_FOUND)
+    kids = [n for n in await cache.children(node_id) if n.depth in (2, 3)][:12]
+    return HobbyChildren.model_validate(
+        {
+            "node_id": str(node_id),
+            "children": [
+                {"node_id": str(n.id), "label": n.label[:120], "depth": n.depth} for n in kids
+            ],
+        }
+    )
