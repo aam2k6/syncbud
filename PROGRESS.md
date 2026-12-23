@@ -7,8 +7,11 @@ Updated after every working step, so work can resume from here.
 Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops only.
 
 ### Active branch (Akul, 2026-12-23: parallel M2 while M1.5 waits on hosted quota)
-- Active: `m1.5-recall`. Next: the hosted baseline with today's Groq + Cloudflare quota
-  (M1.5 has first claim on hosted quota), after the budget plan (plan section 1).
+- Active: `m1.5-recall`. Hosted budget done (D-039).
+- Running job: hosted baseline, `--hosted strong`, 15 tuning aims, started 17:55 UTC
+  2026-12-23; log /tmp/claude-1000/s/082880598490/scratchpad/hosted.log (progress line every
+  minute). Expected to stop on today's quota after ~6-8 aims, by about 19:00 UTC; each aim
+  fails after 30 minutes without a result.
 - When the day's hosted quota is spent: switch to `m2-hobbies` (from main; plan
   docs/plans/M2.md; design system first; local model and cassettes only). Switch back to
   M1.5 as soon as quota frees up. One thing at a time; never two Docker stacks at once.
