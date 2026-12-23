@@ -26,7 +26,7 @@
 {"aim": "linear-regression", "concept": "intercept", "label": "Slope of Fitted Line", "same": false}
 {"aim": "linear-regression", "concept": "least squares", "label": "Ordinary Least Squares", "same": true}
 {"aim": "linear-regression", "concept": "line of best fit", "label": "Multiple Linear Regression", "same": false}
-{"aim": "linear-regression", "concept": "slope", "label": "Correlation and Slope", "same": true, "review": "relabelled 2026-12-22 (D-033): a label naming several concepts covers each (judge v2 rule); needs Akul's confirmation"}
+{"aim": "linear-regression", "concept": "slope", "label": "Correlation and Slope", "same": true, "review": "relabelled 2026-12-22 (D-033): a label naming several concepts covers each (judge v2 rule); confirmed by Akul 2026-12-23"}
 {"aim": "big-o", "concept": "worst case", "label": "Worst-Case Running Time", "same": true}
 {"aim": "big-o", "concept": "worst case", "label": "Average Performance Superiority", "same": false}
 {"aim": "big-o", "concept": "linear time", "label": "Time Complexity", "same": false}

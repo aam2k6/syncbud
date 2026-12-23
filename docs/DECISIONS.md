@@ -392,7 +392,8 @@ NFR-PRIV-2 were updated accordingly.
     aims suite already replays every recorded aim).
 
 ## D-033 Matcher pair "slope" / "Correlation and Slope" relabelled as the same concept
-- **Decision:** the pair is labelled `same: true`, with a `review` note asking Akul to confirm.
+- **Decision:** the pair is labelled `same: true`. **Confirmed by Akul (2026-12-23):** "Correlation
+  and Slope" covers "slope", the same rule as "Prior, Likelihood, and Posterior".
 - **Why:** the label was written with judge v1, before the multi-concept rule that judge v2
   introduced ("a label that names several concepts at once covers each concept it names",
   e.g. "Prior, Likelihood, and Posterior"). Under that rule a learner who studied "Correlation
@@ -414,3 +415,17 @@ NFR-PRIV-2 were updated accordingly.
   opportunity cost and the water cycle.
 - **Rejected:** keeping them (already seen in this milestone's work); drawing held-out aims
   from the seed list (seeds are cached by design).
+
+## D-035 Leakage guard: golden references are never compile sources
+- **Decision:** three checks. (1) `test_D_035_runtime_code_never_reads_golden_references`: no
+  file under services, packages, apps/web/src or data mentions the golden paths or their
+  fields. (2) The harness (`leakage_problems`) marks an eval compile as an error if any source
+  is not a public `https://` Wikipedia page or names the repo or a golden file; eval compiles
+  get no uploads. (3) No golden aim's text names all its own reference concepts. Any new
+  source kind (M1.5 idea 3: OpenStax, Simple English Wikipedia) must be added to
+  `EVAL_SOURCE_KINDS` explicitly, with its own check that it is a public page.
+- **Why:** M1.5 tunes for recall against the golden references; if they reached the compiler
+  (as a source, a seed or a prompt example), recall would rise without the product improving.
+  Akul asked for the guard to be in the plan, with a check.
+- **Rejected:** a review-only rule (no check); scanning every prompt for the reference list
+  (concept names appear in Wikipedia text by nature, so it would flag honest compiles).

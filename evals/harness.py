@@ -39,6 +39,24 @@ DEFAULT_MODEL = "ollama_chat/qwen3:4b-instruct-2507-q4_K_M"
 TYPE_GATE = 0.85  # FR-ONB-5
 RECALL_TARGET = 0.90  # SRS 11: essential-concept recall of a compiled aim
 DETAILS_COMPLETE_GATE = 1.0  # D-032 follow-up (Akul): no placeholder details in recorded aims
+# D-035 leakage guard: golden references are never compile sources. Eval compiles get no
+# uploads, so every source must be a public web page of an allowed kind.
+EVAL_SOURCE_KINDS = frozenset({"wikipedia"})
+
+
+def leakage_problems(case: dict[str, Any], sources: list[dict[str, Any]]) -> list[str]:
+    """Reasons a compiled golden aim may have seen its own references (empty when clean)."""
+    problems = []
+    for s in sources:
+        url = s.get("url") or ""
+        if s.get("kind") not in EVAL_SOURCE_KINDS:
+            problems.append(f"source kind {s.get('kind')!r} not allowed in evals")
+        if not url.startswith("https://") or "golden" in url.lower() or "syncbud" in url.lower():
+            problems.append(f"source url not a public reference page: {url[:120]!r}")
+    refs = [c.lower() for c in case.get("essential_concepts", [])]
+    if refs and all(c in case["aim"].lower() for c in refs):
+        problems.append("aim text contains every reference concept")
+    return problems
 
 
 def slug(model: str) -> str:
@@ -262,7 +280,12 @@ async def suite_aims(
                     for c in graph["concepts"]
                 ]
                 n_concepts = len(graph["concepts"])
+                leaks = leakage_problems(r, graph["sources"])
+                if leaks:
+                    status, notes = "error", [*notes, *(f"leakage: {x}" for x in leaks)]
+                    row |= {"status": status, "notes": notes}
                 row |= {
+                    "leakage": leaks,
                     # D-032: share of concepts with real (non-placeholder) details
                     "details_complete": round(1 - len(preparing) / n_concepts, 3)
                     if n_concepts

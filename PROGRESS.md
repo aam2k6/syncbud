@@ -2,20 +2,24 @@
 
 Updated after every working step, so work can resume from here.
 
-## Paused 2026-12-22 (Akul: PR #3 squash-merged into main; resume when Akul says "continue")
+## Current: M1.5 "Recall to 0.90" (branch `m1.5-recall`, rebased onto main after PR #3)
 
-State: branch `m1.5-recall` clean and pushed; no jobs running; dev stack stopped (`down`, volumes kept).
-On "continue", in this order:
-1. Rebase onto main: `git fetch && git rebase --onto origin/main m1-aim-compiler m1.5-recall`;
-   force-push `m1.5-recall` only, with `--force-with-lease` (Akul-approved); never main.
-2. Record D-033 as confirmed by Akul: "Correlation and Slope" covers "slope" (same rule as
-   "Prior, Likelihood, and Posterior").
-3. Give Akul a 5-line plain-English summary of ADR-006 (Akul decides after).
-4. Confirm the leakage guard (golden references are never compile sources, with a check) is in
-   docs/plans/M1.5.md; add it if missing.
-5. Then continue M1.5 under autopilot (blocking: per-concept "preparing" + background fill).
+Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops only.
 
-## Current: M1 Aim Compiler, kernels and plain loop (branch `m1-aim-compiler`)
+### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
+- None.
+
+### Done
+- 2026-12-23: rebased onto main (squash of PR #3), force-pushed with lease (Akul-approved).
+- D-033 confirmed by Akul. D-035 leakage guard with tests and a harness check; eval-smoke
+  still 15/15 ready, details 1.0, recall 0.753, no leaks.
+- Held-out aims (D-034, DRAFT), `--aims-file`, calls-per-compile baseline (14.1 served).
+
+### Next
+- Blocking: per-concept "preparing" + background fill (worker, API, web, e2e tests).
+- Call cuts (batch RubricItems first), hosted baseline when Groq quota allows, then spikes.
+
+## M1 Aim Compiler, kernels and plain loop (branch `m1-aim-compiler`)
 
 Plan: [docs/plans/M1.md](docs/plans/M1.md) · decisions: [docs/DECISIONS.md](docs/DECISIONS.md).
 Akul: autonomous run, no approval stop; deploy prepared only.
