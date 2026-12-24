@@ -1017,3 +1017,11 @@ Akul approved versus and preview with three fixes; the design review is then clo
   The reports say so.
 - Command: `uv run python -m evals.linking --pooled --out evals/reports/m2-linking-pooled.json`
   (local model, about 25 min, a progress line every 10 cases).
+
+## D-076 The full schema pass may run longer locally (FR-INT-3) (2026-12-24)
+- 3 of the e2e recording's full passes timed out at 180 s. A full pass takes ~130 s alone on
+  the CPU model, longer beside a compile or embeddings. `Router.structured` takes an optional
+  `local_timeout_s`; the full pass (background work) asks for 420 s. Every other call keeps
+  180 s. Time queued for the local slot still doesn't count (D-031).
+- **Rejected:** a higher global timeout (would slow the learning loop's fallback); a smaller
+  full pass (D-074 already sized it to fit the context).
