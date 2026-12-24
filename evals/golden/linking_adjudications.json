@@ -1,0 +1,32 @@
+{
+ "_about": "Second-reader verdicts (D-082). The frozen sets are never edited; a verdict here widens or corrects a case's answer key. accept: items that count as right; reject: items that never count (even the frozen key or an exact name).",
+ "held4-16": {
+  "accept": [
+   "Q1427951",
+   "Q995878"
+  ],
+  "reject": [
+   "Q22857"
+  ],
+  "by": "Akul 2026-12-24",
+  "note": "indoor climbing: climbing wall / indoor climbing; plain climbing is too broad"
+ },
+ "held-01": {
+  "accept": [
+   "Q18935909",
+   "Q11835640"
+  ],
+  "reject": [],
+  "by": "Akul 2026-12-24",
+  "note": "the witcher on the Games card: the video game series (Q18935909) or the franchise (Q11835640: its English article is the franchise page, which covers the games; accepted by Akul 2026-12-24)"
+ },
+ "held2-17": {
+  "accept": [
+   "Q93184",
+   "Q6791777"
+  ],
+  "reject": [],
+  "by": "Akul 2026-12-24",
+  "note": "pencil drawing: drawing or the exact pencil drawing item"
+ }
+}

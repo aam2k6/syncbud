@@ -246,3 +246,138 @@ the root cause, and the rule that prevents it. Newest milestone first.
 - **Root cause:** a shared, long-lived dev database hid a wrong test.
 - **Rule:** before pushing, run `make test-integration` against a fresh, migrated database (or
   rely on CI's fresh stack), and never let a test's assertion be satisfiable by older rows.
+
+## pnpm silently exempted a too-new package from the release-age policy (M2, 2026-12-23)
+- What happened: `pnpm add -E lucide-react@1.96.0` (released that morning) added a
+  `minimumReleaseAgeExclude` entry to pnpm-workspace.yaml instead of refusing, and it was
+  committed (8ade77a). The supply-chain policy was bypassed without anyone deciding to.
+- Root cause: I took the newest version from `pnpm view` and did not read the full diff of
+  workspace files after `pnpm add`.
+- Rule: pick a dependency version at least 7 days old (`pnpm view <pkg> time`), and check
+  `git diff pnpm-workspace.yaml` after every `pnpm add`; an exclusion there is never accepted
+  silently.
+
+## Never format generated code (2026-12-23)
+- What happened: after codegen I ran `ruff format services packages/schemas/gen-py`; ruff
+  reformatted all 48 generated models and the commit was pushed. CI's codegen-fresh job would
+  have failed (fresh codegen differs from the committed files).
+- Root cause: I added the generated folder to a format command by habit; ruff's config does
+  not exclude it from an explicit path.
+- Rule: run codegen, then format only hand-written paths (`services`, `evals`, `apps`); after
+  codegen, `git diff --stat` must show only the schemas you changed.
+
+## uv --env-file echoes part of a value it cannot parse (2026-12-23, M2)
+- **What happened:** `uv run --env-file .env` failed on an unquoted value with spaces and
+  printed the value's start in its warning, so part of SYNCBUD_HTTP_USER_AGENT reached the
+  terminal; the variable was also not set for the run.
+- **Root cause:** uv's dotenv parser is stricter than python-dotenv, and its warning quotes
+  the input.
+- **Rule:** never pass `.env` to `uv --env-file`. Load the keys a script needs with
+  python-dotenv in a wrapper that prints nothing (or the harness's own `--env-file`).
+
+## Wikidata labels may be under `mul`, not `en` (2026-12-23, M2)
+- **What happened:** 13 of 384 seed titles "had no item"; their items existed but had only a
+  multilingual (`mul`) label, so the `en`-only label lookup dropped them, in linking as well.
+- **Root cause:** Wikidata moved many proper-name labels to `mul`; the code assumed `en`.
+- **Rule:** request `languages=en|mul` and fall back to `mul`. When a lookup "finds nothing"
+  for a well-known item, dump the raw response before blaming the input.
+
+## A new file overwrote an existing test module of the same name (2026-12-23, M2)
+- **What happened:** writing `tests_core/test_seeds.py` for hobby seeds replaced the aim-seed
+  tests (ADR-009) with the same name; the gate still passed because the new tests passed.
+  Caught at staging (`M`, not `A`).
+- **Root cause:** writing with a heredoc does not warn about an existing file.
+- **Rule:** before creating a file with a shell heredoc, check it does not exist (`ls` or
+  `test -e`); read `git status` before committing: a new file must show `A`.
+
+
+## A lookup table keyed by untrusted text found Object.prototype (2026-12-24)
+- **What happened:** the A2UI gate looked component names up in a plain object; "constructor"
+  returned a function and the gate threw. A fuzz test caught it only now and then, so since M1 the
+  suite looked flaky instead of failing.
+- **Root cause:** `obj[name]` on a `{}` literal also reads inherited members.
+- **Rule:** look up untrusted keys with `Object.hasOwn` (or use a `Map`). Treat an intermittent
+  failure from a property test as a bug to reproduce with its seed, never as noise.
+
+## Committed with a failing gate, twice in one session (2026-12-24)
+- **What happened:** 2ef42e6 went in with a mypy error and a TS error in a new test file: the
+  gate ran before the last edits. Later a `prettier --write` on three files reformatted the
+  whole web tree (the repo has no Prettier config); it was reverted and the edits re-applied.
+- **Rule:** the gate (`make lint typecheck`, web `pnpm typecheck lint`, tests) runs after the
+  last edit, right before `git commit`, and its exit code is read. It happened a third time (9ae81e3) because
+  pytest sat between `;` in a chain: write `gate && tests && commit`, never `;` before commit. Never run a formatter
+  the repo doesn't configure; never point one at a directory.
+
+## Optional API fields: absent, never null (2026-12-24)
+- **What happened:** pydantic serialised an unset optional array as `null`; the web zod schema
+  accepts the array or no key, so every onboarding card failed to load. Web unit tests mock the
+  API, so only e2e caught it.
+- **Rule:** routes whose schemas have optional fields use `response_model_exclude_unset=True`,
+  and an API test asserts no optional field is `null`.
+
+## Local e2e reruns hit the daily aim limit (2026-12-24)
+- **What happened:** after many local e2e runs, Start failed: 20 new aims per day per IP
+  (NFR-SEC-4) were used up. CI starts a fresh stack, so it never sees this.
+- **Rule:** if Start stops navigating in local e2e, check for a 429 first. Clear only the
+  `rl:*` keys in the e2e Redis; never raise the limit.
+
+## Wikipedia section headings are not a reliable "work" signal for people (2026-12-24)
+- **What happened:** the first people rule read only sections with headings like "Career" or
+  "Discography". The spike showed most career chapters are titled by years ("2014-2018: 1989
+  and Reputation"), and some mix in personal life ("2008-2010: I Am... Sasha Fierce and
+  marriage").
+- **Rule:** filter people's text paragraph by paragraph, not only by heading; check heading
+  rules on real articles (spike) before relying on them.
+
+## A "rules since" date was set in the future (2026-12-24)
+- **What happened:** D-069's `RULES_SINCE` was 12:00 UTC on the day it landed at 10:15, so
+  schemas built under the new rules that morning still counted as old. The extra Wikidata
+  lookup per seed also made pre-warm hit rate limits (22 of 383 seeds failed; each passed
+  alone).
+- **Rule:** a cut-over timestamp is the commit time, never a guess ahead. Skip network
+  lookups whose answer cannot change the result.
+
+## The worktree stack had no User-Agent, and the worker could not write a new cassette (2026-12-24)
+- **What happened:** the m2 worktree's `.env` has no `SYNCBUD_HTTP_USER_AGENT`, so its
+  workers called Wikimedia with the generic default agent and were rate-limited (429). A
+  cassette file created on the host was not writable by the container's user, so every
+  resolve failed while recording.
+- **Rule:** before a stack calls Wikimedia, check inside the container that the User-Agent is
+  set (print "set" or "empty", never the value). Inject it from the main `.env` into the
+  command's environment. Before recording, make the cassette files writable; restore them
+  after.
+
+## A null optional field again (2026-12-24)
+- **What happened:** `UserHobby.description` went out as `null`. It is the same bug as
+  `follow_ups: null` this morning, and the web refused every new hobby. The page tests fake
+  the API, so only e2e caught it.
+- **Rule:** the API test for any new optional field asserts the key is absent when unset.
+
+## 2026-12-24 Linking round (D-079..D-081)
+- **A prompt example came from a held-out set.** I wrote "minecraft redstone" into
+  hobby_link v3 as an example; the eval guard test caught it before any run. Root cause:
+  writing examples from memory of the misses. Rule: prompt examples are generic wording, and
+  the guard test runs before every eval.
+- **A new prompt rule broke an old case type.** v3's "pass it over when ... a person who plays"
+  made the model refuse authors and artists (4 regressions). Root cause: a rule written for
+  one miss type without checking which correct cases it touches. Rule: diff every scored run
+  against the previous one per case ("REGRESSED" list), not only the total.
+- **Set overlap is easy to miss.** 27 of the first set-6 drafts repeated an earlier phrase or
+  answer item. Rule: check text and answer item against every earlier set (dev included)
+  before freezing.
+- **A set is unseen only once.** After fixing on set 6's misses, set 6 is seen; a fresh set 7
+  was frozen before the next run. Rule: report the first score of each set as its unseen
+  number; never re-score a seen set as unseen.
+- **"Quiet" is not "drained".** A log-count check said the e2e workers were idle while 23
+  jobs were queued. Rule: read the worker's own `recording health` line (queued, ongoing).
+- **My local gate was narrower than CI.** I ran service tests only; CI's whole-repo pytest
+  and `pnpm -r test` include the schema round-trip tests, which fail for 11 M2 schemas
+  without examples. It surfaced only once the draft PR started CI. Rule: the local gate is
+  CI's own commands (`make lint typecheck`, `uv run pytest`, `pnpm -r test`); a schema
+  gets a valid example in the same commit that adds it.
+- **`RULES_SINCE` in the future, a second time.** I set it to "a few minutes from now";
+  two tests failed because fresh schemas looked outdated (the gate caught it before commit).
+  Root cause: picking a round future time. Rule: a past time, and a test now asserts it is
+  never in the future.
+- **Thin schemas were mostly citation misses, not thin articles** (D-083). Rule: when a
+  quality number has a tail, spike the tail's raw model output before tuning anything.

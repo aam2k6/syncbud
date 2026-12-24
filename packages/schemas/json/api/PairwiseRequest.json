@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/api/PairwiseRequest.json",
+  "title": "PairwiseRequest",
+  "description": "Preference signals (POST /v1/me/hobbies/pairwise, FR-INT-8). versus and override name a winner and a loser; reorder gives the full new order of active hobbies.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "enum": [
+        "versus",
+        "reorder",
+        "override"
+      ]
+    },
+    "winner_hobby_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "loser_hobby_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "order": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "maxItems": 10
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "additionalProperties": false
+}

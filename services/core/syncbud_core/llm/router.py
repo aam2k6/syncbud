@@ -185,6 +185,7 @@ class Router:
         max_tokens: int = 2048,
         quota_wait_s: float = 0.0,
         hosted_budget_s: float | None = None,
+        local_timeout_s: float | None = None,
     ) -> StructuredResult[T]:
         """`quota_wait_s` (background work such as compiles): wait up to this long for a hosted
         provider's minute window, or a short 429 retry-after, instead of falling back to the
@@ -208,8 +209,8 @@ class Router:
                 if left <= 0.05:
                     attempts.append(f"{p.name}:skipped(budget)")
                     continue
-            else:
-                left = self.config.local_timeout_s
+            else:  # a long background call may ask for more (D-076)
+                left = local_timeout_s or self.config.local_timeout_s
             try:
                 result = await self._run(
                     p,

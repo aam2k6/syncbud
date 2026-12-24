@@ -10,8 +10,8 @@ export const TERMINAL = new Set(["ready", "partial", "failed", "refused", "needs
 export const HAS_MAP = new Set(["ready", "partial"]);
 
 export const STAGE_WORDS: Record<string, string> = {
-  queued: "Waiting for a free compiler",
-  safety: "Checking the aim",
+  queued: "Waiting to start",
+  safety: "Checking your aim",
   classify: "Working out what kind of aim this is",
   grounding: "Reading sources",
   candidates: "Drafting concept maps",

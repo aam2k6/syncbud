@@ -34,6 +34,12 @@ vi.mock("@/lib/api", async (orig) => {
     startConcept: vi.fn(),
     postAction: vi.fn(),
     uploadFile: vi.fn(),
+    getHobbies: vi.fn(),
+    createHobby: vi.fn(),
+    deleteHobby: vi.fn(),
+    goDeeper: vi.fn(),
+    sendPairwise: vi.fn(),
+    getHobbyChildren: vi.fn(),
   };
 });
 
@@ -59,8 +65,46 @@ class FakeEventSource {
   }
 }
 
+// A tiny in-memory /v1/me/hobbies (D-072): linked at once, with two parts per hobby.
+type Row = Awaited<ReturnType<typeof api.createHobby>>;
+let rows: Row[] = [];
+const L0 = "00000000-0000-4000-8000-000000000000";
+function fakeHobbyServer() {
+  rows = [];
+  let n = 0;
+  const id = () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`;
+  mocked(api.getHobbies).mockImplementation(async () => ({ user_id: L0, hobbies: rows, profile_hash: "0".repeat(64) }) as never);
+  mocked(api.createHobby).mockImplementation(async (_t, body) => {
+    const row: Row = {
+      id: id(), label: body.label, node_path: [L0, id()], weight: 0, status: "ready", source: body.source,
+      removed_at: null, category: body.category, labels: [body.label], qid: body.qid ?? null,
+    };
+    rows = [...rows, row];
+    return row;
+  });
+  mocked(api.deleteHobby).mockImplementation(async (_t, hid) => {
+    rows = rows.filter((r) => r.id !== hid);
+  });
+  mocked(api.sendPairwise).mockImplementation(async (_t, body) => {
+    if (body.kind === "reorder" && body.order) rows = body.order.map((o) => rows.find((r) => r.id === o)!);
+    return { user_id: L0, hobbies: rows, profile_hash: "0".repeat(64) } as never;
+  });
+  mocked(api.getHobbyChildren).mockImplementation(async (_t, node) => ({
+    node_id: node,
+    children: [
+      { node_id: id(), label: "Tasks", depth: 2 },
+      { node_id: id(), label: "Impostor play", depth: 2 },
+    ],
+  }) as never);
+  mocked(api.goDeeper).mockImplementation(async (_t, hid, node) => {
+    rows = rows.map((r) => (r.id === hid ? { ...r, node_path: [...r.node_path.slice(0, 2), node], labels: [...(r.labels ?? []).slice(0, 1), "Tasks"] } : r));
+    return rows.find((r) => r.id === hid)!;
+  });
+}
+
 beforeEach(() => {
   vi.stubGlobal("EventSource", FakeEventSource);
+  fakeHobbyServer();
   push.mockReset();
   mocked(api.ensureSession).mockResolvedValue({ token: "tok", me: me as never });
   mocked(api.getMe).mockResolvedValue({ ...me, onboarding_completed: true } as never);
@@ -289,8 +333,9 @@ describe("Concept page runs the learning loop (FR-LOOP)", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Skip" }));
     expect(await screen.findByText("Checking is unavailable right now.")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Skip" }));
-    expect(await screen.findByTestId("understood")).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "Skip" }));
+    // the longest chain in the suite: under a full parallel run it can pass 1 s (D-066)
+    expect(await screen.findByTestId("understood", {}, { timeout: 5000 })).toBeTruthy();
     expect(screen.getByTestId("concept-score").textContent).toBe("90%");
   });
 
@@ -314,18 +359,21 @@ describe("FR-PROF-1/2 hobby drawer", () => {
     fireEvent.click(await within(drawer).findByRole("button", { name: "Cricket" }));
     expect(await within(drawer).findByText("Added Cricket.")).toBeTruthy();
     fireEvent.click(await within(drawer).findByRole("button", { name: "Among Us" }));
-    expect(within(drawer).getAllByTestId("hobby-row")).toHaveLength(2);
+    await waitFor(() => expect(within(drawer).getAllByTestId("hobby-row")).toHaveLength(2));
+    await waitFor(() => expect(api.createHobby).toHaveBeenCalledTimes(2));
     fireEvent.click(within(drawer).getByRole("button", { name: "Move Among Us up" }));
     expect(within(drawer).getAllByTestId("hobby-row")[0]?.textContent).toContain("Among Us");
     const first = within(drawer).getAllByTestId("hobby-row")[0]!;
     fireEvent.click(within(first).getByRole("button", { name: "Go deeper" }));
-    const part = within(drawer).queryAllByRole("button").find((b) => /famous|favourite|ranked/i.test(b.textContent ?? ""));
-    if (part) fireEvent.click(part);
+    fireEvent.click(await within(drawer).findByRole("button", { name: "Tasks" }));
+    await waitFor(() => expect(api.goDeeper).toHaveBeenCalledTimes(1));
+    expect(api.sendPairwise).toHaveBeenCalledWith("tok", expect.objectContaining({ kind: "reorder" }));
     const cricket = within(drawer).getAllByTestId("hobby-row").find((r) => r.textContent?.includes("Cricket"))!;
     fireEvent.click(within(cricket).getByRole("button", { name: "Remove" }));
     fireEvent.click(within(cricket).getByLabelText("Also delete history for this hobby"));
     fireEvent.click(within(cricket).getByRole("button", { name: "Remove Cricket" }));
     expect(within(drawer).getAllByTestId("hobby-row")).toHaveLength(1);
+    await waitFor(() => expect(api.deleteHobby).toHaveBeenCalledWith("tok", expect.any(String), true));
     fireEvent.keyDown(drawer, { key: "Escape" });
     await waitFor(() => expect(screen.getByTestId("home-hobbies").textContent).toContain("Among Us"));
   });

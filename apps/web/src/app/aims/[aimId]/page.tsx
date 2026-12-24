@@ -2,10 +2,12 @@
 
 import type { AimMapType } from "@syncbud/schemas";
 import Link from "next/link";
+import { button, pageTitle } from "@/design/ui";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { A2uiView } from "@/a2ui/A2uiView";
 import type { LearningAction } from "@/a2ui/adapter";
+import { CompileSteps, SkeletonMap } from "@/aims/CompileSteps";
 import { HAS_MAP, STAGE_WORDS, TERMINAL, useCompileProgress } from "@/aims/progress";
 import { Header } from "@/components/Header";
 import { getAimMap } from "@/lib/api";
@@ -58,27 +60,30 @@ export default function AimPage() {
     <>
       <Header />
       <main className="mx-auto max-w-5xl space-y-6 px-4 py-8">
-        <Link href="/home" className="text-sm text-ink-600 underline">
+        <Link href="/home" className="text-sm text-fg-muted underline">
           ← All aims
         </Link>
-        <h1 className="text-2xl font-bold" data-testid="aim-title">
+        <h1 className={`mt-2 ${pageTitle}`} data-testid="aim-title">
           {map?.aim.text ?? "Your aim"}
         </h1>
-        <p role="alert" className="text-sm text-bad-700">
+        <p role="alert" className="text-sm text-bad">
           {error}
         </p>
         {!done ? (
-          <section className="rounded-2xl bg-white p-5 shadow-sm" aria-live="polite" data-testid="compile-progress">
-            <p className="font-semibold">{STAGE_WORDS[live?.stage ?? status] ?? "Compiling"}…</p>
-            <p className="mt-1 text-sm text-ink-600">{live?.message ?? "Building your concept map. This can take a few minutes on the free tier."}</p>
-            {live && live.concepts_so_far > 0 ? <p className="mt-1 text-sm text-ink-600">{live.concepts_so_far} concepts so far</p> : null}
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-ink-100">
-              <div className="h-full w-1/3 animate-pulse rounded-full bg-brand-600" />
+          <section className="panel grid gap-6 p-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] sm:p-6" data-testid="compile-progress">
+            {/* One status line for screen readers; the checklist carries the detail. */}
+            <p className="sr-only" aria-live="polite">
+              {STAGE_WORDS[live?.stage ?? status] ?? "Building your concept map"}
+            </p>
+            <CompileSteps stage={live?.stage ?? status} conceptsSoFar={live?.concepts_so_far ?? 0} />
+            <div className="flex flex-col items-center justify-center gap-2 rounded-game border-2 border-dashed border-line-strong bg-canvas p-4">
+              <SkeletonMap found={live?.concepts_so_far ?? 0} />
+              <p className="text-sm text-fg-muted">Your map appears here when it is ready.</p>
             </div>
           </section>
         ) : null}
         {done && !HAS_MAP.has(status) ? (
-          <section className="rounded-2xl bg-warn-50 p-5 text-warn-700" data-testid="aim-message">
+          <section className="rounded-panel bg-warn-soft p-5 text-warn" data-testid="aim-message">
             <p className="font-semibold">{STAGE_WORDS[status]}</p>
             <p className="mt-1">{map?.aim.message}</p>
             <Link href="/home" className="mt-3 inline-block underline">
@@ -87,7 +92,7 @@ export default function AimPage() {
           </section>
         ) : null}
         {status === "partial" && map ? (
-          <section className="rounded-2xl bg-warn-50 p-5 text-warn-700" role="status" data-testid="aim-partial">
+          <section className="rounded-panel bg-warn-soft p-5 text-warn" role="status" data-testid="aim-partial">
             <p className="font-semibold">{STAGE_WORDS.partial}</p>
             <p className="mt-1">{map.aim.message ?? "Some concepts are still being prepared."}</p>
           </section>
@@ -96,15 +101,15 @@ export default function AimPage() {
           <>
             {start ? (
               <div className="flex flex-wrap items-center gap-3">
-                <Link href={`/concepts/${start.concept_id}`} className="rounded-full bg-brand-600 px-5 py-2 font-semibold text-white" data-testid="start-here">
+                <Link href={`/concepts/${start.concept_id}`} className={button.primary} data-testid="start-here">
                   Start here: {start.label}
                 </Link>
-                <span className="text-sm text-ink-600">or pick any concept on the map.</span>
+                <span className="text-sm text-fg-muted">or pick any concept on the map.</span>
               </div>
             ) : null}
             <A2uiView key={map.aim.aim_id} messages={map.a2ui} onAction={onAction} />
             {map.sources.length > 0 ? (
-              <section className="rounded-2xl bg-white p-5 shadow-sm" aria-labelledby="sources-h">
+              <section className="panel p-5 sm:p-6" aria-labelledby="sources-h">
                 <h2 id="sources-h" className="font-bold">
                   Sources
                 </h2>

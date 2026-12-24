@@ -55,7 +55,7 @@ test.describe("FR-HOB-1 onboarding", () => {
     await expect(page.getByRole("button", { name: "Skip", exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Next", exact: true })).toBeDisabled();
     await page.getByRole("button", { name: "Among Us" }).click();
-    await page.getByRole("button", { name: "Football" }).click();
+    await page.getByRole("button", { name: "Basketball", exact: true }).click();
     await next(page);
     await expect(page.getByTestId("step-versus")).toBeVisible();
     await skip(page); // versus
@@ -102,7 +102,7 @@ test.describe("FR-HOB-1 onboarding", () => {
       for (let i = 0; i < 80; i++) {
         await page.keyboard.press("Tab");
         const focused = await page.evaluate(() => document.activeElement?.textContent?.trim() ?? "");
-        if (focused.includes(name)) return page.keyboard.press("Enter");
+        if (focused === name) return page.keyboard.press("Enter");
       }
       throw new Error(`could not reach "${name}" by Tab`);
     };

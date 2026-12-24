@@ -1,0 +1,492 @@
+{
+ "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+ "summary": {
+  "cases": 24,
+  "top1": 0.875,
+  "target": 0.85,
+  "median_s": 8.9,
+  "p95_s": 14.7,
+  "by_category": {
+   "anime_manga": "3/3",
+   "art_craft": "2/2",
+   "books_stories": "0/1",
+   "cooking_food": "2/2",
+   "fitness_outdoors": "2/2",
+   "games": "1/2",
+   "music": "2/2",
+   "science_nature": "2/2",
+   "something_else": "1/2",
+   "sports": "2/2",
+   "tech_making": "2/2",
+   "tv_film": "2/2"
+  },
+  "misses_retrieval": 1,
+  "misses": [
+   {
+    "id": "held-01",
+    "text": "the witcher",
+    "want": "Q11835640",
+    "got": "Q18935909",
+    "got_label": "The Witcher"
+   },
+   {
+    "id": "held-11",
+    "text": "agatha christie novels",
+    "want": "Q35064",
+    "got": "Q214132",
+    "got_label": "And Then There Were None"
+   },
+   {
+    "id": "held-23",
+    "text": "stamp collecting",
+    "want": "Q131026",
+    "got": "Q856075",
+    "got_label": "stamp collecting"
+   }
+  ]
+ },
+ "rows": [
+  {
+   "id": "held-01",
+   "text": "the witcher",
+   "category": "games",
+   "want": "Q11835640",
+   "got": "Q18935909",
+   "got_label": "The Witcher",
+   "confidence": "linked",
+   "correct": false,
+   "candidates": [
+    "Q287637",
+    "Q18935909",
+    "Q11835640",
+    "Q47500433",
+    "Q111023388"
+   ],
+   "want_in_candidates": true,
+   "seconds": 22.64
+  },
+  {
+   "id": "held-02",
+   "text": "pottery wheel",
+   "category": "art_craft",
+   "want": "Q11642",
+   "got": "Q11642",
+   "got_label": "pottery",
+   "confidence": "linked",
+   "correct": true,
+   "candidates": [
+    "Q1128390",
+    "Q137260597",
+    "Q30907279",
+    "Q11642",
+    "Q17004545"
+   ],
+   "want_in_candidates": true,
+   "seconds": 8.12
+  },
+  {
+   "id": "held-03",
+   "text": "nfl",
+   "category": "sports",
+   "want": "Q1215884",
+   "got": "Q1215884",
+   "got_label": "National Football League",
+   "confidence": "linked",
+   "correct": true,
+   "candidates": [
+    "Q6953767",
+    "Q1215884",
+    "Q6953707",
+    "Q5870004",
+    "Q16266784"
+   ],
+   "want_in_candidates": true,
+   "seconds": 9.09
+  },
+  {
+   "id": "held-04",
+   "text": "tour de france",
+   "category": "sports",
+   "want": "Q33881",
+   "got": "Q33881",
+   "got_label": "Tour de France",
+   "confidence": "linked",
+   "correct": true,
+   "candidates": [
+    "Q126721429",
+    "Q33881",
+    "Q655118",
+    "Q219414",
+    "Q1542952"
+   ],
+   "want_in_candidates": true,
+   "seconds": 9.09
+  },
+  {
+   "id": "held-05",
+   "text": "vinyl records",
+   "category": "music",
+   "want": "Q16629185",
+   "got": "Q16629185",
+   "got_label": "phonograph record",
+   "confidence": "linked",
+   "correct": true,
+   "candidates": [
+    "Q16629185",
+    "Q17162024",
+    "Q841983",
+    "Q134556",
+    "Q2996526"
+   ],
+   "want_in_candidates": true,
+   "seconds": 7.55
+  },
+  {
+   "id": "held-06",
+   "text": "beethoven",
+   "category": "music",
+   "want": "Q255",
+   "got": "Q255",
+   "got_label": "Ludwig van Beethoven",
+   "confidence": "linked",
+   "correct": true,
+   "candidates": [
+    "Q318084",
+    "Q255",
+    "Q188709",
+    "Q11989",
+    "Q1156413"
+   ],
+   "want_in_candidates": true,
+   "seconds": 14.69
+  },
+  {
+   "id": "held-07",
+   "text": "one punch man",
+   "category": "anime_manga",
+   "want": "Q5102879",
+   "got": "Q5102879",
+   "got_label": "One-Punch Man",
+   "confidence": "linked",
+   "correct": true,
+   "candidates": [
+    "Q11237288",
+    "Q5102879",
+    "Q22341674",
+    "Q62397809"
+   ],
+   "want_in_candidates": true,
+   "seconds": 13.11
+  },
+  {
+   "id": "held-08",
+   "text": "ghibli films",
+   "category": "anime_manga",
+   "want": "Q182950",
+   "got": "Q182950",
+   "got_label": "Studio Ghibli",
+   "confidence": "linked",
+   "correct": true,
+   "candidates": [
+    "Q740339",
+    "Q8885676",
+    "Q182950",
+    "Q285578"
+   ],
+   "want_in_candidates": true,
+   "seconds": 8.56
+  },
+  {
+   "id": "held-09",
+   "text": "the wire",
+   "category": "tv_film",
+   "want": "Q478360",
+   "got": "Q478360",
+   "got_label": "The Wire",
+   "confidence": "linked",
+   "correct": true,
+   "candidates": [
+    "Q478360",
+    "Q122155720",
+    "Q125130750",
+    "Q141503831",
+    "Q7876052"
+   ],
+   "want_in_candidates": true,
+   "seconds": 8.37
+  },
+  {
+   "id": "held-10",
+   "text": "pixar movies",
+   "category": "tv_film",
+   "want": "Q127552",
+   "got": "Q127552",
+   "got_label": "Pixar",
+   "confidence": "linked",
+   "correct": true,
+   "candidates": [
+    "Q2732470",
+    "Q113879962",
+    "Q127552"
+   ],
+   "want_in_candidates": true,
+   "seconds": 13.97
+  },
+  {
+   "id": "held-11",
+   "text": "agatha christie novels",
+   "category": "books_stories",
+   "want": "Q35064",
+   "got": "Q214132",
+   "got_label": "And Then There Were None",
+   "confidence": "linked",
+   "correct": false,
+   "candidates": [
+    "Q391056",
+    "Q1170245",
+    "Q16821011",
+    "Q76979",
+    "Q214132"
+   ],
+   "want_in_candidates": false,
+   "seconds": 14.98
+  },
+  {
+   "id": "held-12",
+   "text": "manga",
+   "category": "anime_manga",
+   "want": "Q8274",
+   "got": "Q8274",
+   "got_label": "manga",
+   "confidence": "linked",
+   "correct": true,
+   "candidates": [
+    "Q63980628",
+    "Q37045846",
+    "Q62055521",
+    "Q8274",
+    "Q62065509"
+   ],
+   "want_in_candidates": true,
+   "seconds": 10.43
+  },
+  {
+   "id": "held-13",
+   "text": "espresso",
+   "category": "cooking_food",
+   "want": "Q180289",
+   "got": "Q180289",
+   "got_label": "espresso",
+   "confidence": "linked",
+   "correct": true,
+   "candidates": [
+    "Q28683512",
+    "Q125450571",
+    "Q180289",
+    "Q4243624",
+    "Q719867"
+   ],
+   "want_in_candidates": true,
+   "seconds": 8.19
+  },
+  {
+   "id": "held-14",
+   "text": "dim sum",
+   "category": "cooking_food",
+   "want": "Q339836",
+   "got": "Q339836",
+   "got_label": "dim sum",
+   "confidence": "linked",
+   "correct": true,
+   "candidates": [
+    "Q339836",
+    "Q5277124",
+    "Q5277123",
+    "Q4205938",
+    "Q2602488"
+   ],
+   "want_in_candidates": true,
+   "seconds": 8.36
+  },
+  {
+   "id": "held-15",
+   "text": "trail running",
+   "category": "fitness_outdoors",
+   "want": "Q2093999",
+   "got": "Q2093999",
+   "got_label": "trail running",
+   "confidence": "linked",
+   "correct": true,
+   "candidates": [
+    "Q105674",
+    "Q2093999",
+    "Q917206",
+    "Q1934817",
+    "Q443006"
+   ],
+   "want_in_candidates": true,
+   "seconds": 8.87
+  },
+  {
+   "id": "held-16",
+   "text": "free diving",
+   "category": "fitness_outdoors",
+   "want": "Q392409",
+   "got": "Q392409",
+   "got_label": "freediving",
+   "confidence": "linked",
+   "correct": true,
+   "candidates": [
+    "Q392409",
+    "Q309162",
+    "Q98959563",
+    "Q632190"
+   ],
+   "want_in_candidates": true,
+   "seconds": 7.13
+  },
+  {
+   "id": "held-17",
+   "text": "watercolour",
+   "category": "art_craft",
+   "want": "Q50030",
+   "got": "Q50030",
+   "got_label": "watercolor",
+   "confidence": "linked",
+   "correct": true,
+   "candidates": [
+    "Q64562687",
+    "Q50030",
+    "Q623102",
+    "Q61996527",
+    "Q1353505"
+   ],
+   "want_in_candidates": true,
+   "seconds": 13.77
+  },
+  {
+   "id": "held-18",
+   "text": "arduino projects",
+   "category": "tech_making",
+   "want": "Q175957",
+   "got": "Q175957",
+   "got_label": "Arduino",
+   "confidence": "linked",
+   "correct": true,
+   "candidates": [
+    "Q175957",
+    "Q19729219",
+    "Q110855240"
+   ],
+   "want_in_candidates": true,
+   "seconds": 13.18
+  },
+  {
+   "id": "held-19",
+   "text": "javascript",
+   "category": "tech_making",
+   "want": "Q2005",
+   "got": "Q2005",
+   "got_label": "JavaScript",
+   "confidence": "linked",
+   "correct": true,
+   "candidates": [
+    "Q2005",
+    "Q2063",
+    "Q783866",
+    "Q1633849",
+    "Q591919"
+   ],
+   "want_in_candidates": true,
+   "seconds": 7.84
+  },
+  {
+   "id": "held-20",
+   "text": "telescopes",
+   "category": "science_nature",
+   "want": "Q4213",
+   "got": "Q4213",
+   "got_label": "telescope",
+   "confidence": "linked",
+   "correct": true,
+   "candidates": [
+    "Q4213",
+    "Q186447",
+    "Q7696807",
+    "Q1540619",
+    "Q148578"
+   ],
+   "want_in_candidates": true,
+   "seconds": 8.85
+  },
+  {
+   "id": "held-21",
+   "text": "dinosaurs",
+   "category": "science_nature",
+   "want": "Q430",
+   "got": "Q430",
+   "got_label": "dinosaur",
+   "confidence": "linked",
+   "correct": true,
+   "candidates": [
+    "Q430",
+    "Q1211977",
+    "Q590756",
+    "Q743334",
+    "Q905761"
+   ],
+   "want_in_candidates": true,
+   "seconds": 8.95
+  },
+  {
+   "id": "held-22",
+   "text": "magic tricks",
+   "category": "something_else",
+   "want": "Q148442",
+   "got": "Q148442",
+   "got_label": "stage magic",
+   "confidence": "linked",
+   "correct": true,
+   "candidates": [
+    "Q148442",
+    "Q60744354",
+    "Q139637",
+    "Q17306118"
+   ],
+   "want_in_candidates": true,
+   "seconds": 8.11
+  },
+  {
+   "id": "held-23",
+   "text": "stamp collecting",
+   "category": "something_else",
+   "want": "Q131026",
+   "got": "Q856075",
+   "got_label": "stamp collecting",
+   "confidence": "linked",
+   "correct": false,
+   "candidates": [
+    "Q856075",
+    "Q131026",
+    "Q28457560",
+    "Q939473",
+    "Q1148012"
+   ],
+   "want_in_candidates": true,
+   "seconds": 8.16
+  },
+  {
+   "id": "held-24",
+   "text": "zxcvb plork",
+   "category": "games",
+   "want": null,
+   "got": null,
+   "got_label": "zxcvb plork",
+   "confidence": "low",
+   "correct": true,
+   "candidates": [],
+   "want_in_candidates": false,
+   "seconds": 1.65
+  }
+ ]
+}

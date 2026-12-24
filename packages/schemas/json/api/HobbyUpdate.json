@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/api/HobbyUpdate.json",
+  "title": "HobbyUpdate",
+  "description": "PATCH /v1/me/hobbies/{id} (FR-PROF-2): go deeper to a child chip (node_id), or rename (label). Exactly one.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "node_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+    }
+  }
+}

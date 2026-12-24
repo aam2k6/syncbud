@@ -89,6 +89,9 @@ full lists at the bottom when the lockfiles change.
 | @types/react | 19.3.4 | MIT | types |
 | @types/react-dom | 19.3.0 | MIT | types |
 | fast-check | 5.0.1 | MIT | fuzzing the A2UI validation gate (FR-UI-8) |
+| @fontsource-variable/bricolage-grotesque | 5.3.2 | OFL-1.1 | display typeface, self-hosted (DESIGN.md) |
+| @fontsource-variable/atkinson-hyperlegible-next | 5.3.1 | OFL-1.1 | body typeface, self-hosted (DESIGN.md) |
+| lucide-react | 1.91.0 | ISC | UI and category icons (FR-UI-5 bundled icon set) |
 
 ## Container images
 
@@ -155,6 +158,7 @@ full lists at the bottom when the lockfiles change.
 - **MPL-2.0** (axe-core, @axe-core/playwright, lightningcss, certifi, pathspec, hypothesis, OpenTofu, dompurify dual-licensed): file-level copyleft; used unmodified.
 - **LGPL-3.0-or-later** (@img/sharp-libvips-linux-x64, optional Next.js image dependency): dynamically linked, unmodified.
 - **CC-BY-4.0** (caniuse-lite data), **CC0-1.0** (language-subtag-registry), **BlueOak-1.0.0**, **0BSD**, **Python-2.0**: all free.
+- **OFL-1.1** (the two @fontsource-variable typefaces): fonts may be bundled and served with any software; not sold on their own.
 - **GPL-3.0** (fnm): a local developer tool only, never distributed with SyncBud.
 
 ## Full lists (all transitive dependencies)

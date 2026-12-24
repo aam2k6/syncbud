@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/profiler/HobbyLinkPick.json",
+  "title": "HobbyLinkPick",
+  "description": "The model's pick among the top Wikidata candidates for a hobby (FR-INT-1). choice 0: none of them is the hobby.",
+  "type": "object",
+  "properties": {
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "choice": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5
+    }
+  },
+  "required": [
+    "reason",
+    "choice"
+  ],
+  "additionalProperties": false
+}

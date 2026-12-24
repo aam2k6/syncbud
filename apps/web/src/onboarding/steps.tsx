@@ -2,10 +2,13 @@
 
 import type { OnboardingCategoriesType } from "@syncbud/schemas";
 import { motion, useReducedMotion } from "framer-motion";
+import { Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { HobbyPicker } from "@/components/HobbyPicker";
-import { ONBOARDING_CAP, useProfile, type MockHobby } from "@/lib/profile-store";
-import { partsFor } from "@/mock/hobby-parts";
+import { ONBOARDING_CAP, useProfile } from "@/lib/profile-store";
+import { categoryIcon } from "@/design/category-icons";
+import { chip, input as inputCls, lead, stepTitle } from "@/design/ui";
+import { useParts } from "@/lib/hobby-parts";
 import { MAX_CATEGORIES } from "./flow";
 
 type Categories = OnboardingCategoriesType["categories"];
@@ -16,7 +19,7 @@ export function AimStep({ aim, onChange }: { aim: string; onChange: (v: string) 
   useEffect(() => input.current?.focus(), []);
   return (
     <div className="space-y-3">
-      <label htmlFor="aim" className="block text-2xl font-bold">
+      <label htmlFor="aim" className={`block ${stepTitle}`}>
         What do you want to understand?
       </label>
       <input
@@ -26,9 +29,9 @@ export function AimStep({ aim, onChange }: { aim: string; onChange: (v: string) 
         onChange={(e) => onChange(e.target.value)}
         maxLength={500}
         placeholder="e.g. Bayes' theorem, recursion, supply and demand"
-        className="w-full rounded-xl border border-ink-300 bg-white px-4 py-3 text-lg"
+        className={inputCls}
       />
-      <p className="text-sm text-ink-600">Uploading your own notes is coming soon. Not sure yet? You can decide later.</p>
+      <p className={lead}>Uploading your own notes is coming soon. Not sure yet? You can decide later.</p>
     </div>
   );
 }
@@ -45,12 +48,13 @@ export function CategoriesStep({
   const reduce = useReducedMotion();
   return (
     <div>
-      <h2 className="text-2xl font-bold">Pick what you love</h2>
-      <p className="mt-1 text-sm text-ink-600">
+      <h2 className={stepTitle}>Pick what you love</h2>
+      <p className={lead}>
         Choose 1 to {MAX_CATEGORIES}. {selected.length} chosen.
       </p>
-      <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {categories.map((c, i) => {
+      <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        {categories.map((c) => {
+          const Icon = categoryIcon(c.id);
           const on = selected.includes(c.id);
           const full = !on && selected.length >= MAX_CATEGORIES;
           return (
@@ -60,19 +64,23 @@ export function CategoriesStep({
                 aria-pressed={on}
                 disabled={full}
                 onClick={() => onToggle(c.id)}
-                animate={reduce ? undefined : { rotateY: on ? 180 : 0 }}
-                transition={{ duration: 0.25 }}
+                // Card flip (FR-HOB-8): a full turn, so the card ends facing forward.
+                animate={reduce ? undefined : { rotateY: on ? 360 : 0 }}
+                transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
                 style={{ transformStyle: "preserve-3d" }}
-                className={`flex h-24 w-full items-center justify-center rounded-2xl border-2 p-3 text-center font-semibold transition-colors disabled:opacity-50 ${
-                  on ? "border-brand-600 bg-brand-600 text-white" : "border-ink-100 bg-white hover:border-brand-600"
+                className={`game-object relative flex h-32 w-full flex-col items-start justify-between p-4 text-left disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none ${
+                  on ? "bg-primary-soft" : "bg-surface hover:bg-primary-soft/50"
                 }`}
               >
-                <span style={{ transform: on && !reduce ? "rotateY(180deg)" : undefined }}>
-                  <span aria-hidden="true" className="mr-1 inline-block w-6 rounded bg-white/20 text-xs">
-                    {i + 1}
-                  </span>
-                  {c.label}
+                <span className="flex w-full flex-col items-start justify-between gap-3">
+                  <Icon aria-hidden="true" className="size-9 text-primary" strokeWidth={1.75} />
+                  <span className="font-display text-lg font-semibold leading-tight">{c.label}</span>
                 </span>
+                {on ? (
+                  <span aria-hidden="true" className="absolute right-3 top-3 grid size-6 place-items-center rounded-full bg-primary text-on-primary">
+                    <Check className="size-4" strokeWidth={3} />
+                  </span>
+                ) : null}
               </motion.button>
             </li>
           );
@@ -97,51 +105,49 @@ export function FavouritesStep({
   const [notice, setNotice] = useState("");
   const latest = hobbies[hobbies.length - 1] ?? null;
   const full = hobbies.length >= ONBOARDING_CAP;
+  const parts = useParts(latest?.nodeId);
 
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-2xl font-bold">Your favourites</h2>
-        <p className="mt-1 text-sm text-ink-600">
+        <h2 className={stepTitle}>Your favourites</h2>
+        <p className={lead}>
           Pick up to {ONBOARDING_CAP}. They drop into your loadout below.
         </p>
       </div>
       <HobbyPicker
         categories={categories}
         onlyCategories={selected}
-        chosen={hobbies.map((h) => h.label)}
+        chosen={hobbies.flatMap((h) => (h.qid ? [h.label, h.qid] : [h.label]))}
         disabled={full}
         onPick={(p) => {
-          const res = add(
-            { label: p.label, path: [p.categoryLabel, p.label], status: p.seed ? "ready" : "resolving", source: "onboarding" },
-            ONBOARDING_CAP,
+          onTeachPlain(false);
+          void add({ qid: p.qid, label: p.label, source: "onboarding", category: p.category, description: p.description }, ONBOARDING_CAP).then((res) =>
+            setNotice(res.ok ? `${p.label} added to your loadout.` : res.reason),
           );
-          if (res.ok) {
-            onTeachPlain(false);
-            setNotice(`${p.label} added to your loadout.`);
-          } else setNotice(res.reason);
         }}
       />
-      {latest ? (
-        <div className="rounded-xl bg-brand-50 p-3" role="group" aria-label={`Optional: favourite part of ${latest.label}`}>
-          <p className="text-sm font-medium">Optional: what do you like most about {latest.label}?</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {partsFor(categoryFor(categories, latest)).map((part) => (
+      {latest && parts.length > 0 ? (
+        <div className="panel p-4" role="group" aria-label={`Optional: favourite part of ${latest.label}`}>
+          <p className="font-semibold">Optional: what do you like most about {latest.label}?</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {parts.map((part) => (
               <button
-                key={part}
+                key={part.node_id}
                 type="button"
-                aria-pressed={latest.path[2] === part}
-                onClick={() => deepen(latest.id, part)}
-                className="rounded-full border border-ink-300 bg-white px-3 py-1 text-sm aria-pressed:border-brand-600 aria-pressed:bg-brand-600 aria-pressed:text-white"
+                aria-pressed={latest.path[2] === part.label}
+                onClick={() => void deepen(latest.id, part)}
+                className={chip}
               >
-                {part}
+                {part.label}
               </button>
             ))}
           </div>
         </div>
       ) : null}
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex min-h-11 items-center gap-3 text-base">
         <input
+          className="size-5 accent-[var(--color-primary)]"
           type="checkbox"
           checked={teachPlain}
           disabled={hobbies.length > 0}
@@ -149,13 +155,9 @@ export function FavouritesStep({
         />
         Teach me plain (no hobby for now; you can add hobbies later)
       </label>
-      <p role="status" aria-live="polite" className="text-sm text-ink-700">
+      <p role="status" aria-live="polite" className="text-sm text-fg">
         {notice}
       </p>
     </div>
   );
-}
-
-function categoryFor(categories: Categories, h: MockHobby): string {
-  return categories.find((c) => c.label === h.path[0])?.id ?? "something_else";
 }

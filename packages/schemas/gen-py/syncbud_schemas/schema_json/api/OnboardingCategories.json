@@ -48,6 +48,13 @@
               "type": "null"
             }
           ]
+        },
+        "follow_ups": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/FollowUp"
+          }
         }
       }
     },
@@ -88,6 +95,39 @@
             "$ref": "#/$defs/Suggestion"
           },
           "maxItems": 12
+        }
+      }
+    },
+    "FollowUp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "description"
+      ],
+      "description": "A more specific seed offered after its general chip is picked (D-067).",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 280
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
     }

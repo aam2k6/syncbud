@@ -28,7 +28,7 @@ Every concept ends in an **Understanding Report** that tells the learner, with e
 - **Truth before theme.** Widget state comes from truth kernels, never from LLM text. A mapping that fails verification is never shown.
 - **Validity, not matching.** A learner’s analogy is graded on whether it holds, not on whether it equals the system’s analogy.
 - **Ask once, upfront, and make it fun.** Onboarding collects hobbies in 60–90 seconds through cards, pickers and quick versus choices, not a form. The learner can edit their hobbies at any time.
-- **Best fit by default, your choice always.** The system picks the most structurally compatible hobby for each concept, and the learner can switch with one click.
+- **Best fit by default, your choice always.** The system picks the most structurally compatible hobby for each concept, and the learner can switch with one click. A learner who would rather see their favourites first can say so in a setting (4.4.3).
 - **Transfer is the only proof.** Doing well inside the hobby skin never counts as understanding on its own.
 - **Solo and private.** No social comparison of any kind. The learner only competes with their own past results.
 - **Text and voice are equal.** Every voice interaction has a text path with identical scoring.
@@ -197,7 +197,7 @@ Onboarding feels like building a game loadout: five short steps, big visual card
 | --- | --- | --- | --- |
 | FR-INT-1 | Must | Link hobby text to Wikidata items using the search API, then let the LLM pick among the top 5 candidates. Text that cannot be linked becomes a free-text L1 node with low confidence. | Top-1 accuracy of at least 85% on a 60-string golden set. |
 | FR-INT-2 | Must | Build the L0 to L3 tree from Wikidata properties (instance of, subclass of, part of, genre, sport) and from MediaWiki category trees on Wikipedia or a matching Fandom wiki. | Tree depth of at least 2 for 90% of linked golden hobbies. |
-| FR-INT-3 | Must | Extract a Hobby Schema per node into the `HobbySchema` JSON schema. Every element carries at least one citation (URL plus a passage hash). Elements without a citation are discarded. | A citation test finds 100% of stored elements cited. |
+| FR-INT-3 | Must | Extract a Hobby Schema per node into the `HobbySchema` JSON schema. Every element carries at least one citation (URL, passage hash and the exact source text cut from that passage, never the model’s version of the quote). Elements without a citation are discarded, and so is a near-verbatim match whose differing words include a negation or a number. | A citation test finds 100% of stored elements cited. |
 | FR-INT-4 | Must | Hobby Schemas are cached globally by Wikidata ID and depth, and refreshed after 30 days. | Cache hit on the second learner with the same hobby. |
 | FR-INT-5 | Must | Each profile hobby stores its L0–L3 node path, preference weight, status, source (onboarding, drawer or switcher) and timestamps. | Schema and unit tests. |
 | FR-INT-6 | Must | Retrieved wiki text is treated as data. Extraction prompts tell the model to ignore instructions inside sources, and output must validate against the schema. | A prompt-injection fixture in a fake wiki page changes nothing. |
@@ -208,7 +208,7 @@ Onboarding feels like building a game loadout: five short steps, big visual card
 
 ### 4.4 Best-Fit Hobby Selector
 
-When a concept starts, the selector scores every Ready hobby in the profile, verifies the best candidates in order, and uses the first one that passes. The learner can override the choice at any time.
+When a concept starts, the selector scores every Ready hobby in the profile, verifies the best candidates in order, and uses the first one that passes. The learner can override the choice at any time. How the score treats preference depends on the learner’s hobby choice mode (4.4.3); best fit is the default.
 
 #### 4.4.1 Fit score
 
@@ -221,28 +221,47 @@ When a concept starts, the selector scores every Ready hobby in the profile, ver
 - **V** (verifier result): 1 if the mapping passed the full verifier, 0 if it failed, otherwise a prior equal to the historical pass rate for that hobby archetype and aim domain (0.5 when there is no history).
 - **P** (preference): the hobby’s Bradley-Terry weight divided by the highest weight in the profile.
 - The four weights live in configuration and are logged with every selection.
+- This formula is **favourites mode**. In **best-fit mode** (the default, 4.4.3) P’s weight is 0 and the other three are renormalised to sum to 1:
+
+```latex
+\mathrm{Fit}_{\text{best}}(h) = \frac{0.35\,C_h + 0.30\,S_h + 0.20\,V_h}{0.85}
+```
+
+  With the starting weights that is 0.412 C + 0.353 S + 0.235 V. If M6 tunes the weights, best-fit mode renormalises the tuned C, S and V weights the same way.
 
 #### 4.4.2 Selection procedure
 
 1. **Cheap pass**: for each eligible hobby, reuse a cached mapping or run CP-SAT generate mode with a 250 ms limit, then compute C, S, V and P.
-2. **Rank** by Fit. When two scores are within 0.03, prefer the hobby not used in the learner’s last two concepts, then the higher P.
+2. **Rank** by Fit for the learner’s mode (4.4.3). When two scores are within 0.03, prefer the hobby not used in the learner’s last two concepts, then the higher P. In best-fit mode this tie-break is the only place P counts.
 3. **Verify in order**: run the full verifier on the top candidate. If it fails, set its V to 0, re-rank and verify the next, up to 3 full verifications.
 4. **Fallback**: if no candidate passes, teach plain and say that none of the learner’s hobbies carries this concept cleanly.
-5. **Cache** the result by concept key and profile hash.
+5. **Cache** the result by concept key, profile hash and hobby choice mode.
+
+#### 4.4.3 Hobby choice mode
+
+A per-learner setting, “How we pick your hobby”, has two options:
+
+- **Best fit for each topic** (default, also for guests): the selector picks the learner’s own eligible hobby (FR-SEL-2) that carries the concept best. Preference does not move the ranking; it only breaks ties within 0.03 (4.4.2 step 2).
+- **My favourites first**: the 4.4.1 formula with the preference weight, as before.
+
+Both modes choose only among the learner’s own hobbies, use the same eligibility, verification cascade and fallback, and offer “Try another hobby”. Changing the mode affects the next concept; the concept in progress keeps its hobby (FR-SEL-7). The switcher’s fit bands use the active mode’s Fit, so the list order and the bands agree.
 
 | ID | Priority | Requirement | Acceptance |
 | --- | --- | --- | --- |
 | FR-SEL-1 | Must | On concept start, select one hobby automatically using 4.4.2. | Integration test on golden selection cases. |
 | FR-SEL-2 | Must | Eligible hobbies are Ready, not removed, and have coverage C of at least 0.5. | Unit test. |
 | FR-SEL-3 | Must | At most 3 full verifications per selection, then the plain fallback. | Unit test with forced failures. |
-| FR-SEL-4 | Must | A subtle chip, “Using: {hobby} · Change”, appears in Teach, Build and Probe. Change opens a switcher listing every other profile hobby with a fit band (Great at 0.75 or more, Good from 0.55, Stretch below 0.55) and an “Add a new hobby” field. | e2e test. |
+| FR-SEL-4 | Must | A subtle chip, “Using: {hobby} · Try another hobby”, appears in Teach, Build and Probe, with a reason label under it (FR-SEL-14). “Try another hobby” opens a switcher listing every other profile hobby with a fit band (Great at 0.75 or more, Good from 0.55, Stretch below 0.55) and an “Add a new hobby” field. | e2e test. |
 | FR-SEL-5 | Must | An override runs the full verifier before anything is shown. If it fails, the learner sees which essential relation the hobby cannot carry and the next suggestion. The choice still counts as a preference signal (weight 0.5). | e2e test. |
 | FR-SEL-6 | Must | A new hobby typed in the switcher starts a profiler job. When it is Ready, the switcher shows “New: {hobby} is ready”. The concept in progress never switches on its own. | e2e test. |
 | FR-SEL-7 | Must | The selected hobby stays fixed for that concept’s loop unless the learner switches. Transfer and re-check items are always skin-off. | Policy test. |
 | FR-SEL-8 | Must | The cheap pass finishes within 1.5 s at p95 for 5 Ready hobbies with cached schemas, not counting the final verification. | Benchmark. |
-| FR-SEL-9 | Must | Every selection is logged with each candidate’s C, S, V, P and Fit, the winner, and whether it was automatic or an override. | Schema test. |
+| FR-SEL-9 | Must | Every selection is logged with each candidate’s C, S, V, P and Fit, the weights used, the hobby choice mode, the winner, and whether it was automatic or an override. | Schema test. |
 | FR-SEL-10 | Could | A learned re-ranker (logistic regression on selection and override logs) can replace the hand weights behind a flag, but only after it beats them on offline replay. | Replay report in MLflow. |
 | FR-SEL-11 | Must | With no Ready hobby, the concept is taught plain and the chip reads “Your hobbies are still loading” with live status. | e2e test. |
+| FR-SEL-12 | Must | A hobby choice mode setting, “How we pick your hobby”, offers “Best fit for each topic” (default) and “My favourites first” (4.4.3). It sits in the hobby drawer, is stored per user (`users.hobby_choice_mode`), defaults to best fit for guests and new accounts, and carries over in the guest-to-account merge (FR-ONB-3). | API test for storage and default; drawer e2e; merge test. |
+| FR-SEL-13 | Must | Best-fit mode ranks the learner’s eligible hobbies by Fit with P’s weight set to 0 and C, S and V renormalised (4.4.1); P only breaks ties within 0.03. Favourites mode keeps the 4.4.1 formula unchanged. “Try another hobby” works in both modes, and an override is still recorded as a preference signal (weight 0.5, FR-SEL-5). | Unit tests: (1) best fit picks the highest-fit hobby even when it is the least preferred (A: C 0.8, S 0.7, V 1, P 1; B: C 0.9, S 0.8, V 1, P 0 → best fit picks B, favourites picks A); (2) favourites mode gives the same choices as before on the golden selection cases; (3) within 0.03, best fit breaks the tie by variety, then P; (4) an override in either mode writes a 0.5 pairwise choice. |
+| FR-SEL-14 | Must | The lesson shows why its hobby was picked: “Picked: best fit for this topic” (best-fit mode), “Picked: one of your favourites that fits” (favourites mode) or “Picked by you” (after an override). | e2e test for each label. |
 
 ### 4.5 Hobby Profile Manager
 
@@ -255,7 +274,7 @@ An always-available drawer lets the learner add, deepen, reorder or remove hobbi
 | FR-PROF-3 | Must | A profile holds at most 10 hobbies. | API test. |
 | FR-PROF-4 | Must | Adding a hobby enqueues a profiler job. `hobby_status` events on the SSE stream update the drawer and switcher live, and the hobby joins selection as soon as it is Ready. | Integration test. |
 | FR-PROF-5 | Must | Removing a hobby excludes it from future selection at once. Past mappings and evidence stay in the report history unless the learner ticks “Also delete history for this hobby”. That option purges only the learner’s own data for the hobby: their builds and the transcripts of those builds, the user and co-built mappings they own, and evidence tagged with the hobby. Shared system mappings stay. | e2e test; a purge test confirms system mappings and other learners’ rows are untouched. |
-| FR-PROF-6 | Must | Any profile change invalidates cached selections, because the selection cache key includes a profile hash. The concept in progress keeps its hobby. | Unit test. |
+| FR-PROF-6 | Must | Any profile change invalidates cached selections, because the selection cache key includes a profile hash and the hobby choice mode. The concept in progress keeps its hobby. | Unit test. |
 | FR-PROF-7 | Should | Going deeper on a hobby re-scores it at the new depth the next time it is a candidate. | Integration test. |
 
 ## 5. Functional requirements: compiler, mapper, verifier and kernels
@@ -508,7 +527,7 @@ Backend agents emit declarative A2UI messages that reference only a fixed catalo
 
 ### 8.3 Hand-written screens
 
-Some screens are ordinary React code, not generated: the five-step onboarding (4.2), the “+ Add / Edit Hobbies” drawer (4.5), the “Using: {hobby} · Change” chip and switcher (4.4), the Home screen (aims, hobbies, concept map), the settings page (input mode, sound, data export and deletion) and the operator console. They share the theme tokens with the catalog components.
+Some screens are ordinary React code, not generated: the five-step onboarding (4.2), the “+ Add / Edit Hobbies” drawer (4.5), the “Using: {hobby} · Try another hobby” chip, its reason label and the switcher (4.4), the Home screen (aims, hobbies, concept map), the settings page (input mode, sound, data export and deletion) and the operator console. They share the theme tokens with the catalog components.
 
 ## 9. Data model
 
@@ -518,7 +537,7 @@ PostgreSQL 16 with pgvector holds all state. Graphs are stored as JSONB document
 
 | Table | Key fields | Notes |
 | --- | --- | --- |
-| users | id, kind (guest or oauth), oauth\_provider, oauth\_sub, onboarding\_completed\_at, created\_at, last\_seen\_at | Guests are purged after 30 days without activity. |
+| users | id, kind (guest or oauth), oauth\_provider, oauth\_sub, onboarding\_completed\_at, hobby\_choice\_mode (best\_fit or favourites, default best\_fit), created\_at, last\_seen\_at | Guests are purged after 30 days without activity. |
 | aims | id, user\_id, text, type\_mix, canonical\_key, aim\_graph\_id, status |  |
 | aim\_graphs | id, canonical\_key, version, graph (JSONB), validation (JSONB), sources (JSONB) | Shared cache across learners. |
 | concepts | id, aim\_graph\_id, key, name, relations (JSONB), essential\_relations, oracle\_binding |  |
@@ -531,7 +550,7 @@ PostgreSQL 16 with pgvector holds all state. Graphs are stored as JSONB document
 | user\_hobbies | id, user\_id, label, node\_path (L0–L3 node IDs), weight, status, source (onboarding, drawer or switcher), removed\_at, created\_at, updated\_at | The hobby profile; at most 10 active rows per learner. |
 | pairwise\_choices | id, user\_id, winner\_hobby\_id, loser\_hobby\_id, source (versus, reorder or override), weight, created\_at | Input to Bradley-Terry weights. |
 | onboarding\_runs | id, user\_id, step\_timings (JSONB), skipped\_steps, completed\_at | Funnel analysis. |
-| hobby\_selections | id, user\_id, concept\_id, profile\_hash, candidates (JSONB with C, S, V, P, Fit), chosen\_hobby\_id, kind (auto or override), verifications\_run, created\_at | Selector log and re-ranker training data. |
+| hobby\_selections | id, user\_id, concept\_id, profile\_hash, mode (best\_fit or favourites), weights (JSONB), candidates (JSONB with C, S, V, P, Fit), chosen\_hobby\_id, kind (auto or override), verifications\_run, created\_at | Selector log and re-ranker training data. |
 | mappings | id, concept\_id, hobby\_schema\_id, provenance, user\_id, correspondences (JSONB), relation\_matches (JSONB), systematicity, verifier\_report (JSONB), parent\_mapping\_id, created\_at | Versions chain through parent\_mapping\_id. user\_id is null for system mappings and set for user and co-built mappings. |
 | learner\_builds | id, user\_id, concept\_id, mapping\_id, ladder\_level, mode (text, voice or graph), transcript\_id, edge\_states (JSONB), certified, created\_at |  |
 | transcripts | id, user\_id, text, source (typed or speech), created\_at | Audio is never stored. |
@@ -583,6 +602,7 @@ The browser sends commands to one FastAPI service over REST and receives all UI 
 | POST | /v1/teachback | Submit typed text or an edited transcript for extraction and grading. |
 | POST | /v1/asr | Server speech fallback (audio up to 120 s). Returns a transcript and deletes the audio. |
 | GET | /v1/concepts/{id}/report | Understanding Report for a concept. |
+| GET, PATCH | /v1/me/settings | Learner settings, including the hobby choice mode (FR-SEL-12). |
 | GET | /v1/me/export | Export all learner data. |
 | DELETE | /v1/me | Delete all learner data. |
 | GET | /healthz, /readyz, /metrics | Health checks and Prometheus metrics. |
@@ -702,7 +722,8 @@ Everything except the frontend runs on one k3s node, deployed from GitHub Action
 | hobby\_added, hobby\_removed, hobby\_deepened | The profile changes | source (onboarding, drawer or switcher), qid, depth |
 | hobby\_status\_changed | A profiler job changes a hobby’s status | status, duration\_ms, seed |
 | pairwise\_choice | A versus pick, reorder or override is recorded | source, weight |
-| hobby\_selected | The selector picks a hobby for a concept | concept\_id, fit, verifications\_run, fallback\_plain |
+| hobby\_selected | The selector picks a hobby for a concept | concept\_id, fit, mode, verifications\_run, fallback\_plain |
+| hobby\_choice\_mode\_changed | The learner changes “How we pick your hobby” | from, to |
 | hobby\_overridden | The learner switches hobby for a concept | from, to, verified |
 | stage\_entered | A concept enters a loop stage | concept\_id, stage, ladder\_level |
 | prediction\_answered | An in-widget prediction is answered | correct |
@@ -777,7 +798,7 @@ There are nine milestones, each ending in a demo and an automated acceptance sui
    - Linking accuracy of at least 85% on the 60-string set, and 100% of schema elements cited.
    - Seed picks are Ready on pick at least 95% of the time.
    - Onboarding e2e passes for guests and new accounts; a 5-person usability test shows a median at or under 90 s.
-4. **M3 Mapper, Verifier, Teach and Best-Fit Hobby Selector**: CP-SAT generate mode, round-trip test, candidate inferences, misconception probes, boundary card, gate, Teach stage with prediction checks, the selector (fit score, verification cascade, cache, logs), the “Using: {hobby} · Change” switcher with verified overrides and add-on-the-spot, and the onboarding preview upgraded to a verified mini analogy.
+4. **M3 Mapper, Verifier, Teach and Best-Fit Hobby Selector**: CP-SAT generate mode, round-trip test, candidate inferences, misconception probes, boundary card, gate, Teach stage with prediction checks, the selector (fit score, verification cascade, cache, logs), the “Using: {hobby} · Try another hobby” switcher with verified overrides and add-on-the-spot, and the onboarding preview upgraded to a verified mini analogy.
    - At least 80% of golden mappings rated acceptable, and a mutation catch rate of at least 95%.
    - The selector picks an approved hobby in at least 80% of the 40 golden selection cases.
    - The selector’s cheap pass finishes within 1.5 s at p95.
@@ -788,9 +809,10 @@ There are nine milestones, each ending in a demo and an automated acceptance sui
 6. **M5 Voice, Understanding Report and spaced re-checks**: in-browser Whisper, server fallback, editable transcripts, evidence model, levels, report UI, FSRS re-checks, confidence self-rating.
    - Text and edited-transcript submissions give identical grades.
    - Report numbers match hand-computed fixtures.
-7. **M6 Selector quality and onboarding tuning**: offline replay harness over `hobby_selections`, fit-weight sensitivity analysis, variety tie-break tuning, the optional learned re-ranker behind a flag, onboarding experiments (such as 2 versus 4 match-ups), and seed-list expansion from search logs.
+7. **M6 Selector quality and onboarding tuning**: the hobby choice mode (FR-SEL-12 to 14: best fit by default, favourites first as a setting, reason label), offline replay harness over `hobby_selections`, fit-weight sensitivity analysis, variety tie-break tuning, the optional learned re-ranker behind a flag, onboarding experiments (such as 2 versus 4 match-ups), and seed-list expansion from search logs.
    - A replay report in MLflow compares hand weights and the re-ranker; the re-ranker is enabled only if it wins.
    - Override rate at or under 25% on golden replays, and each experiment’s analysis is documented.
+   - Best-fit mode picks an approved hobby in at least 80% of the 40 golden selection cases; favourites mode keeps its M3 result; override rate is reported per mode.
 8. **M7 Mechanics**: Speed-Teach (text and voice), Break the Analogy, Probe Combo, Pair-Map, Analogy Evolution.
    - Each mechanic has an end-to-end test.
    - A contract test confirms no response contains another learner’s data.
@@ -816,7 +838,7 @@ The largest risk is an analogy that teaches something wrong. The verifier gate, 
 | --- | --- | --- | --- |
 | An analogy teaches a misconception | Medium | High | Verifier gate, kernels, misconception probes, skin-off Transfer, analogy-only flag |
 | Onboarding feels like a survey and learners drop off | Medium | High | Five short game-style steps, skips, seed hobbies Ready instantly, funnel tracking, usability test before M2 sign-off |
-| The selector picks a hobby the learner barely knows | Medium | Medium | Preference weight in the fit score, depth path, one-click switcher, overrides feed preferences |
+| The selector picks a hobby the learner barely knows | Medium | Medium | Only the learner’s own hobbies are candidates; reason label; one-click “Try another hobby”; overrides feed preferences; “My favourites first” mode; override rate tracked per mode |
 | Many hobbies at signup create a burst of profiler jobs | Medium | Medium | Seed pre-warming, 10-hobby cap, 2 concurrent LLM jobs, daily add limit, local-model fallback |
 | The local model is too weak for compilation and mapping | High | Medium | Free hosted tiers through the router, caching, self-consistency, later distillation |
 | Free API tiers change or disappear | High | Medium | Local-only degraded mode and a provider abstraction |
@@ -839,7 +861,7 @@ The largest risk is an analogy that teaches something wrong. The verifier gate, 
 | Interest Profiler | FR-INT-1 to 10 | M2 | Linking eval, citation test |
 | Hobby Profile Manager | FR-PROF-1 to 7 | M0 (shell), M2 | Drawer e2e |
 | Mapper and verifier | FR-MAP-1 to 8, FR-VER-1 to 7 | M3 | Mapping eval, mutation suite |
-| Best-Fit Hobby Selector | FR-SEL-1 to 11 | M3, M6 | Golden selection eval, benchmark, replay report |
+| Best-Fit Hobby Selector | FR-SEL-1 to 14 | M3, M6 (FR-SEL-12 to 14) | Golden selection eval, benchmark, replay report |
 | Loop and text teach-back | FR-LOOP-1 to 12, FR-TB-1, 2, 7, 8, 9 | M4 | Walkthrough e2e, extractor eval |
 | Voice and Understanding Report | FR-TB-3 to 6, FR-TB-10, FR-UND-1 to 10 | M5 | Parity test, formula fixtures |
 | Mechanics | FR-MECH-1 to 7 | M7 | Per-mechanic e2e, contract test |
@@ -847,3 +869,11 @@ The largest risk is an analogy that teaches something wrong. The verifier gate, 
 | Non-functional | All NFR IDs | M2, M3, M8 | k6, axe, restore drill, coverage gates, funnel dashboard |
 
 Terms used in this document are defined in section 1.4.
+
+## 16. Change log
+
+| Date | Change | Sections | Record |
+| --- | --- | --- | --- |
+| 2026-12-20 | Revision 2: upfront onboarding, hobby drawer, Best-Fit Hobby Selector | 1.3, 4, 6.1, 9 to 15 | ADR-000 |
+| 2026-12-24 | Citations store the exact source text from the passage; near-matches differing by a negation or number are rejected | FR-INT-3 | D-084 |
+| 2026-12-24 | Hobby choice mode: “Best fit for each topic” (default) or “My favourites first”; preference only breaks ties in best-fit mode; reason label; chip action renamed “Try another hobby”. Built in M6 | 1.3, 4.4.1 to 4.4.3, FR-SEL-4, 9, 12 to 14, FR-PROF-6, 9.1, 10.1, 13.1, 14, 15 | D-085 |

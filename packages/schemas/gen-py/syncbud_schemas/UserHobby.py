@@ -5,7 +5,21 @@ from __future__ import annotations
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, RootModel
+
+
+class Label(RootModel[str]):
+    root: Annotated[str, Field(max_length=200, min_length=1)]
+
+
+class Qid(RootModel[str]):
+    root: Annotated[
+        str,
+        Field(
+            description="The L1 node's Wikidata item: one hobby per item (D-067).",
+            pattern='^Q[1-9][0-9]{0,11}$',
+        ),
+    ]
 
 
 class UserHobby(BaseModel):
@@ -29,3 +43,36 @@ class UserHobby(BaseModel):
     status: Literal['resolving', 'ready', 'thin_sources', 'not_found']
     source: Literal['onboarding', 'drawer', 'switcher']
     removed_at: AwareDatetime | None
+    category: Annotated[
+        Literal[
+            'tv_film',
+            'anime_manga',
+            'sports',
+            'music',
+            'games',
+            'books_stories',
+            'cooking_food',
+            'fitness_outdoors',
+            'art_craft',
+            'tech_making',
+            'science_nature',
+            'something_else',
+        ]
+        | None,
+        Field(description='The onboarding category behind the L0 node (D-072).'),
+    ] = None
+    labels: Annotated[
+        list[Label] | None,
+        Field(
+            description='Labels of the L1..L3 nodes on node_path, for display (D-072); empty while resolving.',
+            max_length=3,
+        ),
+    ] = None
+    qid: Annotated[
+        Qid | None,
+        Field(description="The L1 node's Wikidata item: one hobby per item (D-067)."),
+    ] = None
+    description: Annotated[
+        str | None,
+        Field(description="The L1 item's short Wikidata description.", max_length=300),
+    ] = None

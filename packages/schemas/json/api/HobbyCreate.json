@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/api/HobbyCreate.json",
+  "title": "HobbyCreate",
+  "description": "Add a hobby to the learner's profile (POST /v1/me/hobbies); profiling is queued.",
+  "type": "object",
+  "properties": {
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+    },
+    "category": {
+      "enum": [
+        "tv_film",
+        "anime_manga",
+        "sports",
+        "music",
+        "games",
+        "books_stories",
+        "cooking_food",
+        "fitness_outdoors",
+        "art_craft",
+        "tech_making",
+        "science_nature",
+        "something_else"
+      ]
+    },
+    "source": {
+      "enum": [
+        "onboarding",
+        "drawer"
+      ]
+    },
+    "qid": {
+      "description": "Set when the learner picked a seed chip or a search result: that Wikidata item is used without a linking call (FR-HOB-10).",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^Q[1-9][0-9]{0,11}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "label",
+    "category",
+    "source"
+  ],
+  "additionalProperties": false
+}

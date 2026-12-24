@@ -1,0 +1,84 @@
+// Screenshots of the key screens for design review and docs/demos/M2.md (not a test gate).
+// Run: SCREENSHOT_DIR=<dir> pnpm exec playwright test e2e/screens.spec.ts
+import { devices, expect, test } from "@playwright/test";
+import { next, startFresh } from "./helpers";
+
+const dir = process.env.SCREENSHOT_DIR;
+// The device preset pins a browser type, which test.use cannot change inside a describe.
+const pixel7 = Object.fromEntries(Object.entries(devices["Pixel 7"]).filter(([k]) => k !== "defaultBrowserType"));
+test.skip(!dir, "set SCREENSHOT_DIR to take screenshots");
+
+for (const scheme of ["light", "dark"] as const) {
+  for (const [device, use] of [
+    ["desktop", { viewport: { width: 1280, height: 860 } }],
+    ["mobile", pixel7],
+  ] as const) {
+    test.describe(`${device} ${scheme}`, () => {
+      test.use({ ...use, colorScheme: scheme });
+      test("onboarding and home", async ({ page }) => {
+        const shot = async (name: string) => {
+          await page.waitForTimeout(600); // let entry animations settle
+          await page.screenshot({ path: `${dir}/${name}-${device}-${scheme}.png`, fullPage: false });
+        };
+        await startFresh(page);
+        await page.getByLabel("What do you want to understand?").fill("Bayes' theorem");
+        await shot("1-aim");
+        await next(page);
+        await page.getByRole("button", { name: /Games/ }).click();
+        await page.getByRole("button", { name: /Sports/ }).click();
+        await shot("2-categories");
+        await next(page);
+        for (const h of ["Among Us", "Badminton", "Minecraft"]) await page.getByRole("button", { name: h }).click();
+        await shot("3-favourites");
+        await next(page);
+        await expect(page.getByTestId("step-versus")).toBeVisible();
+        await shot("4-versus");
+        for (let i = 0; i < 3; i++) await page.getByTestId("step-versus").getByRole("button").first().click();
+        await expect(page.getByTestId("step-preview")).toBeVisible();
+        await shot("5-preview");
+        await page.getByRole("button", { name: "Start" }).click();
+        await page.waitForURL("**/aims/**");
+        // The waiting page: recorded replies finish the map at once, so show the same page as
+        // it looks mid-build (map still compiling, one progress event on the stream).
+        const aimId = new URL(page.url()).pathname.split("/").pop()!;
+        await page.route("**/v1/aims/*/map", async (route) => {
+          const res = await route.fetch();
+          const body = await res.json();
+          body.aim.status = "compiling";
+          await route.fulfill({ response: res, json: body });
+        });
+        const progress = { aim_id: aimId, stage: "validate", message: "Checking the map", concepts_so_far: 7 };
+        const sse = [
+          { type: "CUSTOM", name: "syncbud.stream_ready", value: {} },
+          { type: "CUSTOM", name: "syncbud.compile_progress", value: progress },
+        ];
+        await page.route("**/v1/stream?*", (route) =>
+          route.fulfill({
+            status: 200,
+            headers: { "content-type": "text/event-stream", "cache-control": "no-cache" },
+            body: sse.map((e) => `data: ${JSON.stringify(e)}\n\n`).join(""),
+          }),
+        );
+        await page.reload();
+        await expect(page.getByTestId("compile-progress")).toBeVisible();
+        await expect(page.getByText("Checking the map").first()).toBeVisible();
+        await shot("6-aim-waiting");
+        await page.unroute("**/v1/aims/*/map");
+        await page.unroute("**/v1/stream?*");
+        await page.reload();
+        // The map shot needs a recorded compile of this aim; without one, go on to Home.
+        const mapReady = await page
+          .getByTestId("start-here")
+          .waitFor({ timeout: 60_000 })
+          .then(() => true)
+          .catch(() => false);
+        if (mapReady) await shot("6-aim-map");
+        await page.goto("/home");
+        await expect(page.getByTestId("home-hobbies")).toBeVisible();
+        await shot("7-home");
+        await page.getByRole("button", { name: /Add \/ Edit Hobbies/ }).first().click();
+        await shot("8-drawer");
+      });
+    });
+  }
+}

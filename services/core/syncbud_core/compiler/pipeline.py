@@ -354,7 +354,7 @@ def build(deps: Deps) -> Any:
 
     async def kernel_tasks(state: State) -> State:
         sk, det = state["skeleton"], state["details"]
-        await progress("kernels", "Checking exercises against the kernels", len(sk.concepts))
+        await progress("kernels", "Checking the exercises", len(sk.concepts))
         tasks: dict[int, dict[str, Any]] = {}
 
         async def one(i: int) -> None:

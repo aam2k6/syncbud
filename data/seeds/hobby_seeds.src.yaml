@@ -1,0 +1,152 @@
+# Approved by Akul, 2026-12-24 (FR-HOB-2, D-078). Exact English Wikipedia titles per onboarding category,
+# in chip order. `uv run python -m syncbud_core.profiler.seeds` resolves each to its Wikidata
+# item and short description into services/core/syncbud_core/profiler/data/hobby_seeds.yaml
+# (generated: never edit it by hand). `display` (D-064): a chip name from the item's own names
+# (Wikipedia title, Wikidata label or alias; "Name (other name)" allowed); default: the title
+# without its bracketed qualifier. `follow_ups` and `independent` (D-067): see seeds.assign_parents.
+tv_film:
+  label: TV and film
+  titles: [Star Wars, The Office (American TV series), Breaking Bad, Marvel Cinematic Universe,
+    Stranger Things, Studio Ghibli, Sherlock (TV series), Friends, Game of Thrones, The Simpsons,
+    Doctor Who, Star Trek, Harry Potter (film series), The Lord of the Rings (film series),
+    The Mandalorian, Better Call Saul, The Crown (TV series), Squid Game, The Last of Us (TV series),
+    Wednesday (TV series), Succession (TV series), Ted Lasso, The Bear (TV series), Bluey (2018 TV series),
+    Pixar, James Bond, Jurassic Park, "Mission: Impossible", Fast & Furious, Christopher Nolan,
+    Planet Earth (2006 TV series), MasterChef]
+  approved_display:  # Akul (D-069, D-078): fandom of their work
+    "Christopher Nolan": "Christopher Nolan films"
+anime_manga:
+  label: Anime and manga
+  titles: [One Piece, Naruto, Attack on Titan, "Demon Slayer: Kimetsu no Yaiba", My Hero Academia,
+    Dragon Ball, Pokémon, Death Note, Fullmetal Alchemist, Jujutsu Kaisen, Spy × Family,
+    Chainsaw Man, Haikyu!!, Hunter × Hunter, Bleach (manga), Sailor Moon, Neon Genesis Evangelion,
+    Cowboy Bebop, Spirited Away, My Neighbor Totoro, Your Name, Frieren, Mob Psycho 100,
+    One-Punch Man, Tokyo Ghoul, Sword Art Online, JoJo's Bizarre Adventure, Vinland Saga (manga),
+    Blue Lock, Slam Dunk (manga), Yu-Gi-Oh!, Cardcaptor Sakura]
+  display:
+    "Demon Slayer: Kimetsu no Yaiba": "Demon Slayer"
+sports:
+  label: Sports
+  titles: [Association football, Basketball, Cricket, Tennis, Badminton, Baseball,
+    American football, Rugby union, Volleyball, Table tennis, Golf, Formula One, Ice hockey,
+    Boxing, Mixed martial arts, Swimming (sport), Athletics (sport), Cycle sport, Skateboarding,
+    Surfing, Snowboarding, Skiing, Field hockey, Netball, Handball, Fencing, Gymnastics, Judo,
+    Karate, Archery, Rowing (sport), Squash (sport)]
+  display:
+    "Association football": "Football (soccer)"
+    "Rugby union": "Rugby"
+music:
+  label: Music
+  titles: [Guitar, Piano, Drum kit, Violin, Singing, Hip-hop, Jazz, Rock music, Pop music,
+    Classical music, Electronic dance music, K-pop, Heavy metal music, Blues, Country music,
+    Reggae, Taylor Swift, The Beatles, BTS, Beyoncé, Music production, DJing, Bass guitar,
+    Ukulele, Saxophone, Choir, Opera, Musical theatre, Lo-fi music, Ed Sheeran, Queen (band),
+    Film score]
+  display:
+    "Heavy metal music": "Heavy metal"
+  approved_display:  # Akul (D-069, D-078): fandom of their work
+    "Taylor Swift": "Taylor Swift's music"
+    "The Beatles": "The Beatles' music"
+    "BTS": "BTS's music"
+    "Beyoncé": "Beyoncé's music"
+    "Ed Sheeran": "Ed Sheeran's music"
+    "Queen (band)": "Queen's music"
+games:
+  label: Games
+  titles: [Chess, Minecraft, Fortnite, League of Legends, The Legend of Zelda, Super Mario,
+    Pokémon, Tetris, Among Us, Roblox, Valorant, Counter-Strike, Dota 2, Elden Ring,
+    Animal Crossing, Stardew Valley, The Sims, Grand Theft Auto, Call of Duty, Overwatch (2023 video game),
+    Rocket League, Hearthstone, "Magic: The Gathering", Dungeons & Dragons, Catan, Monopoly (game),
+    Scrabble, Poker, Sudoku, Go (game), Rubik's Cube, Speedrunning]
+  display:
+    "Go (game)": "Go (baduk)"
+books_stories:
+  label: Books and stories
+  titles: [Harry Potter, The Lord of the Rings, The Hunger Games, Percy Jackson & the Olympians,
+    A Song of Ice and Fire, Sherlock Holmes, Pride and Prejudice, Nineteen Eighty-Four, Dune (novel),
+    The Hitchhiker's Guide to the Galaxy, Discworld, The Chronicles of Narnia, Agatha Christie,
+    Greek mythology, Norse mythology, Comics, Graphic novel, Poetry, Science fiction,
+    Fantasy literature, Mystery fiction, Horror fiction, Romance novel, Shakespeare's plays,
+    Fan fiction, The Hobbit, Twilight (novel series), Diary of a Wimpy Kid, Roald Dahl,
+    Stephen King, Brandon Sanderson, Batman]
+  approved_display:  # Akul (D-069, D-078): fandom of their work
+    "Agatha Christie": "Agatha Christie novels"
+    "Roald Dahl": "Roald Dahl books"
+    "Stephen King": "Stephen King novels"
+    "Brandon Sanderson": "Brandon Sanderson books"
+cooking_food:
+  label: Cooking and food
+  titles: [Baking, Sourdough, Pizza, Sushi, Barbecue, Coffee, Tea, Cake decorating, Pastry,
+    Curry, Ramen, Pasta, Fermentation in food processing, Chocolate, Cheese, Vegetarian cuisine,
+    Italian cuisine, Indian cuisine, Mexican cuisine, Japanese cuisine, Chinese cuisine,
+    French cuisine, Thai cuisine, Cocktail, Homebrewing, Smoking (cooking),
+    Food photography, Street food, Spice, Dessert, Charcuterie]
+  display:
+    "Fermentation in food processing": "Fermented foods"
+    "Smoking (cooking)": "Food smoking"
+    "Vegetarian cuisine": "Vegetarian cooking"
+  independent:  # D-078
+    - ["Sourdough", "Fermentation in food processing"]
+fitness_outdoors:
+  label: Fitness and outdoors
+  titles: [Running, Hiking, Rock climbing, Bouldering, Yoga, Weight training, CrossFit,
+    Calisthenics, Pilates, Marathon, Cycling, Mountain biking, Camping, Backpacking (hiking),
+    Kayaking, Canoeing, Sailing, Scuba diving, Fishing, Trail running, Triathlon, Parkour,
+    Orienteering, Mountaineering, Skipping rope, Dance, Tai chi, Bodybuilding, Powerlifting,
+    Walking, Geocaching, Stand up paddle surfing]
+  display:
+    "Stand up paddle surfing": "Stand up paddling"
+  independent:  # D-067: Wikidata says parkour is a kind of running; not as a hobby
+    - ["Parkour", "Running"]
+    - ["Bouldering", "Rock climbing"]  # D-078: distinct sub-hobbies beside their parent
+    - ["Marathon", "Running"]
+    - ["Mountain biking", "Cycling"]
+art_craft:
+  label: Art and craft
+  titles: [Drawing, Painting, Watercolor painting, Knitting, Crocheting, Sewing, Embroidery,
+    Origami, Pottery, Calligraphy, Photography, Sculpture, Woodworking, Quilting, Jewellery,
+    Digital art, Animation, Graffiti, Scrapbooking, Cross-stitch, Printmaking, Weaving,
+    Stained glass, Leather crafting, Macramé, Glassblowing, Soap making, Bookbinding,
+    Miniature wargaming, Model building, Cosplay]
+  approved_display:  # Akul, 2026-12-24 (D-078)
+    "Model building": "Scale modelling"
+  display:
+    "Watercolor painting": "Watercolour"
+    "Leather crafting": "Leatherworking"
+  independent:  # D-078
+    - ["Watercolor painting", "Painting"]
+tech_making:
+  label: Tech and making
+  titles: [Computer programming, Arduino, Raspberry Pi, 3D printing, Robotics, Video game development,
+    Web development, Electronics, Amateur radio, Drone racing, Unmanned aerial vehicle,
+    Linux, Cybersecurity, Artificial intelligence, Machine learning,
+    Homebuilt computer, Home automation, Soldering, Lego Technic, Model rocketry, Model railway,
+    Car tuning, Motorcycling, Bicycle mechanic, Retrocomputing, Video editing, Blender (software),
+    Open-source software, Capture the flag (cybersecurity), Competitive programming,
+    Virtual reality]
+  display:
+    "Capture the flag (cybersecurity)": "Capture the flag (cybersecurity)"
+  approved_display:  # Akul, 2026-12-24 (D-078)
+    "Unmanned aerial vehicle": "Drone flying"
+    "Homebuilt computer": "PC building"
+  independent:  # D-078: distinct sub-hobbies may sit beside their parent
+    - ["Drone racing", "Unmanned aerial vehicle"]
+science_nature:
+  label: Science and nature
+  titles: [Astronomy, Birdwatching, Gardening, Dinosaur, Space exploration,
+    Botany, Entomology, Marine biology, Geology, Volcano, Weather, Chemistry, Physics,
+    Mathematics, Evolution, Ecology, Zoology, Fossil, Mineral, Aquarium, Beekeeping,
+    Houseplant, Bonsai, Mushroom, Mars, Genetics, Wildlife, Citizen science, Nature photography,
+    Foraging, Herpetology]
+something_else:
+  label: Something else
+  titles: [Magic (illusion), Juggling, Lego, Genealogy, Philately, Coin collecting, Trading card,
+    Escape room, Puzzle, Crossword, Stand-up comedy, Improvisational theatre, Theatre, Podcast,
+    Blogging, Vlog, Travel, Constructed language, Language education, History, Ancient Egypt,
+    Ancient Rome, Architecture, Fashion, Makeup, Skincare, Interior design, Volunteering,
+    Debate, Public speaking, Meditation, Board game]
+  display:
+    "Improvisational theatre": "Improv"
+  approved_display:  # Akul, 2026-12-24 (D-078)
+    "Vlog": "Video creation (vlogging)"
+    "Language education": "Language learning"

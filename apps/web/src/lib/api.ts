@@ -1,17 +1,26 @@
 // Typed client for the SyncBud API. Every response is validated with the generated
 // zod schemas (SRS 9.2). Auth is a guest bearer token kept in localStorage (FR-ONB-2).
 import {
+  AccountSession,
   ActionResult,
+  AuthProviders,
+  AuthStart,
   AimList,
   AimMap,
   AimSummary,
   ConceptView,
+  HobbyChildren,
+  HobbyProfile,
   Me,
   OnboardingCategories,
   SessionCreated,
   StreamTicket,
   UploadCreated,
+  UserHobby,
   type ActionRequestType,
+  type HobbyCreateType,
+  type PairwiseRequestType,
+  type AuthProvidersType,
   type OnboardingProgressType,
 } from "@syncbud/schemas";
 import type { ZodType } from "zod/v4";
@@ -85,6 +94,24 @@ export async function ensureSession(): Promise<{ token: string; me: Me }> {
   return { token: created.token, me: await getMe(created.token) };
 }
 
+// FR-ONB-3 sign-in (D-065): the account token replaces the guest token in localStorage.
+export type ProviderName = AuthProvidersType["providers"][number];
+
+export const getAuthProviders = () => request("/v1/auth/providers", AuthProviders);
+
+export const startSignIn = (token: string, provider: ProviderName) =>
+  request(`/v1/auth/${provider}/start`, AuthStart, { method: "POST", headers: auth(token) });
+
+export async function finishSignIn(token: string, provider: ProviderName, code: string, state: string) {
+  const account = await request(`/v1/auth/${provider}/callback`, AccountSession, {
+    method: "POST",
+    headers: auth(token),
+    body: JSON.stringify({ code, state }),
+  });
+  window.localStorage.setItem(TOKEN_KEY, account.token);
+  return account;
+}
+
 export const getCategories = () => request("/v1/onboarding/categories", OnboardingCategories);
 
 export const postProgress = (token: string, body: OnboardingProgressType) =>
@@ -137,3 +164,28 @@ export async function uploadFile(token: string, file: File) {
   if (!res.ok) throw new ApiError(res.status, await errorMessage(res, "Upload failed"));
   return UploadCreated.parse(await res.json());
 }
+
+// ---- hobby profile (FR-PROF, FR-INT-5, D-072) ----
+export const getHobbies = (token: string) => request("/v1/me/hobbies", HobbyProfile, { headers: auth(token) });
+
+export const createHobby = (token: string, body: HobbyCreateType) =>
+  request("/v1/me/hobbies", UserHobby, { method: "POST", headers: auth(token), body: JSON.stringify(body) });
+
+export const deleteHobby = (token: string, id: string, purgeHistory: boolean) =>
+  request(`/v1/me/hobbies/${encodeURIComponent(id)}?purge_history=${purgeHistory}`, null, {
+    method: "DELETE",
+    headers: auth(token),
+  });
+
+export const goDeeper = (token: string, id: string, nodeId: string) =>
+  request(`/v1/me/hobbies/${encodeURIComponent(id)}`, UserHobby, {
+    method: "PATCH",
+    headers: auth(token),
+    body: JSON.stringify({ node_id: nodeId }),
+  });
+
+export const sendPairwise = (token: string, body: PairwiseRequestType) =>
+  request("/v1/me/hobbies/pairwise", HobbyProfile, { method: "POST", headers: auth(token), body: JSON.stringify(body) });
+
+export const getHobbyChildren = (token: string, nodeId: string) =>
+  request(`/v1/hobbies/${encodeURIComponent(nodeId)}/children`, HobbyChildren, { headers: auth(token) });

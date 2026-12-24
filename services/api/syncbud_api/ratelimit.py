@@ -23,6 +23,10 @@ class Limit:
 AIMS = Limit("aims", AIMS_PER_DAY, 86_400)
 LLM = Limit("llm", LLM_CALLS_PER_HOUR, 3_600)
 UPLOADS = Limit("uploads", UPLOADS_PER_DAY, 86_400)
+# each added hobby queues profiling (model calls): 10 in a profile, generous for edits
+HOBBIES = Limit("hobbies", 30, 3_600)
+# typeahead: the web app debounces at 250 ms; this only stops scripted floods
+SEARCH = Limit("hobby_search", 600, 3_600)
 
 
 def client_ip(request: Request) -> str:

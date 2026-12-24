@@ -9,7 +9,8 @@ type Session =
   | { status: "error"; message: string }
   | { status: "ready"; token: string; me: MeType };
 
-const SessionContext = createContext<{ session: Session; refresh: () => Promise<void> } | null>(null);
+type Ctx = { session: Session; refresh: () => Promise<void>; adopt: (token: string) => Promise<void> };
+const SessionContext = createContext<Ctx | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session>({ status: "loading" });
@@ -31,7 +32,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setSession({ ...session, me: await getMe(session.token) });
   }, [session]);
 
-  return <SessionContext.Provider value={{ session, refresh }}>{children}</SessionContext.Provider>;
+  /** Switch to another token (the account's, after sign-in, D-065). */
+  const adopt = useCallback(async (token: string) => {
+    setSession({ status: "ready", token, me: await getMe(token) });
+  }, []);
+
+  return <SessionContext.Provider value={{ session, refresh, adopt }}>{children}</SessionContext.Provider>;
 }
 
 export function useSession() {

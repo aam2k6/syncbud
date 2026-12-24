@@ -18,7 +18,7 @@ const MathBlockApi = {
 };
 
 const FallbackCardView = createComponentImplementation(FallbackCardApi, ({ props }) => (
-  <div role="note" className="rounded-xl border border-dashed border-ink-300 bg-ink-50 p-4 text-sm text-ink-700">
+  <div role="note" className="rounded-panel border border-dashed border-line-strong bg-sunken p-4 text-sm text-fg">
     {props.message}
   </div>
 ));
@@ -27,11 +27,11 @@ const MathBlockView = createComponentImplementation(MathBlockApi, ({ props }) =>
   // trust: false blocks \href, \url and HTML extensions; output is KaTeX's own markup.
   const html = katex.renderToString(props.tex, { throwOnError: false, trust: false, strict: "ignore" });
   return (
-    <figure className="rounded-xl bg-white p-4 shadow-sm">
+    <figure className="panel p-4">
       {/* The only raw-HTML sink: KaTeX output with trust:false (no \\href, \\url or HTML extensions). */}
       {/* eslint-disable-next-line react/no-danger -- reviewed: KaTeX-generated markup only (FR-UI-6) */}
       <div className="overflow-x-auto text-lg" dangerouslySetInnerHTML={{ __html: html }} />
-      {props.label ? <figcaption className="mt-2 text-sm text-ink-600">{props.label}</figcaption> : null}
+      {props.label ? <figcaption className="mt-2 text-sm text-fg-muted">{props.label}</figcaption> : null}
     </figure>
   );
 });

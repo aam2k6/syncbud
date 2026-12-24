@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/api/HobbySearch.json",
+  "title": "HobbySearch",
+  "description": "Typeahead results (GET /v1/hobbies/search, FR-HOB-3): seeds first, then Wikidata. partial: Wikidata did not answer in time, so only seeds are listed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "query",
+    "results",
+    "partial"
+  ],
+  "properties": {
+    "query": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "partial": {
+      "type": "boolean"
+    },
+    "results": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "qid",
+          "label",
+          "description",
+          "seed"
+        ],
+        "properties": {
+          "qid": {
+            "type": "string",
+            "pattern": "^Q[1-9][0-9]*$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 280,
+                "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seed": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

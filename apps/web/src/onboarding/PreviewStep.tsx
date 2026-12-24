@@ -1,58 +1,53 @@
 "use client";
 
-import type { MockHobby } from "@/lib/profile-store";
-
-/** A stable hue per hobby: the M0 stand-in for hobby theme tokens (FR-UI-5 arrives in M3). */
-export function hueFor(label: string): number {
-  let h = 0;
-  for (const ch of label) h = (h * 31 + ch.charCodeAt(0)) % 360;
-  return h;
-}
-
-const MOCK_MAP = [
-  { id: "a", label: "Prior", x: 60, y: 50 },
-  { id: "b", label: "Likelihood", x: 240, y: 50 },
-  { id: "c", label: "Evidence", x: 60, y: 150 },
-  { id: "d", label: "Posterior", x: 240, y: 150 },
-];
-const MOCK_EDGES = [
-  ["a", "d"],
-  ["b", "d"],
-  ["c", "d"],
-] as const;
+import { SkeletonMap } from "@/aims/CompileSteps";
+import { useSkin } from "@/design/theme";
+import { lead, stepTitle } from "@/design/ui";
+import type { Hobby } from "@/lib/profile-store";
 
 /**
- * Preview (SRS 4.2 step 5). M0 shows a mock theme around a mock concept map. From M3 the
- * preview waits at most 10 s for a verified mapping and never shows an unverified one (FR-HOB-7).
+ * Preview (SRS 4.2 step 5): the top hobby's skin around the place the concept map will take.
+ * It never shows example or unverified concepts (FR-HOB-7, design review 2026-12-24): until a
+ * real map exists it says honestly what happens next. From M3 it shows a verified,
+ * hobby-mapped teaser, waiting at most 10 s for one.
  */
-export function PreviewStep({ top, aim, teachPlain }: { top: MockHobby | null; aim: string; teachPlain: boolean }) {
-  const hue = top && !teachPlain ? hueFor(top.label) : 226;
-  const pos = Object.fromEntries(MOCK_MAP.map((n) => [n.id, n]));
+export function PreviewStep({ top, aim, teachPlain }: { top: Hobby | null; aim: string; teachPlain: boolean }) {
+  const hobby = top && !teachPlain ? top : null;
+  const skin = useSkin(hobby?.label ?? null);
+  const hasAim = aim.trim().length >= 3;
+  const next = [
+    hasAim ? "We build your concept map. Usually 1–2 minutes." : "Add an aim from Home whenever you like.",
+    hobby
+      ? `We match its concepts to ${hobby.label} and show only the matches we have checked.`
+      : "You learn each concept with plain examples.",
+    "You start with the first concept on the map.",
+  ];
   return (
-    <div
-      className="rounded-2xl p-5"
-      style={{ background: `hsl(${hue} 80% 96%)`, borderColor: `hsl(${hue} 64% 42%)` }}
-      data-testid="preview"
-    >
-      <h2 className="text-2xl font-bold">
-        {top && !teachPlain ? `Ready to learn through ${top.label}` : "Ready to learn"}
-      </h2>
-      <p className="mt-1 text-sm text-ink-700">
-        {aim ? `Your aim: ${aim}` : "You can add an aim from Home."} This preview uses example data.
-      </p>
-      <svg viewBox="0 0 300 200" role="img" aria-label="Example concept map" className="mt-4 w-full max-w-md">
-        {MOCK_EDGES.map(([from, to]) => (
-          <line key={`${from}-${to}`} x1={pos[from]!.x} y1={pos[from]!.y} x2={pos[to]!.x} y2={pos[to]!.y} stroke={`hsl(${hue} 64% 42%)`} strokeWidth="2" />
-        ))}
-        {MOCK_MAP.map((n) => (
-          <g key={n.id}>
-            <circle cx={n.x} cy={n.y} r="30" fill="white" stroke={`hsl(${hue} 64% 42%)`} strokeWidth="2" />
-            <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="11" fill="#151922">
-              {n.label}
-            </text>
-          </g>
-        ))}
-      </svg>
+    <div style={skin} data-testid="preview">
+      <h2 className={stepTitle}>{hobby ? `Ready to learn through ${hobby.label}` : "Ready to learn"}</h2>
+      <p className={lead}>{hasAim ? `Your aim: ${aim.trim()}` : "No aim yet."}</p>
+      <div className="mt-6 grid gap-6 rounded-game border-2 border-skin bg-skin-soft p-5 sm:grid-cols-2 sm:p-8">
+        <div>
+          <p className="font-display text-lg font-bold">When you press Start</p>
+          <ol className="mt-3 space-y-3">
+            {next.map((line, i) => (
+              <li key={line} className="flex gap-3 text-sm text-fg">
+                <span
+                  aria-hidden="true"
+                  className="grid size-6 shrink-0 place-items-center rounded-full bg-skin text-xs font-bold text-on-skin"
+                >
+                  {i + 1}
+                </span>
+                <span>{line}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="flex flex-col items-center justify-center gap-2">
+          <SkeletonMap />
+          <p className="text-center text-sm text-fg">Your own map appears here, not an example.</p>
+        </div>
+      </div>
     </div>
   );
 }

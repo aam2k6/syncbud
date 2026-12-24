@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { A2uiView } from "@/a2ui/A2uiView";
 import type { LearningAction } from "@/a2ui/adapter";
 import { Header } from "@/components/Header";
+import { pageTitle } from "@/design/ui";
 import { ApiError, postAction, startConcept } from "@/lib/api";
 import { useSession } from "@/lib/session";
 
@@ -61,28 +62,28 @@ export default function ConceptPage() {
       <Header />
       <main className="mx-auto max-w-3xl space-y-5 px-4 py-8">
         {view ? (
-          <Link href={`/aims/${view.aim_id}`} className="text-sm text-ink-600 underline">
+          <Link href={`/aims/${view.aim_id}`} className="text-sm text-fg-muted underline">
             ← Concept map
           </Link>
         ) : null}
-        <p role="alert" className="text-sm text-bad-700">
+        <p role="alert" className="text-sm text-bad">
           {error}
         </p>
         {view ? (
           <>
-            <section className="rounded-2xl bg-white p-5 shadow-sm" aria-labelledby="concept-h" data-testid="teach-card">
+            <section className="panel p-5 sm:p-6" aria-labelledby="concept-h" data-testid="teach-card">
               <div className="flex items-start justify-between gap-3">
-                <h1 id="concept-h" className="text-2xl font-bold">
+                <h1 id="concept-h" className={pageTitle}>
                   {view.label}
                 </h1>
-                <span className="shrink-0 rounded-full bg-ink-100 px-3 py-1 text-xs font-semibold" data-testid="concept-stage">
+                <span className="shrink-0 rounded-full bg-sunken px-3 py-1 text-xs font-semibold" data-testid="concept-stage">
                   {view.stage === "UNDERSTOOD" ? "Understood" : view.stage === "NEW" ? "New" : "Practising"}
                 </span>
               </div>
-              {view.summary ? <p className="mt-2 text-ink-700">{view.summary}</p> : null}
+              {view.summary ? <p className="mt-2 text-fg">{view.summary}</p> : null}
               {view.relations.length > 0 ? (
                 <>
-                  <h2 className="mt-4 text-sm font-bold uppercase tracking-wide text-ink-600">Key ideas</h2>
+                  <h2 className="mt-4 text-sm font-bold uppercase tracking-wide text-fg-muted">Key ideas</h2>
                   <ul className="mt-1 list-disc space-y-1 pl-5">
                     {view.relations.map((r) => (
                       <li key={r}>{r}</li>
@@ -91,14 +92,14 @@ export default function ConceptPage() {
                 </>
               ) : null}
               <div className="mt-4">
-                <div className="flex justify-between text-xs text-ink-600">
+                <div className="flex justify-between text-xs text-fg-muted">
                   <span>
                     {view.progress.correct} of {view.progress.answered} correct · {Math.min(view.progress.answered, view.progress.total)}/{view.progress.total} to check understanding
                   </span>
                   <span data-testid="concept-score">{pct}%</span>
                 </div>
-                <div className="mt-1 h-2 overflow-hidden rounded-full bg-ink-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Understanding score">
-                  <div className="h-full rounded-full bg-ok-700 transition-all" style={{ width: `${pct}%` }} />
+                <div className="mt-1 h-2 overflow-hidden rounded-full bg-sunken" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Understanding score">
+                  <div className="h-full rounded-full bg-ok transition-all" style={{ width: `${pct}%` }} />
                 </div>
               </div>
             </section>
@@ -108,7 +109,7 @@ export default function ConceptPage() {
               </p>
             ) : null}
             {view.stage === "UNDERSTOOD" ? (
-              <section className="rounded-2xl bg-ok-50 p-5 text-ok-700" data-testid="understood">
+              <section className="rounded-panel bg-ok-soft p-5 text-ok" data-testid="understood">
                 <p className="text-lg font-bold">You understand {view.label}.</p>
                 <Link href={`/aims/${view.aim_id}`} className="mt-2 inline-block font-semibold underline">
                   Back to the map for the next concept
@@ -120,7 +121,7 @@ export default function ConceptPage() {
             </div>
           </>
         ) : !error ? (
-          <p className="text-ink-600">Loading…</p>
+          <p className="text-fg-muted">Loading…</p>
         ) : null}
       </main>
     </>
