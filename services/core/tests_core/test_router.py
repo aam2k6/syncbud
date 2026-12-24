@@ -569,3 +569,33 @@ async def test_D_061_minute_429_still_waits_and_retries() -> None:
     r._sleep = nap  # type: ignore[assignment]
     res = await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS, quota_wait_s=600)
     assert res.provider == "hosted" and sleeps == [20.0]
+
+
+class _Resp:
+    def __init__(self, text: str) -> None:
+        self.text = text
+        self.headers: dict[str, str] = {}
+
+
+async def test_D_061_cloudflare_daily_limit_is_read_from_the_body_and_waits_for_groq() -> None:
+    """LiteLLM says only "Error code: 429"; Cloudflare's reason (4006) is in the body. With
+    Groq's minute full, the call waits for Groq instead of failing over to local."""
+    body = '{"errors":[{"message":"you have used up your daily free allocation of 10,000 neurons","code":4006}]}'
+    cf_exc = RateLimitError("litellm.RateLimitError: OpenAIException - Error code: 429")
+    cf_exc.response = _Resp(body)  # type: ignore[attr-defined]
+    groq = Provider("g", "groq/test", hosted=True, rpm=10, rpd=100)
+    cf = Provider("c", "openai/cf", hosted=True, rpm=300, rpd=100, units_day=10000)
+    t = Scripted({"openai/cf": [cf_exc], "groq/test": [OK]})
+    r = Router(RouterConfig(local=LOCAL, hosted=(groq, cf)), t)
+    clock = [1_000_000.0]
+    r._now = lambda: clock[0]
+
+    async def nap(sec: float) -> None:
+        clock[0] += sec
+
+    r._sleep = nap  # type: ignore[assignment]
+    minute, ttl = window_key("g", "minute", clock[0])
+    await r.usage.incrby(minute, 8, ttl)  # Groq's minute is at its 80% cut-off
+    res = await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS, quota_wait_s=120)
+    assert res.provider == "g"
+    assert not await r.under_cutoff(cf, clock[0])  # Cloudflare is spent for the day

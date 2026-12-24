@@ -693,3 +693,11 @@ set a sensible concept cap. Keep examples out of golden and held-out aims."
 - Rejected: lowering judge batch size alone (fewer tokens a request, same tokens a day);
   reading Groq's `x-ratelimit-*` headers for the day's tokens (they report the minute's tokens
   and the day's requests only); a paid tier (hard stop: money).
+- **Follow-up (2026-12-24, 07:52 retry):** the first run under D-061 still failed 4 of 7 aims
+  in 5 s each. Cloudflare's daily refusal (code 4006, "used up your daily free allocation") is
+  only in the 429's body; LiteLLM's message says "Error code: 429", so it looked like a minute
+  limit. And with Groq's minute window full, the router went to Cloudflare, got refused and
+  fell through to the (unreachable) local model instead of waiting for Groq. Now the daily
+  check reads the body (`exc.body`, `exc.response.text`), and after marking a provider spent
+  the call starts over, waiting for a provider that is only minute-bound. Checked against a
+  real refused Cloudflare call (no quota used; account id and token redacted).

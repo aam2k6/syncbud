@@ -262,6 +262,21 @@ class Router:
                 if p.hosted and _daily_limit(exc):
                     await self._spent_for_today(p)
                     attempts.append(f"{p.name}:daily_limit")
+                    if waited < quota_wait_s and await self._minute_bound():
+                        # Another provider is only waiting for its minute window: start over
+                        # with this one marked spent instead of falling through to local.
+                        return await self.structured(
+                            model,
+                            schema_name,
+                            json_schema,
+                            messages,
+                            allow_hosted=allow_hosted,
+                            seed=seed,
+                            temperature=temperature,
+                            max_tokens=max_tokens,
+                            quota_wait_s=quota_wait_s - waited,
+                            hosted_budget_s=hosted_budget_s,
+                        )
                     continue
                 retry_after = _retry_after(exc) if p.hosted else None
                 if retry_after is not None and waited + retry_after <= quota_wait_s:
@@ -434,7 +449,10 @@ def _daily_limit(exc: BaseException) -> bool:
     Waiting 20 s and retrying cannot help (D-061)."""
     if _retry_after(exc) is None:
         return False
-    text = str(exc).lower()
+    # LiteLLM's message is only "Error code: 429": the provider's words are in the body.
+    resp = getattr(exc, "response", None)
+    parts = (str(exc), str(getattr(exc, "body", "") or ""), str(getattr(resp, "text", "") or ""))
+    text = " ".join(parts).lower()
     return any(m in text for m in ("per day", "(tpd)", "(rpd)", "daily", "4006"))
 
 
