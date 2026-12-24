@@ -1092,3 +1092,12 @@ Akul approved versus and preview with three fixes; the design review is then clo
   followed, disambiguations refused). Frozen by hash in `linking_pool.sha256`, which only
   grows.
 - Goal (Akul): pooled >= 0.85 AND set 6's 95% lower bound >= 0.80 (about 55/63 or better).
+- **First scoring (14:12-14:50 UTC, D-079 linker, local model):** pooled 1-6 **0.885**
+  (162/183), 95% CI **0.831-0.924** (strict 0.847): the pooled target is met with confidence.
+  Set 6, unseen, scored once: **0.889 (56/63), CI 0.788-0.945**: lower bound under 0.80, so
+  Akul's goal is NOT met yet. Per set: 0.833 / 0.958 / 0.833 / 0.875 / 0.917 / 0.889.
+  Dev (golden) 0.881 -> 0.933. Report: evals/reports/m2-linking-pooled-v2.json.
+- Misses: 6 "none" picks with the answer in the candidates (4 are authors or artists:
+  v3's "a person who plays" line pushed the model off people, a regression from the earlier
+  run); a "List of" page; leading verbs ("learning japanese") blocking search; part-of picks
+  (pottery wheel -> potter's wheel). From here set 6 counts as seen (D-081).
