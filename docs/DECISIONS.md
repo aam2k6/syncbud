@@ -1145,3 +1145,7 @@ Akul approved versus and preview with three fixes; the design review is then clo
 - "The picked category should inform linking": it does already. The category word is added
   to the Wikipedia search and passed to the model, and in the latest run "the witcher" from
   Games linked to the video game series.
+- **Resolved (Akul, 2026-12-24):** the frozen "the witcher" item (Q11835640) is accepted for
+  the Games card: its English Wikipedia article is the franchise page, which covers the
+  games. Both it and the video game series count. Scores: unchanged (`--rejudge` of the
+  latest run: 0.931, strict 0.919).

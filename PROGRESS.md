@@ -27,7 +27,7 @@ Updated after every working step, so work can resume from here.
 
 ## M2 Interest Profiler, onboarding and hobby drawer (branch `m2-hobbies`)
 - Draft PR #4 (Akul, 2026-12-24): CI runs on every push; all checks green at 60f0b2f. Akul merges after the M2 gate.
-- Second-reader verdicts recorded (D-082): pooled top-1 unchanged (0.931), strict 0.907 -> 0.919. Open: is the frozen "the witcher" item (its article is the franchise page) accepted?
+- Second-reader verdicts recorded (D-082): pooled top-1 unchanged (0.931), strict 0.907 -> 0.919. The witcher item accepted by Akul.
 Plan: [docs/plans/M2.md](docs/plans/M2.md). Local model and cassettes only.
 
 ### Running jobs

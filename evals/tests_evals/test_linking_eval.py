@@ -157,8 +157,9 @@ def test_D_082_second_reader_verdicts_widen_or_correct_the_key() -> None:
     # indoor climbing: the frozen key (climbing) is rejected, the indoor items accepted
     assert linking.judge("held4-16", "Q22857", "Q22857", False, adj) == (False, False)
     assert linking.judge("held4-16", "Q22857", "Q1427951", False, adj) == (True, True)
-    # the witcher: the game series counts; the frozen key is pending, so not accepted strictly
+    # the witcher: the game series and the franchise (the frozen key) both count
     assert linking.judge("held-01", "Q11835640", "Q18935909", False, adj) == (True, True)
+    assert linking.judge("held-01", "Q11835640", "Q11835640", False, adj) == (True, True)
     # pencil drawing: both items
     assert linking.judge("held2-17", "Q93184", "Q6791777", False, adj)[1]
     # a case without a verdict keeps the frozen key and the exact-name rule
