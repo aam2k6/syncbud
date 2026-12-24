@@ -4,7 +4,8 @@ Captured from the running app by `apps/web/e2e/screens.spec.ts` (viewport shots,
 animations settle), against `docs/design/DESIGN.md`, on the e2e stack (recorded model and
 Wikipedia replies, real seed chips). Example data: aim "Bayes' theorem", hobbies Among Us,
 Badminton, Minecraft. The first set (2026-12-23) was reviewed by Akul; the nine fixes he asked
-for are D-063 in docs/DECISIONS.md.
+for are D-063 in docs/DECISIONS.md. Re-shot again the same day after Akul's answers: the waiting map lights
+one node per concept found, the header has no "+", and chips use friendly names (D-064, D-066).
 
 Files are `<step>-<device>-<theme>.png`: device `desktop` (1280 x 860) or `mobile` (Pixel 7),
 theme `light` or `dark`.
