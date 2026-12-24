@@ -49,6 +49,8 @@ async def warm(deps: ProfilerDeps, seed: Seed, category: str) -> str:
                 HobbyNode(uuid.uuid4(), kid.label, 2, kid.qid, "", l1.id, urls)
             )
     cached = await deps.cache.schema(l1.id)
+    if cached is not None and not cached.stale() and cached.fetched_at >= sources.RULES_SINCE:
+        return "kept"  # built under the D-069 rules: no need to look the item up again
     links = await deps.links(deps.http, seed.qid)
     if cached is not None and not cached.stale():
         kept = len(cached.schema.get("elements", []))
@@ -90,7 +92,14 @@ async def prewarm(
             last_done = clock()
         except Exception as exc:  # counted per seed; a stall stops the run
             counts["error"] += 1
-            log.warning("prewarm.seed_failed", qid=seed.qid, error=type(exc).__name__)
+            resp = getattr(exc, "response", None)  # an HTTP error says which call and status
+            log.warning(
+                "prewarm.seed_failed",
+                qid=seed.qid,
+                error=type(exc).__name__,
+                status=getattr(resp, "status_code", None),
+                url=str(resp.request.url)[:200] if resp is not None else None,
+            )
         now = clock()
         if now - last_done > STALL_S:
             raise PrewarmStalledError(

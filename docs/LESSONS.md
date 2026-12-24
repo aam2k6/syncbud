@@ -328,3 +328,11 @@ the root cause, and the rule that prevents it. Newest milestone first.
   marriage").
 - **Rule:** filter people's text paragraph by paragraph, not only by heading; check heading
   rules on real articles (spike) before relying on them.
+
+## A "rules since" date was set in the future (2026-12-24)
+- **What happened:** D-069's `RULES_SINCE` was 12:00 UTC on the day it landed at 10:15, so
+  schemas built under the new rules that morning still counted as old. The extra Wikidata
+  lookup per seed also made pre-warm hit rate limits (22 of 383 seeds failed; each passed
+  alone).
+- **Rule:** a cut-over timestamp is the commit time, never a guess ahead. Skip network
+  lookups whose answer cannot change the result.

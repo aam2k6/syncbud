@@ -143,10 +143,11 @@ async def resolve(
                 HobbyNode(uuid.uuid4(), kid.label, 2, kid.qid, "", l1.id, urls)
             )
     cached = await deps.cache.schema(l1.id)
-    links = await deps.links(deps.http, found.qid)
+    new_rules = cached is not None and cached.fetched_at >= sources.RULES_SINCE
+    links = sources.ItemLinks() if new_rules else await deps.links(deps.http, found.qid)
     if cached is not None:
         n = len(cached.schema.get("elements", []))
-        if not sources.outdated(cached.fetched_at, n, THIN_ELEMENTS, links.person):
+        if new_rules or not sources.outdated(cached.fetched_at, n, THIN_ELEMENTS, links.person):
             s = "ready" if n >= THIN_ELEMENTS else "thin_sources"
             res = await _finish(deps, hobby_id, status, s, found.label, path, fallback)
             return Resolution(res.status, path, found.label, True, cached.stale(), res.archetype)

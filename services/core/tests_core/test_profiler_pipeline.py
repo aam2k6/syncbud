@@ -142,6 +142,7 @@ async def test_FR_INT_4_the_second_learner_gets_the_cached_schema_without_a_mode
     assert res.status == "ready" and res.schema_cached and not res.refresh
     assert s.model.calls == calls  # no extraction
     assert s.lookups["tree"] == lookups["tree"] and s.lookups["article"] == lookups["article"]
+    assert s.lookups.get("links", 0) == lookups.get("links", 0)  # D-069 schema: no lookup
 
 
 async def test_FR_INT_4_a_stale_schema_is_served_and_a_refresh_is_flagged() -> None:
