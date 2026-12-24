@@ -987,3 +987,17 @@ Akul approved versus and preview with three fixes; the design review is then clo
   pick), and tonight's cron retries them.
 - **Rejected:** more retries in a tight loop (impolite, and it deepens the limit); parallel
   requests.
+
+## D-074 The full schema pass fits the local context (FR-INT-3) (2026-12-24)
+- **Found while recording e2e:** every background full pass failed live ("no valid reply").
+  With 9,000 characters of passages, the prompt left 320 of the 4,096 context tokens for the
+  reply, so the JSON for 8-14 elements was cut off. Hobbies kept their lean schemas (Ready),
+  so nothing visible broke, but no full schema was ever stored.
+- **Choice:** the full pass reads 5,000 characters and asks for 1,536 tokens. A test checks that
+  both passes (lean and full) fit the default context with their whole reply. Live check
+  (badminton): 14 cited elements in 128 s.
+- **Rejected:** a bigger `num_ctx` (memory and CPU time on every local call; NFR latency is
+  measured CPU-only); dropping the full pass (FR-INT-3 asks for it).
+- e2e: the recorded full passes no longer match the new prompt. Their misses are logged in
+  the background job; Ready statuses and the e2e checks don't depend on them. To re-record
+  with the local model when the stack is free.

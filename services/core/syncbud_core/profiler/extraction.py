@@ -32,7 +32,10 @@ log = structlog.get_logger()
 
 LEAN_KINDS = ("entity", "role", "action", "rule", "tension_mechanic")
 LEAN_CHARS = 4_000
-FULL_CHARS = 9_000
+# The full pass must leave room for its reply in the local 4096-token context: at 9,000
+# characters it had 320 output tokens and every reply was cut off (D-074).
+FULL_CHARS = 5_000
+FULL_TOKENS = 1_536
 MIN_PARAGRAPH = 120  # shorter lines are captions, list items or headings
 # Sections that describe how the hobby works come before the rest; history comes last
 # (spike C: knitting's lean pass spent its budget on history).
@@ -228,7 +231,7 @@ async def extract(
         load_schema("profiler/HobbyExtraction.json"),
         msgs,
         temperature=0.0,
-        max_tokens=1024 if lean else 2048,
+        max_tokens=1024 if lean else FULL_TOKENS,
     )
     elements, dropped = cite(res.value, passages, person)
     log.info("profiler.extracted", label=label, kept=len(elements), dropped=dropped, lean=lean)
