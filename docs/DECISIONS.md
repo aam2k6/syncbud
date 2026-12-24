@@ -1186,3 +1186,35 @@ Akul approved versus and preview with three fixes; the design review is then clo
 - Tests: exact text with the source's case and punctuation; negation, "n't", "never" and a
   changed year rejected; the same slip without them accepted (run only); extract stores the
   source text; pre-warm rebuilds an unquoted schema.
+
+## D-085 Hobby choice mode: best fit by default, favourites first as a setting (Akul, 2026-12-24)
+- Akul: new requirement for the M6 selector. Setting "How we pick your hobby": "Best fit for
+  each topic" (default) or "My favourites first" (the current formula). Best fit ranks only
+  the learner's own eligible hobbies with P's weight 0 and the others renormalised;
+  preference only breaks ties within 0.03. "Try another hobby" in both modes, overrides still
+  weight 0.5. A reason label on the lesson. Stored per user; guests default to best fit.
+  Documented now (SRS 4.4.3, FR-SEL-12 to 14, change log; PROMPT 5.11 and M6;
+  docs/plans/M6.md), built in M6.
+- Decisions I made, with the rejected options:
+  1. Tie-break order in best fit: keep the existing variety rule, then P. Rejected: P first
+     (preference would decide most near-ties, against "only as a tie-breaker"); dropping the
+     variety rule (an approved M3 behaviour).
+  2. The chip's action is renamed "Change" -> "Try another hobby" (Akul's wording), in both
+     modes. Rejected: keeping "Change" next to a second "Try another hobby" button (two
+     controls for one action).
+  3. Reason labels: "Picked: best fit for this topic", "Picked: one of your favourites that
+     fits", "Picked by you" (after an override). Rejected: showing the fit score (numbers
+     invite gaming and mean little to a learner).
+  4. Storage: a `users.hobby_choice_mode` column (best_fit | favourites, default best_fit),
+     served by `GET/PATCH /v1/me/settings`. Rejected: a generic key-value settings table
+     (no schema check, harder per-mode metrics).
+  5. The mode joins the selection cache key and the logs (mode, weights), so a change never
+     serves a stale pick and replay can compare modes. The concept in progress keeps its
+     hobby.
+  6. Fit bands in the switcher use the active mode's Fit (order and bands agree). Rejected:
+     preference-free bands in favourites mode (a "Stretch" hobby could rank above a "Great").
+  7. M3 ships the current formula (= favourites mode) without the setting; M6 adds the
+     setting and makes best fit the default. Rejected: pulling it into M3 (Akul: build in M6).
+- Risk row "selector picks a hobby the learner barely knows" updated: preference no longer
+  guards it by default, so the mitigations are own-hobbies only, the reason label, one-click
+  "Try another hobby", favourites mode, and override rate per mode.
