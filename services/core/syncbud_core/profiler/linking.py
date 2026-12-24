@@ -237,6 +237,7 @@ def core_name(text: str) -> str | None:
     return core if core and core != text.strip() else None
 
 
+_LIST_LABEL = re.compile(r"^(?:list|lists|index|outline|timeline) of\b", re.IGNORECASE)
 _KEEP_S = re.compile(r"(?:ss|us|is|ics|ous)$")
 
 
@@ -255,11 +256,22 @@ def singular(word: str) -> str:
     return w
 
 
+# "learning japanese", "playing the cello", "the olympics": the hobby without the verb (D-081)
+_LEAD = re.compile(
+    r"^(?:(?:learning|playing|making|building|watching|reading|doing|baking|collecting|"
+    r"studying|practi[cs]ing|going)\s+)?(?:the\s+|a\s+|an\s+)?",
+    re.IGNORECASE,
+)
+
+
 def name_forms(text: str) -> list[str]:
-    """The text, its core name (D-056) and the singular of each, in that order."""
+    """The text, its core name (D-056), each without a leading verb or article (D-081), and
+    the singular of each, in that order."""
     out = []
     core = core_name(text)
-    for v in [text, *([core] if core else [])]:
+    bases = [text, *([core] if core else [])]
+    bases += [b for b in (_LEAD.sub("", x).strip() for x in list(bases)) if b]
+    for v in dict.fromkeys(bases):
         words = v.split()
         out += [v, " ".join([*words[:-1], singular(words[-1])])]
     return list(dict.fromkeys(f for f in out if f))
@@ -319,6 +331,9 @@ async def candidates(http: httpx.AsyncClient, text: str, category: str) -> list[
     hint = CATEGORY_HINT.get(category, "")
     hinted = await wikipedia_items(http, f"{text} {hint}".strip())
     plain = await wikidata_search(http, text)
+    bare = _LEAD.sub("", text).strip()
+    if bare and bare != text:  # D-081: "learning golang" is searched as "golang" too
+        plain = merge(await wikidata_search(http, bare), plain)
     core = core_name(text)
     if core:  # the name without its generic suffix is searched too, and comes first
         hinted = merge(await wikipedia_items(http, f"{core} {hint}".strip()), hinted)
@@ -327,7 +342,13 @@ async def candidates(http: httpx.AsyncClient, text: str, category: str) -> list[
     titled = await title_items(http, forms)  # D-079: title, redirect, singular
     qids = list(dict.fromkeys([*titled, *merge(hinted, plain, limit=2 * MAX_CANDIDATES)]))
     info = await describe_names(http, qids)
-    kept = [q for q in qids if q in info and not _NOT_A_HOBBY.match(info[q][1])]
+    kept = [
+        q
+        for q in qids
+        if q in info
+        and not _NOT_A_HOBBY.match(info[q][1])
+        and not _LIST_LABEL.match(info[q][0])  # D-081: "list of Pixar films"
+    ]
     cover = await coverage(http, kept)
     if any(cover.get(q, (False, 0))[0] for q in kept):
         kept = [q for q in kept if cover.get(q, (False, 0))[0]]

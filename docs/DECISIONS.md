@@ -1101,3 +1101,17 @@ Akul approved versus and preview with three fixes; the design review is then clo
   v3's "a person who plays" line pushed the model off people, a regression from the earlier
   run); a "List of" page; leading verbs ("learning japanese") blocking search; part-of picks
   (pottery wheel -> potter's wheel). From here set 6 counts as seen (D-081).
+
+## D-081 Linker: authors and artists kept, verbs dropped, lists out; held-out 7 (2026-12-24)
+- From set 6's first scoring: `hobby_link` v4 replaces v3's "a person who plays" (it made the
+  model refuse authors and artists: Beethoven, Agatha Christie, Terry Pratchett, Neil
+  Gaiman) with "an author, artist, composer or director, or their books, music or films:
+  the person is the hobby" (D-069: their public work). A leading verb or article
+  ("learning", "playing", "the", ...) is dropped as another name form and searched too;
+  items labelled "list of", "outline of", ... are never candidates.
+- **Set 6 is now seen**: these changes were made after reading its misses. It stays in the
+  pool, frozen; its first score (0.889, CI 0.788-0.945) is the unseen number on record.
+- **Held-out 7** (63 cases, same rules as D-080, no phrase or answer item from any earlier
+  set; 10 drafts replaced) was written and frozen before any run of the D-081 linker. It is
+  the new unseen check: goal pooled >= 0.85 and set 7's 95% lower bound >= 0.80.
+- **Rejected:** scoring set 6 again as if unseen; replacing set 6.

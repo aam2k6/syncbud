@@ -313,3 +313,21 @@ async def test_D_079_transient_wikimedia_errors_are_retried_with_backoff(
     async with httpx.AsyncClient(transport=fail) as h:
         with pytest.raises(httpx.HTTPStatusError):
             await linking.wikidata_search(h, "go")
+
+
+def test_D_081_leading_verbs_and_articles_are_dropped_as_another_form() -> None:
+    from syncbud_core.profiler.linking import _LIST_LABEL, name_forms
+
+    assert name_forms("playing the cello") == ["playing the cello", "cello"]
+    assert name_forms("the olympics") == ["the olympics", "olympics"]  # -ics stays
+    assert _LIST_LABEL.match("list of Pixar films") and not _LIST_LABEL.match("Listening")
+
+
+def test_D_081_the_link_prompt_keeps_authors_and_artists() -> None:
+    from syncbud_core import prompts
+
+    text = " ".join(
+        m["content"]
+        for m in prompts.render("hobby_link", category="c", data={"hobby": "h", "candidates": "{}"})
+    )
+    assert "person who plays)" not in text and "the person is the" in text

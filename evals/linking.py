@@ -30,6 +30,7 @@ HELDOUT4 = Path(__file__).parent / "golden" / "hobby_linking_heldout4.jsonl"  # 
 # Written after Akul's answer-key decision (D-069), frozen and committed before it is run.
 HELDOUT5 = Path(__file__).parent / "golden" / "hobby_linking_heldout5.jsonl"
 HELDOUT6 = Path(__file__).parent / "golden" / "hobby_linking_heldout6.jsonl"
+HELDOUT7 = Path(__file__).parent / "golden" / "hobby_linking_heldout7.jsonl"
 TARGET = 0.85
 MAX_FAILS_IN_A_ROW = 3
 
@@ -113,7 +114,7 @@ def summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 # The official linking measure (D-075): every held-out set, pooled; frozen by hash. A new set
 # is added here and to MANIFEST, never swapped for another.
-POOL = (HELDOUT, HELDOUT2, HELDOUT3, HELDOUT4, HELDOUT5, HELDOUT6)
+POOL = (HELDOUT, HELDOUT2, HELDOUT3, HELDOUT4, HELDOUT5, HELDOUT6, HELDOUT7)
 MANIFEST = Path(__file__).parent / "golden" / "linking_pool.sha256"
 
 
@@ -286,7 +287,7 @@ def main() -> int:
     p.add_argument("--out", type=Path)
     p.add_argument("--pooled", action="store_true", help="the official measure (D-075)")
     p.add_argument(
-        "--heldout", type=int, choices=(1, 2, 3, 4, 5, 6), help="a frozen held-out set instead"
+        "--heldout", type=int, choices=(1, 2, 3, 4, 5, 6, 7), help="a frozen held-out set instead"
     )
     a = p.parse_args()
     path = {
@@ -297,6 +298,7 @@ def main() -> int:
         4: HELDOUT4,
         5: HELDOUT5,
         6: HELDOUT6,
+        7: HELDOUT7,
     }[a.heldout]
     if a.pooled:
         return asyncio.run(run_pooled(a.out))
