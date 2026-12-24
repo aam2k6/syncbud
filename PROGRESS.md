@@ -13,7 +13,10 @@ Updated after every working step, so work can resume from here.
 - Akul's answers (D-064), in order: friendly seed names (done); seed and linking review page
   (docs/review/M2-seeds-and-linking.md) and usability script (docs/usability/M2-test-script.md)
   (done); guest-to-account merge with mocked OAuth (done on the API, D-065; sign-in button
-  held with the other new UI); waiting-page polish (next).
+  held with the other new UI); waiting-page polish (done, D-066; also fixed an A2UI gate bug
+  found by fuzzing). All gates green; e2e 10 passed; screenshots re-shot (1006e49).
+- Next: M1.5 hosted run 2 resumes at 00:00 UTC 2026-12-25 (M2 stack stopped). M2 UI waits for
+  Akul's versus/preview confirmation and his answer-key decision.
 - Switch back to `m1.5-recall` at 00:30 UTC 2026-12-25 (after the pre-warm): the pairs-gate
   judge fix, then hosted run 2 within the D-061 token budget. Never two Docker stacks at once.
 
