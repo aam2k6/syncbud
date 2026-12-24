@@ -151,7 +151,7 @@ tv_film:
   - title: Christopher Nolan
     qid: Q25191
     label: Christopher Nolan
-    display: Christopher Nolan
+    display: Christopher Nolan films
     description: British and American filmmaker (born 1970)
   - title: Planet Earth (2006 TV series)
     qid: Q377165
@@ -579,22 +579,22 @@ music:
   - title: Taylor Swift
     qid: Q26876
     label: Taylor Swift
-    display: Taylor Swift
+    display: Taylor Swift's music
     description: American singer-songwriter (born 1989)
   - title: The Beatles
     qid: Q1299
     label: The Beatles
-    display: The Beatles
+    display: The Beatles' music
     description: English pop rock band (1960–1970)
   - title: BTS
     qid: Q13580495
     label: BTS
-    display: BTS
+    display: BTS's music
     description: South Korean musical group; boy band
   - title: Beyoncé
     qid: Q36153
     label: Beyoncé
-    display: Beyoncé
+    display: Beyoncé's music
     description: American singer-songwriter (born 1981)
   - title: Music production
     qid: Q183945
@@ -646,12 +646,12 @@ music:
   - title: Ed Sheeran
     qid: Q47447
     label: Ed Sheeran
-    display: Ed Sheeran
+    display: Ed Sheeran's music
     description: English singer-songwriter (born 1991)
   - title: Queen (band)
     qid: Q15862
     label: Queen
-    display: Queen
+    display: Queen's music
     description: British musical group; rock band
   - title: Film score
     qid: Q492264
@@ -756,11 +756,11 @@ games:
     label: Call of Duty
     display: Call of Duty
     description: video game franchise
-  - title: Overwatch
-    qid: Q99569678
+  - title: Overwatch (2023 video game)
+    qid: Q73163646
     label: Overwatch
     display: Overwatch
-    description: media franchise based on the eponymous multiplayer video game series
+    description: 2023 video game developed by Blizzard Entertainment
   - title: Rocket League
     qid: Q20031743
     label: Rocket League
@@ -887,7 +887,7 @@ books_stories:
   - title: Agatha Christie
     qid: Q35064
     label: Agatha Christie
-    display: Agatha Christie
+    display: Agatha Christie novels
     description: English mystery and detective writer (1890–1976)
   - title: Greek mythology
     qid: Q34726
@@ -970,17 +970,17 @@ books_stories:
   - title: Roald Dahl
     qid: Q25161
     label: Roald Dahl
-    display: Roald Dahl
+    display: Roald Dahl books
     description: British writer and poet (1916–1990)
   - title: Stephen King
     qid: Q39829
     label: Stephen King
-    display: Stephen King
+    display: Stephen King novels
     description: American novelist and writer (born 1947)
   - title: Brandon Sanderson
     qid: Q457608
     label: Brandon Sanderson
-    display: Brandon Sanderson
+    display: Brandon Sanderson books
     description: American fantasy writer (born 1975)
   - title: Batman
     qid: Q2695156
@@ -1000,12 +1000,6 @@ cooking_food:
     label: sourdough bread
     display: Sourdough
     description: bread made with a sourdough starter
-    parent: Q7802
-  - title: Bread
-    qid: Q7802
-    label: bread
-    display: Bread
-    description: baked food made of flour, water and other ingredients
   - title: Pizza
     qid: Q177
     label: pizza
@@ -1124,11 +1118,6 @@ cooking_food:
     label: homebrewing
     display: Homebrewing
     description: beer brewing on a small scale for personal purposes
-  - title: Grilling
-    qid: Q264619
-    label: grilling
-    display: Grilling
-    description: form of cooking that involves dry heat applied to the surface of food
   - title: Smoking (cooking)
     qid: Q193713
     label: smoking
@@ -1155,6 +1144,12 @@ cooking_food:
     label: dessert
     display: Dessert
     description: course that concludes a meal, usually sweet
+  - title: Charcuterie
+    qid: Q260568
+    label: charcuterie
+    display: Charcuterie
+    description: prepared meat products, such as bacon, ham, sausage, terrines, galantines, ballotines,
+      pâtés, and confit, primarily from pork
 fitness_outdoors:
   label: Fitness and outdoors
   hobbies:
@@ -1181,7 +1176,6 @@ fitness_outdoors:
     display: Bouldering
     description: form of climbing practised on natural rock blocks or low artificial walls, without the
       use of ropes, in which safety is ensured by crash pads
-    parent: Q1154336
   - title: Yoga
     qid: Q9350
     label: yoga
@@ -1441,11 +1435,11 @@ art_craft:
     label: printmaking
     display: Printmaking
     description: activity or occupation of making prints from plates or blocks
-  - title: Ceramic art
-    qid: Q13464614
-    label: ceramic art
-    display: Ceramic art
-    description: art objects made from clay and other raw materials by the process of pottery
+  - title: Weaving
+    qid: Q192296
+    label: weaving
+    display: Weaving
+    description: technology for the production of textiles
   - title: Stained glass
     qid: Q1473346
     label: stained glass
@@ -1485,19 +1479,13 @@ art_craft:
   - title: Model building
     qid: Q917912
     label: model building
-    display: Model building
+    display: Scale modelling
     description: hobby of building physical models
   - title: Cosplay
     qid: Q142554
     label: cosplay
     display: Cosplay
     description: dressing as and/or acting like a character
-  - title: Comics artist
-    qid: Q1114448
-    label: cartoonist
-    display: Comics artist
-    description: visual artist who creates cartoons (single images, animation film stills, comics, graphic
-      novels and so on), not necessarily in a humorous style
 tech_making:
   label: Tech and making
   hobbies:
@@ -1555,17 +1543,11 @@ tech_making:
     label: drone racing
     display: Drone racing
     description: a sport where participants control drones
-    parent: Q484000
   - title: Unmanned aerial vehicle
     qid: Q484000
     label: unmanned aerial vehicle
-    display: Drone
+    display: Drone flying
     description: aircraft intended for use without onboard human crew members
-  - title: Microcontroller
-    qid: Q165678
-    label: microcontroller
-    display: Microcontroller
-    description: small computer on a single integrated circuit
   - title: Linux
     qid: Q388
     label: Linux
@@ -1588,11 +1570,11 @@ tech_making:
     description: scientific study of algorithms and statistical models that computer systems use to perform
       tasks without explicit instructions
     parent: Q11660
-  - title: Personal computer
-    qid: Q16338
-    label: personal computer
-    display: Personal computer
-    description: computer intended for use by an individual person
+  - title: Homebuilt computer
+    qid: Q8189374
+    label: homebuilt computer
+    display: PC building
+    description: computer assembled from available components rather than purchased as a complete system
   - title: Home automation
     qid: Q848436
     label: home automation
@@ -1623,11 +1605,11 @@ tech_making:
     label: car tuning
     display: Car tuning
     description: modification of an automobile's performance
-  - title: Motorcycle
-    qid: Q34493
-    label: motorcycle
-    display: Motorcycle
-    description: two- or three-wheeled motor vehicle
+  - title: Motorcycling
+    qid: Q608003
+    label: motorcycling
+    display: Motorcycling
+    description: riding a motorcycle
   - title: Bicycle mechanic
     qid: Q233053
     label: bicycle mechanic
@@ -1683,7 +1665,6 @@ science_nature:
     label: birdwatching
     display: Birdwatching
     description: observation of birds as a recreational activity or citizen science
-    parent: Q44703
   - title: Gardening
     qid: Q124946
     label: gardening
@@ -1699,12 +1680,6 @@ science_nature:
     label: space exploration
     display: Space exploration
     description: discovery and exploration of outer space and celestial objects outside Earth
-  - title: Amateur astronomy
-    qid: Q560575
-    label: amateur astronomy
-    display: Amateur astronomy
-    description: hobby whose participants enjoy watching the sky
-    parent: Q333
   - title: Botany
     qid: Q441
     label: botany
@@ -1736,13 +1711,6 @@ science_nature:
     label: weather
     display: Weather
     description: state of the atmosphere
-  - title: Meteorology
-    qid: Q25261
-    label: meteorology
-    display: Meteorology
-    description: branch of science dealing with the study of atmospheric phenomena and the short term
-      variation of weather conditions including wind, precipitation, temperature, humidity, cloud cover,
-      and air pressure
   - title: Chemistry
     qid: Q2329
     label: chemistry
@@ -1810,22 +1778,6 @@ science_nature:
     label: mushroom
     display: Mushroom
     description: spore-bearing fruiting body of a fungus
-  - title: Ornithology
-    qid: Q44703
-    label: ornithology
-    display: Ornithology
-    description: study of birds
-  - title: Paleontology
-    qid: Q7205
-    label: paleontology
-    display: Paleontology
-    description: scientific study of the past of life on Earth through fossils
-  - title: Black hole
-    qid: Q589
-    label: black hole
-    display: Black hole
-    description: astronomical object so massive, that anything falling into it, including light, cannot
-      escape its gravity
   - title: Mars
     qid: Q111
     label: Mars
@@ -1842,6 +1794,26 @@ science_nature:
     display: Wildlife
     description: undomesticated organisms that grow or live wild in an area without being introduced by
       humans
+  - title: Citizen science
+    qid: Q1093434
+    label: citizen science
+    display: Citizen science
+    description: collaborative approach that involves members of the public in scientific research
+  - title: Nature photography
+    qid: Q690810
+    label: nature photography
+    display: Nature photography
+    description: photography genre
+  - title: Foraging
+    qid: Q2916569
+    label: foraging
+    display: Foraging
+    description: searching for wild food resources (by non-human animals)
+  - title: Herpetology
+    qid: Q174416
+    label: herpetology
+    display: Herpetology
+    description: study of amphibians and reptiles
 something_else:
   label: Something else
   hobbies:
@@ -1924,11 +1896,12 @@ something_else:
     display: Blogging
     description: discussion or informational website consisting of discrete, often informal diary-style
       text entries (posts)
-  - title: YouTube
-    qid: Q866
-    label: YouTube
-    display: YouTube
-    description: American video-sharing platform owned by Alphabet Inc.
+  - title: Vlog
+    qid: Q674926
+    label: vlog
+    display: Video creation (vlogging)
+    description: form of blog for which the medium is video
+    parent: Q30849
   - title: Travel
     qid: Q61509
     label: travel
@@ -1943,7 +1916,7 @@ something_else:
   - title: Language education
     qid: Q1455196
     label: second-language education
-    display: Language education
+    display: Language learning
     description: process and practice of teaching a second or foreign language
   - title: History
     qid: Q309

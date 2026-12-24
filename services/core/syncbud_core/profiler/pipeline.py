@@ -170,11 +170,14 @@ async def _extract(
     links: sources.ItemLinks,
     doc: Document | None,
     lean: bool = True,
+    qid: str | None = None,
 ) -> HobbySchema | None:
     """A schema from the item's article, plus its parent's for a thin one, people by their
     work only (D-069); every pass (lean, full, deeper nodes) goes through here. None when
     there is nothing usable. Stores nothing."""
-    src = await sources.gather(deps.http, links, doc, deps.article, extraction.own_chars)
+    src = await sources.gather(
+        deps.http, links, doc, deps.article, extraction.own_chars, qid=qid or ""
+    )
     if src.doc is None and src.extra is None:
         return None
     try:
@@ -195,7 +198,7 @@ async def _extract_l1(
     doc: Document | None,
 ) -> int:
     """The lean L1 schema, stored. Returns the number of cited elements (0: none stored)."""
-    schema = await _extract(deps, node_id, label, 1, links, doc)
+    schema = await _extract(deps, node_id, label, 1, links, doc, qid=qid)
     if schema is None:
         return 0
     await deps.cache.put_schema(node_id, schema.model_dump(mode="json"), True, datetime.now(UTC))
@@ -262,7 +265,7 @@ async def deepen(
         if doc is None and title:
             doc = await deps.page(deps.http, title)
         schema = await _extract(
-            deps, node.id, node.label, node.depth, await _links(deps, node.qid), doc
+            deps, node.id, node.label, node.depth, await _links(deps, node.qid), doc, qid=node.qid
         )
         n = len(schema.elements) if schema else 0
         if schema is not None:
@@ -298,7 +301,9 @@ async def fill(deps: ProfilerDeps, node_id: uuid.UUID) -> str:
     if doc is None and title:
         doc = await deps.page(deps.http, title)
     links = await _links(deps, node.qid)
-    schema = await _extract(deps, node.id, node.label, node.depth, links, doc, lean=False)
+    schema = await _extract(
+        deps, node.id, node.label, node.depth, links, doc, lean=False, qid=node.qid
+    )
     if schema is None:
         return "thin"
     if len(schema.elements) <= len(cached.schema.get("elements", [])):

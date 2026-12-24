@@ -55,6 +55,11 @@ def default_display(title: str) -> str:
     return _QUALIFIER.sub("", title)
 
 
+def plain_chip(text: str) -> bool:
+    """A chip name: 1-60 characters of plain text, no link (FR-UI-6)."""
+    return 0 < len(text) <= 60 and "://" not in text and not re.search(r"[<>\n]", text)
+
+
 def valid_display(display: str, names: Sequence[str]) -> bool:
     """A display override is one of the item's own names (title, label, an English alias), or
     one name with another in brackets: "Football (soccer)" from the aliases football, soccer."""
@@ -215,6 +220,12 @@ async def resolve(
             if display and not valid_display(display, [t, label, *names.get(q, [])]):
                 problems.append(f"{cat}: display {display!r} for {t!r} is not one of its names")
                 display = None
+            approved = c.get("approved_display", {}).get(t)  # Akul's words (D-078), as is
+            if approved is not None:
+                if not plain_chip(approved):
+                    problems.append(f"{cat}: approved display {approved!r} for {t!r} is not plain")
+                else:
+                    display = approved
             hobbies.append(
                 {
                     "title": t,
@@ -227,6 +238,7 @@ async def resolve(
         here = {h["title"] for h in hobbies}
         curated = [t for parent, kids in c.get("follow_ups", {}).items() for t in [parent, *kids]]
         curated += [t for pair in c.get("independent", []) for t in pair]
+        curated += list(c.get("approved_display", {}))
         missing = [t for t in curated if t not in here]
         problems += [f"{cat}: follow-up title {t!r} is not a seed here" for t in missing]
         if not missing:
@@ -294,7 +306,9 @@ async def main() -> int:
         header + yaml.safe_dump(out, allow_unicode=True, sort_keys=False, width=100),
         encoding="utf-8",
     )
-    short = [p for p in problems if "only" in p or "display" in p or "follow-up" in p]
+    short = [
+        p for p in problems if "only" in p or "display" in p or "follow-up" in p or "not plain" in p
+    ]
     print(
         f"seeds: {sum(len(c['hobbies']) for c in out.values())} resolved; "
         f"{len(problems)} notes; {'FAIL' if short else 'ok'}"

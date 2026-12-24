@@ -13,15 +13,19 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
 import httpx
+import structlog
 
 from ..retrieval.documents import Document
 from ..retrieval.wikipedia import get
 from .linking import WIKIDATA_API
+
+log = structlog.get_logger()
 
 THIN_ARTICLE_CHARS = 1_500
 # Schemas cached before these rules were built without them: refreshed if they matter (thin
@@ -101,18 +105,69 @@ class Sources:
     person: bool
 
 
+# Curated parents where Wikidata's is wrong (Akul, 2026-12-24, D-077): model building's
+# P279 "scientific modeling" is a science activity, not the hobby; the hobby is scale models.
+PARENT_OVERRIDE = {"Q917912": "Q6498959"}  # model building -> scale model
+# A parent in a scholarly domain is never mixed into a hobby that is not (D-077).
+_SCHOLARLY = re.compile(
+    r"\b(?:scientific|academic|scholarly|discipline|branch of (?:science|study|knowledge)|"
+    r"field of (?:study|science|research)|mathematical|theory|theoretical)\b",
+    re.IGNORECASE,
+)
+
+
+def same_domain(seed_description: str, parent_description: str) -> bool:
+    """False when the parent is scholarly and the seed is not ("hobby of building physical
+    models" vs "scientific activity")."""
+    return not (_SCHOLARLY.search(parent_description) and not _SCHOLARLY.search(seed_description))
+
+
+async def descriptions(http: httpx.AsyncClient, qids: list[str]) -> dict[str, str]:
+    r = await get(
+        http,
+        {
+            "action": "wbgetentities",
+            "ids": "|".join(qids),
+            "props": "descriptions",
+            "languages": "en",
+            "format": "json",
+        },
+        WIKIDATA_API,
+    )
+    return {
+        q: str(e.get("descriptions", {}).get("en", {}).get("value", ""))
+        for q, e in r.json().get("entities", {}).items()
+    }
+
+
+async def parent_of(http: httpx.AsyncClient, qid: str, links: ItemLinks) -> str | None:
+    """The parent whose article may fill a thin one: curated first, else Wikidata's, and only
+    when it stays in the seed's domain."""
+    if qid in PARENT_OVERRIDE:
+        return PARENT_OVERRIDE[qid]
+    parent = links.parent()
+    if parent is None or not qid:
+        return parent
+    desc = await descriptions(http, [qid, parent])
+    if not same_domain(desc.get(qid, ""), desc.get(parent, "")):
+        log.info("profiler.parent_other_domain", qid=qid, parent=parent)
+        return None
+    return parent
+
+
 async def gather(
     http: httpx.AsyncClient,
     links: ItemLinks,
     doc: Document | None,
     article: Callable[[httpx.AsyncClient, str], Awaitable[Document | None]],
     own_chars: Callable[[Document], int],
+    qid: str = "",
 ) -> Sources:
     if links.person:  # never mix in another article about a person
         return Sources(doc, None, True)
     if doc is not None and own_chars(doc) >= THIN_ARTICLE_CHARS:
         return Sources(doc, None, False)
-    parent = links.parent()
+    parent = await parent_of(http, qid, links)
     extra = await article(http, parent) if parent else None
     return Sources(doc, extra, False)
 

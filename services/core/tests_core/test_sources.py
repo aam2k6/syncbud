@@ -209,3 +209,16 @@ def test_D_069_old_schemas_are_rebuilt_only_when_the_rules_change_them() -> None
     assert sources.outdated(old, 5, 3, person=True)  # a person: work-only rules
     assert not sources.outdated(old, 5, 3, person=False)
     assert not sources.outdated(new, 1, 3, person=True)
+
+
+def test_D_077_a_scholarly_parent_is_another_domain_for_a_hobby() -> None:
+    hobby = "hobby of building physical models"
+    assert not sources.same_domain(hobby, "scientific activity")
+    assert not sources.same_domain("sport of racing drones", "branch of science")
+    assert sources.same_domain(hobby, "representation of an object at a reduced scale")
+    assert sources.same_domain("branch of biology", "natural science")  # both scholarly
+
+
+async def test_D_077_model_building_uses_scale_model_not_scientific_modeling() -> None:
+    links = sources.ItemLinks(instance_of=["Q47728"], subclass_of=["Q1116876"])
+    assert await sources.parent_of(HTTP, "Q917912", links) == "Q6498959"

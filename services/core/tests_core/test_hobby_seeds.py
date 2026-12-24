@@ -81,14 +81,51 @@ def test_D_067_no_card_shows_a_hobby_and_its_parent() -> None:
         assert not [h.name for h in shown if h.parent in ids], cat
 
 
-def test_D_067_specific_seeds_are_follow_up_chips_of_the_general_one() -> None:
-    cards = {c["id"]: c for c in seeds.categories()}
-    astro = next(s for s in cards["science_nature"]["suggestions"] if s["label"] == "Astronomy")
-    assert [f["label"] for f in astro["follow_ups"]] == ["Amateur astronomy"]
-    drone = next(s for s in cards["tech_making"]["suggestions"] if s["label"] == "Drone")
-    assert [f["label"] for f in drone["follow_ups"]] == ["Drone racing"]  # curated link
-    run = next(s for s in cards["fitness_outdoors"]["suggestions"] if s["label"] == "Running")
+def test_D_078_distinct_sub_hobbies_sit_beside_their_parent() -> None:
+    cards = {c["id"]: [s["label"] for s in c["suggestions"]] for c in seeds.categories()}
+    assert {"Running", "Marathon", "Mountain biking", "Bouldering"} <= set(
+        cards["fitness_outdoors"]
+    )
+    assert {"Drone flying", "Drone racing"} <= set(cards["tech_making"])
+    assert {"Baking", "Sourdough"} <= set(cards["cooking_food"])
+    assert {"Painting", "Watercolour"} <= set(cards["art_craft"])
+    run = next(s for s in seeds.categories() if s["id"] == "fitness_outdoors")["suggestions"][0]
     assert "Parkour" not in [f["label"] for f in run.get("follow_ups", [])]  # curated: independent
+
+
+def test_D_078_akuls_review_is_applied() -> None:
+    every = {h["display"] for v in seeds.load().values() for h in v["hobbies"]}
+    dropped = {
+        "Amateur astronomy",
+        "Ornithology",
+        "Grilling",
+        "Ceramic art",
+        "Meteorology",
+        "Paleontology",
+        "Bread",
+        "Microcontroller",
+        "Comics artist",
+        "Black hole",
+        "Personal computer",
+        "Motorcycle",
+        "YouTube",
+        "Drone",
+    }
+    assert not dropped & every
+    assert {
+        "PC building",
+        "Motorcycling",
+        "Video creation (vlogging)",
+        "Language learning",
+        "Taylor Swift's music",
+        "Christopher Nolan films",
+        "Scale modelling",
+        "Overwatch",
+        "Vinland Saga",
+        "Ancient Egypt",
+        "Ancient Rome",
+    } <= every
+    assert all(len(v["hobbies"]) >= seeds.MIN_PER_CATEGORY for v in seeds.load().values())
 
 
 def test_D_067_assign_parents_keeps_one_level_and_honours_curation() -> None:

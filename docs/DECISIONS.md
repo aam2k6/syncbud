@@ -1037,3 +1037,33 @@ Akul approved versus and preview with three fixes; the design review is then clo
   candidates ("drumming" -> drum, "wild swimming" -> swimming, "rock collecting" -> fossil
   collecting), 2 errors. Next linker work, if pursued: retrieval for plurals and synonyms.
   Report: evals/reports/m2-linking-pooled.json.
+
+## D-077 A thin seed's parent stays in its domain (Akul, 2026-12-24)
+- Akul: Model building -> "scientific modeling" is a wrong parent, not a weak one. Fixed with a
+  curated parent (`sources.PARENT_OVERRIDE`: model building -> scale model, Q6498959) and a
+  general check: a parent whose Wikidata description is scholarly ("scientific", "academic",
+  "branch of science", "theory", ...) is never mixed into a seed whose own description is
+  not (`sources.same_domain`); the thin article then stands alone. Logged as
+  `profiler.parent_other_domain`.
+- **Rejected:** a list of banned parent items (doesn't generalise); class checks on P31/P279
+  (scientific modeling's classes are "representation", "modeling and simulation": nothing
+  marks it scholarly but its description).
+
+## D-078 Seed list approved (Akul's review, 2026-12-24)
+- Dropped as near-synonyms: Amateur astronomy, Ornithology, Grilling, Ceramic art,
+  Meteorology, Paleontology, Bread, Microcontroller; also Comics artist, Black hole.
+  Replaced: Personal computer -> Homebuilt computer ("PC building"), Motorcycle ->
+  Motorcycling, YouTube -> Vlog ("Video creation (vlogging)"). Kept Ancient Egypt and Rome.
+- Refills to keep 30+ per category (all 31-32 now): Citizen science, Nature photography,
+  Foraging, Herpetology (science), Charcuterie (food), Weaving (art).
+- Rule: no near-synonyms on one card; a distinct sub-hobby may sit beside its parent
+  (`independent` pairs: Bouldering, Sourdough, Mountain biking, Watercolour, Marathon, Drone
+  racing). Drone is shown as "Drone flying"; Model building as "Scale modelling".
+- `approved_display`: names Akul approved word for word, which need not be the item's own
+  names (D-064 still holds for `display`); checked as plain text, at most 60 characters.
+  People are named by their work: "Taylor Swift's music", "Christopher Nolan films",
+  "Agatha Christie novels", ...
+- Titles: Overwatch -> "Overwatch (2023 video game)" (the plain title is now the franchise;
+  "Overwatch (video game)" redirects to a disambiguation). Vinland Saga (manga) and Pokémon
+  (Q864, the franchise, in both Anime and Games) were already right.
+- New seeds are pre-warmed by the nightly job. The seed list is approved.
