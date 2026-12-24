@@ -1025,3 +1025,15 @@ Akul approved versus and preview with three fixes; the design review is then clo
   180 s. Time queued for the local slot still doesn't count (D-031).
 - **Rejected:** a higher global timeout (would slow the learning loop's fallback); a smaller
   full pass (D-074 already sized it to fit the context).
+- **Result (13:21-13:44 UTC, local model, current code):** pooled top-1 **0.858** (103/120),
+  95% CI **0.785-0.910**; strict answer key 0.808 (the exact-name rule accepted 6). Per set:
+  1: 0.958 (23/24), 2: 0.917, 3: 0.833, 4: 0.667 (16/24, CI 0.467-0.82), 5: 0.917. Two
+  misses are Wikimedia "search too busy" errors, counted as misses (D-056).
+- **Reading:** the point estimate clears 0.85, but not with confidence. The interval reaches
+  0.785, and sets 1-4 were seen while the linker was built. Counted as met under Akul's rule,
+  with a standing watch: each new held-out set is added to the pool, and if the pooled number
+  falls under 0.85, FR-INT-1 reopens. 17 misses: 8 retrieval (plural/synonym/part-of: "half
+  marathons", "lino printing", "electronics kits", "whales"), 7 picks with the answer in the
+  candidates ("drumming" -> drum, "wild swimming" -> swimming, "rock collecting" -> fossil
+  collecting), 2 errors. Next linker work, if pursued: retrieval for plurals and synonyms.
+  Report: evals/reports/m2-linking-pooled.json.

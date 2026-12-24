@@ -19,7 +19,7 @@ Updated after every working step, so work can resume from here.
   design review 2 fixes and Sign in: done, e2e 14 passed. Design review closed.
 - D-069 done: thin articles borrow the parent's; people by their work only (red-team test,
   live check on 3 people). D-070: token clock-skew leeway (intermittent 401s in tests).
-- D-071: held-out 5 alone = 0.958, which does not count (D-075). The target counts pooled over held-out 1-5 only.
+- Linking (D-075): pooled over held-out 1-5 = 0.858 (103/120), 95% CI 0.785-0.910, strict 0.808. Per set 0.958/0.917/0.833/0.667/0.917. Met on the point estimate only; watch kept.
 - Next on M2: pre-warm the new seeds, web wired to the real profile API (chips send QIDs).
 - M1.5 hosted run 2 resumes at 00:00 UTC 2026-12-25.
 - Switch back to `m1.5-recall` at 00:30 UTC 2026-12-25 (after the pre-warm): the pairs-gate
@@ -29,7 +29,6 @@ Updated after every working step, so work can resume from here.
 Plan: [docs/plans/M2.md](docs/plans/M2.md). Local model and cassettes only.
 
 ### Running jobs
-- e2e re-record of full passes (D-074) on scratch project syncbud-e2erec (m2 stack stopped), started 12:54 UTC, expected by 13:44 UTC
 - m2 pre-warm retry with the light lookup (be92ad7), started 11:40 UTC 2026-12-24, expected by 12:25 UTC; log /tmp/claude-1000/s/082880598490/scratchpad/prewarm3.log. First run (10:34-11:22): kept 342, rebuilt 18, new 1, failed 22 (HTTP 429 on the all-claims lookup).
 - None. (Pre-warm finished 06:06 UTC: see Done.)
 
