@@ -319,3 +319,11 @@ the root cause, and the rule that prevents it. Newest milestone first.
   (NFR-SEC-4) were used up. CI starts a fresh stack, so it never sees this.
 - **Rule:** if Start stops navigating in local e2e, check for a 429 first. Clear only the
   `rl:*` keys in the e2e Redis; never raise the limit.
+
+## Wikipedia section headings are not a reliable "work" signal for people (2026-12-24)
+- **What happened:** the first people rule read only sections with headings like "Career" or
+  "Discography". The spike showed most career chapters are titled by years ("2014-2018: 1989
+  and Reputation"), and some mix in personal life ("2008-2010: I Am... Sasha Fierce and
+  marriage").
+- **Rule:** filter people's text paragraph by paragraph, not only by heading; check heading
+  rules on real articles (spike) before relying on them.

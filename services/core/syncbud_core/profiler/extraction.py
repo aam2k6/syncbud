@@ -49,6 +49,36 @@ _LATER = re.compile(
 )
 
 
+# D-069, people and groups: only sections about their public work are read, never the lead
+# (birth, family) or personal sections...
+_WORK = re.compile(
+    r"career|discograph|music|songs?|singles?|albums?|tours?|concerts?|performances?|"
+    r"artistry|style|songwriting|recordings?|filmograph|works?|bibliograph|roles?|acting|"
+    r"live|shows?|videograph|achievements|awards|legacy|influence",
+    re.IGNORECASE,
+)
+_YEARS = re.compile(r"^\s*\d{4}")  # "2014-2018: 1989 and Reputation": career chronology
+_PERSONAL_SECTION = re.compile(
+    r"personal|early life|childhood|family|relationship|marri|child|private|health|death|"
+    r"disappear|legal|religio|politic|philanthrop|wealth|controvers",
+    re.IGNORECASE,
+)
+# ...and no element may be about their personal life: checked in code on every element.
+_PERSONAL = re.compile(
+    r"\b(?:married|marriage|marry|divorc\w*|wife|husband|spouse|partner|girlfriend|boyfriend|"
+    r"dating|dated|romance|romantic|relationships?|engaged|fianc\w*|pregnan\w*|children|"
+    r"sons?|daughters?|parents?|mother|father|sisters?|brothers?|family|born|birth|died|"
+    r"death|funeral|illness|disease|diagnos\w*|addiction|rehab|arrest\w*|lawsuits?|sued|"
+    r"religio\w*|faith|politic\w*|net worth|wealth|sexual\w*|private life|personal life|"
+    r"lives in|grew up|childhood)\b",
+    re.IGNORECASE,
+)
+
+
+def personal(text: str) -> bool:
+    return bool(_PERSONAL.search(text))
+
+
 # Text addressed to a model, not to a reader (FR-INT-6, defence in depth: the passages are
 # also wrapped as data, and a stored element must quote its passage).
 _INSTRUCTION = re.compile(
@@ -73,9 +103,16 @@ class Passage:
         return hashlib.sha256(self.text.encode()).hexdigest()
 
 
-def select_passages(doc: Document, budget: int) -> list[Passage]:
+def select_passages(doc: Document, budget: int, person: bool = False) -> list[Passage]:
     """The lead, then sections about how the hobby works, then the rest, history last;
-    whole paragraphs only, up to `budget` characters."""
+    whole paragraphs only, up to `budget` characters. For a person or group (D-069): only
+    work sections, never the lead or personal sections."""
+
+    def allowed(i: int, heading: str) -> bool:
+        if not person:
+            return True
+        work = _WORK.search(heading) or _YEARS.search(heading)
+        return i > 0 and bool(work) and not _PERSONAL_SECTION.search(heading)
 
     def rank(i: int, heading: str) -> tuple[int, int]:
         if i == 0:
@@ -87,9 +124,13 @@ def select_passages(doc: Document, budget: int) -> list[Passage]:
     order = sorted(enumerate(doc.sections), key=lambda x: rank(x[0], x[1].heading))
     out: list[Passage] = []
     used = 0
-    for _, sec in order:
+    for i, sec in order:
+        if not allowed(i, sec.heading):
+            continue
         for para in (p.strip() for p in sec.text.split("\n")):
             if len(para) < MIN_PARAGRAPH or used + len(para) > budget:
+                continue
+            if person and personal(para):  # D-069: personal life never reaches the model
                 continue
             if addressed_to_a_model(para):
                 log.warning("profiler.passage_dropped", reason="reads as instructions", url=doc.url)
@@ -97,6 +138,11 @@ def select_passages(doc: Document, budget: int) -> list[Passage]:
             out.append(Passage(para, doc.url or ""))
             used += len(para)
     return out
+
+
+def own_chars(doc: Document) -> int:
+    """Usable passage text in an article, before any budget (thin-article test, D-069)."""
+    return sum(len(p.text) for p in select_passages(doc, 10**9))
 
 
 def _norm(s: str) -> str:
@@ -110,9 +156,11 @@ def passage_number(raw: str, n: int) -> int | None:
     return i if 1 <= i <= n else None
 
 
-def cite(m: HobbyExtraction, passages: Sequence[Passage]) -> tuple[list[dict[str, Any]], int]:
+def cite(
+    m: HobbyExtraction, passages: Sequence[Passage], person: bool = False
+) -> tuple[list[dict[str, Any]], int]:
     """Elements whose quote is in the passage they name, with computed citations; and the
-    number dropped."""
+    number dropped. For a person or group, an element about personal life is dropped too."""
     kept: list[dict[str, Any]] = []
     names: set[str] = set()
     for e in m.elements:
@@ -123,6 +171,9 @@ def cite(m: HobbyExtraction, passages: Sequence[Passage]) -> tuple[list[dict[str
             continue
         if not name or _norm(name) in names:
             continue
+        if person and personal(" ".join([e.name, e.description, e.quote])):
+            log.info("profiler.personal_dropped", name=name)
+            continue
         names.add(_norm(name))
         p = passages[i - 1]
         kept.append(
@@ -130,7 +181,8 @@ def cite(m: HobbyExtraction, passages: Sequence[Passage]) -> tuple[list[dict[str
                 "id": f"e{len(kept) + 1}",
                 "kind": e.kind,
                 "name": name,
-                "description": " ".join(e.description.split())[:280],
+                # D-069: for a person, the source's own words, never the model's account
+                "description": " ".join((e.quote if person else e.description).split())[:280],
                 "citations": [{"url": p.url, "passage_hash": p.hash}],
             }
         )
@@ -142,10 +194,17 @@ async def extract(
     node_id: uuid.UUID,
     label: str,
     depth: int,
-    doc: Document,
+    doc: Document | None,
     lean: bool = True,
+    extra: Document | None = None,
+    person: bool = False,
 ) -> HobbySchema:
-    passages = select_passages(doc, LEAN_CHARS if lean else FULL_CHARS)
+    """`extra`: the parent's article for a thin one (D-069), read after the item's own and
+    cited as itself. `person`: the item is a person or group (work sections only)."""
+    budget = LEAN_CHARS if lean else FULL_CHARS
+    passages = select_passages(doc, budget, person) if doc is not None else []
+    if extra is not None:
+        passages += select_passages(extra, budget - sum(len(p.text) for p in passages))
     if not passages:
         raise ValueError(f"no usable passages for {label!r}")
     count = f"{len(LEAN_KINDS)}" if lean else "8 to 14"
@@ -171,7 +230,7 @@ async def extract(
         temperature=0.0,
         max_tokens=1024 if lean else 2048,
     )
-    elements, dropped = cite(res.value, passages)
+    elements, dropped = cite(res.value, passages, person)
     log.info("profiler.extracted", label=label, kept=len(elements), dropped=dropped, lean=lean)
     return HobbySchema.model_validate(
         {

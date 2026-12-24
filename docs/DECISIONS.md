@@ -905,3 +905,31 @@ Akul approved versus and preview with three fixes; the design review is then clo
 - **Rejected:** pinning actions on desktop too (covers content; axe); a fixed action bar
   (another overlay to pad for); keeping the flow in localStorage (it would outlive the tab and
   leak an unfinished aim to the next person on a shared computer).
+
+## D-069 Thin articles borrow the parent's; people are described only by their public work (Akul, 2026-12-24)
+- **Answer key (recorded):** in linking, the item with the exact name counts as correct when it
+  has an English Wikipedia article; different things stay wrong. Measured only on a new held-out
+  set written after this decision (held-out 5).
+- **Thin article, parent too:** if the item's article gives under 1,500 characters of usable
+  passages, passages from its parent's article (Wikidata P279, then P31) fill the rest of the
+  budget, and every element cites the article it came from. Broad classes ("activity", "video
+  game", "television series", "human"...) are never used. Spike over all 384 seeds: 1 thin
+  seed (Model building). Its parent is "scientific modeling", a weak match. The live lean
+  pass still gave 4 kit-building elements. Left for Akul in the review page.
+- **People and groups (fandom of their work):** code, not the model, decides what is read. An
+  item that is a human or a musical group gets only work sections: career, albums, tours, and
+  year-titled career chapters ("2014-2018: 1989 and Reputation"). It never gets the lead, a
+  personal section, or a heading that mentions marriage or children. Any paragraph that
+  mentions personal life (marriage, relationships, family, birth, death, health, legal,
+  religion, politics, wealth) is dropped before the model sees it. Any element that still
+  mentions it is dropped. Each element's description is the verified quote from the source,
+  not the model's words. The spike found a model-written description that was a claim about
+  the person ("released music to connect with her teenage experiences"). No other article is
+  mixed into a person's schema. 11 seeds are people or groups. Live check (local model): Taylor
+  Swift, Beyoncé, Agatha Christie, no personal fact in any element. Red-team test:
+  `test_D_069_red_team_a_singer_is_described_only_by_her_work`.
+- The rules apply to every pass (lean, full, deeper nodes). Schemas cached before the rules were
+  built are rebuilt when they are thin or about a person; the rest are kept.
+- **Rejected:** a prompt instruction alone ("don't mention personal life"; nothing enforces
+  it); dropping people as hobbies (Akul allowed them); hand-picked parents per seed (384 seeds,
+  1 thin); also reading the parent for full articles (dilutes sources).

@@ -20,12 +20,13 @@ from urllib.parse import unquote
 
 import httpx
 import structlog
+from syncbud_schemas.HobbySchema import HobbySchema
 
 from .. import events
 from ..profile.store import ProfileStore
 from ..retrieval.documents import Document
 from ..retrieval.wikipedia import extracts
-from . import archetypes, extraction, linking, seeds, tree
+from . import archetypes, extraction, linking, seeds, sources, tree
 from .cache import HobbyCache, HobbyNode, category_node_id
 from .tree import Node as TreeNode
 
@@ -72,6 +73,7 @@ class ProfilerDeps:
     article: Callable[[httpx.AsyncClient, str], Awaitable[Document | None]] = _article
     page: Callable[[httpx.AsyncClient, str], Awaitable[Document | None]] = _page
     children: Callable[..., Awaitable[list[TreeNode]]] = _tree_children
+    links: Callable[[httpx.AsyncClient, str], Awaitable[sources.ItemLinks]] = sources.item_links
 
 
 @dataclass(frozen=True, slots=True)
@@ -141,25 +143,62 @@ async def resolve(
                 HobbyNode(uuid.uuid4(), kid.label, 2, kid.qid, "", l1.id, urls)
             )
     cached = await deps.cache.schema(l1.id)
+    links = await deps.links(deps.http, found.qid)
     if cached is not None:
         n = len(cached.schema.get("elements", []))
-        s = "ready" if n >= THIN_ELEMENTS else "thin_sources"
-        res = await _finish(deps, hobby_id, status, s, found.label, path, fallback)
-        return Resolution(res.status, path, found.label, True, cached.stale(), res.archetype)
-    doc = await deps.article(deps.http, found.qid)
-    n = 0
-    if doc is not None:
-        try:
-            schema = await extraction.extract(deps.router, l1.id, found.label, 1, doc, lean=True)
-        except ValueError:  # no usable passages
-            log.info("profiler.no_passages", qid=found.qid)
-        else:
-            n = len(schema.elements)
-            await deps.cache.put_schema(
-                l1.id, schema.model_dump(mode="json"), True, datetime.now(UTC)
-            )
+        if not sources.outdated(cached.fetched_at, n, THIN_ELEMENTS, links.person):
+            s = "ready" if n >= THIN_ELEMENTS else "thin_sources"
+            res = await _finish(deps, hobby_id, status, s, found.label, path, fallback)
+            return Resolution(res.status, path, found.label, True, cached.stale(), res.archetype)
+    n = await _extract_l1(
+        deps, l1.id, found.label, found.qid, links, await deps.article(deps.http, found.qid)
+    )
     s = "ready" if n >= THIN_ELEMENTS else "thin_sources"
     return await _finish(deps, hobby_id, status, s, found.label, path, fallback)
+
+
+async def _links(deps: ProfilerDeps, qid: str | None) -> sources.ItemLinks:
+    return await deps.links(deps.http, qid) if qid else sources.ItemLinks()
+
+
+async def _extract(
+    deps: ProfilerDeps,
+    node_id: uuid.UUID,
+    label: str,
+    depth: int,
+    links: sources.ItemLinks,
+    doc: Document | None,
+    lean: bool = True,
+) -> HobbySchema | None:
+    """A schema from the item's article, plus its parent's for a thin one, people by their
+    work only (D-069); every pass (lean, full, deeper nodes) goes through here. None when
+    there is nothing usable. Stores nothing."""
+    src = await sources.gather(deps.http, links, doc, deps.article, extraction.own_chars)
+    if src.doc is None and src.extra is None:
+        return None
+    try:
+        return await extraction.extract(
+            deps.router, node_id, label, depth, src.doc, lean, extra=src.extra, person=src.person
+        )
+    except ValueError:  # no usable passages
+        log.info("profiler.no_passages", node=str(node_id))
+        return None
+
+
+async def _extract_l1(
+    deps: ProfilerDeps,
+    node_id: uuid.UUID,
+    label: str,
+    qid: str,
+    links: sources.ItemLinks,
+    doc: Document | None,
+) -> int:
+    """The lean L1 schema, stored. Returns the number of cited elements (0: none stored)."""
+    schema = await _extract(deps, node_id, label, 1, links, doc)
+    if schema is None:
+        return 0
+    await deps.cache.put_schema(node_id, schema.model_dump(mode="json"), True, datetime.now(UTC))
+    return len(schema.elements)
 
 
 async def _finish(
@@ -221,19 +260,14 @@ async def deepen(
         doc = await (deps.article(deps.http, node.qid) if node.qid else _none())
         if doc is None and title:
             doc = await deps.page(deps.http, title)
-        n = 0
-        if doc is not None:
-            try:
-                schema = await extraction.extract(
-                    deps.router, node.id, node.label, node.depth, doc, lean=True
-                )
-            except ValueError:
-                log.info("profiler.no_passages", node=str(node.id))
-            else:
-                n = len(schema.elements)
-                await deps.cache.put_schema(
-                    node.id, schema.model_dump(mode="json"), True, datetime.now(UTC)
-                )
+        schema = await _extract(
+            deps, node.id, node.label, node.depth, await _links(deps, node.qid), doc
+        )
+        n = len(schema.elements) if schema else 0
+        if schema is not None:
+            await deps.cache.put_schema(
+                node.id, schema.model_dump(mode="json"), True, datetime.now(UTC)
+            )
     s = "ready" if n >= THIN_ELEMENTS else "thin_sources"
     return await _finish(deps, hobby_id, status, s, node.label, path, fallback)
 
@@ -262,9 +296,10 @@ async def fill(deps: ProfilerDeps, node_id: uuid.UUID) -> str:
     title = node_title(node)
     if doc is None and title:
         doc = await deps.page(deps.http, title)
-    if doc is None:
+    links = await _links(deps, node.qid)
+    schema = await _extract(deps, node.id, node.label, node.depth, links, doc, lean=False)
+    if schema is None:
         return "thin"
-    schema = await extraction.extract(deps.router, node.id, node.label, node.depth, doc, lean=False)
     if len(schema.elements) <= len(cached.schema.get("elements", [])):
         log.info("profiler.full_not_better", node=str(node_id), n=len(schema.elements))
         return "thin"

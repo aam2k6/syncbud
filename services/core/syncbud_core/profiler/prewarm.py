@@ -14,14 +14,13 @@ import time
 import uuid
 from collections import Counter
 from collections.abc import Callable
-from datetime import UTC, datetime
 from typing import Any
 
 import structlog
 
-from . import extraction
+from . import sources
 from .cache import HobbyNode, category_node_id
-from .pipeline import THIN_ELEMENTS, WIKI, ProfilerDeps
+from .pipeline import THIN_ELEMENTS, WIKI, ProfilerDeps, _extract_l1
 from .seeds import Seed, load, seeds
 
 log = structlog.get_logger()
@@ -50,20 +49,13 @@ async def warm(deps: ProfilerDeps, seed: Seed, category: str) -> str:
                 HobbyNode(uuid.uuid4(), kid.label, 2, kid.qid, "", l1.id, urls)
             )
     cached = await deps.cache.schema(l1.id)
+    links = await deps.links(deps.http, seed.qid)
     if cached is not None and not cached.stale():
-        return "kept"
+        kept = len(cached.schema.get("elements", []))
+        if not sources.outdated(cached.fetched_at, kept, THIN_ELEMENTS, links.person):
+            return "kept"
     doc = await deps.page(deps.http, seed.title)
-    n = 0
-    if doc is not None:
-        try:
-            schema = await extraction.extract(deps.router, l1.id, seed.label, 1, doc, lean=True)
-        except ValueError:
-            log.info("prewarm.no_passages", qid=seed.qid)
-        else:
-            n = len(schema.elements)
-            await deps.cache.put_schema(
-                l1.id, schema.model_dump(mode="json"), True, datetime.now(UTC)
-            )
+    n = await _extract_l1(deps, l1.id, seed.label, seed.qid, links, doc)
     if cached is not None:
         return "refreshed"
     return "ready" if n >= THIN_ELEMENTS else "thin"

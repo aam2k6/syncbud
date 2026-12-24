@@ -15,6 +15,7 @@ from syncbud_core.llm.config import Provider, RouterConfig
 from syncbud_core.llm.transport import ChatReply, ChatRequest
 from syncbud_core.profile.service import ProfileService
 from syncbud_core.profile.store import InMemoryProfileStore
+from syncbud_core.profiler import sources
 from syncbud_core.profiler.cache import InMemoryHobbyCache, category_node_id
 from syncbud_core.profiler.linking import Link
 from syncbud_core.profiler.pipeline import ProfilerDeps, deepen, fill, node_title, resolve
@@ -68,6 +69,7 @@ class Setup:
         self.store = InMemoryProfileStore()
         self.events: list[dict[str, Any]] = []
         self.lookups = {"link": 0, "tree": 0, "article": 0}
+        self.links_by_qid: dict[str, sources.ItemLinks] = {}
         self.qid, self.doc = qid, doc
 
     async def link(self, http: Any, router: Any, text: str, category: str) -> Link:
@@ -100,7 +102,13 @@ class Setup:
             self.link,
             self.tree,
             self.article,
+            links=self.item_links,
         )
+
+    async def item_links(self, http: httpx.AsyncClient, qid: str) -> sources.ItemLinks:
+        """No network: plain items unless a test says otherwise (D-069)."""
+        self.lookups["links"] = self.lookups.get("links", 0) + 1
+        return self.links_by_qid.get(qid, sources.ItemLinks())
 
 
 async def add(s: Setup, user: uuid.UUID, text: str = "chess") -> uuid.UUID:
