@@ -12,6 +12,7 @@ export interface Pick {
   category: string;
   categoryLabel: string;
   seed: boolean;
+  description?: string;
 }
 
 export function HobbyPicker({
@@ -42,7 +43,7 @@ export function HobbyPicker({
   );
   const lower = chosen.map((x) => x.toLowerCase());
 
-  const chip = (c: Category, label: string, key: string) => {
+  const chip = (c: Category, label: string, key: string, description?: string) => {
     const picked = lower.includes(label.toLowerCase());
     return (
       <button
@@ -50,7 +51,7 @@ export function HobbyPicker({
         type="button"
         disabled={disabled && !picked}
         aria-pressed={picked}
-        onClick={() => !picked && onPick({ label, category: c.id, categoryLabel: c.label, seed: true })}
+        onClick={() => !picked && onPick({ label, category: c.id, categoryLabel: c.label, seed: true, description })}
         className={`rounded-full border px-3 py-1.5 text-sm transition ${
           picked
             ? "border-primary bg-primary text-on-primary"
@@ -80,7 +81,7 @@ export function HobbyPicker({
         </div>
         {query.length >= 2 ? (
           <div className="mt-3 flex flex-wrap gap-2" aria-live="polite">
-            {matches.map(({ c, s }) => chip(c, s.label, `m-${s.id}`))}
+            {matches.map(({ c, s }) => chip(c, s.label, `m-${s.id}`, s.description ?? undefined))}
             {!matches.some(({ s }) => s.label.toLowerCase() === query) ? (
               <button
                 type="button"
@@ -102,7 +103,7 @@ export function HobbyPicker({
           <h3 id={`${inputId}-${c.id}`} className="mb-2 text-sm font-semibold text-fg">
             {c.label}
           </h3>
-          <div className="flex flex-wrap gap-2">{c.suggestions.map((s) => chip(c, s.label, s.id))}</div>
+          <div className="flex flex-wrap gap-2">{c.suggestions.map((s) => chip(c, s.label, s.id, s.description ?? undefined))}</div>
         </section>
       ))}
     </div>

@@ -721,3 +721,46 @@ NFR-PRIV-2 were updated accordingly.
   Wikimedia's User-Agent policy asks deployments to replace with a contact. compose now passes
   it to `worker` too. Rejected: moving the profiler's HTTP calls to `worker-retrieval` (an extra
   queue hop for every lookup, for no isolation gain: the worker already makes hosted LLM calls).
+
+## D-063 Design review fixes (Akul, 2026-12-24)
+Akul approved the design direction and asked for nine fixes before more M2 UI. How each was
+done, and what was rejected:
+1. **Versus cards:** a top panel in the hobby's skin colour with its category icon (Lucide),
+   then the name, one line of Wikidata description (seed and search picks carry it; free text
+   has none) and "You'll learn through …" with a per-category phrase (apps/web/src/design/
+   learn-through.ts). The phrase names everyday parts of that kind of hobby, never a concept
+   mapping (FR-HOB-7); a hobby's own cited schema elements replace it when they reach the web.
+   Rejected: archetype elements as the hint (they read oddly: "Dhokra", "checkmate"); invented
+   per-hobby blurbs (unverifiable). **Dark skins:** the soft tint was the skin mixed into the
+   navy surface, which turned yellows and greens grey; it is now a deep tone of the skin's own
+   hue (HSL 0.55 / 0.20). Every hue still passes the 4.5:1 token tests.
+2. **Preview:** no example concepts. Until a real map exists it shows the skin frame, a
+   label-free skeleton map and what happens after Start (build the map, match its concepts to
+   the hobby with only checked matches shown, start with the first concept). The verified,
+   hobby-mapped teaser comes with M3 (FR-HOB-7).
+3. **Mobile loadout:** compact slots (112 px) that scroll sideways with snap, a fading right
+   edge, "Your loadout: N of 5" and a "Swipe" cue; the label is left-aligned with room for the
+   remove button, so they never overlap. Rejected: shrinking five slots to fit 412 px (labels
+   unreadable).
+4. **Header hobby button:** a compact secondary button (icon + text; "Hobbies" on mobile) so
+   Next / Start stays the one primary action. Its accessible name stays the SRS label
+   "+ Add / Edit Hobbies" (FR-PROF-1) and contains the visible word (WCAG 2.5.3).
+5. **Learner copy:** no internals. Waiting copy: "Building your concept map", "Usually 1–2
+   minutes." and a seven-step checklist; after 3 minutes it says so honestly ("taking longer
+   than usual; you can leave this page") because the CPU fallback takes longer (ADR-007).
+   "Waiting for a free compiler" became "Waiting to start"; the server's "Checking exercises
+   against the kernels" became "Checking the exercises". A test fails if stage words or steps
+   name free/compiler/tier/kernel/model/LLM.
+6. **Aim page duplicate:** the stage line and the repeated server message are replaced by the
+   checklist; a single screen-reader live line announces the stage.
+7. **Waiting page:** the checklist beside a label-free skeleton map ("Your map appears here
+   when it is ready").
+8. **Mobile progress:** "Step N of 5: <name>" above the bar.
+9. **Arrow keys:** ← → keycaps (`<kbd>` with icons, labelled "Left/Right arrow key"),
+   desktop only; touch users are told to tap or swipe.
+- **Tests:** a unit test file for the fixes (apps/web/tests/design-review.test.tsx); the e2e
+  suite now runs on the real seed chips (they replaced the M0 mock list): chips are matched by
+  exact name ("Football" matched both "Association football" and "American football"). The
+  keycaps carry screen-reader text, not `aria-label` (axe: not allowed on `<kbd>`). All 10 e2e
+  tests pass on the e2e stack. Seed review note for Akul: chip labels are Wikidata's
+  ("Association football", "Rugby union"), shown as is until the seed review.

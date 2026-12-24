@@ -149,7 +149,7 @@ export function HobbyDrawer({ open, onClose, addCap }: { open: boolean; onClose:
                   disabled={hobbies.length >= cap}
                   onPick={(p) => {
                     const res = add(
-                      { label: p.label, path: [p.categoryLabel, p.label], status: p.seed ? "ready" : "resolving", source: "drawer" },
+                      { label: p.label, path: [p.categoryLabel, p.label], status: p.seed ? "ready" : "resolving", source: "drawer", category: p.category, description: p.description },
                       cap,
                     );
                     setNotice(res.ok ? `Added ${p.label}.` : res.reason);

@@ -1,5 +1,6 @@
 "use client";
 
+import { SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { button } from "@/design/ui";
@@ -19,13 +20,19 @@ export function Header({ addCap }: { addCap?: number }) {
           </span>
           SyncBud
         </Link>
+        {/* A quiet header control: the page's own action (Next, Start) stays the primary
+            button (design review, 2026-12-24). Mobile shows "Hobbies"; the accessible name
+            stays the SRS label and contains the visible word (WCAG 2.5.3). */}
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-haspopup="dialog"
-          className={`${button.primary} min-h-10 px-4 text-sm`}
+          aria-label="+ Add / Edit Hobbies"
+          className={`${button.secondary} gap-1.5 px-3 text-sm`}
         >
-          + Add / Edit Hobbies
+          <SlidersHorizontal aria-hidden="true" className="size-4" />
+          <span className="sm:hidden">Hobbies</span>
+          <span className="hidden sm:inline">+ Add / Edit Hobbies</span>
         </button>
       </div>
       <HobbyDrawer open={open} onClose={() => setOpen(false)} addCap={addCap} />

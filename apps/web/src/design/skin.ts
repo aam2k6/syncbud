@@ -44,10 +44,6 @@ export function contrast(a: string | Rgb, b: string | Rgb): number {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
-function mix(a: Rgb, b: Rgb, t: number): Rgb {
-  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-}
-
 export interface SkinTokens {
   skin: string;
   skinSoft: string;
@@ -68,8 +64,9 @@ export function skinTokens(hue: number, theme: Theme): SkinTokens {
     l += step;
     hex = rgbToHex(hslToRgb(h, 0.62, l));
   }
-  // Dark: tint the surface with the skin (low-lightness hues alone turn brown).
-  const soft = theme === "light" ? hslToRgb(h, 0.7, 0.94) : mix(hexToRgb(surface), hexToRgb(hex), 0.22);
+  // Dark: a deep tone of the skin's own hue. Mixing the skin into the navy surface turned
+  // yellows and greens grey, so their cards looked disabled (design review, 2026-12-24).
+  const soft = theme === "light" ? hslToRgb(h, 0.7, 0.94) : hslToRgb(h, 0.55, 0.2);
   return { skin: hex, skinSoft: rgbToHex(soft), onSkin: on };
 }
 

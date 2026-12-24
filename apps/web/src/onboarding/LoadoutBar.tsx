@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { X } from "lucide-react";
+import { ChevronsRight, X } from "lucide-react";
 import { StatusChip } from "@/components/StatusChip";
 import { ONBOARDING_CAP, useProfile } from "@/lib/profile-store";
 
@@ -16,12 +16,22 @@ export function LoadoutBar() {
         <p className="sr-only" aria-live="polite">
           {hobbies.length} of {ONBOARDING_CAP} hobby slots filled
         </p>
-        {/* Mobile: fixed-width slots that scroll sideways; from sm: five equal columns. */}
-        <ol className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 pt-2 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0" aria-label="Your loadout">
+        {/* Mobile: a count and a scroll cue, compact slots that scroll sideways under a fading
+            edge; from sm: five equal columns (design review, 2026-12-24). */}
+        <div aria-hidden="true" className="mb-1.5 flex items-center justify-between text-xs font-semibold text-fg-muted sm:hidden">
+          <span>
+            Your loadout: {hobbies.length} of {ONBOARDING_CAP}
+          </span>
+          <span className="inline-flex items-center gap-0.5">
+            Swipe <ChevronsRight className="size-3.5" />
+          </span>
+        </div>
+        <div className="relative">
+        <ol className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 pt-1 sm:mx-0 sm:grid sm:grid-cols-5 sm:gap-3 sm:overflow-visible sm:px-0 sm:pt-2" aria-label="Your loadout">
           {slots.map((h, i) => (
             <li
               key={h?.id ?? `empty-${i}`}
-              className={`relative flex min-h-20 w-32 shrink-0 flex-col sm:w-auto items-center justify-center rounded-game p-1.5 text-center text-xs ${
+              className={`relative flex min-h-16 w-32 shrink-0 snap-start flex-col items-center justify-center rounded-game p-1.5 text-center text-xs sm:min-h-20 sm:w-auto ${
                 h ? "" : "border-2 border-dashed border-line-strong bg-sunken"
               }`}
             >
@@ -34,9 +44,10 @@ export function LoadoutBar() {
                     animate={{ y: 0, scale: 1, opacity: 1 }}
                     exit={{ scale: 0.7, opacity: 0 }}
                     transition={{ type: "spring", stiffness: 520, damping: 26 }}
-                    className="game-object absolute inset-0 flex flex-col items-center justify-center gap-1 bg-reward p-1.5 text-on-reward"
+                    className="game-object absolute inset-0 flex flex-col items-start justify-center gap-1 bg-reward py-1.5 pl-2 pr-7 text-left text-on-reward sm:items-center sm:px-7 sm:text-center"
                   >
-                    <span className="line-clamp-2 break-words px-5 font-display text-sm font-bold leading-tight">{h.label}</span>
+                    {/* The label keeps clear of the remove button on both sides of it. */}
+                    <span className="line-clamp-2 w-full font-display text-sm font-bold leading-tight break-words">{h.label}</span>
                     <StatusChip status={h.status} />
                     <button
                       type="button"
@@ -59,6 +70,8 @@ export function LoadoutBar() {
             </li>
           ))}
         </ol>
+        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 -right-4 w-10 bg-gradient-to-l from-canvas sm:hidden" />
+        </div>
       </div>
     </div>
   );

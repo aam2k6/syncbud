@@ -121,7 +121,7 @@ export function FavouritesStep({
         disabled={full}
         onPick={(p) => {
           const res = add(
-            { label: p.label, path: [p.categoryLabel, p.label], status: p.seed ? "ready" : "resolving", source: "onboarding" },
+            { label: p.label, path: [p.categoryLabel, p.label], status: p.seed ? "ready" : "resolving", source: "onboarding", category: p.category, description: p.description },
             ONBOARDING_CAP,
           );
           if (res.ok) {

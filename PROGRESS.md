@@ -7,7 +7,9 @@ Updated after every working step, so work can resume from here.
   M1.5 spent today's hosted quota by 00:28 UTC (D-061 on m1.5) and resumes 00:30 UTC
   2026-12-25. Own Compose project `syncbud-m2`; the worker image is tagged `:m2` via a local
   override so M1.5's `:dev` image is untouched.
-- M2 UI paused until Akul reviews docs/design/review/ (screenshots, 2bd5089).
+- Design review (Akul, 2026-12-24): direction approved; nine fixes done (D-063), screenshots
+  re-shot into docs/design/review/ (now with 6-aim-waiting). Waiting on Akul's look at the
+  re-shoot before more M2 UI.
 - Switch back to `m1.5-recall` at 00:30 UTC 2026-12-25 (after the pre-warm): the pairs-gate
   judge fix, then hosted run 2 within the D-061 token budget. Never two Docker stacks at once.
 

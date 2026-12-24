@@ -16,6 +16,10 @@ export interface MockHobby {
   path: string[];
   status: HobbyStatus;
   source: "onboarding" | "drawer" | "switcher";
+  /** Onboarding category id (games, sports, ...): the card's icon and learning hint. */
+  category?: string;
+  /** One line from Wikidata for seed and search picks; absent for free text. */
+  description?: string;
 }
 
 type AddResult = { ok: true } | { ok: false; reason: string };

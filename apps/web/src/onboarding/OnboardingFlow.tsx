@@ -80,6 +80,10 @@ export function OnboardingFlow() {
   return (
     <div className="mx-auto max-w-5xl px-4 pb-40 pt-6">
       <nav aria-label="Onboarding progress">
+        {/* Mobile has no room for the step names under the bar: name the current one above it. */}
+        <p aria-hidden="true" className="mb-2 text-sm font-semibold text-fg sm:hidden">
+          Step {stepIndex + 1} of {STEPS.length}: {TITLES[flow.step]}
+        </p>
         <ol className="flex gap-1.5 sm:gap-2">
           {STEPS.map((s, i) => (
             <li key={s} aria-current={s === flow.step ? "step" : undefined} className="flex-1">

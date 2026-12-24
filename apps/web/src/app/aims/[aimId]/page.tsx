@@ -7,6 +7,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { A2uiView } from "@/a2ui/A2uiView";
 import type { LearningAction } from "@/a2ui/adapter";
+import { CompileSteps, SkeletonMap } from "@/aims/CompileSteps";
 import { HAS_MAP, STAGE_WORDS, TERMINAL, useCompileProgress } from "@/aims/progress";
 import { Header } from "@/components/Header";
 import { getAimMap } from "@/lib/api";
@@ -69,15 +70,15 @@ export default function AimPage() {
           {error}
         </p>
         {!done ? (
-          <section className="panel p-5 sm:p-6" aria-live="polite" data-testid="compile-progress">
-            <p className="font-semibold">{STAGE_WORDS[live?.stage ?? status] ?? "Compiling"}…</p>
-            {/* The stage's own message repeats the stage words: show it only when it adds something. */}
-            {!live?.message || live.message.replace(/[.…]+$/, "") !== (STAGE_WORDS[live.stage] ?? "") ? (
-              <p className="mt-1 text-sm text-fg-muted">{live?.message ?? "Building your concept map. This can take a few minutes on the free tier."}</p>
-            ) : null}
-            {live && live.concepts_so_far > 0 ? <p className="mt-1 text-sm text-fg-muted">{live.concepts_so_far} concepts so far</p> : null}
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-sunken">
-              <div className="h-full w-1/3 animate-pulse rounded-full bg-primary" />
+          <section className="panel grid gap-6 p-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] sm:p-6" data-testid="compile-progress">
+            {/* One status line for screen readers; the checklist carries the detail. */}
+            <p className="sr-only" aria-live="polite">
+              {STAGE_WORDS[live?.stage ?? status] ?? "Building your concept map"}
+            </p>
+            <CompileSteps stage={live?.stage ?? status} conceptsSoFar={live?.concepts_so_far ?? 0} />
+            <div className="flex flex-col items-center justify-center gap-2 rounded-game border-2 border-dashed border-line-strong bg-canvas p-4">
+              <SkeletonMap />
+              <p className="text-sm text-fg-muted">Your map appears here when it is ready.</p>
             </div>
           </section>
         ) : null}

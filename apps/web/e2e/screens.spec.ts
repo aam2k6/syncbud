@@ -38,6 +38,35 @@ for (const scheme of ["light", "dark"] as const) {
         await shot("5-preview");
         await page.getByRole("button", { name: "Start" }).click();
         await page.waitForURL("**/aims/**");
+        // The waiting page: recorded replies finish the map at once, so show the same page as
+        // it looks mid-build (map still compiling, one progress event on the stream).
+        const aimId = new URL(page.url()).pathname.split("/").pop()!;
+        await page.route("**/v1/aims/*/map", async (route) => {
+          const res = await route.fetch();
+          const body = await res.json();
+          body.aim.status = "compiling";
+          await route.fulfill({ response: res, json: body });
+        });
+        const progress = { aim_id: aimId, stage: "validate", message: "Checking the map", concepts_so_far: 7 };
+        const sse = [
+          { type: "CUSTOM", name: "syncbud.stream_ready", value: {} },
+          { type: "CUSTOM", name: "syncbud.compile_progress", value: progress },
+        ];
+        await page.route("**/v1/stream?*", (route) =>
+          route.fulfill({
+            status: 200,
+            headers: { "content-type": "text/event-stream", "cache-control": "no-cache" },
+            body: sse.map((e) => `data: ${JSON.stringify(e)}\n\n`).join(""),
+          }),
+        );
+        await page.reload();
+        await expect(page.getByTestId("compile-progress")).toBeVisible();
+        await expect(page.getByText("Checking the map").first()).toBeVisible();
+        await shot("6-aim-waiting");
+        await page.unroute("**/v1/aims/*/map");
+        await page.unroute("**/v1/stream?*");
+        await page.reload();
+        await expect(page.getByTestId("start-here")).toBeVisible();
         await shot("6-aim-map");
         await page.goto("/home");
         await expect(page.getByTestId("home-hobbies")).toBeVisible();
