@@ -1115,3 +1115,11 @@ Akul approved versus and preview with three fixes; the design review is then clo
   set; 10 drafts replaced) was written and frozen before any run of the D-081 linker. It is
   the new unseen check: goal pooled >= 0.85 and set 7's 95% lower bound >= 0.80.
 - **Rejected:** scoring set 6 again as if unseen; replacing set 6.
+- **Result (15:12-15:55 UTC, D-081 linker, local model, run once):** pooled 1-7 **0.931**
+  (229/246), 95% CI **0.892-0.956**, strict 0.907; no Wikimedia errors (retries held).
+  **Held-out 7 (unseen): 0.937 (59/63), CI 0.848-0.975.** Akul's goal (pooled >= 0.85 and an
+  unseen set's lower bound >= 0.80) is met. Per set: 0.917 / 0.958 / 0.833 / 0.917 / 0.917 /
+  0.968 (6, seen) / 0.937. Dev 0.950. Set 7 misses: fallout games -> Fallout (the first game,
+  not the franchise), jane austen novels -> none (an author still refused once), hiking the
+  appalachian trail -> hiking, building websites -> website. Report:
+  evals/reports/m2-linking-pooled-v3.json.

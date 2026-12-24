@@ -19,7 +19,7 @@ Updated after every working step, so work can resume from here.
   design review 2 fixes and Sign in: done, e2e 14 passed. Design review closed.
 - D-069 done: thin articles borrow the parent's; people by their work only (red-team test,
   live check on 3 people). D-070: token clock-skew leeway (intermittent 401s in tests).
-- Linking (D-075): pooled over held-out 1-5 = 0.858 (103/120), 95% CI 0.785-0.910, strict 0.808. Per set 0.958/0.917/0.833/0.667/0.917. Met on the point estimate only; watch kept.
+- Linking (D-075..D-081): pooled over held-out 1-7 = 0.931 (229/246), 95% CI 0.892-0.956; unseen set 7 = 0.937, CI 0.848-0.975. Akul's goal met. Seed list approved (D-078).
 - Next on M2: pre-warm the new seeds, web wired to the real profile API (chips send QIDs).
 - M1.5 hosted run 2 resumes at 00:00 UTC 2026-12-25.
 - Switch back to `m1.5-recall` at 00:30 UTC 2026-12-25 (after the pre-warm): the pairs-gate
@@ -29,7 +29,6 @@ Updated after every working step, so work can resume from here.
 Plan: [docs/plans/M2.md](docs/plans/M2.md). Local model and cassettes only.
 
 ### Running jobs
-- linking dev run (golden, 60 cases, D-079 linker), started 13:59 UTC 2026-12-24, expected by 14:19 UTC; log /tmp/claude-1000/s/082880598490/scratchpad/linking-golden.log
 
 ### Open: linking below target (FR-INT-1, rule 1)
 - Honest held-out top-1 0.792 twice (held-out 1 after D-054, held-out 2 after D-055);
