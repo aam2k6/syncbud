@@ -84,9 +84,38 @@ async def freeze(path: Path = GOLDEN) -> int:
     return 1 if bad else 0
 
 
+ADJUDICATIONS = Path(__file__).parent / "golden" / "linking_adjudications.json"
+
+
+def verdicts() -> dict[str, dict[str, Any]]:
+    data: dict[str, dict[str, Any]] = json.loads(ADJUDICATIONS.read_text(encoding="utf-8"))
+    return {k: v for k, v in data.items() if not k.startswith("_")}
+
+
+def judge(
+    case_id: str, want: str | None, got: str | None, exact: bool, adj: dict[str, Any]
+) -> tuple[bool, bool]:
+    """(correct, strict) for one case under the frozen key plus Akul's verdicts (D-082):
+    strict = the answer key (frozen key or an accepted item, minus rejected ones);
+    correct = strict, or the exact-name rule (D-069) unless the item is rejected."""
+    v = adj.get(case_id, {})
+    reject = set(v.get("reject", []))
+    keys = ({want} | set(v.get("accept", []))) - reject
+    strict = got in keys if got is not None else want is None
+    return (strict or (exact and got not in reject)), strict
+
+
+def rejudge(rows: list[dict[str, Any]], adj: dict[str, Any]) -> list[dict[str, Any]]:
+    out = []
+    for r in rows:
+        ok, strict = judge(r["id"], r["want"], r["got"], bool(r.get("exact_name")), adj)
+        out.append({**r, "correct": ok, "strict": strict, "adjudicated": r["id"] in adj})
+    return out
+
+
 def summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
     ok = [r for r in rows if r["correct"]]
-    strict = [r for r in rows if r["got"] == r["want"]]
+    strict = [r for r in rows if r.get("strict", r["got"] == r["want"])]
     secs = sorted(r["seconds"] for r in rows)
     by_cat: dict[str, list[bool]] = {}
     for r in rows:
@@ -138,7 +167,7 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
 def pooled_summary(by_set: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
     def part(rows: list[dict[str, Any]]) -> dict[str, Any]:
         k, n = sum(r["correct"] for r in rows), len(rows)
-        strict = sum(r["got"] == r["want"] for r in rows)
+        strict = sum(r.get("strict", r["got"] == r["want"]) for r in rows)
         return {
             "right": k,
             "cases": n,
@@ -250,7 +279,8 @@ async def run(
                     "got": got.qid,
                     "got_label": got.label,
                     "confidence": got.confidence,
-                    "correct": got.qid == c["qid"] or exact,
+                    "correct": judge(c["id"], c["qid"], got.qid, exact, verdicts())[0],
+                    "strict": judge(c["id"], c["qid"], got.qid, exact, verdicts())[1],
                     "exact_name": exact,
                     "candidates": [x.qid for x in got.candidates],
                     "want_in_candidates": c["qid"] in {x.qid for x in got.candidates},
@@ -287,6 +317,9 @@ def main() -> int:
     p.add_argument("--out", type=Path)
     p.add_argument("--pooled", action="store_true", help="the official measure (D-075)")
     p.add_argument(
+        "--rejudge", type=Path, help="score a pooled report again under the verdicts (D-082)"
+    )
+    p.add_argument(
         "--heldout", type=int, choices=(1, 2, 3, 4, 5, 6, 7), help="a frozen held-out set instead"
     )
     a = p.parse_args()
@@ -300,6 +333,19 @@ def main() -> int:
         6: HELDOUT6,
         7: HELDOUT7,
     }[a.heldout]
+    if a.rejudge:
+        old = json.loads(a.rejudge.read_text(encoding="utf-8"))
+        by_set = {k: rejudge(v, verdicts()) for k, v in old["rows"].items()}
+        report = {**pooled_summary(by_set), "rows": by_set, "rejudged_from": a.rejudge.name}
+        if a.out:
+            a.out.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", "utf-8")
+        pool = report["pooled"]
+        print(
+            f"rejudged: top-1 {pool['top1']} ({pool['right']}/{pool['cases']}), CI {pool['ci95']}, strict {pool['top1_strict']}"
+        )
+        for k, v in report["per_set"].items():
+            print(f"  {k}: {v['top1']} ({v['right']}/{v['cases']}), strict {v['top1_strict']}")
+        return 0
     if a.pooled:
         return asyncio.run(run_pooled(a.out))
     return asyncio.run(freeze(path) if a.freeze else run(a.out, path))

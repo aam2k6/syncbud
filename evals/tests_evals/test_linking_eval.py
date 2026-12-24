@@ -150,3 +150,17 @@ def test_D_075_wilson_interval_and_pooling() -> None:
     s = linking.pooled_summary({"a": [row, row, row], "b": [miss]})
     assert s["pooled"]["right"] == 3 and s["pooled"]["cases"] == 4 and s["pooled"]["top1"] == 0.75
     assert s["pooled"]["met"] is False and s["per_set"]["a"]["top1"] == 1.0
+
+
+def test_D_082_second_reader_verdicts_widen_or_correct_the_key() -> None:
+    adj = linking.verdicts()
+    # indoor climbing: the frozen key (climbing) is rejected, the indoor items accepted
+    assert linking.judge("held4-16", "Q22857", "Q22857", False, adj) == (False, False)
+    assert linking.judge("held4-16", "Q22857", "Q1427951", False, adj) == (True, True)
+    # the witcher: the game series counts; the frozen key is pending, so not accepted strictly
+    assert linking.judge("held-01", "Q11835640", "Q18935909", False, adj) == (True, True)
+    # pencil drawing: both items
+    assert linking.judge("held2-17", "Q93184", "Q6791777", False, adj)[1]
+    # a case without a verdict keeps the frozen key and the exact-name rule
+    assert linking.judge("x", "Q1", "Q2", True, adj) == (True, False)
+    assert linking.judge("x", None, None, False, adj) == (True, True)

@@ -1123,3 +1123,25 @@ Akul approved versus and preview with three fixes; the design review is then clo
   not the franchise), jane austen novels -> none (an author still refused once), hiking the
   appalachian trail -> hiking, building websites -> website. Report:
   evals/reports/m2-linking-pooled-v3.json.
+
+## D-082 Second-reader verdicts on the linking key (Akul, 2026-12-24)
+- Akul checked 20 random pooled cases: 18 agree. Verdicts live in
+  `evals/golden/linking_adjudications.json`; the frozen set files are never edited (their
+  hashes still match). The eval applies them: an accepted item counts as right (strict too),
+  a rejected item never counts, even as the frozen key or by the exact-name rule.
+  - held4-16 "indoor climbing": the key (climbing, Q22857) is wrong, too broad. Accepted:
+    climbing wall (Q1427951), indoor climbing (Q995878). Rejected: Q22857.
+  - held-01 "the witcher" (Games card): the key's item (Q11835640) is wrong as described
+    (novels). Accepted: The Witcher video game series (Q18935909). Open question for Akul:
+    Q11835640's English Wikipedia article is the franchise page ("The Witcher, fantasy
+    franchise"), which Akul's "or franchise" would allow. Until he confirms, it stays
+    unaccepted.
+  - held2-17 "pencil drawing": both drawing (Q93184) and pencil drawing (Q6791777).
+- **Effect on the score** (`--rejudge`, the same runs, no re-scoring): pooled top-1 unchanged
+  in all three runs (0.858, 0.885, 0.931): the linker had already picked the indoor item,
+  the game series and the exact pencil-drawing item, counted right only by the exact-name
+  rule. Strict rises: 0.808 -> 0.825, 0.847 -> 0.863, 0.907 -> 0.919.
+  Report: evals/reports/m2-linking-pooled-v3-adjudicated.json.
+- "The picked category should inform linking": it does already. The category word is added
+  to the Wikipedia search and passed to the model, and in the latest run "the witcher" from
+  Games linked to the video game series.
