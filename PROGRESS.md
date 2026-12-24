@@ -27,6 +27,7 @@ Updated after every working step, so work can resume from here.
 
 ## M2 Interest Profiler, onboarding and hobby drawer (branch `m2-hobbies`)
 - Pre-warm after the seed review (17:26-17:49 UTC): 379/379, 0 failures; Ready-on-pick 97.4% (369/379; target 95%). Demo doc docs/demos/M2.md drafted.
+- M2 gate, local parts (evening 2026-12-24): all met (docs/plans/M2.md). Injection 3/3 on the final code, integration 9/9, screens re-shot. Left for Akul: usability test, screenshot approval, OAuth apps.
 - Draft PR #4 (Akul, 2026-12-24): CI runs on every push; all checks green at 60f0b2f. Akul merges after the M2 gate.
 - Second-reader verdicts recorded (D-082): pooled top-1 unchanged (0.931), strict 0.907 -> 0.919. The witcher item accepted by Akul.
 Plan: [docs/plans/M2.md](docs/plans/M2.md). Local model and cassettes only.
