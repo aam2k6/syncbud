@@ -85,8 +85,8 @@ async def test_FR_INT_3_only_elements_quoted_from_their_passage_are_kept() -> No
                 el("rule", "One strike", "P1", "each side may strike the shuttlecock only once"),
                 el("entity", "Shuttlecock", "[P2]", "sixteen overlapping feathers"),
                 el("action", "Smash", "P1", "a powerful overhead shot down"),  # not in P1
-                el("role", "Umpire", "P9", "each side may strike"),  # no passage 9
-                el("phase", "Rally", "P2", "a rally ends when"),  # quote is in P1, not P2
+                el("role", "Umpire", "P9", "each side may strike"),  # no P9: re-pointed (D-083)
+                el("phase", "Rally", "P2", "a rally ends when"),  # in P1, not P2: re-pointed
                 el("entity", "shuttlecock", "P2", "made of sixteen overlapping feathers"),  # repeat
                 el("rule", "Floor", "P1", "touches floor"),  # too short to show the fact
             ]
@@ -94,7 +94,7 @@ async def test_FR_INT_3_only_elements_quoted_from_their_passage_are_kept() -> No
     )
     node = uuid.uuid4()
     s = await extract(router(m), node, "Badminton", 1, d)
-    assert [e.name for e in s.elements] == ["One strike", "Shuttlecock"]
+    assert [e.name for e in s.elements] == ["One strike", "Shuttlecock", "Umpire", "Rally"]
     by_hash = {hashlib.sha256(t.encode()).hexdigest(): t for t in (RULES, EQUIPMENT)}
     for e in s.elements:  # FR-INT-3: 100% of stored elements cited, by URL + passage hash
         assert len(e.citations) == 1
@@ -158,3 +158,19 @@ def test_D_074_both_passes_fit_the_local_context_with_their_reply() -> None:
             data={"hobby": "badminton", "passages": "x" * chars},
         )
         assert local_budget(ctx, with_schema(msgs, schema), schema, wanted) == wanted, chars
+
+
+def test_D_083_a_quote_is_evidence_when_verbatim_or_nearly_so() -> None:
+    from syncbud_core.profiler.extraction import Passage, evidence
+
+    ps = [Passage(RULES, "u"), Passage(EQUIPMENT, "u")]
+    assert evidence("a rally ends when the shuttlecock", 1, ps) == 1  # verbatim, claimed
+    assert evidence("a rally ends when the shuttlecock", 2, ps) == 1  # wrong number
+    # a slip at the edge: 9 of 10 words in one verbatim run of the claimed passage
+    assert evidence("sixteen overlapping feathers set in a rounded cork base or wood", 2, ps) == 2
+    # a paraphrase never counts, nor a short run
+    assert evidence("feathers in sixteen layers on a cork base", 2, ps) is None
+    assert (
+        evidence("players use a light racquet made of steel and carbon fibre today", 2, ps) is None
+    )
+    assert evidence("the net", 1, ps) is None

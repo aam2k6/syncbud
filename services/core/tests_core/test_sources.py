@@ -222,3 +222,9 @@ def test_D_077_a_scholarly_parent_is_another_domain_for_a_hobby() -> None:
 async def test_D_077_model_building_uses_scale_model_not_scientific_modeling() -> None:
     links = sources.ItemLinks(instance_of=["Q47728"], subclass_of=["Q1116876"])
     assert await sources.parent_of(HTTP, "Q917912", links) == "Q6498959"
+
+
+def test_D_083_rules_since_is_never_in_the_future() -> None:
+    from datetime import UTC, datetime
+
+    assert datetime.now(UTC) >= sources.RULES_SINCE  # else every fresh schema looks outdated

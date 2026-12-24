@@ -1149,3 +1149,19 @@ Akul approved versus and preview with three fixes; the design review is then clo
   the Games card: its English Wikipedia article is the franchise page, which covers the
   games. Both it and the video game series count. Scores: unchanged (`--rejudge` of the
   latest run: 0.931, strict 0.919).
+
+## D-083 A quote is evidence when verbatim in its passage, or nearly so (2026-12-24)
+- 10 seeds were thin (1-2 cited elements; Ready-on-pick still 97.4%). Spike on three (Rock
+  climbing, Breaking Bad, Beekeeping): every drop was "quote not in passage". Of those: the
+  quote verbatim in a different passage than the model named ("producing methamphetamine":
+  P5 named, in P1); near-verbatim slips at a quote's edge (87-98% of the quote as one
+  verbatim run); and true inventions (a quote found nowhere), which must stay dropped.
+- Rule (`extraction.evidence`): keep an element when its passage holds the quote verbatim;
+  else when exactly one other passage holds it verbatim (cited there); else when the named
+  passage holds a verbatim run of at least 6 words and 75% of the quote. A paraphrase, a short
+  run or a quote found in two passages is dropped. Every kept element still has verbatim
+  evidence in the passage it cites (FR-INT-3, 100% citations).
+- `RULES_SINCE` moves to 18:00 UTC (a past time: a future one makes fresh schemas look
+  outdated, the same slip as D-069 once): the next pre-warm rebuilds cached thin and people schemas.
+- **Rejected:** fuzzy similarity over the whole quote (would accept paraphrases); asking the
+  model to repair quotes (a second call per element, and still unverified).

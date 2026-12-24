@@ -161,6 +161,49 @@ def passage_number(raw: str, n: int) -> int | None:
     return i if 1 <= i <= n else None
 
 
+# D-083: a quote is evidence when a verbatim run of its words, at least this long and this
+# share of the quote, is in the passage (the model slips at a quote's edge).
+MIN_RUN_WORDS = 6
+MIN_RUN_SHARE = 0.75
+
+
+def _longest_run(quote: list[str], text: list[str]) -> int:
+    """Length of the longest run of consecutive words shared by the two."""
+    best = 0
+    prev = [0] * (len(text) + 1)
+    for qw in quote:
+        cur = [0] * (len(text) + 1)
+        for j, tw in enumerate(text, 1):
+            if qw == tw:
+                cur[j] = prev[j - 1] + 1
+                best = max(best, cur[j])
+        prev = cur
+    return best
+
+
+def evidence(quote: str, claimed: int | None, passages: Sequence[Passage]) -> int | None:
+    """The passage (1-based) that holds the quote as evidence (D-083), or None:
+    1. the claimed passage holds it verbatim;
+    2. exactly one other passage holds it verbatim (the model cited the wrong number);
+    3. the claimed passage holds a verbatim run of at least MIN_RUN_WORDS words and
+       MIN_RUN_SHARE of the quote."""
+    q = _norm(quote)
+    words = q.split()
+    if len(words) < 3:
+        return None
+    texts = [_norm(p.text) for p in passages]
+    if claimed is not None and q in texts[claimed - 1]:
+        return claimed
+    holders = [i for i, t in enumerate(texts, 1) if q in t]
+    if len(holders) == 1:
+        return holders[0]
+    if claimed is not None:
+        run = _longest_run(words, texts[claimed - 1].split())
+        if run >= MIN_RUN_WORDS and run >= MIN_RUN_SHARE * len(words):
+            return claimed
+    return None
+
+
 def cite(
     m: HobbyExtraction, passages: Sequence[Passage], person: bool = False
 ) -> tuple[list[dict[str, Any]], int]:
@@ -169,10 +212,9 @@ def cite(
     kept: list[dict[str, Any]] = []
     names: set[str] = set()
     for e in m.elements:
-        i = passage_number(e.passage, len(passages))
-        quote = _norm(e.quote)
+        i = evidence(e.quote, passage_number(e.passage, len(passages)), passages)
         name = " ".join(e.name.split())[:120]
-        if i is None or len(quote.split()) < 3 or quote not in _norm(passages[i - 1].text):
+        if i is None:
             continue
         if not name or _norm(name) in names:
             continue

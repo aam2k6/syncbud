@@ -30,7 +30,7 @@ log = structlog.get_logger()
 THIN_ARTICLE_CHARS = 1_500
 # Schemas cached before these rules were built without them: refreshed if they matter (thin
 # or a person), see `outdated`.
-RULES_SINCE = datetime(2026, 12, 24, 10, 15, tzinfo=UTC)  # D-069 landed (9ae81e3)
+RULES_SINCE = datetime(2026, 12, 24, 18, 0, tzinfo=UTC)  # D-069, D-083: rebuild thin and people
 
 # human, musical group, musical ensemble, rock band, boy band, girl group, musical duo, musical
 # trio (labels checked on Wikidata, 2026-12-24)
