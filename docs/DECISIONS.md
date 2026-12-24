@@ -954,3 +954,36 @@ Akul approved versus and preview with three fixes; the design review is then clo
   distinctive names and fewer narrow-vs-broad phrasings. FR-INT-1 passes on the agreed
   procedure, but the spread says one set is not proof. The usability test and real learner
   text will show more; held-out 5 is now spent.
+
+## D-072 The web profile runs on /v1/me/hobbies (FR-PROF, FR-INT-5, FR-HOB-4) (2026-12-24)
+- **Choice:** the localStorage mock is gone. `useProfile` keeps its shape and is backed by the
+  API: add (POST, with the chip's QID), remove (DELETE, with the purge choice), reorder and
+  versus rounds (POST pairwise; the server refits the weights), go deeper (PATCH with the
+  child node). A change shows at once; a refused one is undone, and the server's reason is
+  shown (cap, rate limit). Statuses follow `hobby_status` events, refetching the list. While
+  a hobby is resolving and the stream is down, the list is polled every 5 s.
+- `UserHobby` gained optional `category`, `labels` (L1..L3), `qid` and `description`. The
+  server reads them from the shared node cache. The L0 node id is fixed per category, so a
+  hobby still resolving has its category too.
+- "Favourite part" chips are the hobby's real L2 children (`/v1/hobbies/{node}/children`).
+  The made-up parts are gone; until the graph has children, no chips are shown.
+- **One stream per tab:** the session stream is now one shared EventSource, used by compile
+  progress and hobby statuses. Each hook subscribes; it closes when the last one leaves.
+- **e2e stays hermetic:** the compile worker now replays the profiler's Wikidata/Wikipedia
+  calls from `evals/cassettes/e2e/http-profiler.json`, its own file, so two workers never
+  write one cassette. Recorded once on a fresh stack (empty cache, like CI), with the local
+  model, in `auto` mode (existing recordings kept, misses recorded).
+- **Rejected:** keeping the mock beside the API (two sources of truth); polling only (the
+  stream already carries `hobby_status`); a second EventSource for hobbies (two connections
+  per tab); recording e2e on the pre-warmed m2 database (CI's empty cache would miss).
+
+## D-073 Pre-warm paces its Wikimedia calls (2026-12-24)
+- Pre-warm after D-069 got HTTP 429 from Wikidata: first on the all-claims lookup (fixed:
+  `wbgetclaims` for P31/P279 only), then on every endpoint, once the client had made hours of
+  calls. A retry after Retry-After was not enough. Now there is a 1 s pause after each seed
+  that called Wikimedia, and 60 s after a 429. A schema built under the D-069 rules skips the
+  lookup ("kept"); an older valid one is "checked". Runs were stopped instead of retried
+  while rate-limited. The seeds that failed keep their older schemas (new ones resolve on
+  pick), and tonight's cron retries them.
+- **Rejected:** more retries in a tight loop (impolite, and it deepens the limit); parallel
+  requests.

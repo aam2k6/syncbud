@@ -10,10 +10,11 @@ seeds), and a loud failure when no seed has finished for 30 minutes.
 
 from __future__ import annotations
 
+import asyncio
 import time
 import uuid
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 import structlog
@@ -28,6 +29,8 @@ log = structlog.get_logger()
 PROGRESS_EVERY_S = 600
 PROGRESS_EVERY_N = 10
 STALL_S = 1800
+PAUSE_S = 1.0  # after a seed that called Wikimedia
+BACKOFF_S = 60.0  # after HTTP 429 (the API's Retry-After was already honoured once)
 
 
 class PrewarmStalledError(RuntimeError):
@@ -35,7 +38,8 @@ class PrewarmStalledError(RuntimeError):
 
 
 async def warm(deps: ProfilerDeps, seed: Seed, category: str) -> str:
-    """One seed: "kept" (fresh in cache), "ready", "thin" or "refreshed"."""
+    """One seed: "kept" (fresh in cache), "checked" (an older schema still valid under the
+    D-069 rules), "ready", "thin" or "refreshed"."""
     l0 = await deps.cache.put_node(HobbyNode(category_node_id(category), category, 0))
     url = WIKI + seed.title.replace(" ", "_")
     l1 = await deps.cache.put_node(
@@ -55,7 +59,7 @@ async def warm(deps: ProfilerDeps, seed: Seed, category: str) -> str:
     if cached is not None and not cached.stale():
         kept = len(cached.schema.get("elements", []))
         if not sources.outdated(cached.fetched_at, kept, THIN_ELEMENTS, links.person):
-            return "kept"
+            return "checked"  # an older schema the D-069 rules leave as it is
     doc = await deps.page(deps.http, seed.title)
     n = await _extract_l1(deps, l1.id, seed.label, seed.qid, links, doc)
     if cached is not None:
@@ -69,6 +73,7 @@ async def prewarm(
     *,
     clock: Callable[[], float] = time.monotonic,
     report: Callable[[str], Any] = print,
+    sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
 ) -> Counter[str]:
     todo, seen = [], set()
     for cat in load():
@@ -88,11 +93,16 @@ async def prewarm(
                 f"no seed finished for {now - last_done:.0f} s (at {i}/{len(todo)}); stopping"
             )
         try:
-            counts[await warm(deps, seed, cat)] += 1
+            got = await warm(deps, seed, cat)
+            counts[got] += 1
             last_done = clock()
+            if got != "kept":  # it went to Wikimedia: pace the run (their API etiquette)
+                await sleep(PAUSE_S)
         except Exception as exc:  # counted per seed; a stall stops the run
             counts["error"] += 1
             resp = getattr(exc, "response", None)  # an HTTP error says which call and status
+            if getattr(resp, "status_code", None) == 429:  # rate-limited: back off before the next
+                await sleep(BACKOFF_S)
             log.warning(
                 "prewarm.seed_failed",
                 qid=seed.qid,

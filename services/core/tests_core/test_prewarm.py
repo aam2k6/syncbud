@@ -64,3 +64,31 @@ async def test_rule_6_budget_carries_seeds_over_and_a_stall_fails_loudly() -> No
     clock = iter([0.0, 0.0, 5.0, 2000.0])
     with pytest.raises(prewarm.PrewarmStalledError, match="no seed finished"):
         await prewarm.prewarm(d, 99_999, clock=lambda: next(clock), report=print)
+
+
+async def test_D_069_prewarm_paces_wikimedia_calls_and_backs_off_after_429(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import httpx
+
+    req = httpx.Request("GET", "https://www.wikidata.org/w/api.php")
+    results: list[Any] = [
+        "ready",
+        httpx.HTTPStatusError("429", request=req, response=httpx.Response(429, request=req)),
+    ]
+
+    async def warm(deps: Any, seed: Any, cat: str) -> str:
+        r = results.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return str(r)
+
+    monkeypatch.setattr(prewarm, "warm", warm)
+    slept: list[float] = []
+
+    async def sleep(s: float) -> None:
+        slept.append(s)
+
+    got = await prewarm.prewarm(deps(Setup("Q718")), 3600, report=lambda _: None, sleep=sleep)
+    assert got == {"ready": 1, "error": 1}
+    assert slept == [prewarm.PAUSE_S, prewarm.BACKOFF_S]
