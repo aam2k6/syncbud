@@ -26,6 +26,7 @@ from .linking import WIKIDATA_API, WIKIPEDIA_API, _params, describe
 SOURCE = Path(__file__).resolve().parents[4] / "data" / "seeds" / "hobby_seeds.src.yaml"
 RESOLVED = Path(__file__).parent / "data" / "hobby_seeds.yaml"  # shipped with the package
 CHIPS = 12  # onboarding cards show the first 12 seeds; search covers all of them
+FOLLOW_UPS = 4  # follow-up chips under a picked chip (D-067)
 MIN_PER_CATEGORY = 30
 BATCH = 50
 
@@ -37,6 +38,7 @@ class Seed:
     label: str
     description: str
     display: str = ""  # the chip's name (D-064); empty in files built before it
+    parent: str = ""  # QID of a more general seed in the same category (D-067)
 
     @property
     def name(self) -> str:
@@ -81,6 +83,60 @@ async def aliases(http: httpx.AsyncClient, qids: Sequence[str]) -> dict[str, lis
         for qid, e in r.json().get("entities", {}).items():
             out[qid] = [str(a["value"]) for a in e.get("aliases", {}).get("en", [])]
     return out
+
+
+PARENT_PROPS = ("P279", "P31", "P361")  # subclass of, instance of, part of
+
+
+async def parent_links(http: httpx.AsyncClient, qids: Sequence[str]) -> dict[str, set[str]]:
+    """item -> the items it is a subclass, instance or part of (one hop, Wikidata)."""
+    out: dict[str, set[str]] = {}
+    for i in range(0, len(qids), BATCH):
+        r = await get(
+            http,
+            _params(action="wbgetentities", ids="|".join(qids[i : i + BATCH]), props="claims"),
+            WIKIDATA_API,
+        )
+        for qid, e in r.json().get("entities", {}).items():
+            links: set[str] = set()
+            for prop in PARENT_PROPS:
+                for claim in e.get("claims", {}).get(prop, []):
+                    value = claim.get("mainsnak", {}).get("datavalue", {}).get("value")
+                    if isinstance(value, dict) and isinstance(value.get("id"), str):
+                        links.add(value["id"])
+            out[qid] = links
+    return out
+
+
+def assign_parents(
+    hobbies: list[dict[str, Any]],
+    links: dict[str, set[str]],
+    extra: dict[str, list[str]],
+    independent: list[list[str]],
+) -> None:
+    """D-067: each seed's `parent` is the first (by chip order) more general seed of the same
+    category: from Wikidata links, plus curated `follow_ups` (parent title -> child titles),
+    minus curated `independent` [child, parent] pairs. Parents are never chained."""
+    by_title = {h["title"]: h for h in hobbies}
+    qids = [h["qid"] for h in hobbies]
+    skip = {(c, p) for c, p in independent}
+    curated = {child: parent for parent, kids in extra.items() for child in kids}
+    for h in hobbies:
+        found = [
+            q
+            for q in qids
+            if q != h["qid"]
+            and q in links.get(h["qid"], set())
+            and (h["title"], next(x["title"] for x in hobbies if x["qid"] == q)) not in skip
+        ]
+        if h["title"] in curated:
+            found.insert(0, by_title[curated[h["title"]]]["qid"])
+        if found:
+            h["parent"] = found[0]
+    parents = {h["parent"] for h in hobbies if h.get("parent")}
+    for h in hobbies:  # a parent with a parent of its own: keep one level (general -> specific)
+        if h["qid"] in parents and h.get("parent"):
+            del h["parent"]
 
 
 async def page_items(http: httpx.AsyncClient, titles: Sequence[str]) -> dict[str, str | None]:
@@ -139,10 +195,11 @@ async def resolve(
         {q for c in source.values() for t in c.get("display", {}) if (q := items.get(t))}
     )
     names = await aliases(http, overridden) if overridden else {}
+    links = await parent_links(http, qids)
     problems: list[str] = []
-    seen: set[str] = set()
     out: dict[str, Any] = {}
     for cat, c in source.items():
+        seen: set[str] = set()  # D-067: one item may be a seed in two categories (Pokémon)
         hobbies = []
         for t in c["titles"]:
             q = items.get(t)
@@ -167,6 +224,13 @@ async def resolve(
                     "description": desc,
                 }
             )
+        titles = {h["title"] for h in hobbies}
+        curated = [t for parent, kids in c.get("follow_ups", {}).items() for t in [parent, *kids]]
+        curated += [t for pair in c.get("independent", []) for t in pair]
+        missing = [t for t in curated if t not in titles]
+        problems += [f"{cat}: follow-up title {t!r} is not a seed here" for t in missing]
+        if not missing:
+            assign_parents(hobbies, links, c.get("follow_ups", {}), c.get("independent", []))
         if len(hobbies) < MIN_PER_CATEGORY:
             problems.append(f"{cat}: only {len(hobbies)} resolved (need {MIN_PER_CATEGORY})")
         out[cat] = {"label": c["label"], "hobbies": hobbies}
@@ -188,23 +252,35 @@ def chip(label: str) -> str:
     return label[:1].upper() + label[1:]
 
 
+def card(hobbies: Sequence[Seed]) -> list[Seed]:
+    """D-067: the first CHIPS seeds, but never a seed together with its parent: the general one
+    stays on the card and the specific one becomes its follow-up chip."""
+    held: set[str] = set()
+    while True:
+        shown = [h for h in hobbies if h.qid not in held][:CHIPS]
+        ids = {h.qid for h in shown}
+        clash = {h.qid for h in shown if h.parent in ids}
+        if not clash:
+            return shown
+        held |= clash
+
+
+def _chip(h: Seed) -> dict[str, Any]:
+    return {"id": h.qid, "label": h.name[:80], "description": h.description[:280]}
+
+
 def categories() -> list[dict[str, Any]]:
-    """The 12 onboarding cards with their first chips (GET /v1/onboarding/categories)."""
-    return [
-        {
-            "id": cat,
-            "label": c["label"],
-            "suggestions": [
-                {
-                    "id": h["qid"],
-                    "label": Seed(**h).name[:80],
-                    "description": h["description"][:280],
-                }
-                for h in c["hobbies"][:CHIPS]
-            ],
-        }
-        for cat, c in load().items()
-    ]
+    """The 12 onboarding cards with their chips (GET /v1/onboarding/categories). A chip lists
+    its follow-ups: the more specific seeds of the same category (D-067)."""
+    out = []
+    for cat in load():
+        hobbies = seeds(cat)
+        suggestions = []
+        for h in card(hobbies):
+            kids = [_chip(k) for k in hobbies if k.parent == h.qid][:FOLLOW_UPS]
+            suggestions.append({**_chip(h), **({"follow_ups": kids} if kids else {})})
+        out.append({"id": cat, "label": load()[cat]["label"], "suggestions": suggestions})
+    return out
 
 
 async def main() -> int:
@@ -218,7 +294,7 @@ async def main() -> int:
         header + yaml.safe_dump(out, allow_unicode=True, sort_keys=False, width=100),
         encoding="utf-8",
     )
-    short = [p for p in problems if "only" in p or "display" in p]
+    short = [p for p in problems if "only" in p or "display" in p or "follow-up" in p]
     print(
         f"seeds: {sum(len(c['hobbies']) for c in out.values())} resolved; "
         f"{len(problems)} notes; {'FAIL' if short else 'ok'}"

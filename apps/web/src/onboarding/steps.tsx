@@ -117,11 +117,11 @@ export function FavouritesStep({
       <HobbyPicker
         categories={categories}
         onlyCategories={selected}
-        chosen={hobbies.map((h) => h.label)}
+        chosen={hobbies.flatMap((h) => (h.qid ? [h.label, h.qid] : [h.label]))}
         disabled={full}
         onPick={(p) => {
           const res = add(
-            { label: p.label, path: [p.categoryLabel, p.label], status: p.seed ? "ready" : "resolving", source: "onboarding", category: p.category, description: p.description },
+            { qid: p.qid, label: p.label, path: [p.categoryLabel, p.label], status: p.seed ? "ready" : "resolving", source: "onboarding", category: p.category, description: p.description },
             ONBOARDING_CAP,
           );
           if (res.ok) {

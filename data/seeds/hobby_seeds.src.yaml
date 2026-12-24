@@ -3,7 +3,7 @@
 # item and short description into services/core/syncbud_core/profiler/data/hobby_seeds.yaml
 # (generated: never edit it by hand). `display` (D-064): a chip name from the item's own names
 # (Wikipedia title, Wikidata label or alias; "Name (other name)" allowed); default: the title
-# without its bracketed qualifier.
+# without its bracketed qualifier. `follow_ups` and `independent` (D-067): see seeds.assign_parents.
 tv_film:
   label: TV and film
   titles: [Star Wars, The Office (American TV series), Breaking Bad, Marvel Cinematic Universe,
@@ -16,10 +16,10 @@ tv_film:
 anime_manga:
   label: Anime and manga
   titles: [One Piece, Naruto, Attack on Titan, "Demon Slayer: Kimetsu no Yaiba", My Hero Academia,
-    Dragon Ball, Pokémon (TV series), Death Note, Fullmetal Alchemist, Jujutsu Kaisen, Spy × Family,
+    Dragon Ball, Pokémon, Death Note, Fullmetal Alchemist, Jujutsu Kaisen, Spy × Family,
     Chainsaw Man, Haikyu!!, Hunter × Hunter, Bleach (manga), Sailor Moon, Neon Genesis Evangelion,
     Cowboy Bebop, Spirited Away, My Neighbor Totoro, Your Name, Frieren, Mob Psycho 100,
-    One-Punch Man, Tokyo Ghoul, Sword Art Online, JoJo's Bizarre Adventure, Vinland Saga,
+    One-Punch Man, Tokyo Ghoul, Sword Art Online, JoJo's Bizarre Adventure, Vinland Saga (manga),
     Blue Lock, Slam Dunk (manga), Yu-Gi-Oh!, Cardcaptor Sakura]
   display:
     "Demon Slayer: Kimetsu no Yaiba": "Demon Slayer"
@@ -46,7 +46,7 @@ games:
   label: Games
   titles: [Chess, Minecraft, Fortnite, League of Legends, The Legend of Zelda, Super Mario,
     Pokémon, Tetris, Among Us, Roblox, Valorant, Counter-Strike, Dota 2, Elden Ring,
-    Animal Crossing, Stardew Valley, The Sims, Grand Theft Auto, Call of Duty, Overwatch (video game),
+    Animal Crossing, Stardew Valley, The Sims, Grand Theft Auto, Call of Duty, Overwatch,
     Rocket League, Hearthstone, "Magic: The Gathering", Dungeons & Dragons, Catan, Monopoly (game),
     Scrabble, Poker, Sudoku, Go (game), Rubik's Cube, Speedrunning]
   display:
@@ -80,6 +80,8 @@ fitness_outdoors:
     Walking, Geocaching, Stand up paddle surfing]
   display:
     "Stand up paddle surfing": "Stand up paddling"
+  independent:  # D-067: Wikidata says parkour is a kind of running; not as a hobby
+    - ["Parkour", "Running"]
 art_craft:
   label: Art and craft
   titles: [Drawing, Painting, Watercolor painting, Knitting, Crocheting, Sewing, Embroidery,
@@ -102,6 +104,8 @@ tech_making:
   display:
     "Unmanned aerial vehicle": "Drone"
     "Capture the flag (cybersecurity)": "Capture the flag (cybersecurity)"
+  follow_ups:  # D-067: curated where Wikidata has no link
+    "Unmanned aerial vehicle": ["Drone racing"]
 science_nature:
   label: Science and nature
   titles: [Astronomy, Birdwatching, Gardening, Dinosaur, Space exploration, Amateur astronomy,
@@ -112,7 +116,7 @@ something_else:
   label: Something else
   titles: [Magic (illusion), Juggling, Lego, Genealogy, Philately, Coin collecting, Trading card,
     Escape room, Puzzle, Crossword, Stand-up comedy, Improvisational theatre, Theatre, Podcast,
-    Blogging, YouTube, Travel, Constructed language, Learning languages, History, Ancient Egypt,
+    Blogging, YouTube, Travel, Constructed language, Language education, History, Ancient Egypt,
     Ancient Rome, Architecture, Fashion, Makeup, Skincare, Interior design, Volunteering,
     Debate, Public speaking, Meditation, Board game]
   display:

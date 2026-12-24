@@ -76,7 +76,12 @@ async def prewarm(
     clock: Callable[[], float] = time.monotonic,
     report: Callable[[str], Any] = print,
 ) -> Counter[str]:
-    todo = [(cat, s) for cat in load() for s in seeds(cat)]
+    todo, seen = [], set()
+    for cat in load():
+        for s in seeds(cat):
+            if s.qid not in seen:  # D-067: an item on two cards (Pokémon) is warmed once
+                seen.add(s.qid)
+                todo.append((cat, s))
     counts: Counter[str] = Counter()
     start = last_progress = last_done = clock()
     for i, (cat, seed) in enumerate(todo, 1):

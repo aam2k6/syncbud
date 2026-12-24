@@ -11,6 +11,22 @@ class Description(RootModel[str]):
     root: Annotated[str, Field(max_length=280, min_length=0)]
 
 
+class FollowUp(BaseModel):
+    """
+    A more specific seed offered after its general chip is picked (D-067).
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    id: str
+    label: Annotated[
+        str,
+        Field(max_length=80, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'),
+    ]
+    description: Description | None
+
+
 class Suggestion(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
@@ -21,6 +37,7 @@ class Suggestion(BaseModel):
         Field(max_length=80, min_length=1, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'),
     ]
     description: Description | None
+    follow_ups: Annotated[list[FollowUp] | None, Field(max_length=4)] = None
 
 
 class Category(BaseModel):

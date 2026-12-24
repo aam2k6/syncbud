@@ -196,11 +196,11 @@ anime_manga:
     label: Dragon Ball
     display: Dragon Ball
     description: Japanese media franchise
-  - title: Pokémon (TV series)
-    qid: Q239937
+  - title: Pokémon
+    qid: Q864
     label: Pokémon
     display: Pokémon
-    description: Japanese anime television series
+    description: Japanese media franchise
   - title: Death Note
     qid: Q1834
     label: Death Note
@@ -300,6 +300,11 @@ anime_manga:
     qid: Q696918
     label: JoJo's Bizarre Adventure
     display: JoJo's Bizarre Adventure
+    description: Japanese manga series
+  - title: Vinland Saga (manga)
+    qid: Q930990
+    label: Vinland Saga
+    display: Vinland Saga
     description: Japanese manga series
   - title: Blue Lock
     qid: Q62414782
@@ -606,6 +611,7 @@ music:
     label: bass guitar
     display: Bass guitar
     description: electric or acoustic bass instrument
+    parent: Q6607
   - title: Ukulele
     qid: Q61285
     label: ukulele
@@ -626,6 +632,7 @@ music:
     label: opera
     display: Opera
     description: artform combining sung text and musical score in a theatrical setting
+    parent: Q9730
   - title: Musical theatre
     qid: Q2743
     label: musical play
@@ -749,6 +756,11 @@ games:
     label: Call of Duty
     display: Call of Duty
     description: video game franchise
+  - title: Overwatch
+    qid: Q99569678
+    label: Overwatch
+    display: Overwatch
+    description: media franchise based on the eponymous multiplayer video game series
   - title: Rocket League
     qid: Q20031743
     label: Rocket League
@@ -897,6 +909,7 @@ books_stories:
     label: graphic novel
     display: Graphic novel
     description: book with primarily comics contents
+    parent: Q1004
   - title: Poetry
     qid: Q482
     label: poetry
@@ -987,6 +1000,7 @@ cooking_food:
     label: sourdough bread
     display: Sourdough
     description: bread made with a sourdough starter
+    parent: Q7802
   - title: Bread
     qid: Q7802
     label: bread
@@ -997,6 +1011,7 @@ cooking_food:
     label: pizza
     display: Pizza
     description: Italian universal popular dish with a flat dough-based base and toppings
+    parent: Q192786
   - title: Sushi
     qid: Q46383
     label: sushi
@@ -1022,6 +1037,7 @@ cooking_food:
     label: cake decorating
     display: Cake decorating
     description: the artistic practice of baking and decorating cakes
+    parent: Q720398
   - title: Pastry
     qid: Q477248
     label: pastry
@@ -1165,6 +1181,7 @@ fitness_outdoors:
     display: Bouldering
     description: form of climbing practised on natural rock blocks or low artificial walls, without the
       use of ropes, in which safety is ensured by crash pads
+    parent: Q1154336
   - title: Yoga
     qid: Q9350
     label: yoga
@@ -1248,6 +1265,7 @@ fitness_outdoors:
     label: trail running
     display: Trail running
     description: mountain and forest sport
+    parent: Q105674
   - title: Triathlon
     qid: Q10980
     label: triathlon
@@ -1417,6 +1435,7 @@ art_craft:
     label: cross stitch
     display: Cross-stitch
     description: form of counted-thread embroidery.
+    parent: Q18281
   - title: Printmaking
     qid: Q271588
     label: printmaking
@@ -1536,6 +1555,7 @@ tech_making:
     label: drone racing
     display: Drone racing
     description: a sport where participants control drones
+    parent: Q484000
   - title: Unmanned aerial vehicle
     qid: Q484000
     label: unmanned aerial vehicle
@@ -1567,6 +1587,7 @@ tech_making:
     display: Machine learning
     description: scientific study of algorithms and statistical models that computer systems use to perform
       tasks without explicit instructions
+    parent: Q11660
   - title: Personal computer
     qid: Q16338
     label: personal computer
@@ -1662,6 +1683,7 @@ science_nature:
     label: birdwatching
     display: Birdwatching
     description: observation of birds as a recreational activity or citizen science
+    parent: Q44703
   - title: Gardening
     qid: Q124946
     label: gardening
@@ -1682,6 +1704,7 @@ science_nature:
     label: amateur astronomy
     display: Amateur astronomy
     description: hobby whose participants enjoy watching the sky
+    parent: Q333
   - title: Botany
     qid: Q441
     label: botany
@@ -1884,6 +1907,7 @@ something_else:
     label: improvisational theatre
     display: Improv
     description: theatrical genre
+    parent: Q11635
   - title: Theatre
     qid: Q11635
     label: theatre
@@ -1916,6 +1940,11 @@ something_else:
     display: Constructed language
     description: human language whose phonology, grammar, and vocabulary have been consciously devised
       for human or human-like communication
+  - title: Language education
+    qid: Q1455196
+    label: second-language education
+    display: Language education
+    description: process and practice of teaching a second or foreign language
   - title: History
     qid: Q309
     label: history

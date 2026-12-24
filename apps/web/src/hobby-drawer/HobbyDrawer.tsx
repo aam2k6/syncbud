@@ -145,11 +145,11 @@ export function HobbyDrawer({ open, onClose, addCap }: { open: boolean; onClose:
               ) : categories ? (
                 <HobbyPicker
                   categories={categories}
-                  chosen={hobbies.map((h) => h.label)}
+                  chosen={hobbies.flatMap((h) => (h.qid ? [h.label, h.qid] : [h.label]))}
                   disabled={hobbies.length >= cap}
                   onPick={(p) => {
                     const res = add(
-                      { label: p.label, path: [p.categoryLabel, p.label], status: p.seed ? "ready" : "resolving", source: "drawer", category: p.category, description: p.description },
+                      { qid: p.qid, label: p.label, path: [p.categoryLabel, p.label], status: p.seed ? "ready" : "resolving", source: "drawer", category: p.category, description: p.description },
                       cap,
                     );
                     setNotice(res.ok ? `Added ${p.label}.` : res.reason);

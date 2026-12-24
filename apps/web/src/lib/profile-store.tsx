@@ -11,6 +11,8 @@ export type HobbyStatus = "resolving" | "ready" | "thin_sources" | "not_found";
 
 export interface MockHobby {
   id: string;
+  /** Wikidata QID for seed and search picks (D-067): one hobby per item. */
+  qid?: string;
   label: string;
   /** L0..L3 labels, e.g. ["Games", "Among Us", "Ranked play"]. */
   path: string[];
@@ -39,7 +41,7 @@ export function addHobby(
   id: string,
 ): { ok: true; list: MockHobby[] } | { ok: false; reason: string } {
   if (list.length >= cap) return { ok: false, reason: `You can have at most ${cap} hobbies here.` };
-  if (list.some((x) => x.label.toLowerCase() === h.label.toLowerCase()))
+  if (list.some((x) => (h.qid && x.qid === h.qid) || x.label.toLowerCase() === h.label.toLowerCase()))
     return { ok: false, reason: `${h.label} is already in your hobbies.` };
   return { ok: true, list: [...list, { ...h, id }] };
 }

@@ -73,7 +73,15 @@ async def add_hobby(
 ) -> UserHobby:
     await ratelimit.enforce(request, user.id, ratelimit.HOBBIES, ratelimit.LLM)
     svc = _service(request)
-    before = {h.id for h in await svc.active(user.id)}
+    active = await svc.active(user.id)
+    before = {h.id for h in active}
+    if body.qid is not None:  # D-067: the same item picked from another card (Pokémon) is one hobby
+        cache = request.app.state.hobby_cache
+        for h in active:
+            node = await cache.get_node(h.node_path[1]) if len(h.node_path) > 1 else None
+            if node is not None and node.qid == body.qid.root:
+                response.status_code = status.HTTP_200_OK
+                return _hobby(h)
     try:
         h = await svc.add(user.id, body.label, [category_node_id(body.category)], body.source)
     except ProfileFullError as exc:

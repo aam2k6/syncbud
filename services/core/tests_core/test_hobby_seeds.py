@@ -14,9 +14,9 @@ QID = re.compile(r"^Q[1-9][0-9]*$")
 def test_FR_HOB_2_every_category_has_30_resolved_seeds_with_unique_items() -> None:
     data = seeds.load()
     assert set(data) == set(CATEGORY_HINT)
-    qids = [h["qid"] for c in data.values() for h in c["hobbies"]]
-    assert len(qids) == len(set(qids))
     for cat, c in data.items():
+        qids = [h["qid"] for h in c["hobbies"]]
+        assert len(qids) == len(set(qids)), cat  # unique per card; Pokémon is on two (D-067)
         assert len(c["hobbies"]) >= seeds.MIN_PER_CATEGORY, cat
         for h in c["hobbies"]:
             assert QID.match(h["qid"]) and h["label"] and h["title"], (cat, h)
@@ -62,3 +62,38 @@ def test_D_064_chips_show_friendly_names_and_keep_the_qid() -> None:
     every = [h for c in seeds.load().values() for h in c["hobbies"]]
     assert all(h["display"] for h in every)
     assert all(seeds.Seed(**h).name == h["display"] for h in every)
+
+
+def test_D_067_pokemon_is_one_item_on_two_cards() -> None:
+    owners = [c for c, v in seeds.load().items() for h in v["hobbies"] if h["display"] == "Pokémon"]
+    assert owners == ["anime_manga", "games"]
+    ids = {
+        h["qid"] for v in seeds.load().values() for h in v["hobbies"] if h["display"] == "Pokémon"
+    }
+    assert ids == {"Q864"}
+
+
+def test_D_067_no_card_shows_a_hobby_and_its_parent() -> None:
+    for cat in seeds.load():
+        shown = seeds.card(seeds.seeds(cat))
+        ids = {h.qid for h in shown}
+        assert len(shown) == seeds.CHIPS, cat
+        assert not [h.name for h in shown if h.parent in ids], cat
+
+
+def test_D_067_specific_seeds_are_follow_up_chips_of_the_general_one() -> None:
+    cards = {c["id"]: c for c in seeds.categories()}
+    astro = next(s for s in cards["science_nature"]["suggestions"] if s["label"] == "Astronomy")
+    assert [f["label"] for f in astro["follow_ups"]] == ["Amateur astronomy"]
+    drone = next(s for s in cards["tech_making"]["suggestions"] if s["label"] == "Drone")
+    assert [f["label"] for f in drone["follow_ups"]] == ["Drone racing"]  # curated link
+    run = next(s for s in cards["fitness_outdoors"]["suggestions"] if s["label"] == "Running")
+    assert "Parkour" not in [f["label"] for f in run.get("follow_ups", [])]  # curated: independent
+
+
+def test_D_067_assign_parents_keeps_one_level_and_honours_curation() -> None:
+    hs = [{"title": t, "qid": q} for t, q in [("A", "Q1"), ("B", "Q2"), ("C", "Q3"), ("D", "Q4")]]
+    links = {"Q2": {"Q1"}, "Q3": {"Q2"}, "Q4": {"Q1"}}
+    seeds.assign_parents(hs, links, {}, [["D", "A"]])
+    got = {h["title"]: h.get("parent") for h in hs}
+    assert got == {"A": None, "B": None, "C": "Q2", "D": None}  # B has a child, so B is general

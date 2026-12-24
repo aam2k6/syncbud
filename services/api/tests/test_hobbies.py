@@ -154,3 +154,26 @@ def test_FR_HOB_10_a_chip_pick_sends_its_item_to_the_profiler(
         headers=bearer(token),
     )
     assert bad.status_code == 422
+
+
+def test_D_067_same_item_from_two_cards_is_one_hobby(
+    client: TestClient, token: str, hobby_cache: InMemoryHobbyCache, profiles: Any
+) -> None:
+    import asyncio
+
+    def pick(label: str, category: str) -> Any:
+        body = {"label": label, "category": category, "qid": "Q864", "source": "onboarding"}
+        return client.post("/v1/me/hobbies", json=body, headers=bearer(token))
+
+    first = pick("Pokémon", "anime_manga")
+    assert first.status_code == 201
+    (row,) = asyncio.run(profiles.hobbies(next(iter(profiles.rows.values())).user_id))
+
+    async def resolved() -> None:  # what the profiler does: the L1 node is the item Q864
+        l1 = await hobby_cache.put_node(HobbyNode(uuid.uuid4(), "Pokémon", 1, "Q864"))
+        await profiles.update_hobby(row.id, node_path=[row.node_path[0], l1.id], status="ready")
+
+    asyncio.run(resolved())
+    again = pick("Pokemon", "games")  # another card, another spelling, same item
+    assert again.status_code == 200 and again.json()["id"] == first.json()["id"]
+    assert len(client.get("/v1/me/hobbies", headers=bearer(token)).json()["hobbies"]) == 1

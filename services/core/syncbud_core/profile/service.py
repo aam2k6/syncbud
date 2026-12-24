@@ -69,7 +69,10 @@ class ProfileService:
             raise ValueError("a hobby needs a label and a node path of 1 to 4 nodes")
         rows = await self.store.hobbies(user_id)
         for h in rows:
-            same_node = len(h.node_path) > 1 and h.node_path[:2] == list(node_path[:2])
+            # the same L1 item, whichever category card it came from (D-067)
+            same_node = (
+                len(h.node_path) > 1 and len(node_path) > 1 and h.node_path[1] == node_path[1]
+            )
             if same_node or h.label.casefold() == label.casefold():
                 return h
         if len(rows) >= MAX_ACTIVE:

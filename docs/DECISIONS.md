@@ -846,3 +846,29 @@ free-text overrides (could drift from the item and are unreviewable at a glance)
      button and gives that last step 5 s. After both fixes: 25 of 25 full runs passed.
 - **Rejected:** a retry setting in vitest (it would hide bug 1); a bigger global timeout
   (slows every failing test, hides slow paths).
+
+## D-067 Akul's seed decisions: follow-up chips, Pokémon on two cards, replacements (2026-12-24)
+- **No parent and child on one card:** the builder reads each seed's Wikidata links
+  (P279 subclass of, P31 instance of, P361 part of). A seed whose more general seed is in the
+  same category gets `parent`. A card (12 chips) never shows both: the general one stays and
+  the specific one becomes its follow-up chip, shown as "More specific than X" once X is picked
+  (at most 4) and still found by search. Only one level is kept: a seed that has children of
+  its own is a general seed. Curated in the source file: `follow_ups` where Wikidata has no
+  link (Drone -> Drone racing); `independent` where its link is wrong for hobbies (Parkour is
+  not a kind of Running). Result: Bass guitar, Opera, Graphic novel, Sourdough, Pizza, Cake
+  decorating, Bouldering, Trail running, Cross-stitch, Drone racing, Machine learning,
+  Birdwatching, Amateur astronomy and Improv are follow-ups. They leave a card only when their
+  parent is on it: Birdwatching stays, since Ornithology isn't on its card.
+- **Pokémon:** both cards use the franchise (Q864, "Japanese media franchise") instead of
+  the TV series on one and the franchise on the other. An item is unique within a card but
+  may appear on two. Picking it twice gives one hobby: the web store and the API both compare
+  QIDs (the API checks the L1 node's QID of each active hobby), the profile service compares
+  L1 nodes whatever the category, and pre-warm warms each QID once.
+- **Unresolved seeds replaced:** "Vinland Saga" -> "Vinland Saga (manga)" (Q930990);
+  "Overwatch (video game)" -> "Overwatch" (the franchise, Q99569678, covering both games);
+  "Learning languages" -> "Language education" (Q1455196). "Language learning" was refused as
+  its chip name because it's none of the item's names (D-064 rule). 384 seeds, 0 problems.
+- **Rejected:** a hand-made list of near-duplicates (misses pairs, drifts from the data);
+  hiding every child seed from every card (Pizza and Birdwatching would vanish though their
+  parents aren't shown); choosing the TV series for both Pokémon cards (the games card means
+  the games).

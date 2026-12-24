@@ -6,8 +6,12 @@ import type { OnboardingCategoriesType } from "@syncbud/schemas";
 import { useId, useMemo, useState } from "react";
 
 type Category = OnboardingCategoriesType["categories"][number];
+type Suggestion = Category["suggestions"][number];
+type Chip = Pick<Suggestion, "id" | "label" | "description">;
 
-export interface Pick {
+export interface Picked {
+  /** Wikidata QID of a seed chip: the same item from two cards is one hobby (D-067). */
+  qid?: string;
   label: string;
   category: string;
   categoryLabel: string;
@@ -24,8 +28,9 @@ export function HobbyPicker({
 }: {
   categories: Category[];
   onlyCategories?: string[];
+  /** Labels and QIDs already in the profile. */
   chosen: string[];
-  onPick: (p: Pick) => void;
+  onPick: (p: Picked) => void;
   disabled?: boolean;
 }) {
   const [q, setQ] = useState("");
@@ -37,21 +42,27 @@ export function HobbyPicker({
       query.length < 2
         ? []
         : categories.flatMap((c) =>
-            c.suggestions.filter((s) => s.label.toLowerCase().includes(query)).map((s) => ({ c, s })),
+            c.suggestions
+              .flatMap((s): Chip[] => [s, ...(s.follow_ups ?? [])])
+              .filter((s) => s.label.toLowerCase().includes(query))
+              .map((s) => ({ c, s })),
           ),
     [categories, query],
   );
   const lower = chosen.map((x) => x.toLowerCase());
 
-  const chip = (c: Category, label: string, key: string, description?: string) => {
-    const picked = lower.includes(label.toLowerCase());
+  const isPicked = (s: Chip) => lower.includes(s.label.toLowerCase()) || chosen.includes(s.id);
+  const chip = (c: Category, s: Chip, key: string) => {
+    const { label } = s;
+    const description = s.description ?? undefined;
+    const picked = isPicked(s);
     return (
       <button
         key={key}
         type="button"
         disabled={disabled && !picked}
         aria-pressed={picked}
-        onClick={() => !picked && onPick({ label, category: c.id, categoryLabel: c.label, seed: true, description })}
+        onClick={() => !picked && onPick({ qid: s.id, label, category: c.id, categoryLabel: c.label, seed: true, description })}
         className={`rounded-full border px-3 py-1.5 text-sm transition ${
           picked
             ? "border-primary bg-primary text-on-primary"
@@ -81,7 +92,7 @@ export function HobbyPicker({
         </div>
         {query.length >= 2 ? (
           <div className="mt-3 flex flex-wrap gap-2" aria-live="polite">
-            {matches.map(({ c, s }) => chip(c, s.label, `m-${s.id}`, s.description ?? undefined))}
+            {matches.map(({ c, s }) => chip(c, s, `m-${c.id}-${s.id}`))}
             {!matches.some(({ s }) => s.label.toLowerCase() === query) ? (
               <button
                 type="button"
@@ -103,7 +114,15 @@ export function HobbyPicker({
           <h3 id={`${inputId}-${c.id}`} className="mb-2 text-sm font-semibold text-fg">
             {c.label}
           </h3>
-          <div className="flex flex-wrap gap-2">{c.suggestions.map((s) => chip(c, s.label, s.id, s.description ?? undefined))}</div>
+          <div className="flex flex-wrap gap-2">{c.suggestions.map((s) => chip(c, s, s.id))}</div>
+          {c.suggestions
+            .filter((s) => isPicked(s) && s.follow_ups?.length)
+            .map((s) => (
+              <div key={`f-${s.id}`} className="mt-3 flex flex-wrap items-center gap-2" data-testid="follow-ups">
+                <span className="text-sm text-fg-muted">More specific than {s.label}:</span>
+                {(s.follow_ups ?? []).map((f) => chip(c, f, `f-${s.id}-${f.id}`))}
+              </div>
+            ))}
         </section>
       ))}
     </div>
