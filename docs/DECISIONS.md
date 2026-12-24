@@ -791,3 +791,39 @@ valid (no re-warm).
 Rejected: the capitalised Wikidata label (today's: "Disc jockey", "Art of sculpture", "Soldering
 or brazing"); the first Wikidata alias (aliases are unordered and include "footie", "BB");
 free-text overrides (could drift from the item and are unreviewable at a glance).
+
+## D-065 Guest-to-account merge with config and mocked providers (FR-ONB-3) (2026-12-24)
+- **Flow:** OAuth authorization code with PKCE (S256) for GitHub (supported since 2025-07)
+  and Google (OIDC, scope `openid`). `POST /v1/auth/{provider}/start` (guest token) stores a
+  one-time `state` in Redis for 10 minutes with the guest id, provider and PKCE verifier and
+  returns the authorize URL. The provider sends the learner back to the web page
+  `/auth/callback/{provider}`, which posts `code` and `state` to
+  `POST /v1/auth/{provider}/callback` with the same guest token. The state must match that
+  guest and provider (CSRF and login-swap guard) and is deleted on read (GETDEL). No cookies
+  (FR-ONB-2).
+- **Identity:** only the provider's stable id is kept: the GitHub numeric `id` (no scope
+  requested), the Google `sub` from the ID token. Google's docs allow skipping the signature
+  check on a token taken straight from its token endpoint; issuer, audience and expiry are
+  checked. PyJWT disables those checks along with the signature unless they are switched on
+  again; a test caught this. No email, name or avatar is stored.
+- **Merge:** a new identity upgrades the guest in place, so nothing moves. A known identity
+  gets all the guest's rows in one transaction, and the guest is then deleted. The tables to
+  move are read from Postgres's foreign keys to `users`, so later tables (mappings, reports)
+  merge without code changes. Hobbies: a guest hobby the account already has (same L1 node or
+  name) is kept but removed; the rest go after the account's, and any past 10 active
+  (`MAX_ACTIVE`) are kept but removed. Pairwise history moves and weights are refitted. A
+  finished onboarding on either side counts. The online-AI opt-in (ADR-008) stays on only if
+  both had it on.
+- **Tokens:** `guest` and `account` types; a token works only for a user of its kind, so a
+  guest token stops working once its guest is upgraded or merged.
+- **Config:** a provider is offered only when its client id and secret are set
+  (`GET /v1/auth/providers`). `SYNCBUD_OAUTH_MOCK=1` (local/test/ci only, like D-018) adds a
+  fake provider for the e2e stack. Akul registers the real OAuth apps in the deploy session.
+- **Not yet:** the web "Sign in" button and callback page are new UI, held until Akul confirms
+  the versus and preview screenshots. The account e2e (FR-ONB-1 "new account" path) follows
+  them.
+- **Rejected:** storing state in a cookie (FR-ONB-2 forbids cross-site cookies); merging by
+  email (needs an email scope; emails change, `sub` doesn't); a fixed list of tables to move
+  (a later table would be silently left behind); dropping the guest's extra hobbies (FR-ONB-3:
+  all guest data merges); a library such as Authlib (two providers and about 200 lines; no new
+  dependency).

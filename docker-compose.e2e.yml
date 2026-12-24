@@ -5,6 +5,7 @@ services:
   api:
     environment:
       SYNCBUD_E2E_ANSWER_KEY: "1"
+      SYNCBUD_OAUTH_MOCK: "1"  # D-065: a fake sign-in provider for the account e2e
   worker:
     environment:
       SYNCBUD_LLM_CASSETTE: /cassettes/llm.json
