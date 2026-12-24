@@ -370,3 +370,8 @@ the root cause, and the rule that prevents it. Newest milestone first.
   number; never re-score a seen set as unseen.
 - **"Quiet" is not "drained".** A log-count check said the e2e workers were idle while 23
   jobs were queued. Rule: read the worker's own `recording health` line (queued, ongoing).
+- **My local gate was narrower than CI.** I ran service tests only; CI's whole-repo pytest
+  and `pnpm -r test` include the schema round-trip tests, which fail for 11 M2 schemas
+  without examples. It surfaced only once the draft PR started CI. Rule: the local gate is
+  CI's own commands (`make lint typecheck`, `uv run pytest`, `pnpm -r test`); a schema
+  gets a valid example in the same commit that adds it.
