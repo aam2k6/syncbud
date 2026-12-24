@@ -40,7 +40,7 @@ async def warm(deps: ProfilerDeps, seed: Seed, category: str) -> str:
     l0 = await deps.cache.put_node(HobbyNode(category_node_id(category), category, 0))
     url = WIKI + seed.title.replace(" ", "_")
     l1 = await deps.cache.put_node(
-        HobbyNode(uuid.uuid4(), seed.label, 1, seed.qid, seed.description, l0.id, [url])
+        HobbyNode(uuid.uuid4(), seed.name, 1, seed.qid, seed.description, l0.id, [url])
     )
     if not await deps.cache.children(l1.id):
         root = await deps.tree(deps.http, category, seed.label, seed.qid)

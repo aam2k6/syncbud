@@ -42,3 +42,23 @@ def test_FR_HOB_2_cards_show_twelve_capitalised_chips() -> None:
         "label": "Chess",
         "description": "strategy board game",
     }
+
+
+def test_D_064_display_names_come_from_the_items_own_names() -> None:
+    assert seeds.default_display("Swimming (sport)") == "Swimming"
+    assert seeds.default_display("Bluey (2018 TV series)") == "Bluey"
+    names = ["Association football", "association football", "football", "soccer"]
+    assert seeds.valid_display("Football (soccer)", names)
+    assert seeds.valid_display("Association football", names)
+    assert not seeds.valid_display("Footy fun", names)
+    assert not seeds.valid_display("Football (the beautiful game)", names)
+
+
+def test_D_064_chips_show_friendly_names_and_keep_the_qid() -> None:
+    sports = next(c for c in seeds.categories() if c["id"] == "sports")
+    by_id = {s["id"]: s["label"] for s in sports["suggestions"]}
+    assert by_id["Q2736"] == "Football (soccer)"  # not Wikidata's "association football"
+    assert by_id["Q5849"] == "Rugby"
+    every = [h for c in seeds.load().values() for h in c["hobbies"]]
+    assert all(h["display"] for h in every)
+    assert all(seeds.Seed(**h).name == h["display"] for h in every)

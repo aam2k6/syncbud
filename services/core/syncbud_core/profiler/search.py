@@ -52,14 +52,14 @@ def seed_hits(q: str, category: str | None, limit: int = LIMIT) -> list[Hit]:
     scored: list[tuple[int, int, int, Hit]] = []
     for ci, (cat, c) in enumerate(seeds.load().items()):
         for i, h in enumerate(c["hobbies"]):
-            names = [h["label"].casefold(), h["title"].casefold()]
+            names = [h["label"].casefold(), h["title"].casefold(), h.get("display", "").casefold()]
             if any(n.startswith(needle) for n in names):
                 where = 0
             elif any(f" {needle}" in f" {n}" for n in names):
                 where = 1
             else:
                 continue
-            hit = Hit(h["qid"], seeds.chip(h["label"]), h["description"] or None, True)
+            hit = Hit(h["qid"], seeds.Seed(**h).name, h["description"] or None, True)
             scored.append((0 if cat == category else 1, where, ci * 100 + i, hit))
     out: list[Hit] = []
     for *_, hit in sorted(scored, key=lambda s: s[:3]):

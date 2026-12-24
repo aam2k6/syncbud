@@ -764,3 +764,30 @@ done, and what was rejected:
   keycaps carry screen-reader text, not `aria-label` (axe: not allowed on `<kbd>`). All 10 e2e
   tests pass on the e2e stack. Seed review note for Akul: chip labels are Wikidata's
   ("Association football", "Rugby union"), shown as is until the seed review.
+
+## D-064 Akul's answers on the design re-shoot, and friendly seed names (Akul, 2026-12-24)
+
+Akul's answers (verbatim intent):
+- Waiting page: approved. Low-priority polish: outline nodes fill in as concepts are found;
+  drop the "+" next to the icon in the desktop header button.
+- Calvin cycle matcher pair: keep the label "same" (the gate stays strict).
+- Cloudflare analytics: not needed. Neurons stay computed from billed token counts (D-061);
+  Akul checks the dashboard now and then. Removed from the hard-stop list.
+- OAuth: build guest-to-account merge now against config and mocked GitHub/Google providers;
+  Akul registers the real OAuth apps in the deploy session.
+- Usability test: at the end of M2, on a 15-minute script (docs/usability/M2-test-script.md).
+- Hold other new M2 UI until Akul confirms the versus and preview screenshots.
+
+**Seed chip names.** Each resolved seed gets `display`: by default the English Wikipedia title
+without its bracketed qualifier ("Swimming (sport)" -> "Swimming"); a curated override in
+`hobby_seeds.src.yaml` for 13 seeds ("Association football" -> "Football (soccer)",
+"Rugby union" -> "Rugby", "Unmanned aerial vehicle" -> "Drone", "Improvisational theatre" ->
+"Improv", ...). The builder accepts an override only if it is one of the item's own names
+(title, Wikidata label or English alias), or "Name (other name)" built from two of them; any
+other fails the build. Chips, seed search hits and seed picks show `display`; the QID is
+unchanged and still identifies the hobby; retrieval goes by QID, so the pre-warmed cache stays
+valid (no re-warm).
+
+Rejected: the capitalised Wikidata label (today's: "Disc jockey", "Art of sculpture", "Soldering
+or brazing"); the first Wikidata alias (aliases are unordered and include "footie", "BB");
+free-text overrides (could drift from the item and are unreviewable at a glance).

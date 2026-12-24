@@ -90,7 +90,7 @@ async def picked(deps: ProfilerDeps, text: str, qid: str) -> linking.Link | None
     for cat in seeds.load():
         for s in seeds.seeds(cat):
             if s.qid == qid:
-                return linking.Link(text, qid, s.label, s.description, "linked", "seed pick")
+                return linking.Link(text, qid, s.name, s.description, "linked", "seed pick")
     info = await linking.describe(deps.http, [qid])
     if qid not in info:
         return None

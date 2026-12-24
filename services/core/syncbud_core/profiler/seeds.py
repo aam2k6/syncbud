@@ -9,6 +9,7 @@ disambiguation pages and repeated items, and writes `hobby_seeds.yaml`. No model
 from __future__ import annotations
 
 import asyncio
+import re
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -20,7 +21,7 @@ import httpx
 import yaml
 
 from ..retrieval.wikipedia import client, get
-from .linking import WIKIPEDIA_API, _params, describe
+from .linking import WIKIDATA_API, WIKIPEDIA_API, _params, describe
 
 SOURCE = Path(__file__).resolve().parents[4] / "data" / "seeds" / "hobby_seeds.src.yaml"
 RESOLVED = Path(__file__).parent / "data" / "hobby_seeds.yaml"  # shipped with the package
@@ -35,6 +36,51 @@ class Seed:
     qid: str
     label: str
     description: str
+    display: str = ""  # the chip's name (D-064); empty in files built before it
+
+    @property
+    def name(self) -> str:
+        """What the learner sees: the display name, else the capitalised Wikidata label."""
+        return self.display or chip(self.label)
+
+
+_QUALIFIER = re.compile(r" \([^)]*\)$")
+
+
+def default_display(title: str) -> str:
+    """The English Wikipedia title without its trailing qualifier: "Swimming (sport)" ->
+    "Swimming". Wikidata labels read worse as chips ("disc jockey", "art of sculpture")."""
+    return _QUALIFIER.sub("", title)
+
+
+def valid_display(display: str, names: Sequence[str]) -> bool:
+    """A display override is one of the item's own names (title, label, an English alias), or
+    one name with another in brackets: "Football (soccer)" from the aliases football, soccer."""
+    known = {n.casefold() for n in names if n}
+    if display.casefold() in known:  # a name as is, e.g. the full Wikipedia title
+        return True
+    m = re.fullmatch(r"(.+?) \((.+)\)", display)
+    parts = [m.group(1), m.group(2)] if m else [display]
+    return all(part.casefold() in known for part in parts)
+
+
+async def aliases(http: httpx.AsyncClient, qids: Sequence[str]) -> dict[str, list[str]]:
+    """English aliases per item (for checking display overrides)."""
+    out: dict[str, list[str]] = {}
+    for i in range(0, len(qids), BATCH):
+        r = await get(
+            http,
+            _params(
+                action="wbgetentities",
+                ids="|".join(qids[i : i + BATCH]),
+                props="aliases",
+                languages="en",
+            ),
+            WIKIDATA_API,
+        )
+        for qid, e in r.json().get("entities", {}).items():
+            out[qid] = [str(a["value"]) for a in e.get("aliases", {}).get("en", [])]
+    return out
 
 
 async def page_items(http: httpx.AsyncClient, titles: Sequence[str]) -> dict[str, str | None]:
@@ -89,6 +135,10 @@ async def resolve(
     info: dict[str, tuple[str, str]] = {}
     for i in range(0, len(qids), BATCH):
         info.update(await describe(http, qids[i : i + BATCH]))
+    overridden = sorted(
+        {q for c in source.values() for t in c.get("display", {}) if (q := items.get(t))}
+    )
+    names = await aliases(http, overridden) if overridden else {}
     problems: list[str] = []
     seen: set[str] = set()
     out: dict[str, Any] = {}
@@ -104,7 +154,19 @@ async def resolve(
                 continue
             seen.add(q)
             label, desc = info[q]
-            hobbies.append({"title": t, "qid": q, "label": label, "description": desc})
+            display = c.get("display", {}).get(t)
+            if display and not valid_display(display, [t, label, *names.get(q, [])]):
+                problems.append(f"{cat}: display {display!r} for {t!r} is not one of its names")
+                display = None
+            hobbies.append(
+                {
+                    "title": t,
+                    "qid": q,
+                    "label": label,
+                    "display": display or default_display(t),
+                    "description": desc,
+                }
+            )
         if len(hobbies) < MIN_PER_CATEGORY:
             problems.append(f"{cat}: only {len(hobbies)} resolved (need {MIN_PER_CATEGORY})")
         out[cat] = {"label": c["label"], "hobbies": hobbies}
@@ -135,7 +197,7 @@ def categories() -> list[dict[str, Any]]:
             "suggestions": [
                 {
                     "id": h["qid"],
-                    "label": chip(h["label"])[:80],
+                    "label": Seed(**h).name[:80],
                     "description": h["description"][:280],
                 }
                 for h in c["hobbies"][:CHIPS]
@@ -156,7 +218,7 @@ async def main() -> int:
         header + yaml.safe_dump(out, allow_unicode=True, sort_keys=False, width=100),
         encoding="utf-8",
     )
-    short = [p for p in problems if "only" in p]
+    short = [p for p in problems if "only" in p or "display" in p]
     print(
         f"seeds: {sum(len(c['hobbies']) for c in out.values())} resolved; "
         f"{len(problems)} notes; {'FAIL' if short else 'ok'}"

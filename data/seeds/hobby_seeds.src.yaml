@@ -1,7 +1,9 @@
 # DRAFT for Akul's review (FR-HOB-2). Exact English Wikipedia titles per onboarding category,
 # in chip order. `uv run python -m syncbud_core.profiler.seeds` resolves each to its Wikidata
 # item and short description into services/core/syncbud_core/profiler/data/hobby_seeds.yaml
-# (generated: never edit it by hand).
+# (generated: never edit it by hand). `display` (D-064): a chip name from the item's own names
+# (Wikipedia title, Wikidata label or alias; "Name (other name)" allowed); default: the title
+# without its bracketed qualifier.
 tv_film:
   label: TV and film
   titles: [Star Wars, The Office (American TV series), Breaking Bad, Marvel Cinematic Universe,
@@ -19,6 +21,8 @@ anime_manga:
     Cowboy Bebop, Spirited Away, My Neighbor Totoro, Your Name, Frieren, Mob Psycho 100,
     One-Punch Man, Tokyo Ghoul, Sword Art Online, JoJo's Bizarre Adventure, Vinland Saga,
     Blue Lock, Slam Dunk (manga), Yu-Gi-Oh!, Cardcaptor Sakura]
+  display:
+    "Demon Slayer: Kimetsu no Yaiba": "Demon Slayer"
 sports:
   label: Sports
   titles: [Association football, Basketball, Cricket, Tennis, Badminton, Baseball,
@@ -26,6 +30,9 @@ sports:
     Boxing, Mixed martial arts, Swimming (sport), Athletics (sport), Cycle sport, Skateboarding,
     Surfing, Snowboarding, Skiing, Field hockey, Netball, Handball, Fencing, Gymnastics, Judo,
     Karate, Archery, Rowing (sport), Squash (sport)]
+  display:
+    "Association football": "Football (soccer)"
+    "Rugby union": "Rugby"
 music:
   label: Music
   titles: [Guitar, Piano, Drum kit, Violin, Singing, Hip-hop, Jazz, Rock music, Pop music,
@@ -33,6 +40,8 @@ music:
     Reggae, Taylor Swift, The Beatles, BTS, Beyoncé, Music production, DJing, Bass guitar,
     Ukulele, Saxophone, Choir, Opera, Musical theatre, Lo-fi music, Ed Sheeran, Queen (band),
     Film score]
+  display:
+    "Heavy metal music": "Heavy metal"
 games:
   label: Games
   titles: [Chess, Minecraft, Fortnite, League of Legends, The Legend of Zelda, Super Mario,
@@ -40,6 +49,8 @@ games:
     Animal Crossing, Stardew Valley, The Sims, Grand Theft Auto, Call of Duty, Overwatch (video game),
     Rocket League, Hearthstone, "Magic: The Gathering", Dungeons & Dragons, Catan, Monopoly (game),
     Scrabble, Poker, Sudoku, Go (game), Rubik's Cube, Speedrunning]
+  display:
+    "Go (game)": "Go (baduk)"
 books_stories:
   label: Books and stories
   titles: [Harry Potter, The Lord of the Rings, The Hunger Games, Percy Jackson & the Olympians,
@@ -56,6 +67,10 @@ cooking_food:
     Italian cuisine, Indian cuisine, Mexican cuisine, Japanese cuisine, Chinese cuisine,
     French cuisine, Thai cuisine, Cocktail, Homebrewing, Grilling, Smoking (cooking),
     Food photography, Street food, Spice, Dessert]
+  display:
+    "Fermentation in food processing": "Fermented foods"
+    "Smoking (cooking)": "Food smoking"
+    "Vegetarian cuisine": "Vegetarian cooking"
 fitness_outdoors:
   label: Fitness and outdoors
   titles: [Running, Hiking, Rock climbing, Bouldering, Yoga, Weight training, CrossFit,
@@ -63,6 +78,8 @@ fitness_outdoors:
     Kayaking, Canoeing, Sailing, Scuba diving, Fishing, Trail running, Triathlon, Parkour,
     Orienteering, Mountaineering, Skipping rope, Dance, Tai chi, Bodybuilding, Powerlifting,
     Walking, Geocaching, Stand up paddle surfing]
+  display:
+    "Stand up paddle surfing": "Stand up paddling"
 art_craft:
   label: Art and craft
   titles: [Drawing, Painting, Watercolor painting, Knitting, Crocheting, Sewing, Embroidery,
@@ -70,6 +87,9 @@ art_craft:
     Digital art, Animation, Graffiti, Scrapbooking, Cross-stitch, Printmaking, Ceramic art,
     Stained glass, Leather crafting, Macramé, Glassblowing, Soap making, Bookbinding,
     Miniature wargaming, Model building, Cosplay, Comics artist]
+  display:
+    "Watercolor painting": "Watercolour"
+    "Leather crafting": "Leatherworking"
 tech_making:
   label: Tech and making
   titles: [Computer programming, Arduino, Raspberry Pi, 3D printing, Robotics, Video game development,
@@ -79,6 +99,9 @@ tech_making:
     Car tuning, Motorcycle, Bicycle mechanic, Retrocomputing, Video editing, Blender (software),
     Open-source software, Capture the flag (cybersecurity), Competitive programming,
     Virtual reality]
+  display:
+    "Unmanned aerial vehicle": "Drone"
+    "Capture the flag (cybersecurity)": "Capture the flag (cybersecurity)"
 science_nature:
   label: Science and nature
   titles: [Astronomy, Birdwatching, Gardening, Dinosaur, Space exploration, Amateur astronomy,
@@ -92,3 +115,5 @@ something_else:
     Blogging, YouTube, Travel, Constructed language, Learning languages, History, Ancient Egypt,
     Ancient Rome, Architecture, Fashion, Makeup, Skincare, Interior design, Volunteering,
     Debate, Public speaking, Meditation, Board game]
+  display:
+    "Improvisational theatre": "Improv"

@@ -224,7 +224,7 @@ async def test_FR_HOB_10_a_seed_pick_skips_linking_and_uses_the_seed_label() -> 
     res = await resolve(s.deps(), user, hid, "Chess", "games", qid="Q718")
     assert s.lookups["link"] == 0 and res.status == "ready"
     l1 = await s.cache.get_node(res.node_path[1])
-    assert l1 is not None and (l1.qid, l1.label) == ("Q718", "chess")  # from the seed file
+    assert l1 is not None and (l1.qid, l1.label) == ("Q718", "Chess")  # display name, D-064
 
 
 async def test_FR_HOB_10_an_unknown_picked_item_falls_back_to_linking() -> None:
