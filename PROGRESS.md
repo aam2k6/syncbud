@@ -26,10 +26,7 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
   (backend only until the design review). One thing at a time; never two Docker stacks.
 
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
-- M2 hobby pre-warm (381 seeds, local model on CPU, stack `syncbud-m2`): started 00:36 UTC
-  2026-12-24, expected finish 06:36 UTC (6 h budget; first ETA 6.2 h, so ~360 of 381 seeds); progress every 10
-  seeds or 10 minutes with ETA, fails after 30 min without a finished seed; log
-  /tmp/claude-1000/s/082880598490/scratchpad/prewarm.log.
+- None. M2 pre-warm finished 06:06 UTC: 381/381 cached, 97.6% ready (m2 PROGRESS).
 - Hosted run 2 (00:13-00:28 UTC 2026-12-24) failed 5/7 aims on daily quota:
   Groq's 200K tokens/day was spent by the judge rescore; Cloudflare's 10K neurons ran out after
   57 calls. Discarded (D-061; budget now counts tokens and neurons). Next hosted window: Groq
