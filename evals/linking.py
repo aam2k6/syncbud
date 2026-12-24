@@ -110,7 +110,81 @@ def summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-async def run(out: Path | None, path: Path = GOLDEN) -> int:
+# The official linking measure (D-075): every held-out set, pooled; frozen by hash. A new set
+# is added here and to MANIFEST, never swapped for another.
+POOL = (HELDOUT, HELDOUT2, HELDOUT3, HELDOUT4, HELDOUT5)
+MANIFEST = Path(__file__).parent / "golden" / "linking_pool.sha256"
+
+
+def file_hash(path: Path) -> str:
+    import hashlib
+
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """95% Wilson score interval for k successes in n."""
+    if n == 0:
+        return (0.0, 1.0)
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / d
+    return (round(max(0.0, c - h), 3), round(min(1.0, c + h), 3))
+
+
+def pooled_summary(by_set: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
+    def part(rows: list[dict[str, Any]]) -> dict[str, Any]:
+        k, n = sum(r["correct"] for r in rows), len(rows)
+        strict = sum(r["got"] == r["want"] for r in rows)
+        return {
+            "right": k,
+            "cases": n,
+            "top1": round(k / n, 3) if n else None,
+            "ci95": wilson(k, n),
+            "top1_strict": round(strict / n, 3) if n else None,
+        }
+
+    every = [r for rows in by_set.values() for r in rows]
+    s = part(every)
+    return {
+        "pooled": {**s, "target": TARGET, "met": s["top1"] is not None and s["top1"] >= TARGET},
+        "per_set": {k: part(v) for k, v in by_set.items()},
+    }
+
+
+async def run_pooled(out: Path | None) -> int:
+    want = MANIFEST.read_text(encoding="utf-8").split()
+    got = [x for p in POOL for x in (p.name, file_hash(p))]
+    if want != got:
+        print("linking: the pooled sets differ from their frozen manifest", file=sys.stderr)
+        return 2
+    by_set: dict[str, list[dict[str, Any]]] = {}
+    for path in POOL:
+        rows: list[dict[str, Any]] = []
+        code = await run(None, path, collect=rows)
+        if code:
+            return code
+        by_set[path.stem] = rows
+    report = pooled_summary(by_set)
+    report["rows"] = by_set
+    if out:
+        await asyncio.to_thread(
+            out.write_text, json.dumps(report, indent=1, ensure_ascii=False) + "\n", "utf-8"
+        )
+    pool = report["pooled"]
+    print(
+        f"linking pooled: top-1 {pool['top1']} ({pool['right']}/{pool['cases']}), 95% CI "
+        f"{pool['ci95']}, target {TARGET}: {'met' if pool['met'] else 'NOT met'}"
+    )
+    for k, v in report["per_set"].items():
+        print(f"  {k}: {v['top1']} ({v['right']}/{v['cases']}), CI {v['ci95']}")
+    return 0
+
+
+async def run(
+    out: Path | None, path: Path = GOLDEN, collect: list[dict[str, Any]] | None = None
+) -> int:
     from syncbud_core.llm import Router
     from syncbud_core.llm.config import from_env
     from syncbud_core.llm.transport import LiteLLMTransport
@@ -190,6 +264,8 @@ async def run(out: Path | None, path: Path = GOLDEN) -> int:
                     flush=True,
                 )
             await asyncio.sleep(0.2)  # Wikimedia etiquette
+    if collect is not None:
+        collect.extend(rows)
     s = summary(rows)
     report = {"model": cfg.local.model, "summary": s, "rows": rows}
     if out:
@@ -207,11 +283,14 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--freeze", action="store_true")
     p.add_argument("--out", type=Path)
+    p.add_argument("--pooled", action="store_true", help="the official measure (D-075)")
     p.add_argument(
         "--heldout", type=int, choices=(1, 2, 3, 4, 5), help="a frozen held-out set instead"
     )
     a = p.parse_args()
     path = {None: GOLDEN, 1: HELDOUT, 2: HELDOUT2, 3: HELDOUT3, 4: HELDOUT4, 5: HELDOUT5}[a.heldout]
+    if a.pooled:
+        return asyncio.run(run_pooled(a.out))
     return asyncio.run(freeze(path) if a.freeze else run(a.out, path))
 
 

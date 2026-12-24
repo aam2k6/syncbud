@@ -19,7 +19,7 @@ Updated after every working step, so work can resume from here.
   design review 2 fixes and Sign in: done, e2e 14 passed. Design review closed.
 - D-069 done: thin articles borrow the parent's; people by their work only (red-team test,
   live check on 3 people). D-070: token clock-skew leeway (intermittent 401s in tests).
-- D-071: linking on fresh held-out 5 = 0.958 (target 0.85; earlier sets 0.667-0.79, see caveat).
+- D-071: held-out 5 alone = 0.958, which does not count (D-075). The target counts pooled over held-out 1-5 only.
 - Next on M2: pre-warm the new seeds, web wired to the real profile API (chips send QIDs).
 - M1.5 hosted run 2 resumes at 00:00 UTC 2026-12-25.
 - Switch back to `m1.5-recall` at 00:30 UTC 2026-12-25 (after the pre-warm): the pairs-gate

@@ -133,3 +133,20 @@ def test_D_069_heldout5_is_new_and_has_every_category() -> None:
     assert len({c["category"] for c in new}) == 12
     for c in new:
         assert (c["title"] is None) == (c["qid"] is None), c["id"]
+
+
+def test_D_075_pooled_sets_match_their_frozen_manifest() -> None:
+    want = linking.MANIFEST.read_text(encoding="utf-8").split()
+    got = [x for p in linking.POOL for x in (p.name, linking.file_hash(p))]
+    assert want == got, "a pooled held-out set changed: sets are only ever added (D-075)"
+    assert len(linking.POOL) >= 5
+
+
+def test_D_075_wilson_interval_and_pooling() -> None:
+    assert linking.wilson(23, 24) == (0.798, 0.993)
+    assert linking.wilson(0, 0) == (0.0, 1.0)
+    row = {"want": "Q1", "got": "Q1", "correct": True}
+    miss = {"want": "Q1", "got": "Q2", "correct": False}
+    s = linking.pooled_summary({"a": [row, row, row], "b": [miss]})
+    assert s["pooled"]["right"] == 3 and s["pooled"]["cases"] == 4 and s["pooled"]["top1"] == 0.75
+    assert s["pooled"]["met"] is False and s["per_set"]["a"]["top1"] == 1.0

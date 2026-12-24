@@ -1003,3 +1003,17 @@ Akul approved versus and preview with three fixes; the design review is then clo
   clean stack (13:00-13:18 UTC): 34 jobs done, 3 full passes timed out (two jobs share the CPU
   model; a full pass alone takes ~2 min). The clean replay passes (14/14); those 3 are the
   only misses. Open: the local timeout for full passes, or one local job at a time for them.
+
+## D-075 Linking is measured pooled across all held-out sets (Akul, 2026-12-24)
+- **Akul's rule:** don't pick the set that passes. The FR-INT-1 target (0.85) counts only on
+  the pooled top-1 over every held-out set, with the current linker, reported with a 95%
+  interval and per set. The pool is frozen (`evals/golden/linking_pool.sha256`, checked by a
+  test). A set is never replaced or dropped; a new set is only added. If the pooled result is
+  under 0.85, FR-INT-1 stays an open M2 item and the linker is fixed, not the test.
+- **This supersedes D-071's pass.** Held-out 5's 0.958 is one set and does not count alone.
+- **Pool:** held-out 1-5, 120 cases, all scored again now with the current code and the
+  exact-name answer key (D-069, decided before this scoring). Caveat: sets 1-4 were seen
+  while the linker was built (D-054..D-057), so the pool is somewhat optimistic about them.
+  The reports say so.
+- Command: `uv run python -m evals.linking --pooled --out evals/reports/m2-linking-pooled.json`
+  (local model, about 25 min, a progress line every 10 cases).
