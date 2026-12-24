@@ -7,8 +7,8 @@ Updated after every working step, so work can resume from here.
 Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops only.
 
 ### Active branch (Akul, 2026-12-23: parallel M2 while M1.5 waits on hosted quota)
-- Active now: `m2-hobbies` backend (21:10-00:00 UTC; M1.5 waits on hosted quota). M2 UI
-  paused until Akul reviews docs/design/review/. Back to `m1.5-recall` at 00:00 UTC.
+- Active now: `m1.5-recall` (since 00:01 UTC 2026-12-24; the hosted quota reset). M2
+  (`m2-hobbies`) backend is pushed and waits; its UI waits on Akul's design review.
 - Hosted run 1 (2026-12-23): partial (7/15 aims), mean 0.644 over the 6 ready; not the hosted
   recall. Analysis: docs/analysis/hosted-vs-local-2026-12-23.md (Cloudflare replies truncated
   by reasoning tokens; gpt-oss drafts coarser than qwen's).
@@ -25,7 +25,11 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
   (backend only until the design review). One thing at a time; never two Docker stacks.
 
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
-- None. (Local skeleton.v2 re-record finished 21:05 UTC: 15/15 ready, details 1.0, mean map
+- None running. Hosted run 2 (00:13-00:28 UTC 2026-12-24) failed 5/7 aims on daily quota:
+  Groq's 200K tokens/day was spent by the judge rescore; Cloudflare's 10K neurons ran out after
+  57 calls. Discarded (D-061; budget now counts tokens and neurons). Next hosted window: Groq
+  tokens recover about 00:30 UTC 2026-12-25 (rolling), Cloudflare at 00:00 UTC.
+- Earlier: (Local skeleton.v2 re-record finished 21:05 UTC: 15/15 ready, details 1.0, mean map
   size 7.3 vs 8.9 under v1, max 12; no hosted calls; 162 judge questions queued. Recall
   before the judge (lower bound, auto matches only): v1 0.357, v2 0.433. Uncommitted:
   cassette + VERSIONS bump, committed with the judged eval-smoke after 00:00 UTC.)

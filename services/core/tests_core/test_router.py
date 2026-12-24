@@ -18,7 +18,7 @@ from syncbud_core.llm.cassette import (
 from syncbud_core.llm.config import Provider, RouterConfig, from_env, parse_hosted
 from syncbud_core.llm.router import grammar_schema
 from syncbud_core.llm.transport import ChatReply, ChatRequest
-from syncbud_core.llm.usage import MemoryUsageStore, window_key
+from syncbud_core.llm.usage import MemoryUsageStore, units_key, window_key
 from syncbud_schemas._schema_files import load_schema
 from syncbud_schemas.compiler.SafetyVerdict import SafetyVerdict
 
@@ -44,6 +44,8 @@ class Scripted:
             return ChatReply(OK)
         if isinstance(step, Exception):
             raise step
+        if isinstance(step, ChatReply):
+            return step
         return ChatReply(step)
 
 
@@ -507,3 +509,63 @@ async def test_D_041_transport_reads_endpoint_and_key_from_env_at_call_time(
     assert seen["api_key"] == "secret-value"
     assert seen["reasoning_effort"] == "low" and "api_key_env" not in seen
     assert "secret-value" not in repr(req)  # the request (and any cassette) never holds it
+
+
+# ---- D-061: daily token / neuron limits -------------------------------------------------
+
+
+def test_D_061_hosted_spec_carries_daily_units() -> None:
+    groq, cf, plain = parse_hosted(
+        "g|groq/x|10|100|K|reasoning_effort=low|200000;"
+        "c|openai/y|300|100|K||10000@0.031818/0.068182;p|groq/z|10|100|K"
+    )
+    assert (groq.units_day, groq.unit_in, groq.unit_out) == (200000, 1.0, 1.0)
+    assert dict(groq.params) == {"reasoning_effort": "low"}
+    assert (cf.units_day, cf.unit_in, cf.unit_out) == (10000, 0.031818, 0.068182)
+    assert plain.units_day is None
+    chain = from_env({"GROQ_API_KEY": "k", "CLOUDFLARE_API_KEY": "k", "CLOUDFLARE_ACCOUNT_ID": "a"})
+    assert all(p.units_day for p in chain.hosted)  # every default provider has a day limit
+
+
+async def test_D_061_tokens_count_against_the_day_and_cut_off_at_80_percent() -> None:
+    hosted = Provider("h", "groq/test", hosted=True, rpd=100, units_day=1000, unit_out=2.0)
+    t = Scripted({"groq/test": [ChatReply(OK, 400, 200)], "ollama_chat/test": [OK]})
+    r = Router(RouterConfig(local=LOCAL, hosted=(hosted,)), t)
+    first = await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS)
+    assert first.provider == "h"
+    assert await r.usage.get(units_key("h")[0]) == 800  # 400 in + 200 out x 2
+    second = await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS)
+    assert second.provider == "local"  # 800 >= 80% of 1000 units: cut off for the day
+
+
+async def test_D_061_daily_limit_429_marks_the_day_spent_without_waiting() -> None:
+    sleeps: list[float] = []
+    hosted = Provider("h", "groq/test", hosted=True, rpm=10, rpd=100, units_day=200000)
+    day = RateLimitError("Rate limit reached on tokens per day (TPD): Limit 200000, Used 199000")
+    t = Scripted({"groq/test": [day], "ollama_chat/test": [OK, OK]})
+    r = Router(RouterConfig(local=LOCAL, hosted=(hosted,)), t)
+
+    async def nap(s: float) -> None:
+        sleeps.append(s)
+
+    r._sleep = nap  # type: ignore[assignment]
+    res = await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS, quota_wait_s=600)
+    assert res.provider == "local" and "h:daily_limit" in res.attempts
+    assert sleeps == []  # a daily limit is not worth a 20 s retry
+    assert not await r.under_cutoff(hosted)
+    again = await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS, quota_wait_s=600)
+    assert again.provider == "local" and [c.model for c in t.calls].count("groq/test") == 1
+
+
+async def test_D_061_minute_429_still_waits_and_retries() -> None:
+    sleeps: list[float] = []
+    minute = RateLimitError("Rate limit reached on tokens per minute (TPM): Limit 8000")
+    t = Scripted({"groq/test": [minute, OK]})
+    r = Router(RouterConfig(local=LOCAL, hosted=(HOSTED,)), t)
+
+    async def nap(s: float) -> None:
+        sleeps.append(s)
+
+    r._sleep = nap  # type: ignore[assignment]
+    res = await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS, quota_wait_s=600)
+    assert res.provider == "hosted" and sleeps == [20.0]

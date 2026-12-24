@@ -281,3 +281,17 @@ the root cause, and the rule that prevents it. Newest milestone first.
   process is writing.
 - Rule: while a job writes tracked files, never stash or check out; split commits with
   `git add <paths>` and gate in a separate worktree, or wait for the job.
+
+## The hosted budget counted requests, but the free tiers cap tokens (2026-12-24)
+- What happened: the judge.v4 rescore (42 Groq requests, each batch sized to fill the 8K
+  tokens-per-minute window) spent Groq's 200K tokens per day for gpt-oss-120b while the request
+  counter showed 42 of 100. Hosted run 2 then got 429s from Groq on every call and from
+  Cloudflare after 57 calls (10K neurons a day at about 175 per call, not the 70-91 estimated
+  from one call). 5 of 7 aims failed; the run is not a measurement.
+- Root cause: D-039 modelled each provider's limit as requests per day only; Groq's TPD and
+  Cloudflare's neurons were known from their docs but not checked when the judge was batched
+  for size. The router also retried a daily-limit 429 every 20 s as if it were a minute limit.
+- Rule: a quota budget covers every limit the provider publishes (requests, tokens, neurons),
+  per day and per minute, and is checked against the provider's docs before a run; a daily
+  limit error stops the provider for the day. Plan the day's hosted work (judge included)
+  against the token budget, not the request count.

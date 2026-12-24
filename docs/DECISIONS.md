@@ -669,3 +669,27 @@ set a sensible concept cap. Keep examples out of golden and held-out aims."
   so after hosted run 2 or on the next day's quota): give the judge each required concept's
   known alternative names from Wikidata (`also known as`) or a higher reasoning effort, measured
   on the pairs first.
+
+## D-061 Hosted budget in tokens and neurons, not only requests (2026-12-24)
+- **Problem:** hosted run 2 (fixes 1-3 on 7 aims) failed 5 of 7 aims: Groq's free tier for
+  gpt-oss-120b caps 200K tokens a day (and 100 requests, 8K tokens a minute: Groq rate-limits
+  page, 2026-12-24) and the judge.v4 rescore had spent them in 42 requests; Cloudflare stopped
+  after 57 calls at its 10K free neurons (31,818 neurons per M input tokens, 68,182 per M
+  output: Workers AI pricing page). The D-039 budget counted requests only. Run 2 is discarded,
+  not reported. This also answers Akul's check of the 70-neurons-a-call estimate: about 175
+  per call in practice (judge and compile prompts are larger than the call D-039 measured).
+- **Change:** each hosted provider carries its daily limit in its own units with per-token
+  weights (spec field 7: `200000` for Groq, `10000@0.031818/0.068182` for Cloudflare). The
+  router adds each reply's prompt and completion tokens times the weights to a per-day counter
+  in the shared usage store (file for evals, Redis for workers) and cuts the provider off at
+  80% of either the requests or the units. A 429 that names a daily window (Groq "per day
+  (TPD)/(RPD)", Cloudflare "daily" / 4006) marks the provider spent until the next UTC day
+  instead of waiting 20 s and retrying. The harness's headroom (calls left) divides the units
+  left by today's own units per call (first guess 3,000 tokens), so a run stops before the
+  aims fail.
+- **Capacity:** about 160K Groq tokens plus 8K neurons (about 45 calls) a day: roughly 4-5
+  hosted aims a day with their judge questions, so all 15 hosted tuning aims take 3-4 days.
+  Judge rescoring is planned into the same budget, after the compiles.
+- Rejected: lowering judge batch size alone (fewer tokens a request, same tokens a day);
+  reading Groq's `x-ratelimit-*` headers for the day's tokens (they report the minute's tokens
+  and the day's requests only); a paid tier (hard stop: money).

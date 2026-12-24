@@ -6,9 +6,9 @@ import pathlib
 from typing import Any
 
 import pytest
-from syncbud_core.llm.usage import CUTOFF, window_key
+from syncbud_core.llm.usage import CUTOFF, units_key, window_key
 
-from evals.harness import CountingTransport, build_router, hosted_headroom
+from evals.harness import TOKENS_PER_CALL, CountingTransport, build_router, hosted_headroom
 
 
 class _Echo:
@@ -42,11 +42,25 @@ async def test_D_039_strong_mode_is_gpt_oss_120b_only_without_local_fallback(
     router, _ = build_router("ollama_chat/m", "replay", "strong")
     assert [p.name for p in router.config.hosted] == ["groq-oss120", "cf-oss120"]
     assert router.config.ollama_url == "http://127.0.0.1:9"  # local is unreachable on purpose
-    full = sum(int(p.rpd * CUTOFF) for p in router.config.hosted)
-    assert await hosted_headroom(router) == full
+    # D-061: a fresh day is bound by tokens / neurons, not by requests
+    first_guess = [
+        min(
+            int(p.rpd * CUTOFF),
+            int(p.units_day * CUTOFF) / (TOKENS_PER_CALL * (p.unit_in + p.unit_out) / 2),
+        )
+        for p in router.config.hosted
+    ]
+    assert (
+        await hosted_headroom(router)
+        == int(sum(first_guess))
+        < sum(int(p.rpd * CUTOFF) for p in router.config.hosted)
+    )
+    # after calls, units per call come from the day's own calls: 10 Groq calls of 8K tokens
     key, ttl = window_key("groq-oss120", "day")
-    await router.usage.incr(key, ttl)
-    assert await hosted_headroom(router) == full - 1
+    await router.usage.incrby(key, 10, ttl)
+    ukey, uttl = units_key("groq-oss120")
+    await router.usage.incrby(ukey, 80_000, uttl)
+    assert await hosted_headroom(router) == int((160_000 - 80_000) / 8_000 + first_guess[1])
 
 
 async def test_D_039_daily_counts_persist_per_utc_date_and_are_shared(tmp_path: Any) -> None:

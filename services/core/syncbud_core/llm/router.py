@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import math
 import time
 from dataclasses import dataclass, field
 from typing import Any
@@ -20,7 +21,7 @@ from pydantic import BaseModel, ValidationError
 
 from .config import Provider, RouterConfig
 from .transport import ChatRequest, Transport
-from .usage import CUTOFF, MemoryUsageStore, UsageStore, window_key
+from .usage import CUTOFF, MemoryUsageStore, UsageStore, units_key, window_key
 
 REASONING_ALLOWANCE = 2048  # D-041: extra output tokens for gpt-oss reasoning on hosted calls
 
@@ -153,21 +154,50 @@ class Router:
         """True when some hosted provider is blocked only by its minute window."""
         now = self._now()
         for p in self.config.hosted:
-            day_ok = True
-            if p.rpd:
-                key, _ = window_key(p.name, "day", now)
-                day_ok = await self.usage.get(key) < int(p.rpd * CUTOFF)
-            if day_ok and p.rpm:
+            if await self._day_ok(p, now) and p.rpm:
                 return True
         return False
 
-    async def under_cutoff(self, p: Provider, now: float | None = None) -> bool:
-        for window, limit in (("minute", p.rpm), ("day", p.rpd)):
-            if limit:
-                key, _ = window_key(p.name, window, now)
-                if await self.usage.get(key) >= int(limit * CUTOFF):
-                    return False
+    async def _day_ok(self, p: Provider, now: float | None = None) -> bool:
+        """Under 80% of the day's requests and of the day's units (tokens or neurons, D-061)."""
+        if p.rpd:
+            key, _ = window_key(p.name, "day", now)
+            if await self.usage.get(key) >= int(p.rpd * CUTOFF):
+                return False
+        if p.units_day:
+            key, _ = units_key(p.name, now)
+            if await self.usage.get(key) >= int(p.units_day * CUTOFF):
+                return False
         return True
+
+    async def under_cutoff(self, p: Provider, now: float | None = None) -> bool:
+        if p.rpm:
+            key, _ = window_key(p.name, "minute", now)
+            if await self.usage.get(key) >= int(p.rpm * CUTOFF):
+                return False
+        return await self._day_ok(p, now)
+
+    async def _count_units(self, p: Provider, reply: Any) -> None:
+        if not p.units_day:
+            return
+        used = math.ceil(reply.prompt_tokens * p.unit_in + reply.completion_tokens * p.unit_out)
+        if used:
+            key, ttl = units_key(p.name, self._now())
+            await self.usage.incrby(key, used, ttl)
+
+    async def _spent_for_today(self, p: Provider) -> None:
+        """The provider refused a call for a daily limit (D-061): mark the day spent, so no
+        call waits on it again until the next UTC day."""
+        now = self._now()
+        for (key, ttl), limit in (
+            (units_key(p.name, now), p.units_day),
+            (window_key(p.name, "day", now), p.rpd),
+        ):
+            if limit:
+                left = limit - await self.usage.get(key)
+                if left > 0:
+                    await self.usage.incrby(key, left, ttl)
+        log.warning("llm.daily_limit", provider=p.name)
 
     async def _count(self, p: Provider) -> None:
         for window in ("minute", "day"):
@@ -229,6 +259,10 @@ class Router:
                 log.warning("llm.timeout", provider=p.name, schema=schema_name)
                 continue
             except Exception as exc:
+                if p.hosted and _daily_limit(exc):
+                    await self._spent_for_today(p)
+                    attempts.append(f"{p.name}:daily_limit")
+                    continue
                 retry_after = _retry_after(exc) if p.hosted else None
                 if retry_after is not None and waited + retry_after <= quota_wait_s:
                     log.info("llm.rate_limited", provider=p.name, retry_after=retry_after)
@@ -353,6 +387,7 @@ class Router:
                 raise
             if p.hosted and not reply.replayed:  # a cassette replay used no quota
                 await self._count(p)
+                await self._count_units(p, reply)
             try:
                 return model.model_validate(_parse_json(reply.text)), attempt == 1
             except (ValidationError, ValueError) as exc:
@@ -391,6 +426,16 @@ def _transient(exc: BaseException) -> bool:
 def _no_network(exc: BaseException) -> bool:
     """A cassette miss in replay never reached the provider, so it used no quota (D-039)."""
     return type(exc).__name__ == "CassetteMissError"
+
+
+def _daily_limit(exc: BaseException) -> bool:
+    """A 429 for the day's quota, not the minute's: Groq names the window ("tokens per day
+    (TPD)", "requests per day (RPD)"); Cloudflare says the daily free allocation is used (4006).
+    Waiting 20 s and retrying cannot help (D-061)."""
+    if _retry_after(exc) is None:
+        return False
+    text = str(exc).lower()
+    return any(m in text for m in ("per day", "(tpd)", "(rpd)", "daily", "4006"))
 
 
 def _retry_after(exc: BaseException) -> float | None:

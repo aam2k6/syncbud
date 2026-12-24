@@ -69,16 +69,31 @@ class CountingTransport:
         return out
 
 
-async def hosted_headroom(router: Any) -> int:
-    """Calls left today across the hosted providers, below the 80% cut-off."""
-    from syncbud_core.llm.usage import CUTOFF, window_key
+TOKENS_PER_CALL = 3000  # first guess for a day without calls yet (compile ~2-3K, judge ~6K)
 
-    left = 0
+
+async def hosted_headroom(router: Any) -> int:
+    """Calls left today across the hosted providers, below the 80% cut-off of both the day's
+    requests and its units (tokens or neurons, D-061). Units per call come from today's own
+    calls once there are some."""
+    from syncbud_core.llm.usage import CUTOFF, units_key, window_key
+
+    left = 0.0
     for p in router.config.hosted:
+        if not (p.rpd or p.units_day):
+            continue
+        calls = await router.usage.get(window_key(p.name, "day")[0])
+        mine = float("inf")
         if p.rpd:
-            key, _ = window_key(p.name, "day")
-            left += max(0, int(p.rpd * CUTOFF) - await router.usage.get(key))
-    return left
+            mine = int(p.rpd * CUTOFF) - calls
+        if p.units_day:
+            units = await router.usage.get(units_key(p.name)[0])
+            per_call = (
+                units / calls if calls and units else TOKENS_PER_CALL * (p.unit_in + p.unit_out) / 2
+            )
+            mine = min(mine, (int(p.units_day * CUTOFF) - units) / per_call)
+        left += max(0.0, mine)
+    return int(left)
 
 
 # D-035 leakage guard (fixed per Akul, 2026-12-23): a golden aim's reference sources (the
