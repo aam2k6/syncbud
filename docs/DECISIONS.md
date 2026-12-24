@@ -632,3 +632,40 @@ set a sensible concept cap. Keep examples out of golden and held-out aims."
 - **Order of measurement:** hosted run 2 measures fixes 1-3 alone (prompt v1) on the 7 aims of
   run 1, a paired before/after reported as "partial (7/15 aims)" (one day of quota instead of
   two for all 15). Fix 4 is measured on local first, then on all 15 hosted tuning aims.
+
+## D-060 judge.v4 results; skeleton.v2 rejected on local; one matcher pair open (2026-12-24)
+(IDs D-043 to D-059 are used on `m2-hobbies`.)
+- **Rescored under judge.v4** (examples from outside golden aims), recall / precision / mean
+  map size:
+
+  | report | recall (v3 → v4) | precision | map size (max) |
+  |---|---|---|---|
+  | local skeleton.v1 (eval-smoke, 15/15) | 0.753 → 0.739 | 0.853 | 8.9 (14) |
+  | local skeleton.v2 (15/15) | n/a → 0.717 | 0.910 | 7.3 (12) |
+  | hosted run 1, partial (7/15 aims, 6 ready) | 0.644 → 0.672 | 0.501 | 7.8 (10) |
+
+- **skeleton.v2 rejected as the default** under D-042's rule: recall falls (0.739 → 0.717)
+  even though precision rises (+0.057) and maps shrink. Per aim it is mixed: it improves
+  binary-search, compound-interest, supply-demand and pythagoras, and loses core concepts on
+  big-o (14 → 6 concepts, recall 1.0 → 0.5), linear-regression, hash-tables and vaccines. The
+  VERSIONS bump and the v2 cassette re-record are reverted; `skeleton.v2.txt` stays,
+  selectable with `--prompt skeleton=2` for A/B. Report: evals/reports/eval-record-v2-local.json.
+  Rejected: adopt v2 for its precision (the rule forbids trading recall for it); ship v2 with a
+  higher minimum (a new prompt version, measured separately if fix 4 continues).
+- **Matcher pairs 88/89 under judge.v4** (0 false matches): "Calvin cycle" vs
+  "Light-Independent Reactions" (labelled same) is judged a broader category. judge.v3 accepted
+  it only because its prompt carried a golden-derived synonym example. A judge.v5 adding a
+  generic rule for alternative names with no shared words (example: citric acid cycle = Krebs
+  cycle) gave the same answer and was reverted (no measured gain, and it would cost ~30
+  requests to re-judge every report). The reading is defensible (some intro texts treat the
+  light-independent reactions as wider than the Calvin cycle). In real scoring the golden
+  concept carries the alias "light-independent reactions", so containment matches it without
+  the judge. The miss can only lower recall, never inflate it. The pair label is not changed
+  without Akul, and it is correct: Wikipedia's Calvin cycle article lists "light-independent
+  reactions" as another name, so this is a judge error, not a label error. Rejected: more
+  prompt edits aimed at this one pair (fitting the gate).
+- **Consequence:** `make eval-smoke` (CI) fails on the matcher suite while this stands, so the
+  local commits are not pushed until it passes. Next fix to try (needs ~35 requests to re-judge,
+  so after hosted run 2 or on the next day's quota): give the judge each required concept's
+  known alternative names from Wikidata (`also known as`) or a higher reasoning effort, measured
+  on the pairs first.
