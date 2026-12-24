@@ -16,7 +16,7 @@ Plan: [docs/plans/M2.md](docs/plans/M2.md). Local model and cassettes only.
 
 ### Running jobs
 - Hobby pre-warm (381 seeds, local model on CPU): started 00:36 UTC 2026-12-24, expected
-  finish ~06:00 UTC (budget stops it by 06:36 UTC); progress every 10 seeds or 10 minutes with
+  finish 06:36 UTC (6 h budget; first ETA 6.2 h, so ~360 of 381 seeds; the cron does the rest); progress every 10 seeds or 10 minutes with
   ETA; fails after 30 min without a finished seed; log
   /tmp/claude-1000/s/082880598490/scratchpad/prewarm.log.
 
