@@ -151,6 +151,12 @@ h3 {
   text-wrap: balance;
 }
 
+/* Focused elements scroll clear of the sticky header and the loadout tray (WCAG 2.4.11, D-068). */
+html {
+  scroll-padding-top: 5rem;
+  scroll-padding-bottom: var(--tray-h, 0px);
+}
+
 :focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: 2px;

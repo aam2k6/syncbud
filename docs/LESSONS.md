@@ -298,3 +298,24 @@ the root cause, and the rule that prevents it. Newest milestone first.
 - **Root cause:** `obj[name]` on a `{}` literal also reads inherited members.
 - **Rule:** look up untrusted keys with `Object.hasOwn` (or use a `Map`). Treat an intermittent
   failure from a property test as a bug to reproduce with its seed, never as noise.
+
+## Committed with a failing gate, twice in one session (2026-12-24)
+- **What happened:** 2ef42e6 went in with a mypy error and a TS error in a new test file: the
+  gate ran before the last edits. Later a `prettier --write` on three files reformatted the
+  whole web tree (the repo has no Prettier config); it was reverted and the edits re-applied.
+- **Rule:** the gate (`make lint typecheck`, web `pnpm typecheck lint`, tests) runs after the
+  last edit, right before `git commit`, and its exit code is read. Never run a formatter
+  the repo doesn't configure; never point one at a directory.
+
+## Optional API fields: absent, never null (2026-12-24)
+- **What happened:** pydantic serialised an unset optional array as `null`; the web zod schema
+  accepts the array or no key, so every onboarding card failed to load. Web unit tests mock the
+  API, so only e2e caught it.
+- **Rule:** routes whose schemas have optional fields use `response_model_exclude_unset=True`,
+  and an API test asserts no optional field is `null`.
+
+## Local e2e reruns hit the daily aim limit (2026-12-24)
+- **What happened:** after many local e2e runs, Start failed: 20 new aims per day per IP
+  (NFR-SEC-4) were used up. CI starts a fresh stack, so it never sees this.
+- **Rule:** if Start stops navigating in local e2e, check for a 429 first. Clear only the
+  `rl:*` keys in the e2e Redis; never raise the limit.

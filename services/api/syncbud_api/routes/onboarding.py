@@ -20,7 +20,8 @@ def _categories() -> OnboardingCategories:
     return OnboardingCategories.model_validate({"categories": seeds.categories()})
 
 
-@router.get("/categories", response_model=OnboardingCategories)
+# exclude_unset: a chip without follow-ups has no `follow_ups` key, never null (D-067)
+@router.get("/categories", response_model=OnboardingCategories, response_model_exclude_unset=True)
 async def categories() -> OnboardingCategories:
     return _categories()
 

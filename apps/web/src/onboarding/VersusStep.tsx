@@ -83,7 +83,7 @@ function VersusCard({ hobby, dir, onPick }: { hobby: MockHobby; dir: "left" | "r
     >
       {/* The card's art: the hobby's skin with its category's icon (DESIGN.md: skins change
           colour only). */}
-      <span aria-hidden="true" className="relative grid aspect-[4/3] w-full place-items-center overflow-hidden bg-skin text-on-skin">
+      <span aria-hidden="true" className="relative grid aspect-[4/3] w-full sm:aspect-[16/10] place-items-center overflow-hidden bg-skin text-on-skin">
         <span className="absolute -right-6 -top-6 size-24 rounded-full border-[6px] border-current opacity-15" />
         <span className="absolute -bottom-8 -left-4 size-20 rotate-12 rounded-2xl border-[6px] border-current opacity-15" />
         {createElement(icon, { className: "relative size-14 sm:size-20", strokeWidth: 1.75 })}

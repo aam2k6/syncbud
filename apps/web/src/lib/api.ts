@@ -1,7 +1,10 @@
 // Typed client for the SyncBud API. Every response is validated with the generated
 // zod schemas (SRS 9.2). Auth is a guest bearer token kept in localStorage (FR-ONB-2).
 import {
+  AccountSession,
   ActionResult,
+  AuthProviders,
+  AuthStart,
   AimList,
   AimMap,
   AimSummary,
@@ -12,6 +15,7 @@ import {
   StreamTicket,
   UploadCreated,
   type ActionRequestType,
+  type AuthProvidersType,
   type OnboardingProgressType,
 } from "@syncbud/schemas";
 import type { ZodType } from "zod/v4";
@@ -83,6 +87,24 @@ export async function ensureSession(): Promise<{ token: string; me: Me }> {
   }
   const created = await createSession();
   return { token: created.token, me: await getMe(created.token) };
+}
+
+// FR-ONB-3 sign-in (D-065): the account token replaces the guest token in localStorage.
+export type ProviderName = AuthProvidersType["providers"][number];
+
+export const getAuthProviders = () => request("/v1/auth/providers", AuthProviders);
+
+export const startSignIn = (token: string, provider: ProviderName) =>
+  request(`/v1/auth/${provider}/start`, AuthStart, { method: "POST", headers: auth(token) });
+
+export async function finishSignIn(token: string, provider: ProviderName, code: string, state: string) {
+  const account = await request(`/v1/auth/${provider}/callback`, AccountSession, {
+    method: "POST",
+    headers: auth(token),
+    body: JSON.stringify({ code, state }),
+  });
+  window.localStorage.setItem(TOKEN_KEY, account.token);
+  return account;
 }
 
 export const getCategories = () => request("/v1/onboarding/categories", OnboardingCategories);

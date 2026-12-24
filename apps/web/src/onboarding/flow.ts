@@ -20,7 +20,37 @@ export type FlowAction =
   | { type: "setTeachPlain"; value: boolean }
   | { type: "next"; now: number; hobbyCount: number }
   | { type: "skip"; now: number; hobbyCount: number }
-  | { type: "back"; now: number; hobbyCount: number };
+  | { type: "back"; now: number; hobbyCount: number }
+  | { type: "restore"; saved: SavedFlow; now: number };
+
+/** The flow kept in sessionStorage while the learner signs in elsewhere (D-068). */
+export interface SavedFlow {
+  state: Omit<FlowState, "enteredAt">;
+  spentInStep: number;
+  savedAt: number; // Date.now()
+}
+export const SAVED_TTL_MS = 30 * 60 * 1000;
+
+export function saveFlow(state: FlowState, now: number, wallNow: number): SavedFlow {
+  const { enteredAt, ...rest } = state;
+  return { state: rest, spentInStep: Math.max(0, Math.round(now - enteredAt)), savedAt: wallNow };
+}
+
+/** A saved flow is used only if it is fresh and well-formed; anything else starts over. */
+export function readSaved(raw: string | null, wallNow: number): SavedFlow | null {
+  if (!raw) return null;
+  try {
+    const saved = JSON.parse(raw) as SavedFlow;
+    const ok =
+      wallNow - saved.savedAt < SAVED_TTL_MS &&
+      (STEPS as readonly string[]).includes(saved.state.step) &&
+      typeof saved.state.aim === "string" &&
+      Array.isArray(saved.state.categories);
+    return ok ? saved : null;
+  } catch {
+    return null;
+  }
+}
 
 export const initialFlow = (now: number): FlowState => ({
   step: "aim",
@@ -62,6 +92,12 @@ function leave(state: FlowState, now: number, to: Step, skipped: boolean): FlowS
 
 export function flowReducer(state: FlowState, action: FlowAction): FlowState {
   switch (action.type) {
+    case "restore": {
+      // time spent before leaving counts; the time away (at the sign-in provider) does not
+      const { state: saved, spentInStep } = action.saved;
+      const timings = { ...saved.timings, [saved.step]: (saved.timings[saved.step] ?? 0) + spentInStep };
+      return { ...saved, timings, enteredAt: action.now };
+    }
     case "setAim":
       return { ...state, aim: action.aim.slice(0, 500) };
     case "toggleCategory": {

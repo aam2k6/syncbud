@@ -15,8 +15,11 @@ Updated after every working step, so work can resume from here.
   (done); guest-to-account merge with mocked OAuth (done on the API, D-065; sign-in button
   held with the other new UI); waiting-page polish (done, D-066; also fixed an A2UI gate bug
   found by fuzzing). All gates green; e2e 10 passed; screenshots re-shot (1006e49).
-- Next: M1.5 hosted run 2 resumes at 00:00 UTC 2026-12-25 (M2 stack stopped). M2 UI waits for
-  Akul's versus/preview confirmation and his answer-key decision.
+- Akul's decisions (2026-12-24, D-067/D-068): seeds (follow-up chips, Pokémon once, 3 replaced),
+  design review 2 fixes and Sign in: done, e2e 14 passed. Design review closed. Next on M2:
+  thin-article parent sources, the real-people guard and red-team case, then a fresh held-out 5
+  for linking under the approved answer key.
+- M1.5 hosted run 2 resumes at 00:00 UTC 2026-12-25.
 - Switch back to `m1.5-recall` at 00:30 UTC 2026-12-25 (after the pre-warm): the pairs-gate
   judge fix, then hosted run 2 within the D-061 token budget. Never two Docker stacks at once.
 

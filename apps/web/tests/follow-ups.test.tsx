@@ -1,11 +1,12 @@
 // D-067: follow-up chips (general chip first, specific one after it is picked) and one
 // hobby per Wikidata item.
+import type { OnboardingCategoriesType } from "@syncbud/schemas";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { HobbyPicker } from "@/components/HobbyPicker";
 import { addHobby } from "@/lib/profile-store";
 
-const cats = [
+const cats: OnboardingCategoriesType["categories"] = [
   {
     id: "science_nature",
     label: "Science and nature",

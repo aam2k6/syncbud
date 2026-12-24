@@ -74,6 +74,23 @@ export function CompileSteps({ stage, conceptsSoFar }: { stage: string; concepts
 }
 
 /** A label-free placeholder of a concept map: shapes only, never example concepts (FR-HOB-7). */
+const PILL_W = 88;
+const PILL_H = 32;
+const GAP = 4; // the line stops just short of each pill's border
+
+/** The part of the line from a to b that lies outside both pills (D-068: edges never cross
+ * the nodes, even while the pills pulse and are see-through). */
+export function edgeBetween(a: readonly [number, number], b: readonly [number, number]) {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  // how far along the line (0..1) it leaves a pill of half-size (w, h) around its centre
+  const leave = Math.min(
+    dx === 0 ? Infinity : (PILL_W / 2 + GAP) / Math.abs(dx),
+    dy === 0 ? Infinity : (PILL_H / 2 + GAP) / Math.abs(dy),
+  );
+  return { x1: a[0] + dx * leave, y1: a[1] + dy * leave, x2: b[0] - dx * leave, y2: b[1] - dy * leave };
+}
+
 /** A label-free outline of a concept map. `found` nodes fill in with the skin colour as the
  * build finds concepts (one per concept, all of them from 6 up); the rest keep pulsing. */
 export function SkeletonMap({ found = 0 }: { found?: number }) {
@@ -100,10 +117,7 @@ export function SkeletonMap({ found = 0 }: { found?: number }) {
       {edges.map(([a, b]) => (
         <line
           key={`${a}-${b}`}
-          x1={nodes[a][0]}
-          y1={nodes[a][1]}
-          x2={nodes[b][0]}
-          y2={nodes[b][1]}
+          {...edgeBetween(nodes[a], nodes[b])}
           className={ease}
           stroke={lit(a) && lit(b) ? "var(--color-skin)" : "var(--color-line-strong)"}
           strokeWidth="2"
@@ -113,10 +127,10 @@ export function SkeletonMap({ found = 0 }: { found?: number }) {
       {nodes.map(([x, y], i) => (
         <rect
           key={`${x}-${y}`}
-          x={x - 44}
-          y={y - 16}
-          width="88"
-          height="32"
+          x={x - PILL_W / 2}
+          y={y - PILL_H / 2}
+          width={PILL_W}
+          height={PILL_H}
           rx="16"
           data-lit={lit(i) || undefined}
           className={`${ease} ${lit(i) ? "" : "animate-pulse motion-reduce:animate-none"}`}

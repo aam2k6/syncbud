@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronsRight, X } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { StatusChip } from "@/components/StatusChip";
 import { ONBOARDING_CAP, useProfile } from "@/lib/profile-store";
 
@@ -10,8 +11,24 @@ export function LoadoutBar() {
   const { hobbies, remove } = useProfile();
   const reduce = useReducedMotion();
   const slots = Array.from({ length: ONBOARDING_CAP }, (_, i) => hobbies[i] ?? null);
+  const bar = useRef<HTMLDivElement>(null);
+  // Publish the tray's height as --tray-h, so pages leave room for it and pin their actions
+  // above it (D-068). ResizeObserver: the height changes with the viewport and the font size.
+  useEffect(() => {
+    const el = bar.current;
+    const root = document.documentElement;
+    if (!el) return;
+    const set = () => root.style.setProperty("--tray-h", `${el.offsetHeight}px`);
+    set();
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(set);
+    ro?.observe(el);
+    return () => {
+      ro?.disconnect();
+      root.style.removeProperty("--tray-h");
+    };
+  }, []);
   return (
-    <div className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-edge bg-canvas/95 backdrop-blur" data-testid="loadout-bar">
+    <div ref={bar} className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-edge bg-canvas/95 backdrop-blur" data-testid="loadout-bar">
       <div className="mx-auto max-w-5xl px-4 py-3">
         <p className="sr-only" aria-live="polite">
           {hobbies.length} of {ONBOARDING_CAP} hobby slots filled

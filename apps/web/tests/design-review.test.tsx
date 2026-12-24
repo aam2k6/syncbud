@@ -1,7 +1,7 @@
 // Design review fixes (Akul, 2026-12-24): honest preview, plain compile copy, versus cards.
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { COMPILE_STEPS, CompileSteps, SkeletonMap, stepIndex } from "@/aims/CompileSteps";
+import { COMPILE_STEPS, CompileSteps, edgeBetween, SkeletonMap, stepIndex } from "@/aims/CompileSteps";
 import { STAGE_WORDS } from "@/aims/progress";
 import { learnThrough } from "@/design/learn-through";
 import type { MockHobby } from "@/lib/profile-store";
@@ -78,5 +78,36 @@ describe("D-066 skeleton map fills in as concepts are found", () => {
     const all = render(<SkeletonMap found={9} />).container;
     expect(all.querySelectorAll("rect[data-lit]").length).toBe(6);
     expect(all.querySelector("svg text")).toBeNull();
+  });
+});
+
+describe("D-068 outline edges end at the pills", () => {
+  const inside = (x: number, y: number, c: readonly [number, number]) =>
+    Math.abs(x - c[0]) < 44 && Math.abs(y - c[1]) < 16;
+  it("never starts or ends inside a node, for steep and shallow edges", () => {
+    for (const [a, b] of [
+      [
+        [60, 40],
+        [120, 120],
+      ],
+      [
+        [190, 30],
+        [260, 125],
+      ],
+      [
+        [120, 120],
+        [190, 200],
+      ],
+      [
+        [0, 0],
+        [300, 10],
+      ],
+    ] as const) {
+      const e = edgeBetween(a, b);
+      for (const c of [a, b]) {
+        expect(inside(e.x1, e.y1, c)).toBe(false);
+        expect(inside(e.x2, e.y2, c)).toBe(false);
+      }
+    }
   });
 });

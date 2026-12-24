@@ -872,3 +872,36 @@ free-text overrides (could drift from the item and are unreviewable at a glance)
   hiding every child seed from every card (Pizza and Birdwatching would vanish though their
   parents aren't shown); choosing the TV series for both Pokémon cards (the games card means
   the games).
+
+## D-068 Design review 2 fixes, and the Sign in button (Akul, 2026-12-24)
+Akul approved versus and preview with three fixes; the design review is then closed.
+1. **Progress bar under the header (desktop versus):** a step change focused the new heading,
+   the browser scrolled it into view, and the sticky header covered the progress bar. Each step
+   change now scrolls to the top and focuses with `preventScroll`; `html` gets
+   `scroll-padding-top` for the header and `scroll-padding-bottom` for the tray (WCAG 2.4.11).
+   On a laptop-height window the versus art panel is 16:10 instead of 4:3, so Back and Skip
+   clear the tray.
+2. **Tray covering Start (mobile):** the tray publishes its measured height as `--tray-h`
+   (ResizeObserver). Onboarding pads the page bottom by it. On mobile the step's actions
+   (Back, Skip, Next or Start) are pinned just above the tray. On desktop they stay in the flow:
+   pinned there, they covered category chips (axe target-size failure), and the e2e check shows
+   the primary action is reachable without pinning. New e2e `mobile-actions.spec.ts`, on a
+   phone and a laptop-sized window: on every step the primary action is in the viewport, fully
+   above the tray, and passes a trial click (Playwright's not-covered check).
+3. **Edges through pills:** each outline edge is clipped to stop 4 px short of both pill
+   borders (`edgeBetween`, unit-tested), so nothing crosses a node even while pills pulse.
+- **Sign in (D-065 UI):** a quiet "Sign in" control in the header for guests, shown only when
+  the deployment has a provider set up. It opens a small panel: "Keep your hobbies and progress
+  on any device", with one "Continue with GitHub/Google" button per provider. Signed-in learners
+  see "Signed in". `/auth/callback/{provider}` finishes once (the state is single-use), stores
+  the account token, then opens Home, or Onboarding if it isn't finished. A cancelled return
+  needs no API call. The onboarding flow (step, aim, categories, timings) is kept in
+  sessionStorage for 30 minutes, so signing in mid-onboarding continues where the learner left
+  off; time spent at the provider is not counted as onboarding time. e2e: new account mid-onboarding
+  (keeps picks, finishes as `oauth`) and a cancelled sign-in.
+- **Found on the way:** the categories API sent `"follow_ups": null` and the web schema refused
+  it, so no card loaded. Web unit tests mock the API and passed. The route now leaves unset
+  fields out (`response_model_exclude_unset`), with a test.
+- **Rejected:** pinning actions on desktop too (covers content; axe); a fixed action bar
+  (another overlay to pad for); keeping the flow in localStorage (it would outlive the tab and
+  leak an unfinished aim to the next person on a shared computer).

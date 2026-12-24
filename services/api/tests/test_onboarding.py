@@ -68,3 +68,11 @@ def test_progress_rejects_unknown_steps(client: TestClient, token: str) -> None:
         },
     )
     assert r.status_code == 422
+
+
+def test_D_067_categories_omit_follow_ups_instead_of_null(client: TestClient) -> None:
+    """The web app's zod schema allows an array or no key; null broke every card."""
+    body = client.get("/v1/onboarding/categories").json()
+    chips = [s for c in body["categories"] for s in c["suggestions"]]
+    assert all(s.get("follow_ups", []) is not None for s in chips)
+    assert any("follow_ups" in s for s in chips) and any("follow_ups" not in s for s in chips)

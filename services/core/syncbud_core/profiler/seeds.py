@@ -224,10 +224,10 @@ async def resolve(
                     "description": desc,
                 }
             )
-        titles = {h["title"] for h in hobbies}
+        here = {h["title"] for h in hobbies}
         curated = [t for parent, kids in c.get("follow_ups", {}).items() for t in [parent, *kids]]
         curated += [t for pair in c.get("independent", []) for t in pair]
-        missing = [t for t in curated if t not in titles]
+        missing = [t for t in curated if t not in here]
         problems += [f"{cat}: follow-up title {t!r} is not a seed here" for t in missing]
         if not missing:
             assign_parents(hobbies, links, c.get("follow_ups", {}), c.get("independent", []))

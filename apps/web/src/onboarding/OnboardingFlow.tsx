@@ -7,7 +7,9 @@ import { createAim, postProgress } from "@/lib/api";
 import { useCategories } from "@/lib/categories";
 import { useProfile } from "@/lib/profile-store";
 import { useSession } from "@/lib/session";
-import { STEPS, canAdvance, canSkip, flowReducer, initialFlow } from "./flow";
+import { STEPS, canAdvance, canSkip, flowReducer, initialFlow, readSaved, saveFlow } from "./flow";
+
+const SAVED_KEY = "syncbud.onboardingFlow";
 import { LoadoutBar } from "./LoadoutBar";
 import { PreviewStep } from "./PreviewStep";
 import { AimStep, CategoriesStep, FavouritesStep } from "./steps";
@@ -36,13 +38,25 @@ export function OnboardingFlow() {
   const top = hobbies.find((h) => h.id === ranking(versus, ids)[0]) ?? null;
 
   const now = () => performance.now();
+  // D-068: the flow survives the round trip to a sign-in provider (this tab only). The read
+  // runs before the first save below, so the saved flow is read before it is overwritten.
+  useEffect(() => {
+    const saved = readSaved(window.sessionStorage.getItem(SAVED_KEY), Date.now());
+    if (saved) dispatch({ type: "restore", saved, now: performance.now() });
+  }, []);
+  useEffect(() => {
+    window.sessionStorage.setItem(SAVED_KEY, JSON.stringify(saveFlow(flow, performance.now(), Date.now())));
+  }, [flow]);
   const n = hobbies.length;
   // A step change moves focus to the new heading; on load it stays on the aim field.
   const shownStep = useRef(flow.step);
   useEffect(() => {
     if (flow.step === shownStep.current) return;
     shownStep.current = flow.step;
-    heading.current?.focus();
+    // Start each step at the top (the progress bar shows), then focus without scrolling: the
+    // heading sits under the sticky header otherwise (design review 2, D-068).
+    window.scrollTo({ top: 0 });
+    heading.current?.focus({ preventScroll: true });
   }, [flow.step]);
 
   // Versus ends after 4 rounds or when no pair is left.
@@ -53,6 +67,7 @@ export function OnboardingFlow() {
   const finish = useCallback(async () => {
     if (session.status !== "ready") return;
     const final = flowReducer(flow, { type: "next", now: now(), hobbyCount: n });
+    window.sessionStorage.removeItem(SAVED_KEY);
     const timings = { ...final.timings, preview: Math.round(now() - flow.enteredAt) };
     try {
       await postProgress(session.token, {
@@ -78,7 +93,8 @@ export function OnboardingFlow() {
 
   const stepIndex = STEPS.indexOf(flow.step);
   return (
-    <div className="mx-auto max-w-5xl px-4 pb-40 pt-6">
+    // Room for the fixed loadout tray, whose height it publishes as --tray-h (D-068).
+    <div className="mx-auto max-w-5xl px-4 pt-6" style={{ paddingBottom: "calc(var(--tray-h, 10rem) + 1rem)" }}>
       <nav aria-label="Onboarding progress">
         {/* Mobile has no room for the step names under the bar: name the current one above it. */}
         <p aria-hidden="true" className="mb-2 text-sm font-semibold text-fg sm:hidden">
@@ -125,7 +141,14 @@ export function OnboardingFlow() {
         {!categories && (flow.step === "categories" || flow.step === "favourites") ? <p>Loading…</p> : null}
       </main>
 
-      <div className="mt-8 flex flex-wrap items-center gap-3">
+      {/* Mobile: the step's actions stay pinned just above the tray, so Next and Start are always
+          reachable. From sm they sit in the flow: pinned there, they covered chips (axe target
+          size), and the e2e check shows the primary action is reachable without it (D-068). */}
+      <div
+        className="sticky z-10 -mx-4 mt-8 flex flex-wrap items-center gap-3 border-t border-line bg-canvas/95 px-4 py-3 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0"
+        style={{ bottom: "var(--tray-h, 0px)" }}
+        data-testid="step-actions"
+      >
         {stepIndex > 0 ? (
           <button type="button" className={button.secondary} onClick={() => dispatch({ type: "back", now: now(), hobbyCount: n })}>
             Back
