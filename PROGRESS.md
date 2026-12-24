@@ -29,8 +29,7 @@ Updated after every working step, so work can resume from here.
 Plan: [docs/plans/M2.md](docs/plans/M2.md). Local model and cassettes only.
 
 ### Running jobs
-- m2 pre-warm retry with the light lookup (be92ad7), started 11:40 UTC 2026-12-24, expected by 12:25 UTC; log /tmp/claude-1000/s/082880598490/scratchpad/prewarm3.log. First run (10:34-11:22): kept 342, rebuilt 18, new 1, failed 22 (HTTP 429 on the all-claims lookup).
-- None. (Pre-warm finished 06:06 UTC: see Done.)
+- linking dev run (golden, 60 cases, D-079 linker), started 13:59 UTC 2026-12-24, expected by 14:19 UTC; log /tmp/claude-1000/s/082880598490/scratchpad/linking-golden.log
 
 ### Open: linking below target (FR-INT-1, rule 1)
 - Honest held-out top-1 0.792 twice (held-out 1 after D-054, held-out 2 after D-055);

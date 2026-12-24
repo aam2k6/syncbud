@@ -89,27 +89,31 @@ def _wait_s(r: httpx.Response, default: float) -> float:
     return min(max(wait, 1.0), RETRY_AFTER_MAX_S)
 
 
-async def get(http: httpx.AsyncClient, params: dict[str, str], api: str = API) -> httpx.Response:
-    """GET with one retry, Wikimedia's API etiquette: after HTTP 429/503 or a busy error in
+async def get(
+    http: httpx.AsyncClient, params: dict[str, str], api: str = API, attempts: int = 2
+) -> httpx.Response:
+    """GET with retries, Wikimedia's API etiquette: after HTTP 429 or 5xx, or a busy error in
     the body (honouring Retry-After), or after a network error such as a connect timeout (seen
-    while recording big-o). A second failure, or any other API error, raises: grounding then
-    degrades to uploads only and logs it, never a silent empty result."""
-    for attempt in range(2):
-        last = attempt == 1
+    while recording big-o). The learning loop keeps one retry (2 attempts); background work
+    such as hobby linking asks for more, backing off 2, 4, 8 s (D-079). The last failure, or
+    any other API error, raises: callers degrade and log it, never a silent empty result."""
+    for attempt in range(attempts):
+        last = attempt == attempts - 1
+        backoff = NETWORK_RETRY_S * 2**attempt
         try:
             r = await http.get(api, params=params)
         except httpx.TransportError:
             if last:
                 raise
-            await asyncio.sleep(NETWORK_RETRY_S)
+            await asyncio.sleep(backoff)
             continue
-        if r.status_code in (429, 503) and not last:
-            await asyncio.sleep(_wait_s(r, 5.0))
+        if (r.status_code == 429 or r.status_code >= 500) and not last:
+            await asyncio.sleep(max(_wait_s(r, 5.0), backoff))
             continue
         r.raise_for_status()
         code = api_error(r.status_code, r.text)
         if code in BUSY_CODES and not last:
-            await asyncio.sleep(_wait_s(r, 5.0))
+            await asyncio.sleep(max(_wait_s(r, 5.0), backoff))
             continue
         if code is not None:
             raise WikipediaAPIError(code)

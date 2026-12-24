@@ -1067,3 +1067,28 @@ Akul approved versus and preview with three fixes; the design review is then clo
   "Overwatch (video game)" redirects to a disambiguation). Vinland Saga (manga) and Pokémon
   (Q864, the franchise, in both Anime and Games) were already right.
 - New seeds are pre-warmed by the nightly job. The seed list is approved.
+
+## D-079 Linker: names first, then the model; transient errors retried (Akul, 2026-12-24)
+- Akul: the 0.858 pool counts on paper; fix the three miss types in the linker, not the tests.
+- **Search:** a direct Wikipedia title lookup, with redirects, over the text, its core name
+  (D-056) and the singular of each (a light lemma), one request; English Wikidata aliases are
+  fetched with the labels. Generic suffixes gained kits, episodes, seasons.
+- **Ranking:** a candidate whose title, redirect, label or alias is one of those forms "names
+  the hobby": it comes first and is marked for the model (`hobby_link` v3: prefer it when it
+  fits the category, pass it over only when its description shows something else).
+- **Rejected:** taking a direct title hit as the answer without the model. Spike on the pool's
+  rows: 10 fixes, 10 breaks (mostly "List of ..." pages and tools such as Potter's wheel).
+  A separate reranking model: not needed unless the dev run shows ranking misses remain.
+- **Transient errors:** `wikipedia.get(attempts=)`; linking asks for 4 attempts, backing off
+  2, 4, 8 s (or Retry-After, if longer) after busy errors, 429 and any 5xx. The learning loop
+  keeps 2 attempts, now also for 500/502/504. The evals still count a final failure as a miss.
+- Spike guard: the eval test caught a held-out phrase I had put in the v3 prompt as an
+  example; replaced with generic wording before any run.
+
+## D-080 Held-out 6: a fresh, frozen set in the pool (2026-12-24)
+- 63 cases (5 per category, 3 nonsense), written after the D-079 code and before any linker
+  output on it. No phrase and no answer item repeats any earlier set (27 drafts were replaced
+  for that). Answer key: Wikipedia titles chosen by judgment, resolved to items (redirects
+  followed, disambiguations refused). Frozen by hash in `linking_pool.sha256`, which only
+  grows.
+- Goal (Akul): pooled >= 0.85 AND set 6's 95% lower bound >= 0.80 (about 55/63 or better).

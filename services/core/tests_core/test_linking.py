@@ -181,8 +181,8 @@ async def test_FR_INT_1_D_054_stubs_and_name_items_never_reach_the_model() -> No
 
     def handler(req: httpx.Request) -> httpx.Response:
         p = dict(req.url.params)
-        if p.get("list") == "search":
-            return httpx.Response(200, json={"query": {"search": []}})
+        if p.get("list") == "search" or p.get("prop") == "pageprops":
+            return httpx.Response(200, json={"query": {"search": [], "pages": []}})
         if p.get("action") == "wbsearchentities":
             return httpx.Response(
                 200, json={"search": [{"id": q} for q in ("Q2", "Q3", "Q4", "Q1")]}
@@ -220,3 +220,96 @@ def test_FR_INT_1_D_056_generic_suffixes_are_searched_without() -> None:
     assert core_name("arduino projects") == "arduino"
     assert core_name("manga") is None and core_name("chess") is None
     assert core_name("the hunger games") == "the hunger"  # searched as well as, not instead of
+
+
+def test_D_079_name_forms_add_singulars_and_the_core_name() -> None:
+    from syncbud_core.profiler.linking import name_forms, singular
+
+    assert singular("marathons") == "marathon" and singular("hobbies") == "hobby"
+    assert singular("matches") == "match" and singular("chess") == "chess"
+    assert singular("physics") == "physics" and singular("cactus") == "cactus"
+    assert name_forms("half marathons") == ["half marathons", "half marathon"]
+    assert name_forms("electronics kits") == ["electronics kits", "electronics kit", "electronics"]
+
+
+async def test_D_079_a_redirect_or_alias_names_the_hobby_and_comes_first() -> None:
+    """ "lino printing" redirects to Linocut; "wild swimming" is an alias of open water swimming.
+    Those candidates come first and are marked for the model."""
+    items = {
+        "Q10": ("rubber stamp", "tool for printing", []),
+        "Q11": ("linocut", "printmaking technique", []),
+        "Q20": ("swimming", "sport", []),
+        "Q21": ("open water swimming", "swimming outdoors", ["wild swimming"]),
+    }
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        p = dict(req.url.params)
+        if p.get("prop") == "pageprops":
+            titles = p["titles"].split("|")
+            if "Lino printing" in titles:
+                return httpx.Response(
+                    200,
+                    json={
+                        "query": {
+                            "redirects": [{"from": "Lino printing", "to": "Linocut"}],
+                            "pages": [{"title": "Linocut", "pageprops": {"wikibase_item": "Q11"}}],
+                        }
+                    },
+                )
+            return httpx.Response(200, json={"query": {"pages": []}})
+        if p.get("list") == "search":
+            return httpx.Response(200, json={"query": {"search": []}})
+        if p.get("action") == "wbsearchentities":
+            first = "Q10" if "lino" in p["search"] else "Q20"
+            return httpx.Response(200, json={"search": [{"id": first}, {"id": "Q21"}]})
+        if p.get("props") == "sitelinks":
+            return httpx.Response(
+                200,
+                json={"entities": {q: {"sitelinks": {"enwiki": {}}} for q in p["ids"].split("|")}},
+            )
+        ents = {
+            q: {
+                "labels": {"en": {"value": items[q][0]}},
+                "descriptions": {"en": {"value": items[q][1]}},
+                "aliases": {"en": [{"value": a} for a in items[q][2]]},
+            }
+            for q in p["ids"].split("|")
+            if q in items
+        }
+        return httpx.Response(200, json={"entities": ents})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
+        lino = await candidates(http, "lino printing", "art_craft")
+        wild = await candidates(http, "wild swimming", "fitness_outdoors")
+    assert [(c.qid, c.names_it) for c in lino][:2] == [("Q11", True), ("Q10", False)]
+    assert [(c.qid, c.names_it) for c in wild] == [("Q21", True), ("Q20", False)]
+
+
+async def test_D_079_transient_wikimedia_errors_are_retried_with_backoff(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import asyncio
+
+    from syncbud_core.profiler import linking
+
+    slept: list[float] = []
+
+    async def no_sleep(s: float) -> None:
+        slept.append(s)
+
+    monkeypatch.setattr(asyncio, "sleep", no_sleep)
+    replies = iter(
+        [
+            httpx.Response(200, json={"error": {"code": "cirrussearch-too-busy-error"}}),
+            httpx.Response(429),
+            httpx.Response(502),
+            httpx.Response(200, json={"search": [{"id": "Q1"}]}),
+        ]
+    )
+    async with httpx.AsyncClient(transport=httpx.MockTransport(lambda r: next(replies))) as h:
+        assert await linking.wikidata_search(h, "go") == ["Q1"]
+    assert len(slept) == 3 and slept == sorted(slept)
+    fail = httpx.MockTransport(lambda r: httpx.Response(503))
+    async with httpx.AsyncClient(transport=fail) as h:
+        with pytest.raises(httpx.HTTPStatusError):
+            await linking.wikidata_search(h, "go")

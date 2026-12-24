@@ -22,7 +22,7 @@ from syncbud_schemas._schema_files import load_schema
 from syncbud_schemas.profiler.HobbyLinkPick import HobbyLinkPick
 
 from .. import prompts
-from ..retrieval.wikipedia import get
+from ..retrieval import wikipedia
 from .extraction import addressed_to_a_model
 
 log = structlog.get_logger()
@@ -46,6 +46,13 @@ CATEGORY_HINT = {
     "something_else": "",
 }
 _QID = "Q"
+# Linking is background work: Wikimedia's transient errors (busy, 429, 5xx) are retried with
+# backoff 2, 4, 8 s before the job gives up (D-079).
+ATTEMPTS = 4
+
+
+async def get(http: httpx.AsyncClient, params: dict[str, str], api: str) -> httpx.Response:
+    return await wikipedia.get(http, params, api, attempts=ATTEMPTS)
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,6 +61,7 @@ class Candidate:
     label: str
     description: str
     languages: int = 0  # Wikipedia languages with an article on it (D-055)
+    names_it: bool = False  # the text, or its singular, is its title, a redirect or an alias
 
 
 @dataclass(frozen=True, slots=True)
@@ -132,6 +140,13 @@ async def wikidata_search(http: httpx.AsyncClient, text: str) -> list[str]:
 async def describe(http: httpx.AsyncClient, qids: Sequence[str]) -> dict[str, tuple[str, str]]:
     """English label and description per item. Wikidata keeps many proper names only under
     the multilingual `mul` label, so that is the fallback; items with neither are dropped."""
+    return {q: (v[0], v[1]) for q, v in (await describe_names(http, qids)).items()}
+
+
+async def describe_names(
+    http: httpx.AsyncClient, qids: Sequence[str]
+) -> dict[str, tuple[str, str, list[str]]]:
+    """Label, description and English aliases per item (D-079)."""
     if not qids:
         return {}
     r = await get(
@@ -139,7 +154,7 @@ async def describe(http: httpx.AsyncClient, qids: Sequence[str]) -> dict[str, tu
         _params(
             action="wbgetentities",
             ids="|".join(qids),
-            props="labels|descriptions",
+            props="labels|descriptions|aliases",
             languages="en|mul",
         ),
         WIKIDATA_API,
@@ -149,7 +164,9 @@ async def describe(http: httpx.AsyncClient, qids: Sequence[str]) -> dict[str, tu
         labels = e.get("labels", {})
         label = (labels.get("en") or labels.get("mul") or {}).get("value", "")
         if label:
-            out[qid] = (str(label), str(e.get("descriptions", {}).get("en", {}).get("value", "")))
+            aliases = [str(a.get("value", "")) for a in e.get("aliases", {}).get("en", [])]
+            desc = str(e.get("descriptions", {}).get("en", {}).get("value", ""))
+            out[qid] = (str(label), desc, aliases)
     return out
 
 
@@ -208,7 +225,7 @@ def hobby_only(text: str) -> str:
 _SUFFIX = re.compile(
     r"(?:\s+(?:films?|movies?|tv|shows?|series|books?|novels?|stories|comics?|anime|manga|"
     r"games?|video games?|projects?|tricks?|lessons?|trips?|music|songs?|albums?|"
-    r"programming|recipes?|collecting))+$",
+    r"programming|recipes?|collecting|kits?|episodes?|seasons?))+$",
     re.IGNORECASE,
 )
 
@@ -218,6 +235,81 @@ def core_name(text: str) -> str | None:
     or when only generic words would be left."""
     core = _SUFFIX.sub("", text).strip()
     return core if core and core != text.strip() else None
+
+
+_KEEP_S = re.compile(r"(?:ss|us|is|ics|ous)$")
+
+
+def singular(word: str) -> str:
+    """A light lemma for a plural last word: "marathons" -> "marathon", "hobbies" -> "hobby",
+    "matches" -> "match". Words that end in -ss, -us, -is, -ics stay as they are."""
+    w = word
+    if len(w) <= 3 or _KEEP_S.search(w.lower()):
+        return w
+    if w.lower().endswith("ies") and len(w) > 4:
+        return w[:-3] + "y"
+    if w.lower().endswith(("ches", "shes", "xes", "sses")):
+        return w[:-2]
+    if w.lower().endswith("s"):
+        return w[:-1]
+    return w
+
+
+def name_forms(text: str) -> list[str]:
+    """The text, its core name (D-056) and the singular of each, in that order."""
+    out = []
+    core = core_name(text)
+    for v in [text, *([core] if core else [])]:
+        words = v.split()
+        out += [v, " ".join([*words[:-1], singular(words[-1])])]
+    return list(dict.fromkeys(f for f in out if f))
+
+
+def _key(s: str) -> str:
+    return " ".join(re.sub(r"[^\w\s]", " ", s.casefold()).split())
+
+
+async def title_items(http: httpx.AsyncClient, forms: Sequence[str]) -> list[str]:
+    """Items whose English Wikipedia title is one of the forms, directly or through a redirect
+    ("lino printing" -> Linocut, "whales" -> Whale), in form order. Disambiguation pages are
+    skipped; one request for all forms (D-079)."""
+    titles = [f[:1].upper() + f[1:] for f in forms][:8]
+    r = await get(
+        http,
+        _params(
+            action="query",
+            prop="pageprops",
+            ppprop="wikibase_item|disambiguation",
+            titles="|".join(titles),
+            redirects="1",
+        ),
+        WIKIPEDIA_API,
+    )
+    q = r.json().get("query", {})
+    alias: dict[str, str] = {}
+    for key in ("normalized", "redirects"):
+        for x in q.get(key, []):
+            alias[str(x["from"])] = str(x["to"])
+    item = {}
+    for pg in q.get("pages", []):
+        props = pg.get("pageprops", {})
+        if not pg.get("missing") and "disambiguation" not in props:
+            item[str(pg["title"])] = str(props.get("wikibase_item", ""))
+    out: list[str] = []
+    for t in titles:
+        seen = {t}
+        while t in alias and alias[t] not in seen:
+            t = alias[t]
+            seen.add(t)
+        qid = item.get(t, "")
+        if qid.startswith(_QID) and qid not in out:
+            out.append(qid)
+    return out
+
+
+def names_it(forms: Sequence[str], label: str, aliases: Sequence[str]) -> bool:
+    keys = {_key(f) for f in forms}
+    return bool(keys & {_key(n) for n in [label, *aliases]})
 
 
 async def candidates(http: httpx.AsyncClient, text: str, category: str) -> list[Candidate]:
@@ -231,13 +323,20 @@ async def candidates(http: httpx.AsyncClient, text: str, category: str) -> list[
     if core:  # the name without its generic suffix is searched too, and comes first
         hinted = merge(await wikipedia_items(http, f"{core} {hint}".strip()), hinted)
         plain = merge(await wikidata_search(http, core), plain)
-    qids = merge(hinted, plain, limit=2 * MAX_CANDIDATES)
-    info = await describe(http, qids)
+    forms = name_forms(text)
+    titled = await title_items(http, forms)  # D-079: title, redirect, singular
+    qids = list(dict.fromkeys([*titled, *merge(hinted, plain, limit=2 * MAX_CANDIDATES)]))
+    info = await describe_names(http, qids)
     kept = [q for q in qids if q in info and not _NOT_A_HOBBY.match(info[q][1])]
     cover = await coverage(http, kept)
     if any(cover.get(q, (False, 0))[0] for q in kept):
         kept = [q for q in kept if cover.get(q, (False, 0))[0]]
-    return [Candidate(q, *info[q], cover.get(q, (False, 0))[1]) for q in kept[:MAX_CANDIDATES]]
+    named = {q for q in kept if q in titled or names_it(forms, info[q][0], info[q][2])}
+    # what the text names comes first (stable), then the search order (D-079)
+    kept = sorted(kept, key=lambda q: q not in named)[:MAX_CANDIDATES]
+    return [
+        Candidate(q, info[q][0], info[q][1], cover.get(q, (False, 0))[1], q in named) for q in kept
+    ]
 
 
 async def pick(
@@ -254,6 +353,7 @@ async def pick(
                         "label": c.label,
                         "description": c.description,
                         "wikipedia_languages": c.languages,
+                        "names_the_hobby": c.names_it,
                     }
                     for i, c in enumerate(cands, 1)
                 },
