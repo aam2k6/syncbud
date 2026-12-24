@@ -58,6 +58,9 @@ services:
       <<: *api-env
       SYNCBUD_ACCELERATOR: cpu
       OLLAMA_URL: http://ollama:11434
+      # The profiler (hobby linking, pre-warm) runs here and calls Wikidata/Wikipedia, whose
+      # policy asks for a contact in the User-Agent (D-062)
+      SYNCBUD_HTTP_USER_AGENT: ${SYNCBUD_HTTP_USER_AGENT:-}
       SYNCBUD_LLM_LOCAL_MODEL: ${SYNCBUD_LLM_LOCAL_MODEL:-ollama_chat/qwen3:4b-instruct-2507-q4_K_M}
       SYNCBUD_LLM_HOSTED: ${SYNCBUD_LLM_HOSTED:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}  # optional free tier (ADR-002); unset = local only

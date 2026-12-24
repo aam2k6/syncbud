@@ -712,3 +712,12 @@ NFR-PRIV-2 were updated accordingly.
 - **Rejected:** the full pass inside the resolve job (Ready would wait ~2-3 min more on
   CPU); a separate low-priority queue (a second worker role only for this; later if the
   fills ever delay learners).
+
+## D-062 The worker gets the HTTP User-Agent (2026-12-24)
+(D-060 and D-061 are used on `m1.5-recall`.)
+- The profiler (hobby linking, schemas, the nightly pre-warm) runs in `worker`, not in
+  `worker-retrieval`, and calls Wikidata and Wikipedia; only `worker-retrieval` received
+  `SYNCBUD_HTTP_USER_AGENT`, so profiler calls went out with the generic default agent, which
+  Wikimedia's User-Agent policy asks deployments to replace with a contact. compose now passes
+  it to `worker` too. Rejected: moving the profiler's HTTP calls to `worker-retrieval` (an extra
+  queue hop for every lookup, for no isolation gain: the worker already makes hosted LLM calls).
