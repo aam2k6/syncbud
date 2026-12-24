@@ -999,5 +999,7 @@ Akul approved versus and preview with three fixes; the design review is then clo
 - **Rejected:** a bigger `num_ctx` (memory and CPU time on every local call; NFR latency is
   measured CPU-only); dropping the full pass (FR-INT-3 asks for it).
 - e2e: the recorded full passes no longer match the new prompt. Their misses are logged in
-  the background job; Ready statuses and the e2e checks don't depend on them. To re-record
-  with the local model when the stack is free.
+  the background job; Ready statuses and the e2e checks don't depend on them. Re-recorded on a
+  clean stack (13:00-13:18 UTC): 34 jobs done, 3 full passes timed out (two jobs share the CPU
+  model; a full pass alone takes ~2 min). The clean replay passes (14/14); those 3 are the
+  only misses. Open: the local timeout for full passes, or one local job at a time for them.

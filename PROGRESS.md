@@ -29,7 +29,7 @@ Updated after every working step, so work can resume from here.
 Plan: [docs/plans/M2.md](docs/plans/M2.md). Local model and cassettes only.
 
 ### Running jobs
-- e2e recording on scratch project syncbud-e2erec (m2 stack stopped): draining hobby jobs, started 12:04 UTC, expected by 12:55 UTC (moved at 12:38)
+- e2e re-record of full passes (D-074) on scratch project syncbud-e2erec (m2 stack stopped), started 12:54 UTC, expected by 13:44 UTC
 - m2 pre-warm retry with the light lookup (be92ad7), started 11:40 UTC 2026-12-24, expected by 12:25 UTC; log /tmp/claude-1000/s/082880598490/scratchpad/prewarm3.log. First run (10:34-11:22): kept 342, rebuilt 18, new 1, failed 22 (HTTP 429 on the all-claims lookup).
 - None. (Pre-warm finished 06:06 UTC: see Done.)
 
