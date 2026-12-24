@@ -6,17 +6,16 @@ Models are baked into the image (FASTEMBED_CACHE_PATH), so no download happens a
 from __future__ import annotations
 
 import os
-import pathlib
 import uuid
 from typing import Any, ClassVar
 
 import structlog
-from syncbud_core.llm.cassette import Cassette, CassetteHTTPTransport
 from syncbud_core.retrieval import wikipedia
 from syncbud_core.retrieval.embed import FastEmbedEmbedder, FastEmbedReranker
 from syncbud_core.retrieval.grounding import ground, to_wire
 from syncbud_core.store import PostgresLearningStore
 
+from .httpcassette import http_transport
 from .queues import RETRIEVAL_QUEUE, arq_redis_settings
 
 log = structlog.get_logger()
@@ -41,17 +40,6 @@ async def ground_aim(
     )
     log.info("ground.done", aim_id=aim_id, passages=len(g.passages), sources=len(g.sources))
     return to_wire(g)
-
-
-def http_transport() -> Any:
-    path = os.environ.get("SYNCBUD_HTTP_CASSETTE")
-    if not path:
-        return None
-    mode = os.environ.get("SYNCBUD_HTTP_CASSETTE_MODE", "replay")
-    import httpx
-
-    inner = None if mode == "replay" else httpx.AsyncHTTPTransport()
-    return CassetteHTTPTransport(Cassette(pathlib.Path(path), mode), inner)  # type: ignore[arg-type]
 
 
 async def startup(ctx: dict[str, Any]) -> None:

@@ -70,19 +70,26 @@ async def _hobby(request: Request, h: ProfileHobby) -> UserHobby:
     return UserHobby.model_validate(view)
 
 
-@router.get("/me/hobbies", response_model=HobbyProfile)
+@router.get("/me/hobbies", response_model=HobbyProfile, response_model_exclude_unset=True)
 async def my_hobbies(request: Request, user: CurrentUser) -> HobbyProfile:
     rows = await _service(request).active(user.id)
     return HobbyProfile.model_validate(
         {
             "user_id": str(user.id),
-            "hobbies": [(await _hobby(request, h)).model_dump(mode="json") for h in rows],
+            "hobbies": [
+                (await _hobby(request, h)).model_dump(mode="json", exclude_unset=True) for h in rows
+            ],
             "profile_hash": profile_hash(rows),
         }
     )
 
 
-@router.post("/me/hobbies", response_model=UserHobby, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/me/hobbies",
+    response_model=UserHobby,
+    response_model_exclude_unset=True,
+    status_code=status.HTTP_201_CREATED,
+)
 async def add_hobby(
     request: Request, response: Response, body: HobbyCreate, user: CurrentUser
 ) -> UserHobby:
@@ -126,7 +133,7 @@ async def remove_hobby(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.patch("/me/hobbies/{hobby_id}", response_model=UserHobby)
+@router.patch("/me/hobbies/{hobby_id}", response_model=UserHobby, response_model_exclude_unset=True)
 async def update_hobby(
     request: Request, hobby_id: uuid.UUID, body: HobbyUpdate, user: CurrentUser
 ) -> UserHobby:
@@ -151,7 +158,7 @@ async def update_hobby(
     return await _hobby(request, h)
 
 
-@router.post("/me/hobbies/pairwise", response_model=HobbyProfile)
+@router.post("/me/hobbies/pairwise", response_model=HobbyProfile, response_model_exclude_unset=True)
 async def pairwise(request: Request, body: PairwiseRequest, user: CurrentUser) -> HobbyProfile:
     svc = _service(request)
     try:

@@ -22,7 +22,7 @@ export function OnboardingFlow() {
   const router = useRouter();
   const { session, refresh } = useSession();
   const categories = useCategories();
-  const { hobbies } = useProfile();
+  const { hobbies, choose: sendChoice } = useProfile();
   const [flow, dispatch] = useReducer(flowReducer, 0, initialFlow);
   const [error, setError] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
@@ -32,8 +32,10 @@ export function OnboardingFlow() {
   // Versus restarts whenever the set of hobbies changes.
   const [versusState, setVersusState] = useState(() => ({ key: "", state: initVersus([]) }));
   const versus = versusState.key === idsKey ? versusState.state : initVersus(ids);
-  const choose = (winner: string, loser: string) =>
+  const choose = (winner: string, loser: string) => {
     setVersusState({ key: idsKey, state: recordChoice(versus, winner, loser) });
+    sendChoice(winner, loser); // FR-INT-8: the server refits the weights
+  };
   const pair = nextPair(versus, ids);
   const top = hobbies.find((h) => h.id === ranking(versus, ids)[0]) ?? null;
 

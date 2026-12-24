@@ -4,11 +4,11 @@ import { describe, expect, it } from "vitest";
 import { COMPILE_STEPS, CompileSteps, edgeBetween, SkeletonMap, stepIndex } from "@/aims/CompileSteps";
 import { STAGE_WORDS } from "@/aims/progress";
 import { learnThrough } from "@/design/learn-through";
-import type { MockHobby } from "@/lib/profile-store";
+import type { Hobby } from "@/lib/profile-store";
 import { PreviewStep } from "@/onboarding/PreviewStep";
 import { VersusStep } from "@/onboarding/VersusStep";
 
-const hobby = (label: string, category: string, description?: string): MockHobby => ({
+const hobby = (label: string, category: string, description?: string): Hobby => ({
   id: label,
   label,
   path: [category, label],

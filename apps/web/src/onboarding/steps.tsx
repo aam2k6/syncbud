@@ -5,10 +5,10 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { HobbyPicker } from "@/components/HobbyPicker";
-import { ONBOARDING_CAP, useProfile, type MockHobby } from "@/lib/profile-store";
+import { ONBOARDING_CAP, useProfile } from "@/lib/profile-store";
 import { categoryIcon } from "@/design/category-icons";
 import { chip, input as inputCls, lead, stepTitle } from "@/design/ui";
-import { partsFor } from "@/mock/hobby-parts";
+import { useParts } from "@/lib/hobby-parts";
 import { MAX_CATEGORIES } from "./flow";
 
 type Categories = OnboardingCategoriesType["categories"];
@@ -105,6 +105,7 @@ export function FavouritesStep({
   const [notice, setNotice] = useState("");
   const latest = hobbies[hobbies.length - 1] ?? null;
   const full = hobbies.length >= ONBOARDING_CAP;
+  const parts = useParts(latest?.nodeId);
 
   return (
     <div className="space-y-5">
@@ -120,29 +121,25 @@ export function FavouritesStep({
         chosen={hobbies.flatMap((h) => (h.qid ? [h.label, h.qid] : [h.label]))}
         disabled={full}
         onPick={(p) => {
-          const res = add(
-            { qid: p.qid, label: p.label, path: [p.categoryLabel, p.label], status: p.seed ? "ready" : "resolving", source: "onboarding", category: p.category, description: p.description },
-            ONBOARDING_CAP,
+          onTeachPlain(false);
+          void add({ qid: p.qid, label: p.label, source: "onboarding", category: p.category, description: p.description }, ONBOARDING_CAP).then((res) =>
+            setNotice(res.ok ? `${p.label} added to your loadout.` : res.reason),
           );
-          if (res.ok) {
-            onTeachPlain(false);
-            setNotice(`${p.label} added to your loadout.`);
-          } else setNotice(res.reason);
         }}
       />
-      {latest ? (
+      {latest && parts.length > 0 ? (
         <div className="panel p-4" role="group" aria-label={`Optional: favourite part of ${latest.label}`}>
           <p className="font-semibold">Optional: what do you like most about {latest.label}?</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {partsFor(categoryFor(categories, latest)).map((part) => (
+            {parts.map((part) => (
               <button
-                key={part}
+                key={part.node_id}
                 type="button"
-                aria-pressed={latest.path[2] === part}
-                onClick={() => deepen(latest.id, part)}
+                aria-pressed={latest.path[2] === part.label}
+                onClick={() => void deepen(latest.id, part)}
                 className={chip}
               >
-                {part}
+                {part.label}
               </button>
             ))}
           </div>
@@ -163,8 +160,4 @@ export function FavouritesStep({
       </p>
     </div>
   );
-}
-
-function categoryFor(categories: Categories, h: MockHobby): string {
-  return categories.find((c) => c.label === h.path[0])?.id ?? "something_else";
 }

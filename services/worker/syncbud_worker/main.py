@@ -26,6 +26,7 @@ from syncbud_core.profiler.pipeline import ProfilerDeps, deepen, fill, resolve
 from syncbud_core.retrieval.wikipedia import WikipediaAPIError, client
 from syncbud_core.store import LearningStore, PostgresLearningStore
 
+from .httpcassette import http_transport
 from .prewarm import PREWARM_JOB_TIMEOUT_S, prewarm_hobbies_job
 from .queues import QueueEmbedder, QueueGrounder, arq_redis_settings
 from .seeds import SEED_JOB_TIMEOUT_S, seed_aims_job
@@ -203,7 +204,7 @@ async def startup(ctx: dict[str, Any]) -> None:
     )
     ctx["profiles"] = PostgresProfileStore.from_url(db, pool_size=2)
     ctx["hobby_cache"] = PostgresHobbyCache.from_url(db, pool_size=2)
-    ctx["http"] = client()
+    ctx["http"] = client(http_transport())
     log.info("worker.started", role="compile", hosted=[p.name for p in config.hosted])
 
 

@@ -11,6 +11,9 @@ services:
       SYNCBUD_LLM_CASSETTE: /cassettes/llm.json
       SYNCBUD_LLM_CASSETTE_MODE: ${E2E_CASSETTE_MODE:-replay}
       SYNCBUD_LLM_HOSTED: none  # recordings are local-only, even with hosted keys in .env
+      # D-072: the profiler's Wikidata and Wikipedia calls (hobby picks), replayed like the rest
+      SYNCBUD_HTTP_CASSETTE: /cassettes/http-profiler.json
+      SYNCBUD_HTTP_CASSETTE_MODE: ${E2E_CASSETTE_MODE:-replay}
     volumes: ["./evals/cassettes/e2e:/cassettes"]
   worker-retrieval:
     environment:

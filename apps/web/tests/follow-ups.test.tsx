@@ -4,7 +4,7 @@ import type { OnboardingCategoriesType } from "@syncbud/schemas";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { HobbyPicker } from "@/components/HobbyPicker";
-import { addHobby } from "@/lib/profile-store";
+import { canAdd, type Hobby } from "@/lib/profile-store";
 
 const cats: OnboardingCategoriesType["categories"] = [
   {
@@ -44,11 +44,8 @@ describe("D-067 follow-up chips", () => {
 
 describe("D-067 one hobby per item", () => {
   it("refuses the same QID from another card, even under another label", () => {
-    const base = { path: ["Games", "Pokémon"], status: "ready" as const, source: "onboarding" as const };
-    const one = addHobby([], { ...base, qid: "Q864", label: "Pokémon" }, 5, "a");
-    expect(one.ok).toBe(true);
-    if (!one.ok) return;
-    const two = addHobby(one.list, { ...base, qid: "Q864", label: "Pokemon" }, 5, "b");
-    expect(two.ok).toBe(false);
+    const one: Hobby = { id: "a", qid: "Q864", label: "Pokémon", path: ["Games", "Pokémon"], status: "ready", source: "onboarding" };
+    expect(canAdd([], { qid: "Q864", label: "Pokémon" }, 5).ok).toBe(true);
+    expect(canAdd([one], { qid: "Q864", label: "Pokemon" }, 5).ok).toBe(false);
   });
 });

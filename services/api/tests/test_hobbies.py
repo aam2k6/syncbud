@@ -188,6 +188,8 @@ def test_D_072_hobbies_carry_their_category_labels_and_item_for_the_ui(
     assert client.post("/v1/me/hobbies", json=body, headers=bearer(token)).status_code == 201
     (new,) = client.get("/v1/me/hobbies", headers=bearer(token)).json()["hobbies"]
     assert new["category"] == "games" and new["labels"] == [] and new["qid"] is None
+    # the web schema takes a string or no key: an optional field is absent, never null
+    assert "description" not in new
     (row,) = asyncio.run(profiles.hobbies(next(iter(profiles.rows.values())).user_id))
 
     async def resolved() -> None:
@@ -205,3 +207,7 @@ def test_D_072_hobbies_carry_their_category_labels_and_item_for_the_ui(
     (h,) = client.get("/v1/me/hobbies", headers=bearer(token)).json()["hobbies"]
     assert h["category"] == "games" and h["labels"] == ["Chess", "Chess openings"]
     assert h["qid"] == "Q718" and h["description"] == "strategy board game"
+    created = client.post(
+        "/v1/me/hobbies", json={**body, "label": "go", "qid": None}, headers=bearer(token)
+    )
+    assert "description" not in created.json()

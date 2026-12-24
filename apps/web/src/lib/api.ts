@@ -9,12 +9,17 @@ import {
   AimMap,
   AimSummary,
   ConceptView,
+  HobbyChildren,
+  HobbyProfile,
   Me,
   OnboardingCategories,
   SessionCreated,
   StreamTicket,
   UploadCreated,
+  UserHobby,
   type ActionRequestType,
+  type HobbyCreateType,
+  type PairwiseRequestType,
   type AuthProvidersType,
   type OnboardingProgressType,
 } from "@syncbud/schemas";
@@ -159,3 +164,28 @@ export async function uploadFile(token: string, file: File) {
   if (!res.ok) throw new ApiError(res.status, await errorMessage(res, "Upload failed"));
   return UploadCreated.parse(await res.json());
 }
+
+// ---- hobby profile (FR-PROF, FR-INT-5, D-072) ----
+export const getHobbies = (token: string) => request("/v1/me/hobbies", HobbyProfile, { headers: auth(token) });
+
+export const createHobby = (token: string, body: HobbyCreateType) =>
+  request("/v1/me/hobbies", UserHobby, { method: "POST", headers: auth(token), body: JSON.stringify(body) });
+
+export const deleteHobby = (token: string, id: string, purgeHistory: boolean) =>
+  request(`/v1/me/hobbies/${encodeURIComponent(id)}?purge_history=${purgeHistory}`, null, {
+    method: "DELETE",
+    headers: auth(token),
+  });
+
+export const goDeeper = (token: string, id: string, nodeId: string) =>
+  request(`/v1/me/hobbies/${encodeURIComponent(id)}`, UserHobby, {
+    method: "PATCH",
+    headers: auth(token),
+    body: JSON.stringify({ node_id: nodeId }),
+  });
+
+export const sendPairwise = (token: string, body: PairwiseRequestType) =>
+  request("/v1/me/hobbies/pairwise", HobbyProfile, { method: "POST", headers: auth(token), body: JSON.stringify(body) });
+
+export const getHobbyChildren = (token: string, nodeId: string) =>
+  request(`/v1/hobbies/${encodeURIComponent(nodeId)}/children`, HobbyChildren, { headers: auth(token) });

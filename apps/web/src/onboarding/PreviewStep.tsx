@@ -3,7 +3,7 @@
 import { SkeletonMap } from "@/aims/CompileSteps";
 import { useSkin } from "@/design/theme";
 import { lead, stepTitle } from "@/design/ui";
-import type { MockHobby } from "@/lib/profile-store";
+import type { Hobby } from "@/lib/profile-store";
 
 /**
  * Preview (SRS 4.2 step 5): the top hobby's skin around the place the concept map will take.
@@ -11,7 +11,7 @@ import type { MockHobby } from "@/lib/profile-store";
  * real map exists it says honestly what happens next. From M3 it shows a verified,
  * hobby-mapped teaser, waiting at most 10 s for one.
  */
-export function PreviewStep({ top, aim, teachPlain }: { top: MockHobby | null; aim: string; teachPlain: boolean }) {
+export function PreviewStep({ top, aim, teachPlain }: { top: Hobby | null; aim: string; teachPlain: boolean }) {
   const hobby = top && !teachPlain ? top : null;
   const skin = useSkin(hobby?.label ?? null);
   const hasAim = aim.trim().length >= 3;

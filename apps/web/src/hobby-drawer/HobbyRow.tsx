@@ -7,18 +7,18 @@ import { useId, useState } from "react";
 import { useSkin } from "@/design/theme";
 import { button, chip } from "@/design/ui";
 import { StatusChip } from "@/components/StatusChip";
-import { useProfile, type MockHobby } from "@/lib/profile-store";
-import { partsFor } from "@/mock/hobby-parts";
+import { useProfile, type Hobby } from "@/lib/profile-store";
+import { useParts } from "@/lib/hobby-parts";
 
 const LEVELS = ["L0", "L1", "L2", "L3"];
 
-export function HobbyRow({ hobby, index, total }: { hobby: MockHobby; index: number; total: number }) {
+export function HobbyRow({ hobby, index, total }: { hobby: Hobby; index: number; total: number }) {
   const { remove, move, deepen } = useProfile();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: hobby.id });
   const [panel, setPanel] = useState<"none" | "deeper" | "remove">("none");
   const [purge, setPurge] = useState(false);
   const purgeId = useId();
-  const category = hobby.path[0] ?? "";
+  const parts = useParts(hobby.nodeId);
   const skin = useSkin(hobby.label);
 
   return (
@@ -75,18 +75,23 @@ export function HobbyRow({ hobby, index, total }: { hobby: MockHobby; index: num
       </div>
       {panel === "deeper" ? (
         <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={`Favourite part of ${hobby.label}`}>
-          {partsFor(categoryId(category)).map((part) => (
+          {parts.length === 0 ? (
+            <p className="text-sm text-fg-muted">
+              {hobby.status === "resolving" ? `Parts appear once ${hobby.label} is ready.` : `No parts found for ${hobby.label} yet.`}
+            </p>
+          ) : null}
+          {parts.map((part) => (
             <button
-              key={part}
+              key={part.node_id}
               type="button"
-              aria-pressed={hobby.path[2] === part}
+              aria-pressed={hobby.path[2] === part.label}
               onClick={() => {
-                deepen(hobby.id, part);
+                void deepen(hobby.id, part);
                 setPanel("none");
               }}
               className={chip}
             >
-              {part}
+              {part.label}
             </button>
           ))}
         </div>
@@ -111,18 +116,3 @@ export function HobbyRow({ hobby, index, total }: { hobby: MockHobby; index: num
     </li>
   );
 }
-
-const CATEGORY_IDS: Record<string, string> = {
-  "TV and film": "tv_film",
-  "Anime and manga": "anime_manga",
-  Sports: "sports",
-  Music: "music",
-  Games: "games",
-  "Books and stories": "books_stories",
-  "Cooking and food": "cooking_food",
-  "Fitness and outdoors": "fitness_outdoors",
-  "Art and craft": "art_craft",
-  "Tech and making": "tech_making",
-  "Science and nature": "science_nature",
-};
-const categoryId = (label: string) => CATEGORY_IDS[label] ?? "something_else";

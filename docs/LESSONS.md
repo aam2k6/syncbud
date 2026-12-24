@@ -336,3 +336,19 @@ the root cause, and the rule that prevents it. Newest milestone first.
   alone).
 - **Rule:** a cut-over timestamp is the commit time, never a guess ahead. Skip network
   lookups whose answer cannot change the result.
+
+## The worktree stack had no User-Agent, and the worker could not write a new cassette (2026-12-24)
+- **What happened:** the m2 worktree's `.env` has no `SYNCBUD_HTTP_USER_AGENT`, so its
+  workers called Wikimedia with the generic default agent and were rate-limited (429). A
+  cassette file created on the host was not writable by the container's user, so every
+  resolve failed while recording.
+- **Rule:** before a stack calls Wikimedia, check inside the container that the User-Agent is
+  set (print "set" or "empty", never the value). Inject it from the main `.env` into the
+  command's environment. Before recording, make the cassette files writable; restore them
+  after.
+
+## A null optional field again (2026-12-24)
+- **What happened:** `UserHobby.description` went out as `null`. It is the same bug as
+  `follow_ups: null` this morning, and the web refused every new hobby. The page tests fake
+  the API, so only e2e caught it.
+- **Rule:** the API test for any new optional field asserts the key is absent when unset.

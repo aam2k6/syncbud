@@ -7,7 +7,7 @@ import { categoryIcon } from "@/design/category-icons";
 import { learnThrough } from "@/design/learn-through";
 import { useSkin } from "@/design/theme";
 import { lead, stepTitle } from "@/design/ui";
-import type { MockHobby } from "@/lib/profile-store";
+import type { Hobby } from "@/lib/profile-store";
 
 /** One "Which would you rather learn through?" match-up. Tap, swipe or arrow keys (SRS 4.2). */
 export function VersusStep({
@@ -15,9 +15,9 @@ export function VersusStep({
   round,
   onChoose,
 }: {
-  pair: [MockHobby, MockHobby];
+  pair: [Hobby, Hobby];
   round: number;
-  onChoose: (winner: MockHobby, loser: MockHobby) => void;
+  onChoose: (winner: Hobby, loser: Hobby) => void;
 }) {
   const [a, b] = pair;
   const reduce = useReducedMotion();
@@ -71,7 +71,7 @@ function Keycap({ dir }: { dir: "left" | "right" }) {
   );
 }
 
-function VersusCard({ hobby, dir, onPick }: { hobby: MockHobby; dir: "left" | "right"; onPick: () => void }) {
+function VersusCard({ hobby, dir, onPick }: { hobby: Hobby; dir: "left" | "right"; onPick: () => void }) {
   const skin = useSkin(hobby.label);
   const icon = categoryIcon(hobby.category ?? "something_else");
   return (
