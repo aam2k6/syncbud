@@ -290,3 +290,11 @@ the root cause, and the rule that prevents it. Newest milestone first.
 - **Rule:** before creating a file with a shell heredoc, check it does not exist (`ls` or
   `test -e`); read `git status` before committing: a new file must show `A`.
 
+
+## A lookup table keyed by untrusted text found Object.prototype (2026-12-24)
+- **What happened:** the A2UI gate looked component names up in a plain object; "constructor"
+  returned a function and the gate threw. A fuzz test caught it only now and then, so the suite
+  looked flaky for a month instead of failing.
+- **Root cause:** `obj[name]` on a `{}` literal also reads inherited members.
+- **Rule:** look up untrusted keys with `Object.hasOwn` (or use a `Map`). Treat an intermittent
+  failure from a property test as a bug to reproduce with its seed, never as noise.

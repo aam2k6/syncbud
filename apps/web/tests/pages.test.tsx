@@ -289,8 +289,9 @@ describe("Concept page runs the learning loop (FR-LOOP)", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Skip" }));
     expect(await screen.findByText("Checking is unavailable right now.")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Skip" }));
-    expect(await screen.findByTestId("understood")).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "Skip" }));
+    // the longest chain in the suite: under a full parallel run it can pass 1 s (D-066)
+    expect(await screen.findByTestId("understood", {}, { timeout: 5000 })).toBeTruthy();
     expect(screen.getByTestId("concept-score").textContent).toBe("90%");
   });
 

@@ -77,7 +77,7 @@ export default function AimPage() {
             </p>
             <CompileSteps stage={live?.stage ?? status} conceptsSoFar={live?.concepts_so_far ?? 0} />
             <div className="flex flex-col items-center justify-center gap-2 rounded-game border-2 border-dashed border-line-strong bg-canvas p-4">
-              <SkeletonMap />
+              <SkeletonMap found={live?.concepts_so_far ?? 0} />
               <p className="text-sm text-fg-muted">Your map appears here when it is ready.</p>
             </div>
           </section>

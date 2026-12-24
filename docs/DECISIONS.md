@@ -827,3 +827,22 @@ free-text overrides (could drift from the item and are unreviewable at a glance)
   (a later table would be silently left behind); dropping the guest's extra hobbies (FR-ONB-3:
   all guest data merges); a library such as Authlib (two providers and about 200 lines; no new
   dependency).
+
+## D-066 Waiting-page polish, and two intermittent web test failures fixed (2026-12-24)
+- **Polish (Akul):** the waiting page's outline map lights one node per concept found
+  (`concepts_so_far`, all six from 6 up). Lit nodes and the edges between them take the skin
+  colour; the others keep pulsing. No labels: the map is still not shown before it is checked.
+  The colour change fades in, except with reduced motion. The header button's visible text drops the
+  "+" ("Add / Edit Hobbies" beside the icon); its accessible name stays "+ Add / Edit Hobbies"
+  (the SRS name, and it contains the visible text, WCAG 2.5.3).
+- **Found while running the web suite many times:** 3 failures in 38 full runs, from two causes.
+  1. A real bug in the A2UI gate (from M1): `COMPONENT_SCHEMAS[name]` on a plain object
+     found `Object.prototype` members, so a component named "constructor" or "toString" threw
+     instead of becoming a FallbackCard. The fuzz test hit such a name only now and then.
+     Fixed with an own-key check, plus a fixed test for five prototype names. The same
+     code is on main; the fix reaches it with the M2 PR.
+  2. The concept-page loop test waited 1 s for the last step of the suite's longest chain;
+     under a full parallel run that can take longer. It now waits for the second Skip
+     button and gives that last step 5 s. After both fixes: 25 of 25 full runs passed.
+- **Rejected:** a retry setting in vitest (it would hide bug 1); a bigger global timeout
+  (slows every failing test, hides slow paths).

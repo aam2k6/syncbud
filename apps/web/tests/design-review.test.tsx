@@ -1,7 +1,7 @@
 // Design review fixes (Akul, 2026-12-24): honest preview, plain compile copy, versus cards.
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { COMPILE_STEPS, CompileSteps, stepIndex } from "@/aims/CompileSteps";
+import { COMPILE_STEPS, CompileSteps, SkeletonMap, stepIndex } from "@/aims/CompileSteps";
 import { STAGE_WORDS } from "@/aims/progress";
 import { learnThrough } from "@/design/learn-through";
 import type { MockHobby } from "@/lib/profile-store";
@@ -66,5 +66,17 @@ describe("design review 2026-12-24", () => {
   it("an unknown category falls back to a general hint", () => {
     expect(learnThrough(undefined)).toBe(learnThrough("something_else"));
     expect(learnThrough("__proto__")).toBe(learnThrough("something_else"));
+  });
+});
+
+describe("D-066 skeleton map fills in as concepts are found", () => {
+  it("lights one node per concept found, never labels, and caps at six", () => {
+    const none = render(<SkeletonMap />).container;
+    expect(none.querySelectorAll("rect[data-lit]").length).toBe(0);
+    const some = render(<SkeletonMap found={3} />).container;
+    expect(some.querySelectorAll("rect[data-lit]").length).toBe(3);
+    const all = render(<SkeletonMap found={9} />).container;
+    expect(all.querySelectorAll("rect[data-lit]").length).toBe(6);
+    expect(all.querySelector("svg text")).toBeNull();
   });
 });

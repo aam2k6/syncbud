@@ -32,7 +32,7 @@ export function Header({ addCap }: { addCap?: number }) {
         >
           <SlidersHorizontal aria-hidden="true" className="size-4" />
           <span className="sm:hidden">Hobbies</span>
-          <span className="hidden sm:inline">+ Add / Edit Hobbies</span>
+          <span className="hidden sm:inline">Add / Edit Hobbies</span>
         </button>
       </div>
       <HobbyDrawer open={open} onClose={() => setOpen(false)} addCap={addCap} />

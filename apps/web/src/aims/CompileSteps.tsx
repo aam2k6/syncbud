@@ -74,7 +74,9 @@ export function CompileSteps({ stage, conceptsSoFar }: { stage: string; concepts
 }
 
 /** A label-free placeholder of a concept map: shapes only, never example concepts (FR-HOB-7). */
-export function SkeletonMap() {
+/** A label-free outline of a concept map. `found` nodes fill in with the skin colour as the
+ * build finds concepts (one per concept, all of them from 6 up); the rest keep pulsing. */
+export function SkeletonMap({ found = 0 }: { found?: number }) {
   const nodes = [
     [60, 40],
     [190, 30],
@@ -91,8 +93,10 @@ export function SkeletonMap() {
     [3, 5],
     [4, 5],
   ] as const;
+  const lit = (i: number) => i < found;
+  const ease = "transition-[fill,stroke] duration-500 motion-reduce:transition-none";
   return (
-    <svg viewBox="0 0 380 240" aria-hidden="true" className="w-full max-w-lg animate-pulse motion-reduce:animate-none">
+    <svg viewBox="0 0 380 240" aria-hidden="true" data-found={Math.min(found, nodes.length)} className="w-full max-w-lg">
       {edges.map(([a, b]) => (
         <line
           key={`${a}-${b}`}
@@ -100,13 +104,26 @@ export function SkeletonMap() {
           y1={nodes[a][1]}
           x2={nodes[b][0]}
           y2={nodes[b][1]}
-          stroke="var(--color-line-strong)"
+          className={ease}
+          stroke={lit(a) && lit(b) ? "var(--color-skin)" : "var(--color-line-strong)"}
           strokeWidth="2"
-          strokeDasharray="6 6"
+          strokeDasharray={lit(a) && lit(b) ? undefined : "6 6"}
         />
       ))}
-      {nodes.map(([x, y]) => (
-        <rect key={`${x}-${y}`} x={x - 44} y={y - 16} width="88" height="32" rx="16" fill="var(--color-sunken)" stroke="var(--color-line-strong)" strokeWidth="2" />
+      {nodes.map(([x, y], i) => (
+        <rect
+          key={`${x}-${y}`}
+          x={x - 44}
+          y={y - 16}
+          width="88"
+          height="32"
+          rx="16"
+          data-lit={lit(i) || undefined}
+          className={`${ease} ${lit(i) ? "" : "animate-pulse motion-reduce:animate-none"}`}
+          fill={lit(i) ? "var(--color-skin-soft)" : "var(--color-sunken)"}
+          stroke={lit(i) ? "var(--color-skin)" : "var(--color-line-strong)"}
+          strokeWidth="2"
+        />
       ))}
     </svg>
   );
