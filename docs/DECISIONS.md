@@ -1167,3 +1167,22 @@ Akul approved versus and preview with three fixes; the design review is then clo
   model to repair quotes (a second call per element, and still unverified).
 - **Result:** pre-warm 18:07-18:36 UTC rebuilt 21 schemas (0 failures). Ready-on-pick 97.4% ->
   **99.2%** (376/379); still thin: Bluey, Athletics, Street food.
+
+## D-084 Citations store the exact source text; risky near-matches are rejected (Akul, 2026-12-24)
+- Akul: the D-083 near-match rule is fine for matching, but what is stored and shown is always
+  the EXACT source text from the passage, never the model's version of the quote. A near-match
+  is rejected when the differing words include a negation or a number.
+- `Citation.quote` (HobbySchema, optional so older cached schemas stay valid): the passage's
+  own text, cut at the matched words (offsets of the same words the matcher compares); for a
+  near-match, only the verified run. At most 400 characters, no links. For a person or group
+  the description is this exact text too (D-069 used the model's quote).
+- Rejection: on the near-match path, any differing word (quote words outside the run, and the
+  passage words beside it) that is not/no/never/nor/none/nothing/neither/cannot, a "n't"
+  ("t"), or contains a digit drops the element. Logged as `profiler.quote_rejected`.
+- Older schemas: people's (and thin ones) rebuild via `RULES_SINCE` (18:40 UTC, a past time);
+  others lack the quote field but show nothing wrong. The pre-warm rebuilds them within its
+  budget; a learner's pick never triggers that rebuild (it would make seed picks slow). No
+  screen shows citation quotes yet; M3/M4 must show `quote`, never a model string.
+- Tests: exact text with the source's case and punctuation; negation, "n't", "never" and a
+  changed year rejected; the same slip without them accepted (run only); extract stores the
+  source text; pre-warm rebuilds an unquoted schema.

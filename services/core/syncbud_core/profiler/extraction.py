@@ -165,43 +165,90 @@ def passage_number(raw: str, n: int) -> int | None:
 # share of the quote, is in the passage (the model slips at a quote's edge).
 MIN_RUN_WORDS = 6
 MIN_RUN_SHARE = 0.75
+QUOTE_MAX = 400  # characters of stored source text (Citation.quote)
 
 
-def _longest_run(quote: list[str], text: list[str]) -> int:
-    """Length of the longest run of consecutive words shared by the two."""
-    best = 0
+_WORD = re.compile(r"\w+")
+# Akul (D-084): a near-match is rejected when the words that differ carry a negation or a
+# number; "don't" splits into "don", "t", so a lone "t" counts as a negation too.
+_NEGATION = frozenset({"not", "no", "never", "nor", "none", "nothing", "neither", "cannot", "t"})
+
+
+def _spans(text: str) -> list[tuple[str, int, int]]:
+    """Each word of the text, lowercased, with its start and end offsets (the same words
+    `_norm` keeps)."""
+    return [(m.group().lower(), m.start(), m.end()) for m in _WORD.finditer(text)]
+
+
+def _find(sub: list[str], words: list[str]) -> int | None:
+    n = len(sub)
+    for k in range(len(words) - n + 1):
+        if words[k : k + n] == sub:
+            return k
+    return None
+
+
+def _longest_run(quote: list[str], text: list[str]) -> tuple[int, int, int]:
+    """(length, start in quote, start in text) of the longest run of consecutive words the
+    two share."""
+    best = (0, 0, 0)
     prev = [0] * (len(text) + 1)
-    for qw in quote:
+    for i, qw in enumerate(quote, 1):
         cur = [0] * (len(text) + 1)
         for j, tw in enumerate(text, 1):
             if qw == tw:
                 cur[j] = prev[j - 1] + 1
-                best = max(best, cur[j])
+                if cur[j] > best[0]:
+                    best = (cur[j], i - cur[j], j - cur[j])
         prev = cur
     return best
 
 
-def evidence(quote: str, claimed: int | None, passages: Sequence[Passage]) -> int | None:
-    """The passage (1-based) that holds the quote as evidence (D-083), or None:
-    1. the claimed passage holds it verbatim;
+def _risky(words: Sequence[str]) -> bool:
+    return any(w in _NEGATION or any(c.isdigit() for c in w) for w in words)
+
+
+def evidence(
+    quote: str, claimed: int | None, passages: Sequence[Passage]
+) -> tuple[int, str] | None:
+    """The passage (1-based) that holds the quote as evidence, and the EXACT source text cut
+    from that passage (D-083, D-084); None when there is none:
+    1. the claimed passage holds the quote verbatim;
     2. exactly one other passage holds it verbatim (the model cited the wrong number);
     3. the claimed passage holds a verbatim run of at least MIN_RUN_WORDS words and
-       MIN_RUN_SHARE of the quote."""
-    q = _norm(quote)
-    words = q.split()
+       MIN_RUN_SHARE of the quote, and no differing word (in the quote or in the passage
+       next to the run) is a negation or a number. The source text is then the run only.
+    The model's own version of the quote is never returned."""
+    words = _norm(quote).split()
     if len(words) < 3:
         return None
-    texts = [_norm(p.text) for p in passages]
-    if claimed is not None and q in texts[claimed - 1]:
-        return claimed
-    holders = [i for i, t in enumerate(texts, 1) if q in t]
-    if len(holders) == 1:
-        return holders[0]
-    if claimed is not None:
-        run = _longest_run(words, texts[claimed - 1].split())
-        if run >= MIN_RUN_WORDS and run >= MIN_RUN_SHARE * len(words):
-            return claimed
-    return None
+    spans = [_spans(p.text) for p in passages]
+
+    def cut(i: int, start: int, n: int) -> tuple[int, str]:
+        sp = spans[i - 1]
+        return i, passages[i - 1].text[sp[start][1] : sp[start + n - 1][2]]
+
+    order = ([claimed] if claimed is not None else []) + [
+        i for i in range(1, len(passages) + 1) if i != claimed
+    ]
+    hits = [
+        (i, k) for i in order if (k := _find(words, [w for w, _, _ in spans[i - 1]])) is not None
+    ]
+    if hits and (hits[0][0] == claimed or len(hits) == 1):
+        return cut(hits[0][0], hits[0][1], len(words))
+    if claimed is None:
+        return None
+    text = [w for w, _, _ in spans[claimed - 1]]
+    run, qs, ps = _longest_run(words, text)
+    if run < MIN_RUN_WORDS or run < MIN_RUN_SHARE * len(words):
+        return None
+    before, after = words[:qs], words[qs + run :]
+    differing = [*before, *after, *text[max(0, ps - len(before)) : ps]]
+    differing += text[ps + run : ps + run + len(after)]
+    if _risky(differing):
+        log.info("profiler.quote_rejected", reason="negation or number differs")
+        return None
+    return cut(claimed, ps, run)
 
 
 def cite(
@@ -212,13 +259,17 @@ def cite(
     kept: list[dict[str, Any]] = []
     names: set[str] = set()
     for e in m.elements:
-        i = evidence(e.quote, passage_number(e.passage, len(passages)), passages)
+        found = evidence(e.quote, passage_number(e.passage, len(passages)), passages)
         name = " ".join(e.name.split())[:120]
-        if i is None:
+        if found is None:
+            continue
+        i, source = found
+        source = " ".join(source.split())
+        if len(source) > QUOTE_MAX or "://" in source:
             continue
         if not name or _norm(name) in names:
             continue
-        if person and personal(" ".join([e.name, e.description, e.quote])):
+        if person and personal(" ".join([e.name, e.description, source])):
             log.info("profiler.personal_dropped", name=name)
             continue
         names.add(_norm(name))
@@ -228,9 +279,10 @@ def cite(
                 "id": f"e{len(kept) + 1}",
                 "kind": e.kind,
                 "name": name,
-                # D-069: for a person, the source's own words, never the model's account
-                "description": " ".join((e.quote if person else e.description).split())[:280],
-                "citations": [{"url": p.url, "passage_hash": p.hash}],
+                # D-069, D-084: for a person, the source's exact words, never the model's
+                "description": (source if person else " ".join(e.description.split()))[:280],
+                # D-084: the exact source text from the passage, never the model's quote
+                "citations": [{"url": p.url, "passage_hash": p.hash, "quote": source}],
             }
         )
     return kept, len(m.elements) - len(kept)

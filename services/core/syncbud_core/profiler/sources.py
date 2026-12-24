@@ -30,7 +30,7 @@ log = structlog.get_logger()
 THIN_ARTICLE_CHARS = 1_500
 # Schemas cached before these rules were built without them: refreshed if they matter (thin
 # or a person), see `outdated`.
-RULES_SINCE = datetime(2026, 12, 24, 18, 0, tzinfo=UTC)  # D-069, D-083: rebuild thin and people
+RULES_SINCE = datetime(2026, 12, 24, 18, 40, tzinfo=UTC)  # D-069, D-083, D-084: thin, people
 
 # human, musical group, musical ensemble, rock band, boy band, girl group, musical duo, musical
 # trio (labels checked on Wikidata, 2026-12-24)
@@ -170,6 +170,14 @@ async def gather(
     parent = await parent_of(http, qid, links)
     extra = await article(http, parent) if parent else None
     return Sources(doc, extra, False)
+
+
+def quoted(schema: dict[str, object]) -> bool:
+    """Every citation carries the exact source text (D-084)."""
+    els = schema.get("elements", [])
+    return isinstance(els, list) and all(
+        isinstance(e, dict) and all("quote" in c for c in e.get("citations", [])) for e in els
+    )
 
 
 def outdated(fetched_at: datetime, elements: int, thin_below: int, person: bool) -> bool:

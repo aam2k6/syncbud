@@ -92,3 +92,30 @@ async def test_D_069_prewarm_paces_wikimedia_calls_and_backs_off_after_429(
     got = await prewarm.prewarm(deps(Setup("Q718")), 3600, report=lambda _: None, sleep=sleep)
     assert got == {"ready": 1, "error": 1}
     assert slept == [prewarm.PAUSE_S, prewarm.BACKOFF_S]
+
+
+async def test_D_084_a_schema_without_exact_source_quotes_is_rebuilt_by_prewarm_only() -> None:
+    from syncbud_core.profiler import sources
+
+    s = Setup("Q718")
+    assert await prewarm.prewarm(deps(s), 3600, report=lambda _: None) == {"ready": 2}
+    assert all(sources.quoted(x.schema) for x in s.cache.schemas)
+
+    def unquote(schema: dict[str, Any]) -> dict[str, Any]:
+        els = [
+            {
+                **e,
+                "citations": [{k: v for k, v in c.items() if k != "quote"} for c in e["citations"]],
+            }
+            for e in schema["elements"]
+        ]
+        return {**schema, "elements": els}
+
+    s.cache.schemas = [
+        type(x)(x.id, x.node_id, x.version, x.lean, unquote(x.schema), x.fetched_at)
+        for x in s.cache.schemas
+    ]
+    assert not any(sources.quoted(x.schema) for x in s.cache.schemas)
+    assert await prewarm.prewarm(deps(s), 3600, report=lambda _: None) == {"refreshed": 2}
+    latest = {x.node_id: x for x in s.cache.schemas}  # the newest per node
+    assert all(sources.quoted(x.schema) for x in latest.values())

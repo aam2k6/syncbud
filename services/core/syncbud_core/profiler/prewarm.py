@@ -53,13 +53,21 @@ async def warm(deps: ProfilerDeps, seed: Seed, category: str) -> str:
                 HobbyNode(uuid.uuid4(), kid.label, 2, kid.qid, "", l1.id, urls)
             )
     cached = await deps.cache.schema(l1.id)
-    if cached is not None and not cached.stale() and cached.fetched_at >= sources.RULES_SINCE:
-        return "kept"  # built under the D-069 rules: no need to look the item up again
+    quoted = cached is not None and sources.quoted(cached.schema)
+    if (
+        cached is not None
+        and not cached.stale()
+        and cached.fetched_at >= sources.RULES_SINCE
+        and quoted
+    ):
+        return "kept"  # built under the current rules: no need to look the item up again
     links = await deps.links(deps.http, seed.qid)
-    if cached is not None and not cached.stale():
+    if cached is not None and not cached.stale() and quoted:
         kept = len(cached.schema.get("elements", []))
         if not sources.outdated(cached.fetched_at, kept, THIN_ELEMENTS, links.person):
-            return "checked"  # an older schema the D-069 rules leave as it is
+            return "checked"  # an older schema the current rules leave as it is
+    # D-084: a schema without exact source quotes is rebuilt here, within the budget, never
+    # on a learner's pick (that would make a seed pick slow)
     doc = await deps.page(deps.http, seed.title)
     n = await _extract_l1(deps, l1.id, seed.label, seed.qid, links, doc)
     if cached is not None:

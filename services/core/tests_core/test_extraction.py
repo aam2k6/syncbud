@@ -164,13 +164,72 @@ def test_D_083_a_quote_is_evidence_when_verbatim_or_nearly_so() -> None:
     from syncbud_core.profiler.extraction import Passage, evidence
 
     ps = [Passage(RULES, "u"), Passage(EQUIPMENT, "u")]
-    assert evidence("a rally ends when the shuttlecock", 1, ps) == 1  # verbatim, claimed
-    assert evidence("a rally ends when the shuttlecock", 2, ps) == 1  # wrong number
-    # a slip at the edge: 9 of 10 words in one verbatim run of the claimed passage
-    assert evidence("sixteen overlapping feathers set in a rounded cork base or wood", 2, ps) == 2
+    assert evidence("a rally ends when the shuttlecock", 1, ps) == (
+        1,
+        "A rally ends when the shuttlecock",
+    )
+    assert evidence("a rally ends when the shuttlecock", 2, ps) == (
+        1,
+        "A rally ends when the shuttlecock",
+    )
+    # a slip at the edge: 10 of 11 words in one verbatim run of the claimed passage; the
+    # stored text is the passage's run, comma included
+    got = evidence("sixteen overlapping feathers set in a rounded cork base or wood", 2, ps)
+    assert got == (2, "sixteen overlapping feathers set in a rounded cork base, or")
     # a paraphrase never counts, nor a short run
     assert evidence("feathers in sixteen layers on a cork base", 2, ps) is None
     assert (
         evidence("players use a light racquet made of steel and carbon fibre today", 2, ps) is None
     )
     assert evidence("the net", 1, ps) is None
+
+
+FRAME = "Players may hit the shuttlecock with the frame of the racquet during a rally in play."
+SCORE = "Matches are the best of three games under the current scoring rules of 2006 for all."
+
+
+def test_D_084_the_stored_quote_is_the_exact_source_text() -> None:
+    from syncbud_core.profiler.extraction import Passage, evidence
+
+    ps = [Passage(RULES, "u")]
+    # the model lowercases and drops the comma; the stored text is the passage's own
+    assert evidence("the shuttlecock touches the floor and each side", 1, ps) == (
+        1,
+        "the shuttlecock touches the floor, and each side",
+    )
+
+
+def test_D_084_a_near_match_whose_difference_is_a_negation_or_number_is_rejected() -> None:
+    from syncbud_core.profiler.extraction import Passage, evidence
+
+    ps = [Passage(FRAME, "u"), Passage(SCORE, "u")]
+    assert (
+        evidence("players may not hit the shuttlecock with the frame of the racquet", 1, ps) is None
+    )
+    assert (
+        evidence("players may never hit the shuttlecock with the frame of the racquet", 1, ps)
+        is None
+    )
+    assert (
+        evidence("players don't hit the shuttlecock with the frame of the racquet", 1, ps) is None
+    )
+    assert (
+        evidence("the best of three games under the current scoring rules of 2017", 2, ps) is None
+    )
+    # the same slip without a negation or number is fine, and stores the source's run only
+    got = evidence("players may hit the shuttlecock with the frame of the racquet bat", 1, ps)
+    assert got == (1, "Players may hit the shuttlecock with the frame of the racquet")
+
+
+async def test_D_084_stored_elements_carry_the_source_text_never_the_models() -> None:
+    d = doc(("Badminton", RULES))
+    m = Model(
+        {
+            "elements": [
+                el("rule", "One strike", "P1", "EACH SIDE may strike the shuttlecock only once")
+            ]
+        }
+    )
+    s = await extract(router(m), uuid.uuid4(), "Badminton", 1, d)
+    assert s.elements[0].citations[0].quote == "each side may strike the shuttlecock only once"
+    assert s.elements[0].citations[0].quote in RULES
