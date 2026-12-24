@@ -375,3 +375,9 @@ the root cause, and the rule that prevents it. Newest milestone first.
   without examples. It surfaced only once the draft PR started CI. Rule: the local gate is
   CI's own commands (`make lint typecheck`, `uv run pytest`, `pnpm -r test`); a schema
   gets a valid example in the same commit that adds it.
+- **`RULES_SINCE` in the future, a second time.** I set it to "a few minutes from now";
+  two tests failed because fresh schemas looked outdated (the gate caught it before commit).
+  Root cause: picking a round future time. Rule: a past time, and a test now asserts it is
+  never in the future.
+- **Thin schemas were mostly citation misses, not thin articles** (D-083). Rule: when a
+  quality number has a tail, spike the tail's raw model output before tuning anything.

@@ -1165,3 +1165,5 @@ Akul approved versus and preview with three fixes; the design review is then clo
   outdated, the same slip as D-069 once): the next pre-warm rebuilds cached thin and people schemas.
 - **Rejected:** fuzzy similarity over the whole quote (would accept paraphrases); asking the
   model to repair quotes (a second call per element, and still unverified).
+- **Result:** pre-warm 18:07-18:36 UTC rebuilt 21 schemas (0 failures). Ready-on-pick 97.4% ->
+  **99.2%** (376/379); still thin: Bluey, Athletics, Street food.
