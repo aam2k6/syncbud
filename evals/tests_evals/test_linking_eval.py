@@ -24,7 +24,14 @@ def test_FR_INT_1_no_prompt_borrows_a_golden_linking_string() -> None:
     text = " ".join(p.read_text(encoding="utf-8").casefold() for p in PROMPTS.glob("hobby_*.txt"))
     words = re.findall(r"[a-z0-9&']+", text)
     joined = " " + " ".join(words) + " "
-    sets = [linking.GOLDEN, linking.HELDOUT, linking.HELDOUT2, linking.HELDOUT3, linking.HELDOUT4]
+    sets = [
+        linking.GOLDEN,
+        linking.HELDOUT,
+        linking.HELDOUT2,
+        linking.HELDOUT3,
+        linking.HELDOUT4,
+        linking.HELDOUT5,
+    ]
     for c in [c for path in sets for c in linking.load(path)]:
         t = c["text"].casefold()
         if " " in t or len(t) >= 5:  # short single words ("bach", "f1") are too common to ban
@@ -97,3 +104,32 @@ def test_a_failed_case_counts_as_a_miss() -> None:
     ]
     s = linking.summary(rows)
     assert s["top1"] == 0.5 and s["misses_retrieval"] == 1
+
+
+def test_D_069_exact_name_rule_accepts_the_same_named_item_with_an_article_only() -> None:
+    assert linking.exact_name("indoor climbing", ["Indoor climbing", "indoor climbing"])
+    assert linking.exact_name("meteor showers", ["Meteor shower"])  # plural ignored
+    assert linking.exact_name("macrame", ["Macramé"])  # accents ignored
+    assert linking.exact_name("ultimate", ["Ultimate (sport)"])  # qualifier ignored
+    assert not linking.exact_name("indoor climbing", [])  # no English article
+    assert not linking.exact_name("electronics kits", ["Robot kit"])  # a different thing
+    assert not linking.exact_name("bouldering gym", ["Bouldering"])  # not the exact name
+
+
+def test_D_069_heldout5_is_new_and_has_every_category() -> None:
+    new = linking.load(linking.HELDOUT5)
+    old = {
+        c["text"]
+        for path in (
+            linking.GOLDEN,
+            linking.HELDOUT,
+            linking.HELDOUT2,
+            linking.HELDOUT3,
+            linking.HELDOUT4,
+        )
+        for c in linking.load(path)
+    }
+    assert len(new) == 24 and not {c["text"] for c in new} & old
+    assert len({c["category"] for c in new}) == 12
+    for c in new:
+        assert (c["title"] is None) == (c["qid"] is None), c["id"]

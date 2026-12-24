@@ -14,9 +14,11 @@ import argparse
 import asyncio
 import json
 import os
+import re
 import statistics
 import sys
 import time
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -24,9 +26,28 @@ GOLDEN = Path(__file__).parent / "golden" / "hobby_linking.jsonl"
 HELDOUT = Path(__file__).parent / "golden" / "hobby_linking_heldout.jsonl"  # spent on D-054
 HELDOUT2 = Path(__file__).parent / "golden" / "hobby_linking_heldout2.jsonl"  # spent on D-055
 HELDOUT3 = Path(__file__).parent / "golden" / "hobby_linking_heldout3.jsonl"  # spent on D-056
-HELDOUT4 = Path(__file__).parent / "golden" / "hobby_linking_heldout4.jsonl"  # for D-057
+HELDOUT4 = Path(__file__).parent / "golden" / "hobby_linking_heldout4.jsonl"  # spent on D-057
+# Written after Akul's answer-key decision (D-069), frozen and committed before it is run.
+HELDOUT5 = Path(__file__).parent / "golden" / "hobby_linking_heldout5.jsonl"
 TARGET = 0.85
 MAX_FAILS_IN_A_ROW = 3
+
+
+def _name(s: str) -> str:
+    """Casefold, no accents, no "(qualifier)", "&" as "and", words singular."""
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode()
+    s = re.sub(r"\([^)]*\)", " ", s.casefold()).replace("&", " and ")
+    words = re.sub(r"[^a-z0-9]+", " ", s).split()
+    return " ".join(
+        w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w for w in words
+    )
+
+
+def exact_name(text: str, names: list[str]) -> bool:
+    """Akul's answer key (D-069): the item with exactly the learner's name counts as correct
+    when it has an English Wikipedia article (`names`: its article title and English label;
+    empty when it has no article)."""
+    return bool(names) and _name(text) in {_name(n) for n in names if n}
 
 
 def load(path: Path = GOLDEN) -> list[dict[str, Any]]:
@@ -63,6 +84,7 @@ async def freeze(path: Path = GOLDEN) -> int:
 
 def summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
     ok = [r for r in rows if r["correct"]]
+    strict = [r for r in rows if r["got"] == r["want"]]
     secs = sorted(r["seconds"] for r in rows)
     by_cat: dict[str, list[bool]] = {}
     for r in rows:
@@ -70,6 +92,8 @@ def summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "cases": len(rows),
         "top1": round(len(ok) / len(rows), 3) if rows else None,
+        "top1_strict": round(len(strict) / len(rows), 3) if rows else None,  # answer key only
+        "exact_name_accepted": [r["id"] for r in rows if r.get("exact_name")],
         "target": TARGET,
         "median_s": round(statistics.median(secs), 1) if secs else None,
         "p95_s": round(secs[max(0, int(0.95 * len(secs)) - 1)], 1) if secs else None,
@@ -91,6 +115,7 @@ async def run(out: Path | None, path: Path = GOLDEN) -> int:
     from syncbud_core.llm.config import from_env
     from syncbud_core.llm.transport import LiteLLMTransport
     from syncbud_core.profiler.linking import link
+    from syncbud_core.profiler.tree import enwiki_title
     from syncbud_core.retrieval.wikipedia import client
 
     cases = load(path)
@@ -136,6 +161,10 @@ async def run(out: Path | None, path: Path = GOLDEN) -> int:
                     return 3
                 continue
             fails = 0
+            exact = False
+            if got.qid and got.qid != c["qid"] and c["qid"] is not None:
+                title = await enwiki_title(http, got.qid)
+                exact = exact_name(c["text"], [title, got.label] if title else [])
             rows.append(
                 {
                     "id": c["id"],
@@ -145,7 +174,8 @@ async def run(out: Path | None, path: Path = GOLDEN) -> int:
                     "got": got.qid,
                     "got_label": got.label,
                     "confidence": got.confidence,
-                    "correct": got.qid == c["qid"],
+                    "correct": got.qid == c["qid"] or exact,
+                    "exact_name": exact,
                     "candidates": [x.qid for x in got.candidates],
                     "want_in_candidates": c["qid"] in {x.qid for x in got.candidates},
                     "seconds": round(time.monotonic() - t, 2),
@@ -178,10 +208,10 @@ def main() -> int:
     p.add_argument("--freeze", action="store_true")
     p.add_argument("--out", type=Path)
     p.add_argument(
-        "--heldout", type=int, choices=(1, 2, 3, 4), help="a frozen held-out set instead"
+        "--heldout", type=int, choices=(1, 2, 3, 4, 5), help="a frozen held-out set instead"
     )
     a = p.parse_args()
-    path = {None: GOLDEN, 1: HELDOUT, 2: HELDOUT2, 3: HELDOUT3, 4: HELDOUT4}[a.heldout]
+    path = {None: GOLDEN, 1: HELDOUT, 2: HELDOUT2, 3: HELDOUT3, 4: HELDOUT4, 5: HELDOUT5}[a.heldout]
     return asyncio.run(freeze(path) if a.freeze else run(a.out, path))
 
 
