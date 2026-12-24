@@ -7,9 +7,8 @@ Updated after every working step, so work can resume from here.
 Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops only.
 
 ### Active branch (Akul, 2026-12-23: parallel M2 while M1.5 waits on hosted quota)
-- Active now: `m2-hobbies` (since 00:35 UTC 2026-12-24): M1.5's hosted quota for today is
-  spent (D-061); M1.5 resumes at 00:30 UTC 2026-12-25 (Groq tokens recover; Cloudflare resets
-  00:00). M2 runs the overnight pre-warm meanwhile.
+- Active now: `m2-hobbies` (since 08:00 UTC 2026-12-24): Akul's design review fixes, while
+  M1.5 waits for the next hosted window (00:00 UTC 2026-12-25).
 - Hosted run 1 (2026-12-23): partial (7/15 aims), mean 0.644 over the 6 ready; not the hosted
   recall. Analysis: docs/analysis/hosted-vs-local-2026-12-23.md (Cloudflare replies truncated
   by reasoning tokens; gpt-oss drafts coarser than qwen's).
@@ -26,7 +25,12 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
   (backend only until the design review). One thing at a time; never two Docker stacks.
 
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
-- None. M2 pre-warm finished 06:06 UTC: 381/381 cached, 97.6% ready (m2 PROGRESS).
+- None running. Hosted run 2 (fixes 1-3, prompt v1, record mode) 07:52-07:59 UTC 2026-12-24:
+  recorded bayes, binary-search, supply-demand (ready) and recursion (partial); stopped cleanly
+  on both providers' daily limits (D-061 follow-up). Left: compound-interest, quadratics,
+  newton-2 at the next window (00:00 UTC 2026-12-25; recorded aims replay free). Not a
+  recall number until all 7 are in (then judge in one batch).
+- M2 pre-warm finished 06:06 UTC: 381/381 cached, 97.6% ready (m2 PROGRESS).
 - Hosted run 2 (00:13-00:28 UTC 2026-12-24) failed 5/7 aims on daily quota:
   Groq's 200K tokens/day was spent by the judge rescore; Cloudflare's 10K neurons ran out after
   57 calls. Discarded (D-061; budget now counts tokens and neurons). Next hosted window: Groq
