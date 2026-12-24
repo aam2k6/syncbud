@@ -75,22 +75,23 @@ class ItemLinks:
 
 
 async def item_links(http: httpx.AsyncClient, qid: str) -> ItemLinks:
-    r = await get(
-        http,
-        {"action": "wbgetentities", "ids": qid, "props": "claims", "format": "json"},
-        WIKIDATA_API,
-    )
-    claims = r.json().get("entities", {}).get(qid, {}).get("claims", {})
+    """P31 and P279 only: `wbgetclaims` per property is a small reply, where all of an item's
+    claims (wbgetentities) are large and were rate-limited in pre-warm (HTTP 429)."""
 
-    def ids(prop: str) -> list[str]:
+    async def ids(prop: str) -> list[str]:
+        r = await get(
+            http,
+            {"action": "wbgetclaims", "entity": qid, "property": prop, "format": "json"},
+            WIKIDATA_API,
+        )
         out = []
-        for c in claims.get(prop, []):
+        for c in r.json().get("claims", {}).get(prop, []):
             v = c.get("mainsnak", {}).get("datavalue", {}).get("value")
             if isinstance(v, dict) and isinstance(v.get("id"), str):
                 out.append(v["id"])
         return out
 
-    return ItemLinks(ids("P31"), ids("P279"))
+    return ItemLinks(await ids("P31"), await ids("P279"))
 
 
 @dataclass(frozen=True, slots=True)
