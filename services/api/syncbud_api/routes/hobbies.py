@@ -19,6 +19,7 @@ from syncbud_core.profile.service import (
     profile_hash,
 )
 from syncbud_core.profile.store import ProfileStore
+from syncbud_core.profiler import archetypes
 from syncbud_core.profiler import search as hobby_search
 from syncbud_core.profiler.cache import HobbyCache, category_node_id
 from syncbud_schemas.api.HobbyChildren import HobbyChildren
@@ -41,18 +42,32 @@ def _service(request: Request) -> ProfileService:
     return ProfileService(store)
 
 
-def _hobby(h: ProfileHobby) -> UserHobby:
-    return UserHobby.model_validate(
-        {
-            "id": str(h.id),
-            "label": h.label,
-            "node_path": [str(n) for n in h.node_path],
-            "weight": h.weight,
-            "status": h.status,
-            "source": h.source,
-            "removed_at": h.removed_at.isoformat() if h.removed_at else None,
-        }
-    )
+# L0 node ids are fixed per category, so a hobby still resolving has its category too.
+CATEGORY_BY_NODE = {category_node_id(c): c for c in archetypes.BY_CATEGORY}
+
+
+async def _hobby(request: Request, h: ProfileHobby) -> UserHobby:
+    """The profile row plus what the UI shows (D-072): the category, the L1..L3 labels and the
+    L1 item, read from the shared node cache."""
+    cache: HobbyCache = request.app.state.hobby_cache
+    nodes = [await cache.get_node(n) for n in h.node_path[1:]]
+    l1 = nodes[0] if nodes else None
+    view: dict[str, object] = {
+        "id": str(h.id),
+        "label": h.label,
+        "node_path": [str(n) for n in h.node_path],
+        "weight": h.weight,
+        "status": h.status,
+        "source": h.source,
+        "removed_at": h.removed_at.isoformat() if h.removed_at else None,
+        "labels": [n.label[:200] for n in nodes if n is not None and n.label],
+        "qid": l1.qid if l1 is not None else None,
+    }
+    if h.node_path and h.node_path[0] in CATEGORY_BY_NODE:
+        view["category"] = CATEGORY_BY_NODE[h.node_path[0]]
+    if l1 is not None and l1.description:
+        view["description"] = l1.description[:300]
+    return UserHobby.model_validate(view)
 
 
 @router.get("/me/hobbies", response_model=HobbyProfile)
@@ -61,7 +76,7 @@ async def my_hobbies(request: Request, user: CurrentUser) -> HobbyProfile:
     return HobbyProfile.model_validate(
         {
             "user_id": str(user.id),
-            "hobbies": [_hobby(h).model_dump(mode="json") for h in rows],
+            "hobbies": [(await _hobby(request, h)).model_dump(mode="json") for h in rows],
             "profile_hash": profile_hash(rows),
         }
     )
@@ -81,7 +96,7 @@ async def add_hobby(
             node = await cache.get_node(h.node_path[1]) if len(h.node_path) > 1 else None
             if node is not None and node.qid == body.qid.root:
                 response.status_code = status.HTTP_200_OK
-                return _hobby(h)
+                return await _hobby(request, h)
     try:
         h = await svc.add(user.id, body.label, [category_node_id(body.category)], body.source)
     except ProfileFullError as exc:
@@ -94,7 +109,7 @@ async def add_hobby(
     else:
         qid = body.qid.root if body.qid is not None else None
         await request.app.state.jobs.resolve_hobby(user.id, h.id, h.label, body.category, qid)
-    return _hobby(h)
+    return await _hobby(request, h)
 
 
 @router.delete("/me/hobbies/{hobby_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -121,7 +136,7 @@ async def update_hobby(
     svc = _service(request)
     try:
         if body.label is not None:
-            return _hobby(await svc.rename(user.id, hobby_id, body.label))
+            return await _hobby(request, await svc.rename(user.id, hobby_id, body.label))
         cache: HobbyCache = request.app.state.hobby_cache
         node = await cache.get_node(uuid.UUID(str(body.node_id)))
         if node is None:
@@ -133,7 +148,7 @@ async def update_hobby(
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
     await request.app.state.jobs.deepen_hobby(user.id, h.id, node.id)
-    return _hobby(h)
+    return await _hobby(request, h)
 
 
 @router.post("/me/hobbies/pairwise", response_model=HobbyProfile)

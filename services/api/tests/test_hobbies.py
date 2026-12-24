@@ -177,3 +177,31 @@ def test_D_067_same_item_from_two_cards_is_one_hobby(
     again = pick("Pokemon", "games")  # another card, another spelling, same item
     assert again.status_code == 200 and again.json()["id"] == first.json()["id"]
     assert len(client.get("/v1/me/hobbies", headers=bearer(token)).json()["hobbies"]) == 1
+
+
+def test_D_072_hobbies_carry_their_category_labels_and_item_for_the_ui(
+    client: TestClient, token: str, hobby_cache: InMemoryHobbyCache, profiles: Any
+) -> None:
+    import asyncio
+
+    body = {"label": "chess", "category": "games", "qid": "Q718", "source": "onboarding"}
+    assert client.post("/v1/me/hobbies", json=body, headers=bearer(token)).status_code == 201
+    (new,) = client.get("/v1/me/hobbies", headers=bearer(token)).json()["hobbies"]
+    assert new["category"] == "games" and new["labels"] == [] and new["qid"] is None
+    (row,) = asyncio.run(profiles.hobbies(next(iter(profiles.rows.values())).user_id))
+
+    async def resolved() -> None:
+        l1 = await hobby_cache.put_node(
+            HobbyNode(uuid.uuid4(), "Chess", 1, "Q718", "strategy board game")
+        )
+        l2 = await hobby_cache.put_node(
+            HobbyNode(uuid.uuid4(), "Chess openings", 2, None, "", l1.id)
+        )
+        await profiles.update_hobby(
+            row.id, node_path=[row.node_path[0], l1.id, l2.id], status="ready"
+        )
+
+    asyncio.run(resolved())
+    (h,) = client.get("/v1/me/hobbies", headers=bearer(token)).json()["hobbies"]
+    assert h["category"] == "games" and h["labels"] == ["Chess", "Chess openings"]
+    assert h["qid"] == "Q718" and h["description"] == "strategy board game"
