@@ -25,7 +25,8 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
   (backend only until the design review). One thing at a time; never two Docker stacks.
 
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
-- None running. Hosted run 2 (fixes 1-3, prompt v1, record mode) 07:52-07:59 UTC 2026-12-24:
+- **M1.5 hosted run 2, unattended** (Akul, 2026-12-24): user systemd unit `syncbud-m15-run2`, armed 17:27 UTC. Starts 00:05 UTC 2026-12-25 (kernels, then the run-2 command; recorded aims replay free). Expected finish about 00:50 UTC; if aims are still missing on daily limits, one retry at 08:15 UTC (expected by 09:00 UTC), then it stops. Log `~/.local/state/syncbud/m15-run2.log` (heartbeat every 5-10 min), harness log `m15-run2-harness.log`, one-line state `m15-run2.status`. Report `evals/reports/eval-hosted-run2-2026-12-25.json`, not judged yet (judge in one batch; report as partial (7/15)).
+- Before that, none running. Hosted run 2 (fixes 1-3, prompt v1, record mode) 07:52-07:59 UTC 2026-12-24:
   recorded bayes, binary-search, supply-demand (ready) and recursion (partial); stopped cleanly
   on both providers' daily limits (D-061 follow-up). Left: compound-interest, quadratics,
   newton-2 at the next window (00:00 UTC 2026-12-25; recorded aims replay free). Not a
