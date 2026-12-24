@@ -352,3 +352,21 @@ the root cause, and the rule that prevents it. Newest milestone first.
   `follow_ups: null` this morning, and the web refused every new hobby. The page tests fake
   the API, so only e2e caught it.
 - **Rule:** the API test for any new optional field asserts the key is absent when unset.
+
+## 2026-12-24 Linking round (D-079..D-081)
+- **A prompt example came from a held-out set.** I wrote "minecraft redstone" into
+  hobby_link v3 as an example; the eval guard test caught it before any run. Root cause:
+  writing examples from memory of the misses. Rule: prompt examples are generic wording, and
+  the guard test runs before every eval.
+- **A new prompt rule broke an old case type.** v3's "pass it over when ... a person who plays"
+  made the model refuse authors and artists (4 regressions). Root cause: a rule written for
+  one miss type without checking which correct cases it touches. Rule: diff every scored run
+  against the previous one per case ("REGRESSED" list), not only the total.
+- **Set overlap is easy to miss.** 27 of the first set-6 drafts repeated an earlier phrase or
+  answer item. Rule: check text and answer item against every earlier set (dev included)
+  before freezing.
+- **A set is unseen only once.** After fixing on set 6's misses, set 6 is seen; a fresh set 7
+  was frozen before the next run. Rule: report the first score of each set as its unseen
+  number; never re-score a seen set as unseen.
+- **"Quiet" is not "drained".** A log-count check said the e2e workers were idle while 23
+  jobs were queued. Rule: read the worker's own `recording health` line (queued, ongoing).
