@@ -942,3 +942,15 @@ Akul approved versus and preview with three fixes; the design review is then clo
   refused (test). Afterwards: 8 of 8 full runs passed. That supports, but doesn't prove, the
   cause; if it comes back, log the 401 detail first.
 - **Rejected:** dropping the `iat` requirement; retrying in tests (hides a real bug).
+
+## D-071 Linking measured on held-out 5: 0.958 (FR-INT-1) (2026-12-24)
+- Held-out 5 (24 cases, 2 per category, one nonsense) was written after Akul's answer-key
+  decision, frozen and committed (0fdc110), then run once with the local model.
+- **Result:** top-1 **0.958** (23/24), target 0.85; median 10.3 s, p95 14.2 s. The exact-name
+  rule accepted no case (strict score the same). Miss: "percy jackson books" -> The Lightning
+  Thief (the first book) instead of the series; the series was not among the candidates.
+  Report: evals/reports/m2-linking-heldout5.json.
+- **Caveat:** held-outs 1-4 scored 0.667-0.79 with the same code. This set has more
+  distinctive names and fewer narrow-vs-broad phrasings. FR-INT-1 passes on the agreed
+  procedure, but the spread says one set is not proof. The usability test and real learner
+  text will show more; held-out 5 is now spent.
