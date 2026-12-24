@@ -15,10 +15,7 @@ Updated after every working step, so work can resume from here.
 Plan: [docs/plans/M2.md](docs/plans/M2.md). Local model and cassettes only.
 
 ### Running jobs
-- Hobby pre-warm (381 seeds, local model on CPU): started 00:36 UTC 2026-12-24, expected
-  finish 06:36 UTC (6 h budget; first ETA 6.2 h, so ~360 of 381 seeds; the cron does the rest); progress every 10 seeds or 10 minutes with
-  ETA; fails after 30 min without a finished seed; log
-  /tmp/claude-1000/s/082880598490/scratchpad/prewarm.log.
+- None. (Pre-warm finished 06:06 UTC: see Done.)
 
 ### Open: linking below target (FR-INT-1, rule 1)
 - Honest held-out top-1 0.792 twice (held-out 1 after D-054, held-out 2 after D-055);
@@ -29,6 +26,9 @@ Plan: [docs/plans/M2.md](docs/plans/M2.md). Local model and cassettes only.
   Akul's decision before the next attempt; then (c) hosted pick after M1.5, or (b).
 
 ### Done
+- First pre-warm (2026-12-24 00:36-06:06 UTC, local qwen3-4b on CPU, 5.5 h): 381/381 seeds
+  cached, 372 ready (>= 3 elements), 9 thin_sources, 0 errors. Seed Ready-on-pick: 97.6%
+  (target >= 95%), measured on the cache by QID; the API pick check comes with the web e2e.
 - Plan with pre-mortem (spikes A-E). LESSONS.md read.
 - Spike E passed: every token pair and all 360 skin hues reach WCAG AA in both themes.
 - Design system (D-040): DESIGN.md, semantic tokens, Bricolage Grotesque + Atkinson
