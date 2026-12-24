@@ -3,17 +3,22 @@
 Updated after every working step, so work can resume from here.
 
 ## Active branch (Akul, 2026-12-23: M2 in parallel while M1.5 waits on hosted quota)
-- Active: `m2-hobbies` (backend only) 21:10-00:00 UTC 2026-12-23, while M1.5 waits for the
-  hosted quota reset; worked in a separate worktree, M2's own Compose project (Postgres only).
+- Active: `m2-hobbies` again since 00:35 UTC 2026-12-24 (earlier 21:10-00:00 UTC 2026-12-23):
+  M1.5 spent today's hosted quota by 00:28 UTC (D-061 on m1.5) and resumes 00:30 UTC
+  2026-12-25. Own Compose project `syncbud-m2`; the worker image is tagged `:m2` via a local
+  override so M1.5's `:dev` image is untouched.
 - M2 UI paused until Akul reviews docs/design/review/ (screenshots, 2bd5089).
-- Switch back to `m1.5-recall` at 00:00 UTC (Groq reset): judge.v4 decisions, local v2
-  scoring, hosted run 2. Never two Docker stacks at once.
+- Switch back to `m1.5-recall` at 00:30 UTC 2026-12-25 (after the pre-warm): the pairs-gate
+  judge fix, then hosted run 2 within the D-061 token budget. Never two Docker stacks at once.
 
 ## M2 Interest Profiler, onboarding and hobby drawer (branch `m2-hobbies`)
 Plan: [docs/plans/M2.md](docs/plans/M2.md). Local model and cassettes only.
 
 ### Running jobs
-- None. (Held-out 4 eval 22:51-22:58 UTC.)
+- Hobby pre-warm (381 seeds, local model on CPU): started 00:36 UTC 2026-12-24, expected
+  finish ~06:00 UTC (budget stops it by 06:36 UTC); progress every 10 seeds or 10 minutes with
+  ETA; fails after 30 min without a finished seed; log
+  /tmp/claude-1000/s/082880598490/scratchpad/prewarm.log.
 
 ### Open: linking below target (FR-INT-1, rule 1)
 - Honest held-out top-1 0.792 twice (held-out 1 after D-054, held-out 2 after D-055);
