@@ -933,3 +933,12 @@ Akul approved versus and preview with three fixes; the design review is then clo
 - **Rejected:** a prompt instruction alone ("don't mention personal life"; nothing enforces
   it); dropping people as hobbies (Akul allowed them); hand-picked parents per seed (384 seeds,
   1 thin); also reading the parent for full articles (dilutes sources).
+
+## D-070 Token checks allow 30 s of clock skew (2026-12-24)
+- Python tests failed about 2 runs in 16 with every request a 401 right after a token was
+  issued (a different test each time; order is fixed, so timing). PyJWT refuses a token whose
+  `iat` is later than now, and WSL2 can step the clock back when it resyncs. `verify_token` now
+  passes `leeway=30` s (PyJWT's documented remedy). A token issued over a minute ahead is still
+  refused (test). Afterwards: 8 of 8 full runs passed. That supports, but doesn't prove, the
+  cause; if it comes back, log the 401 detail first.
+- **Rejected:** dropping the `iat` requirement; retrying in tests (hides a real bug).

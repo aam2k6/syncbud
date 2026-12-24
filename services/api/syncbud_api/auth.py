@@ -20,6 +20,7 @@ ALGORITHM = "HS256"
 AUDIENCE = "syncbud-api"
 TOKEN_TYPE = "guest"  # noqa: S105 - a JWT "typ" claim, not a secret
 ACCOUNT_TYPE = "account"
+CLOCK_SKEW_S = 30
 TYPE_FOR_KIND = {"guest": TOKEN_TYPE, "oauth": ACCOUNT_TYPE}
 
 
@@ -46,6 +47,8 @@ def verify_token(token: str, secret: str) -> tuple[uuid.UUID, str]:
         algorithms=[ALGORITHM],
         audience=AUDIENCE,
         options={"require": ["sub", "exp", "iat", "aud", "typ"]},
+        # A clock that steps back (WSL2, NTP) made a token just issued "not yet valid" (iat)
+        leeway=CLOCK_SKEW_S,
     )
     typ = claims.get("typ")
     if typ not in TYPE_FOR_KIND.values():

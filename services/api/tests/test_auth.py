@@ -289,3 +289,29 @@ def test_FR_ONB_3_google_id_token_issuer_and_expiry_are_checked(
         "/v1/auth/google/callback", json={"code": "any", "state": state}, headers=bearer(guest)
     )
     assert r.status_code == 400
+
+
+def test_NFR_SEC_1_a_token_survives_a_clock_step_back_but_not_a_forged_future_one() -> None:
+    """The local clock stepping back (WSL2 resync) made a token just issued "not yet
+    valid"; a small leeway absorbs that, and a token issued far ahead is still refused."""
+    from datetime import UTC, datetime, timedelta
+
+    from syncbud_api.auth import AUDIENCE, CLOCK_SKEW_S, TOKEN_TYPE, verify_token
+
+    secret = "s" * 40
+    user = uuid.uuid4()
+
+    def token(ahead_s: int) -> str:
+        now = datetime.now(UTC) + timedelta(seconds=ahead_s)
+        claims = {
+            "sub": str(user),
+            "typ": TOKEN_TYPE,
+            "aud": AUDIENCE,
+            "iat": now,
+            "exp": now + timedelta(days=1),
+        }
+        return jwt.encode(claims, secret, algorithm="HS256")
+
+    assert verify_token(token(5), secret) == (user, TOKEN_TYPE)
+    with pytest.raises(jwt.ImmatureSignatureError):
+        verify_token(token(CLOCK_SKEW_S + 60), secret)

@@ -304,7 +304,8 @@ the root cause, and the rule that prevents it. Newest milestone first.
   gate ran before the last edits. Later a `prettier --write` on three files reformatted the
   whole web tree (the repo has no Prettier config); it was reverted and the edits re-applied.
 - **Rule:** the gate (`make lint typecheck`, web `pnpm typecheck lint`, tests) runs after the
-  last edit, right before `git commit`, and its exit code is read. Never run a formatter
+  last edit, right before `git commit`, and its exit code is read. It happened a third time (9ae81e3) because
+  pytest sat between `;` in a chain: write `gate && tests && commit`, never `;` before commit. Never run a formatter
   the repo doesn't configure; never point one at a directory.
 
 ## Optional API fields: absent, never null (2026-12-24)
