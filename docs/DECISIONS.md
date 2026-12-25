@@ -812,3 +812,20 @@ The aims set is the golden dev set (not held-out, no hash); held-out aims are un
   concept are not evidence about the prompt.
 - Follow-up: review doubtful misses too, not only wrong credits ("Simple Interest Formula",
   "Law of Demand/Supply", "Effect of Rate").
+
+## D-091 skeleton.v3 rejected on the local model (fix 4, 2026-12-25)
+Rule fixed before the run (D-042): recall must rise, precision may fall at most 0.02, no map
+over the cap of 15. Local qwen3-4b, current scorer, same 14 ready aims (photosynthesis partial
+in v3): recall v1 0.716 -> v3 0.668 (fails); precision 0.975 -> 0.960 (passes, still unreliable);
+map size max 11 (passes). Per aim: big-o 1.0 -> 0.167 (v3 dropped linear/quadratic/logarithmic
+time for generic "Growth Rate", "Dominant Term"), vaccines 0.833 -> 0.167, compound-interest
+0.2 -> 0.6, pythagoras 0.4 -> 0.8, modular-arithmetic 0.8 -> 1.0, quadratics 1.0 -> 0.833.
+The vaccines drop is partly the matcher: the judge refused "B Cell Activation" = "B cells",
+"T Cell Activation" = "T cells", "Antibody Production" = "antibody" ("not the thing itself"),
+although Akul approved the same kind of link (2A). Crediting those, v3 ties v1 (about 0.716):
+still no rise, so v3 is rejected and the hosted v3 run is not armed. VERSIONS stays skeleton 1.
+Kept as evidence: evals/reports/eval-record-v3-local(.rescored).json; the local cassette
+entries are discarded. Follow-ups: matcher pairs for "<cell/molecule> activation/production"
+labels; rescore must judge follow-up questions raised by re-matching in the same run (it
+failed once with JudgeMissError and needed a second pass); then a v4 that keeps named
+special cases (linear/quadratic/logarithmic time).

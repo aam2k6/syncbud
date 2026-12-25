@@ -37,6 +37,9 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
   and PROGRESS numbers), recorded 2 as follow-ups (review doubtful misses; containment word-set
   leniency). Judge noise across runs noted. Recall now: run 1 partial (7/15 aims, 6 ready)
   0.583, run 2 partial (7/15 aims) 0.552, local eval 0.702.
+- Fix 4 (skeleton.v3) measured on local and REJECTED (D-091): recall 0.716 -> 0.668 on the
+  same 14 aims. Hosted v3 job not armed. Next session: matcher pairs for "activation/
+  production" labels, rescore follow-up questions, v4 prompt, eval-smoke rerun before push.
 - Active now: `m2-hobbies` (since 08:00 UTC 2026-12-24): Akul's design review fixes, while
   M1.5 waits for the next hosted window (00:00 UTC 2026-12-25).
 - Hosted run 1 (2026-12-23): partial (7/15 aims), mean 0.644 over the 6 ready; not the hosted
@@ -55,11 +58,8 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
   (backend only until the design review). One thing at a time; never two Docker stacks.
 
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
-- **Local skeleton.v3 recording (fix 4)**, started 17:17 UTC 2026-12-25 (10:47 PM IST), local
-  model on the GPU, judge questions only queued: log
-  /tmp/claude-1000/s/082880598490/scratchpad/record-v3-local.log (progress line with ETA per
-  aim). Expected finish 17:55-18:10 UTC (11:25-11:40 PM IST). Report
-  evals/reports/eval-record-v3-local.json.
+- Local skeleton.v3 recording (fix 4): DONE 18:49 UTC 2026-12-25 (12:19 AM IST 12-26), 14/15
+  ready + photosynthesis partial; rejected (D-091). Nothing armed. No jobs running.
 - M1.5 hosted run 2 (unattended unit `syncbud-m15-run2`): DONE 00:14 UTC 2026-12-25, 7/7 aims.
 - **M1.5 hosted run 2, unattended** (Akul, 2026-12-24): user systemd unit `syncbud-m15-run2`, armed 17:27 UTC. Starts 00:05 UTC 2026-12-25 (kernels, then the run-2 command; recorded aims replay free). Expected finish about 00:50 UTC; if aims are still missing on daily limits, one retry at 08:15 UTC (expected by 09:00 UTC), then it stops. Log `~/.local/state/syncbud/m15-run2.log` (heartbeat every 5-10 min), harness log `m15-run2-harness.log`, one-line state `m15-run2.status`. Report `evals/reports/eval-hosted-run2-2026-12-25.json`, not judged yet (judge in one batch; report as partial (7/15)).
 - Before that, none running. Hosted run 2 (fixes 1-3, prompt v1, record mode) 07:52-07:59 UTC 2026-12-24:
