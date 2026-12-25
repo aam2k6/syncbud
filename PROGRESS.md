@@ -7,6 +7,11 @@ Updated after every working step, so work can resume from here.
 Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops only.
 
 ### Active branch (Akul, 2026-12-23: parallel M2 while M1.5 waits on hosted quota)
+- 2026-12-25 (Akul's run 2 review, items 1-5): active `m1.5-recall`. Done: run 2 judged
+  (partial (7/15 aims) recall 0.581, 0 pending; D-087), quadratics bug fixed (D-087),
+  failure-mode merge (D-086), precision judge checked on labelled pairs with a v2 prompt, still
+  unreliable until Akul approves the DRAFT labels (D-088). Fix 4: skeleton.v3 on local now.
+  Two independent reviews done (21 issues; all fixed except those needing Akul).
 - Active now: `m2-hobbies` (since 08:00 UTC 2026-12-24): Akul's design review fixes, while
   M1.5 waits for the next hosted window (00:00 UTC 2026-12-25).
 - Hosted run 1 (2026-12-23): partial (7/15 aims), mean 0.644 over the 6 ready; not the hosted
@@ -25,6 +30,12 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
   (backend only until the design review). One thing at a time; never two Docker stacks.
 
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
+- **Local skeleton.v3 recording (fix 4)**, started 17:17 UTC 2026-12-25 (10:47 PM IST), local
+  model on the GPU, judge questions only queued: log
+  /tmp/claude-1000/s/082880598490/scratchpad/record-v3-local.log (progress line with ETA per
+  aim). Expected finish 17:55-18:10 UTC (11:25-11:40 PM IST). Report
+  evals/reports/eval-record-v3-local.json.
+- M1.5 hosted run 2 (unattended unit `syncbud-m15-run2`): DONE 00:14 UTC 2026-12-25, 7/7 aims.
 - **M1.5 hosted run 2, unattended** (Akul, 2026-12-24): user systemd unit `syncbud-m15-run2`, armed 17:27 UTC. Starts 00:05 UTC 2026-12-25 (kernels, then the run-2 command; recorded aims replay free). Expected finish about 00:50 UTC; if aims are still missing on daily limits, one retry at 08:15 UTC (expected by 09:00 UTC), then it stops. Log `~/.local/state/syncbud/m15-run2.log` (heartbeat every 5-10 min), harness log `m15-run2-harness.log`, one-line state `m15-run2.status`. Report `evals/reports/eval-hosted-run2-2026-12-25.json`, not judged yet (judge in one batch; report as partial (7/15)).
 - Before that, none running. Hosted run 2 (fixes 1-3, prompt v1, record mode) 07:52-07:59 UTC 2026-12-24:
   recorded bayes, binary-search, supply-demand (ready) and recursion (partial); stopped cleanly
