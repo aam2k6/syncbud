@@ -65,8 +65,11 @@ async def rescore_report(embedder: Any, judge: LLMJudge, path: pathlib.Path) -> 
         )
     ready = [x for x in cases if x["status"] == "ready"]
 
-    def mean(key: str) -> float:
-        return round(sum(x[key]["recall"] for x in ready) / len(ready), 3) if ready else 0.0
+    def mean(key: str) -> float | None:
+        got = [x[key]["recall"] for x in ready]
+        if None in got:  # pending judge decisions: no mean over a subset
+            return None
+        return round(sum(got) / len(got), 3) if got else 0.0
 
     return {
         "report": str(path.relative_to(ROOT.parent)),

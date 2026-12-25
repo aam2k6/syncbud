@@ -529,12 +529,18 @@ def summarise_aims(results: list[dict[str, Any]], total: int | None = None) -> d
     not_run = [x for x in results if x["status"] == "not_run"]
     results_run = [x for x in results if x["status"] != "not_run"]
     ready = [x for x in results if x["status"] == "ready"]
-    recalls = [x["recall"] for x in ready]
+    # a recall is None while its judge decisions are pending: no mean until all are judged
+    recalls = [x["recall"] for x in ready if x["recall"] is not None]
+    recall_pending = len(recalls) < len(ready)
     compiled = [x for x in results if "details_complete" in x]
     completeness = (
         round(sum(x["details_complete"] for x in compiled) / len(compiled), 3) if compiled else 0.0
     )
-    base_recalls = [x.get("recall_without_source_concepts", x["recall"]) for x in ready]
+    base_recalls = [
+        b for x in ready if (b := x.get("recall_without_source_concepts", x["recall"])) is not None
+    ]
+    if len(base_recalls) < len(ready):
+        base_recalls = []
     out: dict[str, Any] = {
         "n": len(results),
         "ready": len(ready),
@@ -558,6 +564,10 @@ def summarise_aims(results: list[dict[str, Any]], total: int | None = None) -> d
         else 0,
         "cases": results,
     }
+    if recall_pending:  # never a mean over the judged subset only
+        out["mean_recall"], out["recall_met"] = None, None
+        out["mean_recall_without_source_concepts"] = None
+        out["recall_pending_aims"] = [x["id"] for x in ready if x["recall"] is None]
     total = max(total or 0, len(results))
     if len(results_run) < total:  # Akul: "partial (N/15 aims)" is never reported as the recall
         out["partial"] = f"partial ({len(results_run)}/{total} aims)"

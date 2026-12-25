@@ -192,3 +192,60 @@ async def test_D_026_collect_then_flush_batches_and_replay_never_asks() -> None:
     assert out[0][0] == "Hash Collision" and provider == "groq-oss120" and router.calls == 1
     with pytest.raises(JudgeMissError):
         await judge("Another aim", items)
+
+
+class PendingFor:
+    """A collect-mode judge whose cassette answers only some candidate lists."""
+
+    def __init__(self, known: dict[tuple[str, tuple[str, ...]], str | None]) -> None:
+        self.known = known
+
+    async def __call__(
+        self, aim: str, items: list[JudgeItem]
+    ) -> tuple[list[tuple[str | None, str]], str]:
+        out: list[tuple[str | None, str]] = []
+        pending = False
+        for it in items:
+            k = (it.concept, tuple(c for c, _ in it.candidates))
+            if k in self.known:
+                out.append((self.known[k], "recorded"))
+            else:
+                out.append((None, "pending"))
+                pending = True
+        return out, "pending" if pending else "fake-judge"
+
+
+async def test_run2_quadratics_recall_is_never_below_the_map_without_source_concepts() -> None:
+    from evals.matcher import score_case
+
+    # the subset's candidate list was answered before; the full map's list is still pending
+    emb = TableEmbedder({"Splitting the middle term": 0.87, "Graphs of parabolas": 0.7})
+    row = {"aim": "Solve quadratics", "essential_concepts": ["factoring"]}
+    judge = PendingFor({("factoring", ("Splitting the middle term",)): "Splitting the middle term"})
+    out = await score_case(
+        emb,
+        judge,
+        row,
+        ["Splitting the middle term", "Graphs of parabolas"],
+        frozenset({"Graphs of parabolas"}),
+    )
+    assert out["recall_without_source_concepts"] == 1.0
+    assert out["recall"] == 1.0  # the full map holds every label of the subset
+    assert out["missing"] == [] and out["recall_pending"] == []
+
+
+async def test_run2_a_pending_decision_is_unknown_never_a_miss() -> None:
+    from evals.harness import summarise_aims
+    from evals.matcher import score_case
+
+    # "Quadratic Formula" is found by containment; factoring waits for the judge
+    emb = TableEmbedder({"Splitting the middle term": 0.87, "Quadratic Formula": 0.5})
+    row = {"aim": "Solve quadratics", "essential_concepts": ["factoring", "quadratic formula"]}
+    out = await score_case(
+        emb, PendingFor({}), row, ["Splitting the middle term", "Quadratic Formula"]
+    )
+    assert out["recall"] is None and out["recall_without_source_concepts"] is None
+    assert out["recall_pending"] == ["factoring"] and out["missing"] == []
+    done = {"id": "a", "status": "ready", "seconds": 1, "details_complete": 1.0, "recall": 1.0}
+    summary = summarise_aims([done, {**done, "id": "b", **out}], total=2)
+    assert summary["mean_recall"] is None and summary["recall_pending_aims"] == ["b"]

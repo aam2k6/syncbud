@@ -585,10 +585,28 @@ async def score_case(
         else ess
     )
     n = len(want) or 1
+    # Bug fix (run 2, quadratics): the map without the added concepts is a subset of the full
+    # map, so whatever it covers the full map covers too. The two match runs show the judge
+    # different candidate lists, and one list can be answered (cassette) while the other is
+    # still pending: without this, recall (0.333) fell below the subset's (1.0).
+    for full, sub in zip(ess, base_ms, strict=True):
+        if sub.found and not full.found:
+            full.found, full.how, full.label, full.score = True, sub.how, sub.label, sub.score
+
+    def pending(m: Match) -> bool:
+        return not m.found and m.judged is not None and m.judged.get("provider") == "pending"
+
+    def recall(ms_: list[Match]) -> float | None:
+        # a pending decision is unknown, never a miss: the recall waits for the judge
+        if any(pending(m) for m in ms_):
+            return None
+        return round(sum(m.found for m in ms_) / n, 3)
+
     return {
-        "recall": round(sum(m.found for m in ess) / n, 3),
-        "recall_without_source_concepts": round(sum(m.found for m in base_ms) / n, 3),
-        "missing": [m.concept for m in ess if not m.found],
+        "recall": recall(ess),
+        "recall_without_source_concepts": recall(base_ms),
+        "recall_pending": [m.concept for m in ess if pending(m)],
+        "missing": [m.concept for m in ess if not m.found and not pending(m)],
         "matched": {m.concept: [m.how, m.label, m.score] for m in ess if m.found},
         "judged": [{"concept": m.concept, **m.judged} for m in ms if m.judged],
         "optional_found": [m.concept for m in opt if m.found],
