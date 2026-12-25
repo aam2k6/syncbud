@@ -1,0 +1,679 @@
+{
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M + hosted",
+  "mode": "record",
+  "suites": {
+    "aims": {
+      "n": 7,
+      "ready": 2,
+      "passed": false,
+      "not_run": 4,
+      "run": 3,
+      "details_complete": 0.667,
+      "details_complete_gate": 1.0,
+      "mean_recall": null,
+      "recall_target": 0.9,
+      "recall_met": null,
+      "mean_recall_without_source_concepts": 0.4,
+      "mean_map_size": 7.5,
+      "max_map_size": 9,
+      "map_cap": 15,
+      "mean_precision": 0.695,
+      "median_seconds": 7.8,
+      "cases": [
+        {
+          "id": "bayes",
+          "aim": "Understand Bayes' theorem",
+          "status": "ready",
+          "seconds": 6.6,
+          "notes": [
+            "consensus kept 6 of 11 clusters",
+            "connected 3 after 2",
+            "connected 5 after 4"
+          ],
+          "calls_by_model": {
+            "replayed": 13
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 6,
+          "failure_modes": [
+            "Confusing P(A|B) with P(B|A)",
+            "Assuming independence when events are not independent",
+            "Treating probabilities as percentages without conversion",
+            "Interpreting probability values as absolute frequencies",
+            "Swapping P(A|B) with P(B|A)",
+            "Ignoring base‑rate (prior) probability",
+            "Miscomputing P(E) denominator",
+            "Omitting the normalization constant P(B)"
+          ],
+          "labels": [
+            "Basic Probability",
+            "Conditional probability",
+            "Joint probability",
+            "Prior probability",
+            "Bayes' theorem formula",
+            "Common Applications"
+          ],
+          "sources": [
+            "Bayes' theorem"
+          ],
+          "source_concepts": [],
+          "recall": 0.4,
+          "recall_without_source_concepts": 0.4,
+          "missing": [
+            "likelihood",
+            "posterior probability",
+            "marginal probability of the evidence"
+          ],
+          "matched": {
+            "conditional probability": [
+              "contains",
+              "Conditional probability",
+              1.0
+            ],
+            "prior probability": [
+              "contains",
+              "Prior probability",
+              1.0
+            ]
+          },
+          "judged": [
+            {
+              "concept": "likelihood",
+              "candidates": [
+                [
+                  "Prior probability",
+                  0.735
+                ],
+                [
+                  "Joint probability",
+                  0.717
+                ],
+                [
+                  "Conditional probability",
+                  0.712
+                ],
+                [
+                  "Basic Probability",
+                  0.701
+                ]
+              ],
+              "chose": null,
+              "reason": "Likelihood is a specific conditional probability, not directly labeled",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "posterior probability",
+              "candidates": [
+                [
+                  "Prior probability",
+                  0.914
+                ],
+                [
+                  "Conditional probability",
+                  0.857
+                ],
+                [
+                  "Joint probability",
+                  0.812
+                ],
+                [
+                  "Basic Probability",
+                  0.784
+                ]
+              ],
+              "chose": null,
+              "reason": "Posterior probability not explicitly labeled",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "marginal probability of the evidence",
+              "candidates": [
+                [
+                  "Basic Probability",
+                  0.876
+                ],
+                [
+                  "Joint probability",
+                  0.841
+                ],
+                [
+                  "Prior probability",
+                  0.809
+                ],
+                [
+                  "Conditional probability",
+                  0.792
+                ]
+              ],
+              "chose": null,
+              "reason": "Marginal probability of evidence not directly labeled",
+              "provider": "groq-oss120"
+            }
+          ],
+          "optional_found": [],
+          "map_size": 6,
+          "precision": 0.833,
+          "off_aim": [
+            {
+              "label": "Common Applications",
+              "relevant": true,
+              "intro": false,
+              "reason": "Applications illustrate use but are not introductory basics."
+            }
+          ],
+          "oracles": {
+            "rubric": 6
+          }
+        },
+        {
+          "id": "binary-search",
+          "aim": "How binary search works",
+          "status": "ready",
+          "seconds": 7.8,
+          "notes": [
+            "consensus kept 5 of 14 clusters",
+            "connected 1 after 0",
+            "connected 3 after 2",
+            "connected 4 after 3",
+            "added source concept: Binary Search Procedure",
+            "added source concept: Alternative Binary Search Variants",
+            "added source concept: Handling Duplicate Elements",
+            "added source concept: Implementation Issues"
+          ],
+          "calls_by_model": {
+            "replayed": 22
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 9,
+          "failure_modes": [
+            "Applying binary search to unsorted data",
+            "Off‑by‑one errors in midpoint computation",
+            "Misinterpreting O(log n) as constant time",
+            "Assuming binary search works on unsorted data",
+            "Off‑by‑one errors in midpoint calculation",
+            "Infinite loop due to incorrect termination condition",
+            "Incorrect midpoint calculation causing overflow",
+            "Using wrong loop condition (e.g., > instead of >=)"
+          ],
+          "labels": [
+            "Binary Search Overview",
+            "Sorted Data Requirement",
+            "Midpoint Calculation",
+            "Termination Conditions",
+            "Time Complexity Analysis",
+            "Binary Search Procedure",
+            "Alternative Binary Search Variants",
+            "Handling Duplicate Elements",
+            "Implementation Issues"
+          ],
+          "sources": [
+            "Binary search"
+          ],
+          "source_concepts": [
+            "Binary Search Procedure",
+            "Alternative Binary Search Variants",
+            "Handling Duplicate Elements",
+            "Implementation Issues"
+          ],
+          "recall": 0.4,
+          "recall_without_source_concepts": 0.4,
+          "missing": [
+            "halving the search interval",
+            "logarithmic time",
+            "boundary updates"
+          ],
+          "matched": {
+            "sorted input": [
+              "judge",
+              "Sorted Data Requirement",
+              0.786
+            ],
+            "middle element": [
+              "judge",
+              "Midpoint Calculation",
+              0.708
+            ]
+          },
+          "judged": [
+            {
+              "concept": "sorted input",
+              "candidates": [
+                [
+                  "Sorted Data Requirement",
+                  0.786
+                ],
+                [
+                  "Handling Duplicate Elements",
+                  0.672
+                ],
+                [
+                  "Binary Search Procedure",
+                  0.666
+                ],
+                [
+                  "Midpoint Calculation",
+                  0.619
+                ]
+              ],
+              "chose": "Sorted Data Requirement",
+              "reason": "Candidate 1 explicitly states sorted data requirement",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "middle element",
+              "candidates": [
+                [
+                  "Midpoint Calculation",
+                  0.708
+                ],
+                [
+                  "Handling Duplicate Elements",
+                  0.653
+                ]
+              ],
+              "chose": "Midpoint Calculation",
+              "reason": "Candidate 1 names midpoint calculation, i.e., middle element",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "halving the search interval",
+              "candidates": [
+                [
+                  "Alternative Binary Search Variants",
+                  0.742
+                ],
+                [
+                  "Binary Search Overview",
+                  0.716
+                ],
+                [
+                  "Binary Search Procedure",
+                  0.713
+                ],
+                [
+                  "Sorted Data Requirement",
+                  0.675
+                ]
+              ],
+              "chose": null,
+              "reason": "Halving the search interval not explicitly named in any candidate",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "logarithmic time",
+              "candidates": [
+                [
+                  "Time Complexity Analysis",
+                  0.717
+                ],
+                [
+                  "Midpoint Calculation",
+                  0.65
+                ],
+                [
+                  "Sorted Data Requirement",
+                  0.603
+                ]
+              ],
+              "chose": null,
+              "reason": "Candidates are broader topics, not specifically logarithmic time",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "boundary updates",
+              "candidates": [
+                [
+                  "Midpoint Calculation",
+                  0.746
+                ],
+                [
+                  "Time Complexity Analysis",
+                  0.653
+                ],
+                [
+                  "Alternative Binary Search Variants",
+                  0.649
+                ],
+                [
+                  "Implementation Issues",
+                  0.638
+                ]
+              ],
+              "chose": null,
+              "reason": "No candidate directly names boundary updates",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "loop invariant",
+              "candidates": [
+                [
+                  "Time Complexity Analysis",
+                  0.657
+                ],
+                [
+                  "Binary Search Procedure",
+                  0.622
+                ],
+                [
+                  "Alternative Binary Search Variants",
+                  0.618
+                ],
+                [
+                  "Handling Duplicate Elements",
+                  0.614
+                ]
+              ],
+              "chose": null,
+              "reason": "Loop invariant not explicitly named by any candidate",
+              "provider": "groq-oss120"
+            }
+          ],
+          "optional_found": [],
+          "map_size": 9,
+          "precision": 0.556,
+          "off_aim": [
+            {
+              "label": "Time Complexity Analysis",
+              "relevant": true,
+              "intro": false,
+              "reason": "Time complexity analysis explains why binary search is O(log n)."
+            },
+            {
+              "label": "Alternative Binary Search Variants",
+              "relevant": true,
+              "intro": false,
+              "reason": "Alternative variants are extensions beyond the basic algorithm."
+            },
+            {
+              "label": "Handling Duplicate Elements",
+              "relevant": true,
+              "intro": false,
+              "reason": "Handling duplicate elements is a special case not required for basic understanding."
+            },
+            {
+              "label": "Implementation Issues",
+              "relevant": true,
+              "intro": false,
+              "reason": "Implementation issues are advanced considerations beyond the core concept."
+            }
+          ],
+          "oracles": {
+            "kernel": 1,
+            "rubric": 8
+          }
+        },
+        {
+          "id": "recursion",
+          "aim": "Recursion in Python",
+          "status": "partial",
+          "seconds": 56.8,
+          "notes": [
+            "consensus kept 8 of 11 clusters",
+            "connected 3 after 2",
+            "connected 4 after 3",
+            "connected 6 after 5",
+            "connected 7 after 6",
+            "added source concept: Implementation considerations for recurs",
+            "added source concept: Performance implications of recursion"
+          ],
+          "calls_by_model": {
+            "replayed": 6
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 0.0,
+          "preparing": [
+            "c0",
+            "c1",
+            "c2",
+            "c3",
+            "c4",
+            "c5",
+            "c6",
+            "c7",
+            "c8",
+            "c9"
+          ],
+          "concepts": 10,
+          "failure_modes": [
+            "Missing or incorrect base case leads to infinite recursion",
+            "Confusing recursive and iterative logic, causing wrong results",
+            "Exceeding Python's recursion depth without handling RecursionError",
+            "Assuming Python performs tail‑call optimization and writing non‑terminating tail recursion",
+            "Misreading stack frames leading to incorrect debugging conclusions",
+            "Missing or incorrect base case leading to infinite recursion",
+            "Confusing stack overflow with logical errors",
+            "Assuming Python optimizes tail recursion"
+          ],
+          "labels": [
+            "What is Recursion",
+            "Base Case Importance",
+            "Recursive Case Structure",
+            "Call Stack Mechanics",
+            "Common Recursive Patterns",
+            "Debugging Recursive Functions",
+            "Tail Recursion and Optimization",
+            "Recursion vs Iteration",
+            "Implementation considerations for recursion",
+            "Performance implications of recursion"
+          ],
+          "sources": [
+            "Recursion (computer science)"
+          ],
+          "source_concepts": [
+            "Implementation considerations for recursion",
+            "Performance implications of recursion"
+          ],
+          "recall": 0.8,
+          "recall_without_source_concepts": 0.8,
+          "missing": [
+            "stack overflow (non-terminating recursion)"
+          ],
+          "matched": {
+            "base case": [
+              "judge",
+              "Base Case Importance",
+              0.866
+            ],
+            "recursive case": [
+              "judge",
+              "Recursive Case Structure",
+              0.933
+            ],
+            "call stack": [
+              "judge",
+              "Call Stack Mechanics",
+              0.928
+            ],
+            "recursion versus iteration": [
+              "contains",
+              "Recursion vs Iteration",
+              1.0
+            ]
+          },
+          "judged": [
+            {
+              "concept": "base case",
+              "candidates": [
+                [
+                  "Base Case Importance",
+                  0.866
+                ],
+                [
+                  "Recursive Case Structure",
+                  0.703
+                ]
+              ],
+              "chose": "Base Case Importance",
+              "reason": "Candidate 1 directly addresses the base case",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "recursive case",
+              "candidates": [
+                [
+                  "Recursive Case Structure",
+                  0.933
+                ],
+                [
+                  "Implementation considerations for recursion",
+                  0.796
+                ],
+                [
+                  "What is Recursion",
+                  0.776
+                ],
+                [
+                  "Debugging Recursive Functions",
+                  0.773
+                ]
+              ],
+              "chose": "Recursive Case Structure",
+              "reason": "Candidate 1 directly names the recursive case",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "call stack",
+              "candidates": [
+                [
+                  "Call Stack Mechanics",
+                  0.928
+                ],
+                [
+                  "Implementation considerations for recursion",
+                  0.602
+                ]
+              ],
+              "chose": "Call Stack Mechanics",
+              "reason": "Candidate 1 directly names the call stack",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "stack overflow (non-terminating recursion)",
+              "candidates": [
+                [
+                  "Debugging Recursive Functions",
+                  0.788
+                ],
+                [
+                  "Performance implications of recursion",
+                  0.788
+                ],
+                [
+                  "Implementation considerations for recursion",
+                  0.787
+                ],
+                [
+                  "What is Recursion",
+                  0.784
+                ]
+              ],
+              "chose": null,
+              "reason": "No candidate explicitly names stack overflow/non‑terminating recursion",
+              "provider": "groq-oss120"
+            }
+          ],
+          "optional_found": [],
+          "map_size": 10,
+          "precision": 0.4,
+          "off_aim": [
+            {
+              "label": "Call Stack Mechanics",
+              "relevant": true,
+              "intro": false,
+              "reason": "Shows how recursion uses the call stack."
+            },
+            {
+              "label": "Debugging Recursive Functions",
+              "relevant": true,
+              "intro": false,
+              "reason": "Helps learners troubleshoot recursive functions."
+            },
+            {
+              "label": "Tail Recursion and Optimization",
+              "relevant": true,
+              "intro": false,
+              "reason": "Advanced topic on optimizing recursion."
+            },
+            {
+              "label": "Recursion vs Iteration",
+              "relevant": true,
+              "intro": false,
+              "reason": "Compares recursion with iteration, a useful contextual concept."
+            },
+            {
+              "label": "Implementation considerations for recursion",
+              "relevant": true,
+              "intro": false,
+              "reason": "Covers deeper implementation details beyond basics."
+            },
+            {
+              "label": "Performance implications of recursion",
+              "relevant": true,
+              "intro": false,
+              "reason": "Discusses performance, an advanced consideration."
+            }
+          ],
+          "oracles": {
+            "rubric": 10
+          }
+        },
+        {
+          "id": "compound-interest",
+          "aim": "How compound interest works",
+          "status": "not_run",
+          "notes": [
+            "hosted quota spent for today"
+          ]
+        },
+        {
+          "id": "quadratics",
+          "aim": "Solving quadratic equations",
+          "status": "not_run",
+          "notes": [
+            "hosted quota spent for today"
+          ]
+        },
+        {
+          "id": "newton-2",
+          "aim": "Newton's second law of motion",
+          "status": "not_run",
+          "notes": [
+            "hosted quota spent for today"
+          ]
+        },
+        {
+          "id": "supply-demand",
+          "aim": "Supply and demand",
+          "status": "not_run",
+          "notes": [
+            "hosted quota spent for today"
+          ]
+        }
+      ],
+      "partial": "partial (3/15 aims)",
+      "partial_mean_recall": null,
+      "wall_seconds": 72.5,
+      "judge_pending": 0
+    }
+  },
+  "failures": [
+    "aims"
+  ],
+  "prompts": {
+    "safety_gate": 2,
+    "aim_type": 1,
+    "skeleton": 1,
+    "concept_details": 1,
+    "code_draft": 1,
+    "rubric_items": 1,
+    "coverage": 1
+  },
+  "effort": "low"
+}

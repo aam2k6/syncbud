@@ -1,0 +1,1382 @@
+{
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M + hosted",
+  "mode": "record",
+  "suites": {
+    "aims": {
+      "n": 7,
+      "ready": 7,
+      "passed": true,
+      "not_run": 0,
+      "run": 7,
+      "details_complete": 1.0,
+      "details_complete_gate": 1.0,
+      "mean_recall": null,
+      "recall_target": 0.9,
+      "recall_met": null,
+      "mean_recall_without_source_concepts": 0.533,
+      "mean_map_size": 8.4,
+      "max_map_size": 12,
+      "map_cap": 15,
+      "mean_precision": null,
+      "median_seconds": 57.2,
+      "cases": [
+        {
+          "id": "bayes",
+          "aim": "Understand Bayes' theorem",
+          "status": "ready",
+          "seconds": 7.0,
+          "notes": [
+            "consensus kept 6 of 11 clusters",
+            "connected 3 after 2",
+            "connected 5 after 4"
+          ],
+          "calls_by_model": {
+            "replayed": 13
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 6,
+          "failure_modes": [
+            "Confusing P(A|B) with P(B|A)",
+            "Assuming independence when events are not independent",
+            "Treating probabilities as percentages without conversion",
+            "Interpreting probability values as absolute frequencies",
+            "Swapping P(A|B) with P(B|A)",
+            "Ignoring base‑rate (prior) probability",
+            "Miscomputing P(E) denominator",
+            "Omitting the normalization constant P(B)"
+          ],
+          "labels": [
+            "Basic Probability",
+            "Conditional probability",
+            "Joint probability",
+            "Prior probability",
+            "Bayes' theorem formula",
+            "Common Applications"
+          ],
+          "sources": [
+            "Bayes' theorem"
+          ],
+          "source_concepts": [],
+          "recall": 0.4,
+          "recall_without_source_concepts": 0.4,
+          "missing": [
+            "likelihood",
+            "posterior probability",
+            "marginal probability of the evidence"
+          ],
+          "matched": {
+            "conditional probability": [
+              "contains",
+              "Conditional probability",
+              1.0
+            ],
+            "prior probability": [
+              "contains",
+              "Prior probability",
+              1.0
+            ]
+          },
+          "judged": [
+            {
+              "concept": "likelihood",
+              "candidates": [
+                [
+                  "Prior probability",
+                  0.735
+                ],
+                [
+                  "Joint probability",
+                  0.717
+                ],
+                [
+                  "Conditional probability",
+                  0.712
+                ],
+                [
+                  "Basic Probability",
+                  0.701
+                ]
+              ],
+              "chose": null,
+              "reason": "Likelihood is a specific conditional probability, not directly labeled",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "posterior probability",
+              "candidates": [
+                [
+                  "Prior probability",
+                  0.914
+                ],
+                [
+                  "Conditional probability",
+                  0.857
+                ],
+                [
+                  "Joint probability",
+                  0.812
+                ],
+                [
+                  "Basic Probability",
+                  0.784
+                ]
+              ],
+              "chose": null,
+              "reason": "Posterior probability not explicitly labeled",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "marginal probability of the evidence",
+              "candidates": [
+                [
+                  "Basic Probability",
+                  0.876
+                ],
+                [
+                  "Joint probability",
+                  0.841
+                ],
+                [
+                  "Prior probability",
+                  0.809
+                ],
+                [
+                  "Conditional probability",
+                  0.792
+                ]
+              ],
+              "chose": null,
+              "reason": "Marginal probability of evidence not directly labeled",
+              "provider": "groq-oss120"
+            }
+          ],
+          "optional_found": [],
+          "map_size": 6,
+          "precision": 0.833,
+          "off_aim": [
+            {
+              "label": "Common Applications",
+              "relevant": true,
+              "intro": false,
+              "reason": "Applications illustrate use but are not introductory basics."
+            }
+          ],
+          "oracles": {
+            "rubric": 6
+          }
+        },
+        {
+          "id": "binary-search",
+          "aim": "How binary search works",
+          "status": "ready",
+          "seconds": 8.0,
+          "notes": [
+            "consensus kept 5 of 14 clusters",
+            "connected 1 after 0",
+            "connected 3 after 2",
+            "connected 4 after 3",
+            "added source concept: Binary Search Procedure",
+            "added source concept: Alternative Binary Search Variants",
+            "added source concept: Handling Duplicate Elements",
+            "added source concept: Implementation Issues"
+          ],
+          "calls_by_model": {
+            "replayed": 22
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 9,
+          "failure_modes": [
+            "Applying binary search to unsorted data",
+            "Off‑by‑one errors in midpoint computation",
+            "Misinterpreting O(log n) as constant time",
+            "Assuming binary search works on unsorted data",
+            "Off‑by‑one errors in midpoint calculation",
+            "Infinite loop due to incorrect termination condition",
+            "Incorrect midpoint calculation causing overflow",
+            "Using wrong loop condition (e.g., > instead of >=)"
+          ],
+          "labels": [
+            "Binary Search Overview",
+            "Sorted Data Requirement",
+            "Midpoint Calculation",
+            "Termination Conditions",
+            "Time Complexity Analysis",
+            "Binary Search Procedure",
+            "Alternative Binary Search Variants",
+            "Handling Duplicate Elements",
+            "Implementation Issues"
+          ],
+          "sources": [
+            "Binary search"
+          ],
+          "source_concepts": [
+            "Binary Search Procedure",
+            "Alternative Binary Search Variants",
+            "Handling Duplicate Elements",
+            "Implementation Issues"
+          ],
+          "recall": 0.4,
+          "recall_without_source_concepts": 0.4,
+          "missing": [
+            "halving the search interval",
+            "logarithmic time",
+            "boundary updates"
+          ],
+          "matched": {
+            "sorted input": [
+              "judge",
+              "Sorted Data Requirement",
+              0.786
+            ],
+            "middle element": [
+              "judge",
+              "Midpoint Calculation",
+              0.708
+            ]
+          },
+          "judged": [
+            {
+              "concept": "sorted input",
+              "candidates": [
+                [
+                  "Sorted Data Requirement",
+                  0.786
+                ],
+                [
+                  "Handling Duplicate Elements",
+                  0.672
+                ],
+                [
+                  "Binary Search Procedure",
+                  0.666
+                ],
+                [
+                  "Midpoint Calculation",
+                  0.619
+                ]
+              ],
+              "chose": "Sorted Data Requirement",
+              "reason": "Candidate 1 explicitly states sorted data requirement",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "middle element",
+              "candidates": [
+                [
+                  "Midpoint Calculation",
+                  0.708
+                ],
+                [
+                  "Handling Duplicate Elements",
+                  0.653
+                ]
+              ],
+              "chose": "Midpoint Calculation",
+              "reason": "Candidate 1 names midpoint calculation, i.e., middle element",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "halving the search interval",
+              "candidates": [
+                [
+                  "Alternative Binary Search Variants",
+                  0.742
+                ],
+                [
+                  "Binary Search Overview",
+                  0.716
+                ],
+                [
+                  "Binary Search Procedure",
+                  0.713
+                ],
+                [
+                  "Sorted Data Requirement",
+                  0.675
+                ]
+              ],
+              "chose": null,
+              "reason": "Halving the search interval not explicitly named in any candidate",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "logarithmic time",
+              "candidates": [
+                [
+                  "Time Complexity Analysis",
+                  0.717
+                ],
+                [
+                  "Midpoint Calculation",
+                  0.65
+                ],
+                [
+                  "Sorted Data Requirement",
+                  0.603
+                ]
+              ],
+              "chose": null,
+              "reason": "Candidates are broader topics, not specifically logarithmic time",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "boundary updates",
+              "candidates": [
+                [
+                  "Midpoint Calculation",
+                  0.746
+                ],
+                [
+                  "Time Complexity Analysis",
+                  0.653
+                ],
+                [
+                  "Alternative Binary Search Variants",
+                  0.649
+                ],
+                [
+                  "Implementation Issues",
+                  0.638
+                ]
+              ],
+              "chose": null,
+              "reason": "No candidate directly names boundary updates",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "loop invariant",
+              "candidates": [
+                [
+                  "Time Complexity Analysis",
+                  0.657
+                ],
+                [
+                  "Binary Search Procedure",
+                  0.622
+                ],
+                [
+                  "Alternative Binary Search Variants",
+                  0.618
+                ],
+                [
+                  "Handling Duplicate Elements",
+                  0.614
+                ]
+              ],
+              "chose": null,
+              "reason": "Loop invariant not explicitly named by any candidate",
+              "provider": "groq-oss120"
+            }
+          ],
+          "optional_found": [],
+          "map_size": 9,
+          "precision": 0.556,
+          "off_aim": [
+            {
+              "label": "Time Complexity Analysis",
+              "relevant": true,
+              "intro": false,
+              "reason": "Time complexity analysis explains why binary search is O(log n)."
+            },
+            {
+              "label": "Alternative Binary Search Variants",
+              "relevant": true,
+              "intro": false,
+              "reason": "Alternative variants are extensions beyond the basic algorithm."
+            },
+            {
+              "label": "Handling Duplicate Elements",
+              "relevant": true,
+              "intro": false,
+              "reason": "Handling duplicate elements is a special case not required for basic understanding."
+            },
+            {
+              "label": "Implementation Issues",
+              "relevant": true,
+              "intro": false,
+              "reason": "Implementation issues are advanced considerations beyond the core concept."
+            }
+          ],
+          "oracles": {
+            "kernel": 1,
+            "rubric": 8
+          }
+        },
+        {
+          "id": "recursion",
+          "aim": "Recursion in Python",
+          "status": "ready",
+          "seconds": 67.9,
+          "notes": [
+            "consensus kept 8 of 11 clusters",
+            "connected 3 after 2",
+            "connected 4 after 3",
+            "connected 6 after 5",
+            "connected 7 after 6",
+            "added source concept: Implementation considerations for recurs",
+            "added source concept: Performance implications of recursion"
+          ],
+          "calls_by_model": {
+            "replayed": 7,
+            "groq/openai/gpt-oss-120b": 9,
+            "openai/@cf/openai/gpt-oss-120b": 2
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 10,
+          "failure_modes": [
+            "Missing or incorrect base case leads to infinite recursion",
+            "Confusing recursive and iterative logic, causing wrong results",
+            "Exceeding Python's recursion depth without handling RecursionError",
+            "Assuming Python performs tail‑call optimization and writing non‑terminating tail recursion",
+            "Misreading stack frames leading to incorrect debugging conclusions",
+            "Missing or incorrect base case leading to infinite recursion",
+            "Confusing stack overflow with logical errors",
+            "Assuming Python optimizes tail recursion"
+          ],
+          "labels": [
+            "What is Recursion",
+            "Base Case Importance",
+            "Recursive Case Structure",
+            "Call Stack Mechanics",
+            "Common Recursive Patterns",
+            "Debugging Recursive Functions",
+            "Tail Recursion and Optimization",
+            "Recursion vs Iteration",
+            "Implementation considerations for recursion",
+            "Performance implications of recursion"
+          ],
+          "sources": [
+            "Recursion (computer science)"
+          ],
+          "source_concepts": [
+            "Implementation considerations for recursion",
+            "Performance implications of recursion"
+          ],
+          "recall": 0.8,
+          "recall_without_source_concepts": 0.8,
+          "missing": [
+            "stack overflow (non-terminating recursion)"
+          ],
+          "matched": {
+            "base case": [
+              "judge",
+              "Base Case Importance",
+              0.866
+            ],
+            "recursive case": [
+              "judge",
+              "Recursive Case Structure",
+              0.933
+            ],
+            "call stack": [
+              "judge",
+              "Call Stack Mechanics",
+              0.928
+            ],
+            "recursion versus iteration": [
+              "contains",
+              "Recursion vs Iteration",
+              1.0
+            ]
+          },
+          "judged": [
+            {
+              "concept": "base case",
+              "candidates": [
+                [
+                  "Base Case Importance",
+                  0.866
+                ],
+                [
+                  "Recursive Case Structure",
+                  0.703
+                ]
+              ],
+              "chose": "Base Case Importance",
+              "reason": "Candidate 1 directly addresses the base case",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "recursive case",
+              "candidates": [
+                [
+                  "Recursive Case Structure",
+                  0.933
+                ],
+                [
+                  "Implementation considerations for recursion",
+                  0.796
+                ],
+                [
+                  "What is Recursion",
+                  0.776
+                ],
+                [
+                  "Debugging Recursive Functions",
+                  0.773
+                ]
+              ],
+              "chose": "Recursive Case Structure",
+              "reason": "Candidate 1 directly names the recursive case",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "call stack",
+              "candidates": [
+                [
+                  "Call Stack Mechanics",
+                  0.928
+                ],
+                [
+                  "Implementation considerations for recursion",
+                  0.602
+                ]
+              ],
+              "chose": "Call Stack Mechanics",
+              "reason": "Candidate 1 directly names the call stack",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "stack overflow (non-terminating recursion)",
+              "candidates": [
+                [
+                  "Debugging Recursive Functions",
+                  0.788
+                ],
+                [
+                  "Performance implications of recursion",
+                  0.788
+                ],
+                [
+                  "Implementation considerations for recursion",
+                  0.787
+                ],
+                [
+                  "What is Recursion",
+                  0.784
+                ]
+              ],
+              "chose": null,
+              "reason": "No candidate explicitly names stack overflow/non‑terminating recursion",
+              "provider": "groq-oss120"
+            }
+          ],
+          "optional_found": [],
+          "map_size": 10,
+          "precision": 0.4,
+          "off_aim": [
+            {
+              "label": "Call Stack Mechanics",
+              "relevant": true,
+              "intro": false,
+              "reason": "Shows how recursion uses the call stack."
+            },
+            {
+              "label": "Debugging Recursive Functions",
+              "relevant": true,
+              "intro": false,
+              "reason": "Helps learners troubleshoot recursive functions."
+            },
+            {
+              "label": "Tail Recursion and Optimization",
+              "relevant": true,
+              "intro": false,
+              "reason": "Advanced topic on optimizing recursion."
+            },
+            {
+              "label": "Recursion vs Iteration",
+              "relevant": true,
+              "intro": false,
+              "reason": "Compares recursion with iteration, a useful contextual concept."
+            },
+            {
+              "label": "Implementation considerations for recursion",
+              "relevant": true,
+              "intro": false,
+              "reason": "Covers deeper implementation details beyond basics."
+            },
+            {
+              "label": "Performance implications of recursion",
+              "relevant": true,
+              "intro": false,
+              "reason": "Discusses performance, an advanced consideration."
+            }
+          ],
+          "oracles": {
+            "rubric": 10
+          }
+        },
+        {
+          "id": "compound-interest",
+          "aim": "How compound interest works",
+          "status": "ready",
+          "seconds": 6.8,
+          "notes": [
+            "consensus kept 7 of 9 clusters",
+            "dropped duplicate or empty concept 2",
+            "connected 3 after 2",
+            "added source concept: Monthly deposits"
+          ],
+          "calls_by_model": {
+            "replayed": 12,
+            "groq/openai/gpt-oss-120b": 3
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 7,
+          "failure_modes": [
+            "Confusing simple and compound interest growth rates",
+            "Omitting the effect of compounding frequency",
+            "Treating the rate as a percentage rather than a decimal",
+            "Assuming continuous compounding yields the same result as frequent discrete compounding",
+            "Forgetting to convert time units to match the compounding period",
+            "Treating compound interest as linear growth",
+            "Confusing simple and compound interest formulas",
+            "Ignoring the impact of compounding frequency"
+          ],
+          "labels": [
+            "Simple interest basics",
+            "Compound interest formula",
+            "Compounding frequency impact",
+            "Future value calculations",
+            "Continuous compounding concept",
+            "Real‑world applications",
+            "Monthly deposits"
+          ],
+          "sources": [
+            "Compound interest"
+          ],
+          "source_concepts": [
+            "Monthly deposits"
+          ],
+          "recall": 0.6,
+          "recall_without_source_concepts": 0.6,
+          "missing": [
+            "principal",
+            "interest rate"
+          ],
+          "matched": {
+            "compounding period": [
+              "judge",
+              "Compounding frequency impact",
+              0.79
+            ],
+            "exponential growth": [
+              "judge",
+              "Continuous compounding concept",
+              0.804
+            ],
+            "simple interest": [
+              "contains",
+              "Simple interest basics",
+              1.0
+            ]
+          },
+          "judged": [
+            {
+              "concept": "principal",
+              "candidates": [
+                [
+                  "Future value calculations",
+                  0.673
+                ],
+                [
+                  "Monthly deposits",
+                  0.672
+                ],
+                [
+                  "Simple interest basics",
+                  0.662
+                ],
+                [
+                  "Compound interest formula",
+                  0.66
+                ]
+              ],
+              "chose": null,
+              "reason": "No candidate names the principal amount.",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "interest rate",
+              "candidates": [
+                [
+                  "Compound interest formula",
+                  0.769
+                ],
+                [
+                  "Simple interest basics",
+                  0.717
+                ],
+                [
+                  "Monthly deposits",
+                  0.657
+                ],
+                [
+                  "Future value calculations",
+                  0.643
+                ]
+              ],
+              "chose": null,
+              "reason": "No candidate names the interest rate.",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "compounding period",
+              "candidates": [
+                [
+                  "Continuous compounding concept",
+                  0.825
+                ],
+                [
+                  "Compounding frequency impact",
+                  0.79
+                ],
+                [
+                  "Compound interest formula",
+                  0.754
+                ],
+                [
+                  "Future value calculations",
+                  0.666
+                ]
+              ],
+              "chose": "Compounding frequency impact",
+              "reason": "Candidate 2 addresses compounding frequency, equivalent to compounding period.",
+              "provider": "groq-oss120"
+            },
+            {
+              "concept": "exponential growth",
+              "candidates": [
+                [
+                  "Compounding frequency impact",
+                  0.882
+                ],
+                [
+                  "Simple interest basics",
+                  0.811
+                ],
+                [
+                  "Continuous compounding concept",
+                  0.804
+                ],
+                [
+                  "Compound interest formula",
+                  0.712
+                ]
+              ],
+              "chose": "Continuous compounding concept",
+              "reason": "Candidate 3 describes continuous compounding, which embodies exponential growth.",
+              "provider": "groq-oss120"
+            }
+          ],
+          "optional_found": [],
+          "map_size": 7,
+          "precision": 0.143,
+          "off_aim": [
+            {
+              "label": "Simple interest basics",
+              "relevant": false,
+              "intro": false,
+              "reason": "Repeats simple interest basics, not needed for compound interest aim."
+            },
+            {
+              "label": "Compound interest formula",
+              "relevant": false,
+              "intro": false,
+              "reason": "Duplicate of concept 4, already covered."
+            },
+            {
+              "label": "Compounding frequency impact",
+              "relevant": true,
+              "intro": false,
+              "reason": "Focuses on frequency impact, similar to concept 5, more advanced."
+            },
+            {
+              "label": "Continuous compounding concept",
+              "relevant": true,
+              "intro": false,
+              "reason": "Continuous compounding is an advanced extension."
+            },
+            {
+              "label": "Real‑world applications",
+              "relevant": true,
+              "intro": false,
+              "reason": "Real‑world applications provide context, useful but not core introductory content."
+            },
+            {
+              "label": "Monthly deposits",
+              "relevant": false,
+              "intro": false,
+              "reason": "Monthly deposits introduce annuity concepts, beyond basic compound interest."
+            }
+          ],
+          "oracles": {
+            "rubric": 7
+          }
+        },
+        {
+          "id": "quadratics",
+          "aim": "Solving quadratic equations",
+          "status": "ready",
+          "seconds": 107.4,
+          "notes": [
+            "consensus kept 7 of 10 clusters",
+            "dropped duplicate or empty concept 4",
+            "connected 2 after 1",
+            "connected 3 after 2",
+            "connected 4 after 3",
+            "connected 5 after 4",
+            "added source concept: Graphical solution of quadratics",
+            "added source concept: Numerical stability and loss of signific"
+          ],
+          "calls_by_model": {
+            "replayed": 5,
+            "groq/openai/gpt-oss-120b": 8,
+            "openai/@cf/openai/gpt-oss-120b": 2
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 8,
+          "failure_modes": [
+            "Sign errors in the quadratic formula",
+            "Miscomputing the discriminant (b²‑4ac)",
+            "Assuming all quadratics factor over integers",
+            "Forgetting to divide by 2a when completing the square",
+            "Neglecting to check solutions in the original equation",
+            "Treating a = 0 as a quadratic",
+            "Miscomputing the discriminant sign",
+            "Incorrect factoring due to sign errors"
+          ],
+          "labels": [
+            "Quadratic Standard Form",
+            "Discriminant and Root Types",
+            "Quadratic Formula",
+            "Factoring Quadratics",
+            "Completing the Square",
+            "Verification of Solutions",
+            "Graphical solution of quadratics",
+            "Numerical stability and loss of significance"
+          ],
+          "sources": [
+            "Quadratic equation"
+          ],
+          "source_concepts": [
+            "Graphical solution of quadratics",
+            "Numerical stability and loss of significance"
+          ],
+          "recall": 0.333,
+          "recall_without_source_concepts": 1.0,
+          "missing": [
+            "quadratic equation",
+            "factoring",
+            "discriminant",
+            "roots"
+          ],
+          "matched": {
+            "quadratic formula": [
+              "contains",
+              "Quadratic Formula",
+              1.0
+            ],
+            "completing the square": [
+              "contains",
+              "Completing the Square",
+              1.0
+            ]
+          },
+          "judged": [
+            {
+              "concept": "quadratic equation",
+              "candidates": [
+                [
+                  "Quadratic Formula",
+                  0.907
+                ],
+                [
+                  "Graphical solution of quadratics",
+                  0.834
+                ],
+                [
+                  "Factoring Quadratics",
+                  0.814
+                ],
+                [
+                  "Quadratic Standard Form",
+                  0.805
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "factoring",
+              "candidates": [
+                [
+                  "Factoring Quadratics",
+                  0.872
+                ],
+                [
+                  "Graphical solution of quadratics",
+                  0.694
+                ],
+                [
+                  "Quadratic Formula",
+                  0.677
+                ],
+                [
+                  "Completing the Square",
+                  0.665
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "discriminant",
+              "candidates": [
+                [
+                  "Discriminant and Root Types",
+                  0.846
+                ],
+                [
+                  "Numerical stability and loss of significance",
+                  0.679
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "roots",
+              "candidates": [
+                [
+                  "Verification of Solutions",
+                  0.763
+                ],
+                [
+                  "Discriminant and Root Types",
+                  0.746
+                ],
+                [
+                  "Factoring Quadratics",
+                  0.726
+                ],
+                [
+                  "Graphical solution of quadratics",
+                  0.721
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            }
+          ],
+          "optional_found": [],
+          "map_size": 8,
+          "precision": null,
+          "off_aim": [],
+          "oracles": {
+            "kernel": 1,
+            "rubric": 7
+          }
+        },
+        {
+          "id": "newton-2",
+          "aim": "Newton's second law of motion",
+          "status": "ready",
+          "seconds": 92.6,
+          "notes": [],
+          "calls_by_model": {
+            "groq/openai/gpt-oss-120b": 13,
+            "openai/@cf/openai/gpt-oss-120b": 2
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 7,
+          "failure_modes": [
+            "Confusing mass with weight",
+            "Treating force and acceleration as scalars",
+            "Ignoring direction of vectors",
+            "Misapplying F=ma to variable‑mass systems",
+            "Assuming the law holds in non‑inertial frames without correction"
+          ],
+          "labels": [
+            "Force definition",
+            "Mass and inertia",
+            "Acceleration",
+            "Newton's second law statement",
+            "Vector nature of F and a",
+            "Applying F = ma",
+            "Limits and extensions"
+          ],
+          "sources": [
+            "Newton's laws of motion"
+          ],
+          "source_concepts": [],
+          "recall": 0.333,
+          "recall_without_source_concepts": 0.333,
+          "missing": [
+            "Newton's second law (F = ma)",
+            "mass",
+            "net force",
+            "free-body diagram"
+          ],
+          "matched": {
+            "force": [
+              "contains",
+              "Force definition",
+              1.0
+            ],
+            "acceleration": [
+              "contains",
+              "Acceleration",
+              1.0
+            ]
+          },
+          "judged": [
+            {
+              "concept": "Newton's second law (F = ma)",
+              "candidates": [
+                [
+                  "Applying F = ma",
+                  0.914
+                ],
+                [
+                  "Newton's second law statement",
+                  0.877
+                ],
+                [
+                  "Acceleration",
+                  0.815
+                ],
+                [
+                  "Mass and inertia",
+                  0.781
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "mass",
+              "candidates": [
+                [
+                  "Mass and inertia",
+                  0.741
+                ],
+                [
+                  "Applying F = ma",
+                  0.669
+                ],
+                [
+                  "Acceleration",
+                  0.663
+                ],
+                [
+                  "Force definition",
+                  0.642
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "net force",
+              "candidates": [
+                [
+                  "Force definition",
+                  0.76
+                ],
+                [
+                  "Acceleration",
+                  0.724
+                ],
+                [
+                  "Newton's second law statement",
+                  0.704
+                ],
+                [
+                  "Mass and inertia",
+                  0.672
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "free-body diagram",
+              "candidates": [
+                [
+                  "Vector nature of F and a",
+                  0.648
+                ],
+                [
+                  "Newton's second law statement",
+                  0.637
+                ],
+                [
+                  "Limits and extensions",
+                  0.635
+                ],
+                [
+                  "Mass and inertia",
+                  0.632
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            }
+          ],
+          "optional_found": [],
+          "map_size": 7,
+          "precision": null,
+          "off_aim": [],
+          "oracles": {
+            "rubric": 7
+          }
+        },
+        {
+          "id": "supply-demand",
+          "aim": "Supply and demand",
+          "status": "ready",
+          "seconds": 57.2,
+          "notes": [
+            "consensus kept 10 of 16 clusters",
+            "connected 1 after 0",
+            "connected 2 after 1",
+            "connected 5 after 4",
+            "connected 6 after 5",
+            "connected 7 after 6",
+            "connected 8 after 7",
+            "connected 9 after 8",
+            "added source concept: Graphical representation of curves",
+            "added source concept: Empirical estimation of curves"
+          ],
+          "calls_by_model": {
+            "replayed": 22,
+            "groq/openai/gpt-oss-120b": 2,
+            "openai/@cf/openai/gpt-oss-120b": 1
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 12,
+          "failure_modes": [
+            "Assuming supply and demand curves are always linear",
+            "Treating equilibrium as a static point rather than a dynamic process",
+            "Misinterpreting elasticity as the same as slope",
+            "Overlooking consumer and producer surplus in welfare analysis",
+            "Confusing movement along a curve with a shift of the curve",
+            "Assuming supply and demand always move in the same direction",
+            "Neglecting other factors that affect elasticity",
+            "Treating equilibrium price as a fixed target rather than a result of interaction"
+          ],
+          "labels": [
+            "Definition of Supply",
+            "Definition of Demand",
+            "Law of Demand",
+            "Law of Supply",
+            "Market Equilibrium",
+            "Demand Shifts",
+            "Supply Shifts",
+            "Price Elasticity of Demand",
+            "Consumer Surplus",
+            "Producer Surplus",
+            "Graphical representation of curves",
+            "Empirical estimation of curves"
+          ],
+          "sources": [
+            "Supply and demand"
+          ],
+          "source_concepts": [
+            "Graphical representation of curves",
+            "Empirical estimation of curves"
+          ],
+          "recall": 0.2,
+          "recall_without_source_concepts": 0.2,
+          "missing": [
+            "demand curve",
+            "supply curve",
+            "shift of a curve versus movement along it",
+            "shortage and surplus"
+          ],
+          "matched": {
+            "market equilibrium": [
+              "contains",
+              "Market Equilibrium",
+              1.0
+            ]
+          },
+          "judged": [
+            {
+              "concept": "demand curve",
+              "candidates": [
+                [
+                  "Demand Shifts",
+                  0.842
+                ],
+                [
+                  "Law of Demand",
+                  0.834
+                ],
+                [
+                  "Definition of Demand",
+                  0.822
+                ],
+                [
+                  "Price Elasticity of Demand",
+                  0.815
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "supply curve",
+              "candidates": [
+                [
+                  "Supply Shifts",
+                  0.824
+                ],
+                [
+                  "Law of Supply",
+                  0.8
+                ],
+                [
+                  "Definition of Supply",
+                  0.768
+                ],
+                [
+                  "Empirical estimation of curves",
+                  0.721
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "shift of a curve versus movement along it",
+              "candidates": [
+                [
+                  "Demand Shifts",
+                  0.933
+                ],
+                [
+                  "Supply Shifts",
+                  0.928
+                ],
+                [
+                  "Law of Demand",
+                  0.824
+                ],
+                [
+                  "Definition of Demand",
+                  0.817
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "shortage and surplus",
+              "candidates": [
+                [
+                  "Producer Surplus",
+                  0.824
+                ],
+                [
+                  "Consumer Surplus",
+                  0.816
+                ],
+                [
+                  "Supply Shifts",
+                  0.78
+                ],
+                [
+                  "Demand Shifts",
+                  0.741
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "price elasticity",
+              "candidates": [
+                [
+                  "Price Elasticity of Demand",
+                  0.948
+                ],
+                [
+                  "Market Equilibrium",
+                  0.773
+                ],
+                [
+                  "Demand Shifts",
+                  0.732
+                ],
+                [
+                  "Law of Demand",
+                  0.719
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            }
+          ],
+          "optional_found": [],
+          "map_size": 12,
+          "precision": null,
+          "off_aim": [],
+          "oracles": {
+            "rubric": 12
+          }
+        }
+      ],
+      "partial": "partial (7/15 aims)",
+      "partial_mean_recall": null,
+      "wall_seconds": 350.0,
+      "judge_pending": 29
+    }
+  },
+  "failures": [],
+  "prompts": {
+    "safety_gate": 2,
+    "aim_type": 1,
+    "skeleton": 1,
+    "concept_details": 1,
+    "code_draft": 1,
+    "rubric_items": 1,
+    "coverage": 1
+  },
+  "effort": "low"
+}
