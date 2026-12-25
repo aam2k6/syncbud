@@ -794,3 +794,21 @@ Akul: decide yourself; ask only for manual steps (CLAUDE.md rule C, replaced).
 4. A re-link that appeared after step 3, "Newton's second law statement" = "force", is rejected too
    (the statement of the law is not the idea of force).
 The aims set is the golden dev set (not held-out, no hash); held-out aims are untouched.
+
+## D-090 One label credits one idea unless it names several; review 4 fixes (2026-12-25)
+- A label credits a second essential only if its wording names that idea too ("Discriminant
+  and Root Types" covers discriminant and roots; "B Cells and Antibody Production" covers both).
+  A label naming one idea ("Calvin Cycle Process") credits only that idea: D-089's acceptance
+  of "Calvin Cycle Process" = "carbon dioxide fixation" is reversed. Rejected: allow any
+  partial overlap (double-counts one concept). Enforced through overrides now; a general check
+  in the matcher is follow-up work.
+- "Newton's second law statement" is rejected for "net force" too, as for "force" (D-089).
+- bayes alias "evidence" is removed (one generic word, the same flaw as "interest on
+  interest"). Known leniency, not fixed today: containment compares word sets, so repeated
+  words and stopwords collapse; the frozen held-out set has single-word aliases ("mole",
+  "average", ...) that cannot be edited; they are recorded here, not changed.
+- Known noise: the judge decides the same pair differently across runs (run 1 vs run 2:
+  "roots" = "Discriminant and Root Types", "net force"), so run-to-run differences of one
+  concept are not evidence about the prompt.
+- Follow-up: review doubtful misses too, not only wrong credits ("Simple Interest Formula",
+  "Law of Demand/Supply", "Effect of Rate").

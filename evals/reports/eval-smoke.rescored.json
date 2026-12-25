@@ -2,7 +2,7 @@
   "report": "evals/reports/eval-smoke.json",
   "partial": null,
   "pending": 0,
-  "mean_recall_without_source_concepts_after": 0.713,
+  "mean_recall_without_source_concepts_after": 0.702,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
   "matcher": {
     "auto_match": 0.95,
@@ -11,7 +11,7 @@
   "n": 15,
   "ready": 15,
   "mean_recall_before": 0.739,
-  "mean_recall_after": 0.713,
+  "mean_recall_after": 0.702,
   "precision_judge": "precision.v2",
   "precision_reliable": false,
   "precision_conflicts": 0,
@@ -84,8 +84,8 @@
               ]
             ],
             "chose": "Marginal Probability",
-            "reason": "Marginal Probability matches the required concept",
-            "provider": "groq-oss120",
+            "reason": "Candidate 1 directly names marginal probability.",
+            "provider": "cf-oss120",
             "pending": false
           }
         ],
@@ -995,11 +995,12 @@
         ]
       },
       "after": {
-        "recall": 0.667,
-        "recall_without_source_concepts": 0.667,
+        "recall": 0.5,
+        "recall_without_source_concepts": 0.5,
         "recall_pending": [],
         "missing": [
           "light-dependent reactions",
+          "carbon dioxide fixation",
           "glucose"
         ],
         "matched": {
@@ -1012,11 +1013,6 @@
             "judge",
             "Calvin Cycle Process",
             0.935
-          ],
-          "carbon dioxide fixation": [
-            "judge",
-            "Calvin Cycle Process",
-            0.685
           ],
           "oxygen release": [
             "contains",
@@ -1108,20 +1104,20 @@
                 0.686
               ],
               [
-                "Calvin Cycle Process",
-                0.685
-              ],
-              [
                 "Light Energy",
                 0.614
               ],
               [
                 "ATP and NADPH Use",
                 0.607
+              ],
+              [
+                "Chlorophyll Function",
+                0.605
               ]
             ],
-            "chose": "Calvin Cycle Process",
-            "reason": "Calvin Cycle Process includes carbon dioxide fixation.",
+            "chose": null,
+            "reason": "No candidate refers to carbon dioxide fixation.",
             "provider": "cf-oss120",
             "pending": false,
             "rejected_link": "Carbon Dioxide Uptake"
@@ -1156,7 +1152,7 @@
           {
             "concept": "carbon dioxide fixation",
             "rejected": "Carbon Dioxide Uptake",
-            "now": "Calvin Cycle Process"
+            "now": null
           }
         ],
         "judged_without_source_concepts": [],

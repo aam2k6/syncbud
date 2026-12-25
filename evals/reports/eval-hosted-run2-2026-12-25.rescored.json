@@ -78,7 +78,7 @@
             ],
             "chose": null,
             "reason": "Likelihood is a specific conditional probability, not directly labeled",
-            "provider": "groq-oss120",
+            "provider": "cf-oss120,groq-oss120",
             "pending": false
           },
           {
@@ -103,7 +103,7 @@
             ],
             "chose": null,
             "reason": "Posterior probability not explicitly labeled",
-            "provider": "groq-oss120",
+            "provider": "cf-oss120,groq-oss120",
             "pending": false
           },
           {
@@ -127,8 +127,8 @@
               ]
             ],
             "chose": null,
-            "reason": "Marginal probability of evidence not directly labeled",
-            "provider": "groq-oss120",
+            "reason": "No candidate names marginal probability of the evidence.",
+            "provider": "cf-oss120,groq-oss120",
             "pending": false
           }
         ],

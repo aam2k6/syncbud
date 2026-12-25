@@ -2,7 +2,7 @@
   "report": "evals/reports/eval-hosted-partial-2026-12-23.json",
   "partial": "partial (7/15 aims)",
   "pending": 0,
-  "mean_recall_without_source_concepts_after": 0.611,
+  "mean_recall_without_source_concepts_after": 0.583,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M + hosted",
   "matcher": {
     "auto_match": 0.95,
@@ -11,7 +11,7 @@
   "n": 7,
   "ready": 6,
   "mean_recall_before": 0.644,
-  "mean_recall_after": 0.611,
+  "mean_recall_after": 0.583,
   "precision_judge": "precision.v2",
   "precision_reliable": false,
   "precision_conflicts": 0,
@@ -77,7 +77,7 @@
             ],
             "chose": null,
             "reason": "Likelihood is a specific conditional probability, not directly labeled",
-            "provider": "groq-oss120",
+            "provider": "cf-oss120,groq-oss120",
             "pending": false
           },
           {
@@ -102,7 +102,7 @@
             ],
             "chose": null,
             "reason": "Posterior probability not explicitly labeled",
-            "provider": "groq-oss120",
+            "provider": "cf-oss120,groq-oss120",
             "pending": false
           },
           {
@@ -126,8 +126,8 @@
               ]
             ],
             "chose": null,
-            "reason": "Marginal probability of evidence not directly labeled",
-            "provider": "groq-oss120",
+            "reason": "No candidate names marginal probability of the evidence.",
+            "provider": "cf-oss120,groq-oss120",
             "pending": false
           }
         ],
@@ -801,11 +801,12 @@
         ]
       },
       "after": {
-        "recall": 0.833,
-        "recall_without_source_concepts": 0.833,
+        "recall": 0.667,
+        "recall_without_source_concepts": 0.667,
         "recall_pending": [],
         "missing": [
-          "force"
+          "force",
+          "net force"
         ],
         "matched": {
           "Newton's second law (F = ma)": [
@@ -822,11 +823,6 @@
             "judge",
             "Acceleration and its vector nature",
             0.853
-          ],
-          "net force": [
-            "judge",
-            "Newton's second law statement",
-            0.704
           ],
           "free-body diagram": [
             "judge",
@@ -936,18 +932,19 @@
                 0.728
               ],
               [
-                "Newton's second law statement",
-                0.704
-              ],
-              [
                 "Free‑body diagram problem solving",
                 0.678
+              ],
+              [
+                "Mass and inertia",
+                0.672
               ]
             ],
-            "chose": "Newton's second law statement",
-            "reason": "Candidate 3 states Newton's second law, which defines net force",
-            "provider": "groq-oss120",
-            "pending": false
+            "chose": null,
+            "reason": "No candidate corresponds to net (resultant) force.",
+            "provider": "cf-oss120",
+            "pending": false,
+            "rejected_link": "Newton's second law statement"
           },
           {
             "concept": "free-body diagram",
@@ -979,6 +976,11 @@
           {
             "concept": "force",
             "rejected": "Prerequisite concepts for force",
+            "now": null
+          },
+          {
+            "concept": "net force",
+            "rejected": "Newton's second law statement",
             "now": null
           }
         ],

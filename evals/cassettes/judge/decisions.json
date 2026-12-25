@@ -1769,6 +1769,12 @@
   "provider": "groq-oss120",
   "reason": "Candidate 1 refers to chlorophyll (function qualifier acceptable)."
  },
+ "8bfe8846d82c686ac3966fe76925c8b1": {
+  "chose": "Marginal Probability",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 directly names marginal probability."
+ },
  "8c44f152333b40e618405feb9bcc5ba5": {
   "chose": null,
   "judge": "judge.v3",
@@ -2279,6 +2285,12 @@
   "provider": "groq-oss120",
   "reason": "Equivalent notation for average O(1) lookup"
  },
+ "b03872ecf7dca2b111e18d2cd947f2a2": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate corresponds to net (resultant) force."
+ },
  "b0590e8c9e23664385a93730f5c9c5ed": {
   "chose": null,
   "judge": "judge.v4",
@@ -2476,6 +2488,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Antigen Recognition describes a process, not the antigen itself."
+ },
+ "bfb008dd7e79210c374b7113d0e7b9b4": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate refers to carbon dioxide fixation."
  },
  "c001a16811cceb657cd40f2d2ac30ae2": {
   "chose": "Compounding Frequency",
@@ -2920,6 +2938,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "Compound Interest Definition is not simple interest."
+ },
+ "e031e2a9d72badc94835684d26f7bcb0": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate names marginal probability of the evidence."
  },
  "e06f108e7aa7a1648327666aa80bb1c3": {
   "chose": null,

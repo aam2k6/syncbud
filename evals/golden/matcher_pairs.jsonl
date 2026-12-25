@@ -102,5 +102,6 @@
 {"aim": "quadratics", "concept": "quadratic formula", "label": "Derivation of quadratic formula", "same": false, "review": "D-089 (decided 2026-12-25; Akul delegated)", "scoring_override": true}
 {"aim": "newton-2", "concept": "force", "label": "Prerequisite concepts for force", "same": false, "review": "D-089 (decided 2026-12-25; Akul delegated)", "scoring_override": true}
 {"aim": "compound-interest", "concept": "exponential growth", "label": "Compound Interest Concept", "same": false, "review": "D-089 (decided 2026-12-25; Akul delegated)", "scoring_override": true}
-{"aim": "photosynthesis", "concept": "carbon dioxide fixation", "label": "Calvin Cycle Process", "same": true, "review": "D-089 (decided 2026-12-25; Akul delegated)"}
+{"aim": "photosynthesis", "concept": "carbon dioxide fixation", "label": "Calvin Cycle Process", "same": false, "review": "D-090 (one label, one idea; reverses D-089 step 2b)", "scoring_override": true}
 {"aim": "newton-2", "concept": "force", "label": "Newton's second law statement", "same": false, "review": "D-089 (decided 2026-12-25; Akul delegated)", "scoring_override": true}
+{"aim": "newton-2", "concept": "net force", "label": "Newton's second law statement", "same": false, "review": "D-090 (same reason as D-089 step 4)", "scoring_override": true}

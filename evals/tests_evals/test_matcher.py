@@ -320,7 +320,7 @@ def test_2A_precision_splits_are_by_row_not_by_aim() -> None:
     assert "quadratics" in both  # an aim can have rows in both; the row decides
 
 
-def test_2A_only_akuls_ten_links_override_scoring() -> None:
+def test_2A_D_089_only_marked_links_override_scoring() -> None:
     import json
 
     from evals.matcher import rejected_links
@@ -330,7 +330,9 @@ def test_2A_only_akuls_ten_links_override_scoring() -> None:
         for x in (ROOT_EVALS / "golden" / "matcher_pairs.jsonl").read_text().splitlines()
         if x.strip()
     ]
-    assert sum(1 for r in rows if r.get("scoring_override")) == 14  # 2A (10) + D-089 (4)
+    assert (
+        sum(1 for r in rows if r.get("scoring_override")) == 16
+    )  # 2A (10) + D-089 (4) + D-090 (2)
     # a hand-written validation pair is never an override
     assert ("separate chaining", "Open Addressing") not in rejected_links("hash-tables")
 
@@ -398,3 +400,26 @@ async def test_2A_a_new_link_after_a_rejection_is_listed_for_review() -> None:
     assert out["relinked_after_rejection"] == [
         {"concept": "worst case", "rejected": "Upper Bound Property", "now": "Worst-Case Input"}
     ]
+
+
+def test_D_089_rejected_links_and_removed_aliases_stay_out() -> None:
+    import json
+
+    from evals.matcher import rejected_links
+
+    assert ("force", "Newton's second law statement") in rejected_links("newton-2")
+    assert ("net force", "Newton's second law statement") in rejected_links("newton-2")
+    assert ("carbon dioxide fixation", "Calvin Cycle Process") in rejected_links("photosynthesis")
+    assert ("quadratic formula", "Derivation of quadratic formula") in rejected_links("quadratics")
+    aims = {
+        r["id"]: r
+        for r in map(json.loads, (ROOT_EVALS / "golden" / "aims.jsonl").read_text().splitlines())
+    }
+    gone = [
+        ("big-o", "worst case", "upper bound"),
+        ("supply-demand", "shift of a curve versus movement along it", "shift in demand/supply"),
+        ("compound-interest", "exponential growth", "interest on interest"),
+        ("bayes", "marginal probability of the evidence", "evidence"),
+    ]
+    for aim, concept, alias in gone:
+        assert alias not in aims[aim].get("aliases", {}).get(concept, [])
