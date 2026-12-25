@@ -89,6 +89,7 @@
             "pending": false
           }
         ],
+        "relinked_after_rejection": [],
         "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 7,
@@ -276,6 +277,7 @@
             "pending": false
           }
         ],
+        "relinked_after_rejection": [],
         "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 11,
@@ -377,6 +379,7 @@
             "pending": false
           }
         ],
+        "relinked_after_rejection": [],
         "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 7,
@@ -555,6 +558,13 @@
             "pending": false
           }
         ],
+        "relinked_after_rejection": [
+          {
+            "concept": "exponential growth",
+            "rejected": "Interest Definition",
+            "now": "Compound Interest Concept"
+          }
+        ],
         "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 9,
@@ -687,6 +697,7 @@
             "pending": false
           }
         ],
+        "relinked_after_rejection": [],
         "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 11,
@@ -818,6 +829,7 @@
             "pending": false
           }
         ],
+        "relinked_after_rejection": [],
         "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 9,
@@ -968,6 +980,13 @@
             "reason": "Candidates 1 and 2 together cover shortage and surplus.",
             "provider": "groq-oss120",
             "pending": false
+          }
+        ],
+        "relinked_after_rejection": [
+          {
+            "concept": "shift of a curve versus movement along it",
+            "rejected": "Shifts in Demand",
+            "now": null
           }
         ],
         "judged_without_source_concepts": [],
@@ -1151,6 +1170,13 @@
             "pending": false
           }
         ],
+        "relinked_after_rejection": [
+          {
+            "concept": "carbon dioxide fixation",
+            "rejected": "Carbon Dioxide Uptake",
+            "now": "Calvin Cycle Process"
+          }
+        ],
         "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 7,
@@ -1262,6 +1288,7 @@
             "pending": false
           }
         ],
+        "relinked_after_rejection": [],
         "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 8,
@@ -1456,6 +1483,7 @@
             "pending": false
           }
         ],
+        "relinked_after_rejection": [],
         "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 10,
@@ -1638,6 +1666,7 @@
             "pending": false
           }
         ],
+        "relinked_after_rejection": [],
         "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 14,
@@ -1783,6 +1812,7 @@
             "pending": false
           }
         ],
+        "relinked_after_rejection": [],
         "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 7,
@@ -1911,6 +1941,7 @@
             "pending": false
           }
         ],
+        "relinked_after_rejection": [],
         "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 10,
@@ -2019,6 +2050,7 @@
             "pending": false
           }
         ],
+        "relinked_after_rejection": [],
         "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 6,
@@ -2225,6 +2257,7 @@
             "pending": false
           }
         ],
+        "relinked_after_rejection": [],
         "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 8,

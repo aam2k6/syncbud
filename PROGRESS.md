@@ -19,6 +19,16 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
   "exponential growth" still accepted by the judge). Precision splits are by row (test).
   Later: general-background hard negatives in the check split; real check-aim maps at the
   first checkpoint.
+- Review 3 (2A/3A changes): 9 issues. Fixed: only the 10 marked pairs override scoring (the
+  other "not same" pairs stay validation only); the no-source subset never re-offers a
+  rejected label; re-links after a rejection are listed per case for review; exact label text;
+  stale notes. Numbers above unchanged after the fixes. Labelled partial: run 1 is partial
+  (7/15 aims, 6 ready) too. Not reported before: the local eval's precision moved 0.853 ->
+  0.976 when the precision judge changed to v2 (precision stays unreliable); its "before"
+  recall is 0.739 under the current scorer (0.753 under the old one). Open for Akul: aliases
+  in aims.jsonl that create rejected links ("upper bound", "shift in demand/supply",
+  "interest on interest"); the matcher pair gate runs without aliases; 2 new re-links;
+  "applications"/"comparison" wording in the precision prompt vs the approved labels.
 - Active now: `m2-hobbies` (since 08:00 UTC 2026-12-24): Akul's design review fixes, while
   M1.5 waits for the next hosted window (00:00 UTC 2026-12-25).
 - Hosted run 1 (2026-12-23): partial (7/15 aims), mean 0.644 over the 6 ready; not the hosted

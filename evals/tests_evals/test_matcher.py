@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import math
+import pathlib as _pathlib
 from dataclasses import dataclass
 from typing import Any
 
@@ -16,6 +17,8 @@ from evals.matcher import (
     contains,
     match_concepts,
 )
+
+ROOT_EVALS = _pathlib.Path(__file__).resolve().parents[1]
 
 
 class TableEmbedder:
@@ -315,3 +318,83 @@ def test_2A_precision_splits_are_by_row_not_by_aim() -> None:
     assert all(r["split"] == "dev" for r in dev) and all(r["split"] == "check" for r in check)
     both = {r["aim_id"] for r in dev} & {r["aim_id"] for r in check}
     assert "quadratics" in both  # an aim can have rows in both; the row decides
+
+
+def test_2A_only_akuls_ten_links_override_scoring() -> None:
+    import json
+
+    from evals.matcher import rejected_links
+
+    rows = [
+        json.loads(x)
+        for x in (ROOT_EVALS / "golden" / "matcher_pairs.jsonl").read_text().splitlines()
+        if x.strip()
+    ]
+    assert sum(1 for r in rows if r.get("scoring_override")) == 10
+    # a hand-written validation pair is never an override
+    assert ("separate chaining", "Open Addressing") not in rejected_links("hash-tables")
+
+
+class OfferedJudge:
+    """Like a real judge: picks only among the candidates it is shown, in a preference order."""
+
+    def __init__(self, prefer: dict[str, list[str]]) -> None:
+        self.prefer = prefer
+        self.seen: list[JudgeItem] = []
+
+    async def __call__(
+        self, aim: str, items: list[JudgeItem]
+    ) -> tuple[list[tuple[str | None, str]], str]:
+        self.seen += items
+        out: list[tuple[str | None, str]] = []
+        for it in items:
+            offered = [c for c, _ in it.candidates]
+            want = [x for x in self.prefer.get(it.concept, []) if x in offered]
+            out.append((want[0] if want else None, "because"))
+        return out, "fake-judge"
+
+
+async def test_2A_the_subset_never_brings_a_rejected_label_back() -> None:
+    from evals.matcher import score_case
+
+    # "worst case" is found only via an added label; without it, the subset must not fall
+    # back to the rejected "Upper Bound Property" (the judge would pick it if offered)
+    emb = TableEmbedder({"Upper Bound Property": 0.8, "Worst-Case Inputs Chosen": 0.9})
+    row = {"id": "big-o", "aim": "Big-O notation", "essential_concepts": ["worst case"]}
+    judge = OfferedJudge({"worst case": ["Upper Bound Property", "Worst-Case Inputs Chosen"]})
+    labels = ["Upper Bound Property", "Worst-Case Inputs Chosen"]
+    added = frozenset({"Worst-Case Inputs Chosen"})
+    out = await score_case(emb, judge, row, labels, added)
+    assert out["recall"] == 1.0  # via the added label, after the rejection
+    assert out["recall_without_source_concepts"] == 0.0
+    # offered once, in the full map, before it was rejected; never again after that
+    offered = [c for it in judge.seen[1:] for c, _ in it.candidates]
+    assert "Upper Bound Property" not in offered
+
+
+async def test_2A_a_new_link_after_a_rejection_is_listed_for_review() -> None:
+    from evals.matcher import score_case
+
+    class FirstThenSecond(RecordingJudge):
+        async def __call__(self, aim: str, items: list[JudgeItem]) -> Any:
+            picks = []
+            for it in items:
+                names = [c for c, _ in it.candidates]
+                picks.append(
+                    (
+                        "Upper Bound Property"
+                        if "Upper Bound Property" in names
+                        else "Worst-Case Input",
+                        "r",
+                    )
+                )
+            return picks, "fake-judge"
+
+    emb = TableEmbedder({"Upper Bound Property": 0.8, "Worst-Case Input": 0.75})
+    row = {"id": "big-o", "aim": "Big-O notation", "essential_concepts": ["worst case"]}
+    out = await score_case(
+        emb, FirstThenSecond({}), row, ["Upper Bound Property", "Worst-Case Input"]
+    )
+    assert out["relinked_after_rejection"] == [
+        {"concept": "worst case", "rejected": "Upper Bound Property", "now": "Worst-Case Input"}
+    ]

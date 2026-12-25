@@ -583,12 +583,17 @@ class LLMJudge:
 
 
 def rejected_links(aim_id: str) -> set[tuple[str, str]]:
-    """(concept, label) pairs of an aim labelled "same": false in the matcher pairs."""
+    """(concept, label) links Akul rejected (2A): matcher pairs marked `scoring_override`.
+    The other "same": false pairs are the matcher's validation set and never touch scoring."""
     import pathlib
 
     path = pathlib.Path(__file__).resolve().parent / "golden" / "matcher_pairs.jsonl"
     rows = [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
-    return {(r["concept"], r["label"]) for r in rows if r["aim"] == aim_id and r["same"] is False}
+    return {
+        (r["concept"], r["label"])
+        for r in rows
+        if r["aim"] == aim_id and r["same"] is False and r.get("scoring_override")
+    }
 
 
 async def score_case(
@@ -633,12 +638,13 @@ async def score_case(
     # calls over different candidate lists). Only a concept the full map covers through an
     # added label is matched again, against the remaining labels.
     again = [m.concept for m in ess if m.found and uses_source(m)]
-    rematch = {
-        m.concept: m
-        for m in (
-            await match_concepts(embedder, row["aim"], again, base, aliases, judge) if again else []
+    rematch: dict[str, Match] = {}
+    for c in again:  # one call per concept: its rejected labels are never offered again
+        bad_c = {lbl for cc, lbl in no if cc == c}
+        (rm,) = await match_concepts(
+            embedder, row["aim"], [c], [x for x in base if x not in bad_c], aliases, judge
         )
-    }
+        rematch[c] = rm
     base_ms = [rematch.get(m.concept, m) if m.found else m for m in ess]
     n = len(want) or 1
     prec = precision_of(labels, await rate(row["aim"], labels) if rate else [None] * len(labels))
@@ -657,6 +663,12 @@ async def score_case(
         "missing": [m.concept for m in ess if not m.found and not pending(m)],
         "matched": {m.concept: [m.how, m.label, m.score] for m in ess if m.found},
         "judged": [{"concept": m.concept, **m.judged} for m in ms if m.judged],
+        # a link found after Akul rejected the first one: shown so it is reviewed, not trusted
+        "relinked_after_rejection": [
+            {"concept": m.concept, "rejected": m.judged["rejected_link"], "now": m.label}
+            for m in ms
+            if m.judged and m.judged.get("rejected_link")
+        ],
         "judged_without_source_concepts": [
             {"concept": m.concept, **m.judged} for m in rematch.values() if m.judged
         ],

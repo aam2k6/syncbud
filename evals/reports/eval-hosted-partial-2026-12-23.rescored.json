@@ -131,6 +131,7 @@
             "pending": false
           }
         ],
+        "relinked_after_rejection": [],
         "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 6,
@@ -313,6 +314,7 @@
             "pending": false
           }
         ],
+        "relinked_after_rejection": [],
         "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 9,
@@ -461,6 +463,7 @@
             "pending": false
           }
         ],
+        "relinked_after_rejection": [],
         "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 10,
@@ -613,6 +616,13 @@
             "provider": "cf-oss120",
             "pending": false,
             "rejected_link": "Continuous compounding concept"
+          }
+        ],
+        "relinked_after_rejection": [
+          {
+            "concept": "exponential growth",
+            "rejected": "Continuous compounding concept",
+            "now": null
           }
         ],
         "judged_without_source_concepts": [],
@@ -768,6 +778,7 @@
             "pending": false
           }
         ],
+        "relinked_after_rejection": [],
         "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 8,
@@ -977,6 +988,7 @@
             "pending": false
           }
         ],
+        "relinked_after_rejection": [],
         "judged_without_source_concepts": [
           {
             "concept": "force",
