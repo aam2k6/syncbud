@@ -22,7 +22,10 @@ from evals.matcher import PRECISION_VERSION, LLMJudge, build_judge
 
 ROOT = pathlib.Path(__file__).resolve().parent
 LABELS = ROOT / "golden" / "precision_labels.jsonl"
-GATE = 0.95  # accuracy on each split; and no golden essential may be rated off-aim
+GATE = 0.95  # accuracy on the approved rows of a split, and separately on its negatives
+# Rows that gate: approved ones. DRAFT rows (machine-linked matched labels, and the negatives
+# until Akul approves them) are scored and reported, never hidden, but cannot pass the gate.
+APPROVED = "approved"
 
 
 def load(split: str) -> list[dict[str, Any]]:
@@ -51,15 +54,40 @@ def score(rows: list[dict[str, Any]], ratings: list[dict[str, Any] | None]) -> d
             )
     n = len(rows)
     correct = n - len(wrong)
-    essentials_off = [w for w in wrong if w["expected_good"]]
+    approved = [r for r in rows if r["status"].startswith(APPROVED)]
+    bad = {(w["aim"], w["label"]) for w in wrong}
+    ok_approved = sum((r["aim_id"], r["label"]) not in bad for r in approved)
+    negs = [r for r in rows if not r["good"]]
+    ok_negs = sum((r["aim_id"], r["label"]) not in bad for r in negs)
+    approved_off = [
+        w
+        for w in wrong
+        if w["expected_good"]
+        and any(
+            r["aim_id"] == w["aim"]
+            and r["label"] == w["label"]
+            and r["status"].startswith(APPROVED)
+            for r in approved
+        )
+    ]
+    drafts = sum(not r["status"].startswith(APPROVED) for r in rows)
     return {
         "judge": PRECISION_VERSION,
         "n": n,
         "correct": correct,
         "accuracy": round(correct / n, 3) if n else 0.0,
         "by_source": {k: f"{sum(v)}/{len(v)}" for k, v in sorted(by.items())},
-        "positives_rated_off_aim": len(essentials_off),
-        "passed": bool(n) and correct / n >= GATE and not essentials_off,
+        "approved_accuracy": round(ok_approved / len(approved), 3) if approved else None,
+        "negative_accuracy": round(ok_negs / len(negs), 3) if negs else None,
+        "approved_positives_rated_off_aim": len(approved_off),
+        "draft_rows": drafts,
+        # a pass needs approved negatives too: while they are DRAFT the gate cannot pass
+        "passed": bool(approved)
+        and ok_approved / len(approved) >= GATE
+        and not approved_off
+        and bool(negs)
+        and all(r["status"].startswith(APPROVED) for r in negs)
+        and ok_negs / len(negs) >= GATE,
         "wrong": wrong,
     }
 

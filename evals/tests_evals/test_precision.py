@@ -151,8 +151,19 @@ async def test_run2_a_label_matched_to_an_essential_rated_off_aim_is_a_conflict(
             "essential": "call stack",
         }
     ]
-    summary = precision_summary([out])
+    from evals import harness
+    from evals.matcher import PRECISION_VERSION
+
+    # even with the judge validated, a conflict makes precision unreliable
+    real = harness.PRECISION_VALIDATED
+    harness.PRECISION_VALIDATED = frozenset({PRECISION_VERSION})
+    try:
+        summary = precision_summary([out])
+        clean = precision_summary([{**out, "precision_conflicts": []}])
+    finally:
+        harness.PRECISION_VALIDATED = real
     assert summary["precision_conflicts"] == 1 and summary["precision_reliable"] is False
+    assert clean["precision_reliable"] is True
 
 
 def test_run2_precision_is_unreliable_until_its_judge_version_is_validated() -> None:
@@ -164,3 +175,45 @@ def test_run2_precision_is_unreliable_until_its_judge_version_is_validated() -> 
         PRECISION_VERSION in harness.PRECISION_VALIDATED
     )
     assert PRECISION_VERSION not in harness.PRECISION_VALIDATED  # not yet: Akul's labels pending
+
+
+def test_run2_every_golden_essential_is_an_approved_positive_in_the_labelled_set() -> None:
+    from evals.precision_check import load
+
+    rows = load("all")
+    have = {
+        (r["aim_id"], r["label"]) for r in rows if r["good"] and r["source"] == "golden-essential"
+    }
+    for name in ("aims.jsonl", "heldout_aims.jsonl"):
+        for line in (ROOT / "evals" / "golden" / name).read_text().splitlines():
+            if line.strip():
+                aim = json.loads(line)
+                for e in aim["essential_concepts"]:
+                    assert (aim["id"], e) in have
+    assert any(r["label"] == "Compound interest formula" and r["good"] for r in rows)  # Akul
+
+
+def test_run2_the_precision_gate_needs_approved_rows_and_a_negative_floor() -> None:
+    from evals.precision_check import score
+
+    def row(label: str, good: bool, status: str = "approved") -> dict[str, Any]:
+        return {
+            "aim_id": "a",
+            "aim": "A",
+            "label": label,
+            "good": good,
+            "source": "x",
+            "status": status,
+        }
+
+    yes: dict[str, Any] | None = {"relevant": True, "intro": True, "reason": "r"}
+    no: dict[str, Any] | None = {"relevant": False, "intro": False, "reason": "r"}
+    rows = [row(f"p{i}", True) for i in range(40)] + [row(f"n{i}", False) for i in range(10)]
+    assert score(rows, [yes] * 40 + [no] * 10)["passed"]
+    # 48/50 overall (0.96) but 8/10 negatives: lenient, fails the negative floor
+    assert not score(rows, [yes] * 40 + [no] * 8 + [yes] * 2)["passed"]
+    # one approved positive off-aim fails, whatever the accuracy
+    assert not score(rows, [no] + [yes] * 39 + [no] * 10)["passed"]
+    # DRAFT negatives never pass the gate
+    drafts = rows[:40] + [row(f"n{i}", False, "DRAFT") for i in range(10)]
+    assert not score(drafts, [yes] * 40 + [no] * 10)["passed"]

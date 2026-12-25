@@ -118,55 +118,22 @@ def _failure_modes(
     return list(out.values())[:MAX_FAILURE_MODES]
 
 
-# D-086 (review): cosine alone merges labels that differ by one key word ("lower" / "upper bound"
-# 0.964, "P(A and B)" / "P(B|A)" 0.994). Two labels merge only when every word that differs
-# between them is one of these generic words (after a light stem).
-_GENERIC_STEMS = frozenset(
-    [
-        "confus",
-        "swap",
-        "mix",
-        "mistak",
-        "misread",
-        "misinterpret",
-        "misunderstand",
-        "ignor",
-        "omit",
-        "forget",
-        "neglect",
-        "overlook",
-        "miss",
-        "skip",
-        "assum",
-        "believ",
-        "think",
-        "treat",
-        "apply",
-        "appli",
-        "use",
-        "us",
-        "work",
-        "effect",
-        "impact",
-        "role",
-        "comput",
-        "calcul",
-        "error",
-        "mistak",
-        "a",
-        "an",
-        "the",
-        "of",
-        "to",
-        "on",
-        "in",
-        "for",
-        "at",
-        "by",
-        "about",
-        "when",
-    ]
-)
+# D-086 (reviews 1 and 2): cosine alone merges labels that differ by one key word ("lower" /
+# "upper bound" 0.964, "P(A and B)" / "P(B|A)" 0.994), and a flat list of generic words merges
+# opposites ("Ignoring friction" / "Assuming friction"). Two labels merge only when every
+# difference swaps a word for one with the same meaning here (same group, after a light stem);
+# only articles may be added or dropped.
+_SAME_MEANING = [
+    frozenset(["confus", "swap", "mix", "mistak", "misread", "misinterpret", "misunderstand"]),
+    frozenset(["ignor", "omit", "forget", "neglect", "overlook", "miss", "skip"]),
+    frozenset(["effect", "impact"]),
+    frozenset(["comput", "calcul"]),
+]
+_ARTICLES = frozenset(["a", "an", "the"])
+
+
+def _same_meaning(x: str, y: str) -> bool:
+    return x == y or any(x in g and y in g for g in _SAME_MEANING)
 
 
 def _tokens(label: str) -> list[str]:
@@ -186,12 +153,19 @@ def _stem(t: str) -> str:
 
 
 def same_wording(a: str, b: str) -> bool:
-    """Every token that differs between the two (in order) is a generic word."""
+    """Every difference between the two (in order) swaps words of the same meaning one for one,
+    or adds or drops an article."""
     import difflib
 
     ta, tb = _tokens(a), _tokens(b)
     for op, i1, i2, j1, j2 in difflib.SequenceMatcher(a=ta, b=tb, autojunk=False).get_opcodes():
-        if op != "equal" and any(t not in _GENERIC_STEMS for t in (*ta[i1:i2], *tb[j1:j2])):
+        if op == "equal":
+            continue
+        xs, ys = (
+            [t for t in ta[i1:i2] if t not in _ARTICLES],
+            [t for t in tb[j1:j2] if t not in _ARTICLES],
+        )
+        if len(xs) != len(ys) or not all(_same_meaning(x, y) for x, y in zip(xs, ys, strict=True)):
             return False
     return True
 

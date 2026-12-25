@@ -1,5 +1,8 @@
 {
   "report": "evals/reports/eval-hosted-partial-2026-12-23.json",
+  "partial": "partial (7/15 aims)",
+  "pending": 0,
+  "mean_recall_without_source_concepts_after": 0.672,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M + hosted",
   "matcher": {
     "auto_match": 0.95,
@@ -9,10 +12,13 @@
   "ready": 6,
   "mean_recall_before": 0.644,
   "mean_recall_after": 0.672,
+  "precision_judge": "precision.v2",
+  "precision_reliable": false,
+  "precision_conflicts": 1,
   "mean_map_size": 7.8,
   "max_map_size": 10,
   "map_cap": 15,
-  "mean_precision": 0.501,
+  "mean_precision": 0.902,
   "cases": [
     {
       "id": "bayes",
@@ -30,6 +36,7 @@
       "after": {
         "recall": 0.4,
         "recall_without_source_concepts": 0.4,
+        "recall_pending": [],
         "missing": [
           "likelihood",
           "posterior probability",
@@ -70,7 +77,8 @@
             ],
             "chose": null,
             "reason": "Likelihood is a specific conditional probability, not directly labeled",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           },
           {
             "concept": "posterior probability",
@@ -94,7 +102,8 @@
             ],
             "chose": null,
             "reason": "Posterior probability not explicitly labeled",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           },
           {
             "concept": "marginal probability of the evidence",
@@ -118,20 +127,16 @@
             ],
             "chose": null,
             "reason": "Marginal probability of evidence not directly labeled",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           }
         ],
+        "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 6,
-        "precision": 0.833,
-        "off_aim": [
-          {
-            "label": "Common Applications",
-            "relevant": true,
-            "intro": false,
-            "reason": "Applications illustrate use but are not introductory basics."
-          }
-        ]
+        "precision": 1.0,
+        "off_aim": [],
+        "precision_conflicts": []
       }
     },
     {
@@ -150,6 +155,7 @@
       "after": {
         "recall": 0.4,
         "recall_without_source_concepts": 0.4,
+        "recall_pending": [],
         "missing": [
           "halving the search interval",
           "logarithmic time",
@@ -190,7 +196,8 @@
             ],
             "chose": "Sorted Data Requirement",
             "reason": "Candidate 1 explicitly states sorted data requirement",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           },
           {
             "concept": "middle element",
@@ -206,7 +213,8 @@
             ],
             "chose": "Midpoint Calculation",
             "reason": "Candidate 1 names midpoint calculation, i.e., middle element",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           },
           {
             "concept": "halving the search interval",
@@ -230,7 +238,8 @@
             ],
             "chose": null,
             "reason": "Halving the search interval not explicitly named in any candidate",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           },
           {
             "concept": "logarithmic time",
@@ -250,7 +259,8 @@
             ],
             "chose": null,
             "reason": "Candidates are broader topics, not specifically logarithmic time",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           },
           {
             "concept": "boundary updates",
@@ -274,7 +284,8 @@
             ],
             "chose": null,
             "reason": "No candidate directly names boundary updates",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           },
           {
             "concept": "loop invariant",
@@ -298,38 +309,29 @@
             ],
             "chose": null,
             "reason": "Loop invariant not explicitly named by any candidate",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           }
         ],
+        "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 9,
-        "precision": 0.556,
+        "precision": 0.778,
         "off_aim": [
-          {
-            "label": "Time Complexity Analysis",
-            "relevant": true,
-            "intro": false,
-            "reason": "Time complexity analysis explains why binary search is O(log n)."
-          },
           {
             "label": "Alternative Binary Search Variants",
             "relevant": true,
             "intro": false,
-            "reason": "Alternative variants are extensions beyond the basic algorithm."
+            "reason": "Discusses other forms (e.g., exponential, interpolation) which are related but beyond a basic explanation."
           },
           {
             "label": "Handling Duplicate Elements",
             "relevant": true,
             "intro": false,
-            "reason": "Handling duplicate elements is a special case not required for basic understanding."
-          },
-          {
-            "label": "Implementation Issues",
-            "relevant": true,
-            "intro": false,
-            "reason": "Implementation issues are advanced considerations beyond the core concept."
+            "reason": "Shows how to adapt the algorithm for duplicate keys, a useful extension but not required for a basic understanding."
           }
-        ]
+        ],
+        "precision_conflicts": []
       }
     },
     {
@@ -347,6 +349,7 @@
       "after": {
         "recall": 0.8,
         "recall_without_source_concepts": 0.8,
+        "recall_pending": [],
         "missing": [
           "stack overflow (non-terminating recursion)"
         ],
@@ -387,7 +390,8 @@
             ],
             "chose": "Base Case Importance",
             "reason": "Candidate 1 directly addresses the base case",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           },
           {
             "concept": "recursive case",
@@ -411,7 +415,8 @@
             ],
             "chose": "Recursive Case Structure",
             "reason": "Candidate 1 directly names the recursive case",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           },
           {
             "concept": "call stack",
@@ -427,7 +432,8 @@
             ],
             "chose": "Call Stack Mechanics",
             "reason": "Candidate 1 directly names the call stack",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           },
           {
             "concept": "stack overflow (non-terminating recursion)",
@@ -451,50 +457,23 @@
             ],
             "chose": null,
             "reason": "No candidate explicitly names stack overflow/non‑terminating recursion",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           }
         ],
+        "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 10,
-        "precision": 0.4,
+        "precision": 0.9,
         "off_aim": [
-          {
-            "label": "Call Stack Mechanics",
-            "relevant": true,
-            "intro": false,
-            "reason": "Shows how recursion uses the call stack."
-          },
-          {
-            "label": "Debugging Recursive Functions",
-            "relevant": true,
-            "intro": false,
-            "reason": "Helps learners troubleshoot recursive functions."
-          },
           {
             "label": "Tail Recursion and Optimization",
             "relevant": true,
             "intro": false,
-            "reason": "Advanced topic on optimizing recursion."
-          },
-          {
-            "label": "Recursion vs Iteration",
-            "relevant": true,
-            "intro": false,
-            "reason": "Compares recursion with iteration, a useful contextual concept."
-          },
-          {
-            "label": "Implementation considerations for recursion",
-            "relevant": true,
-            "intro": false,
-            "reason": "Covers deeper implementation details beyond basics."
-          },
-          {
-            "label": "Performance implications of recursion",
-            "relevant": true,
-            "intro": false,
-            "reason": "Discusses performance, an advanced consideration."
+            "reason": "Tail recursion and its optimization are advanced topics not normally covered in a first Python course."
           }
-        ]
+        ],
+        "precision_conflicts": []
       }
     },
     {
@@ -515,6 +494,7 @@
       "after": {
         "recall": 0.6,
         "recall_without_source_concepts": 0.6,
+        "recall_pending": [],
         "missing": [
           "principal",
           "interest rate"
@@ -559,7 +539,8 @@
             ],
             "chose": null,
             "reason": "No candidate names the principal amount.",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           },
           {
             "concept": "interest rate",
@@ -583,7 +564,8 @@
             ],
             "chose": null,
             "reason": "No candidate names the interest rate.",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           },
           {
             "concept": "compounding period",
@@ -607,7 +589,8 @@
             ],
             "chose": "Compounding frequency impact",
             "reason": "Candidate 2 addresses compounding frequency, equivalent to compounding period.",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           },
           {
             "concept": "exponential growth",
@@ -631,48 +614,29 @@
             ],
             "chose": "Continuous compounding concept",
             "reason": "Candidate 3 describes continuous compounding, which embodies exponential growth.",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           }
         ],
+        "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 7,
-        "precision": 0.143,
+        "precision": 0.857,
         "off_aim": [
-          {
-            "label": "Simple interest basics",
-            "relevant": false,
-            "intro": false,
-            "reason": "Repeats simple interest basics, not needed for compound interest aim."
-          },
-          {
-            "label": "Compound interest formula",
-            "relevant": false,
-            "intro": false,
-            "reason": "Duplicate of concept 4, already covered."
-          },
-          {
-            "label": "Compounding frequency impact",
-            "relevant": true,
-            "intro": false,
-            "reason": "Focuses on frequency impact, similar to concept 5, more advanced."
-          },
           {
             "label": "Continuous compounding concept",
             "relevant": true,
             "intro": false,
-            "reason": "Continuous compounding is an advanced extension."
-          },
+            "reason": "Concept of continuous compounding, beyond typical first course"
+          }
+        ],
+        "precision_conflicts": [
           {
-            "label": "Real‑world applications",
+            "label": "Continuous compounding concept",
             "relevant": true,
             "intro": false,
-            "reason": "Real‑world applications provide context, useful but not core introductory content."
-          },
-          {
-            "label": "Monthly deposits",
-            "relevant": false,
-            "intro": false,
-            "reason": "Monthly deposits introduce annuity concepts, beyond basic compound interest."
+            "reason": "Concept of continuous compounding, beyond typical first course",
+            "essential": "exponential growth"
           }
         ]
       }
@@ -689,7 +653,8 @@
       },
       "after": {
         "recall": 0.833,
-        "recall_without_source_concepts": 1.0,
+        "recall_without_source_concepts": 0.833,
+        "recall_pending": [],
         "missing": [
           "roots"
         ],
@@ -743,7 +708,8 @@
             ],
             "chose": "Quadratic Standard Form",
             "reason": "Candidate 3 is the quadratic standard form, i.e., the quadratic equation itself.",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           },
           {
             "concept": "factoring",
@@ -767,7 +733,8 @@
             ],
             "chose": "Factoring Quadratics",
             "reason": "Candidate 1 directly covers factoring of quadratics.",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           },
           {
             "concept": "discriminant",
@@ -783,7 +750,8 @@
             ],
             "chose": "Discriminant and Root Types",
             "reason": "Candidate 1 explicitly addresses the discriminant.",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           },
           {
             "concept": "roots",
@@ -807,38 +775,23 @@
             ],
             "chose": null,
             "reason": "No candidate directly names roots/solutions of the quadratic.",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           }
         ],
+        "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 8,
-        "precision": 0.5,
+        "precision": 0.875,
         "off_aim": [
-          {
-            "label": "Discriminant and Root Types",
-            "relevant": true,
-            "intro": false,
-            "reason": "Combines discriminant with root classification"
-          },
-          {
-            "label": "Verification of Solutions",
-            "relevant": true,
-            "intro": false,
-            "reason": "Ensures solutions are correct, a verification step"
-          },
-          {
-            "label": "Graphical solution via parabola",
-            "relevant": true,
-            "intro": false,
-            "reason": "Uses graph to locate roots, an alternative method"
-          },
           {
             "label": "Numerically stable quadratic formula",
             "relevant": true,
             "intro": false,
-            "reason": "Advanced numerical refinement of the formula"
+            "reason": "A numerically stable form of the quadratic formula is useful but beyond a typical first course."
           }
-        ]
+        ],
+        "precision_conflicts": []
       }
     },
     {
@@ -856,7 +809,8 @@
       },
       "after": {
         "recall": 1.0,
-        "recall_without_source_concepts": 0.833,
+        "recall_without_source_concepts": 1.0,
+        "recall_pending": [],
         "missing": [],
         "matched": {
           "Newton's second law (F = ma)": [
@@ -913,7 +867,8 @@
             ],
             "chose": "Newton's second law statement",
             "reason": "Candidate 1 states Newton's second law (F = ma)",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           },
           {
             "concept": "force",
@@ -937,7 +892,8 @@
             ],
             "chose": "Prerequisite concepts for force",
             "reason": "Candidate 1 covers the concept of force",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           },
           {
             "concept": "mass",
@@ -953,7 +909,8 @@
             ],
             "chose": "Mass and inertia",
             "reason": "Candidate 1 is about mass and inertia",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           },
           {
             "concept": "acceleration",
@@ -977,7 +934,8 @@
             ],
             "chose": "Acceleration and its vector nature",
             "reason": "Candidate 1 describes acceleration and its vector nature",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           },
           {
             "concept": "net force",
@@ -1001,7 +959,8 @@
             ],
             "chose": "Newton's second law statement",
             "reason": "Candidate 3 states Newton's second law, which defines net force",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
           },
           {
             "concept": "free-body diagram",
@@ -1025,32 +984,42 @@
             ],
             "chose": "Free‑body diagram problem solving",
             "reason": "Candidate 1 focuses on free‑body diagram problem solving",
-            "provider": "groq-oss120"
+            "provider": "groq-oss120",
+            "pending": false
+          }
+        ],
+        "judged_without_source_concepts": [
+          {
+            "concept": "force",
+            "candidates": [
+              [
+                "Mass and inertia",
+                0.673
+              ],
+              [
+                "Acceleration and its vector nature",
+                0.638
+              ],
+              [
+                "Newton's second law statement",
+                0.632
+              ],
+              [
+                "Free‑body diagram problem solving",
+                0.62
+              ]
+            ],
+            "chose": "Newton's second law statement",
+            "reason": "Candidate 3 presents Newton's second law, covering force",
+            "provider": "groq-oss120",
+            "pending": false
           }
         ],
         "optional_found": [],
         "map_size": 7,
-        "precision": 0.571,
-        "off_aim": [
-          {
-            "label": "Free‑body diagram problem solving",
-            "relevant": true,
-            "intro": false,
-            "reason": "Applies the law in problem solving, beyond basics"
-          },
-          {
-            "label": "Experimental verification and applications",
-            "relevant": true,
-            "intro": false,
-            "reason": "Experimental verification adds depth, not introductory"
-          },
-          {
-            "label": "Prerequisite concepts for force",
-            "relevant": true,
-            "intro": false,
-            "reason": "Prerequisite ideas support understanding, more advanced overview"
-          }
-        ]
+        "precision": 1.0,
+        "off_aim": [],
+        "precision_conflicts": []
       }
     },
     {

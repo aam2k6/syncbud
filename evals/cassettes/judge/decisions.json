@@ -119,6 +119,12 @@
   "provider": "groq-oss120",
   "reason": "Candidate 1 directly names the factoring method"
  },
+ "0a4a17463fefc1149da93f430bdf5f6b": {
+  "chose": "Quadratic Standard Form",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 4 names the standard form of a quadratic equation."
+ },
  "0d363cdf4f8c181edefe9a5591cc3f87": {
   "chose": "Principal Sum",
   "judge": "judge.v4",
@@ -215,6 +221,12 @@
   "provider": "groq-oss120",
   "reason": "Community Immunity is another term for herd immunity"
  },
+ "177d8fa7430e98726f3598b3e892d9c7": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate directly names the demand curve."
+ },
  "17a635e42b86172cc6eea5b65e163176": {
   "chose": "Newton's second law statement",
   "judge": "judge.v4",
@@ -286,6 +298,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "No candidate directly names herd immunity"
+ },
+ "1b1146f726b576e7f21ca472a8332c9c": {
+  "chose": "Price Elasticity of Demand",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 directly names price elasticity of demand, matching the required concept."
  },
  "1b2e88326ca73a3c49b4da8f829e17f0": {
   "chose": null,
@@ -802,6 +820,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "Candidate uses different concepts (scarcity, value) not shortage and surplus."
+ },
+ "3f2de2f4fdf579a4099a27d2f2d9acd0": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate directly names the supply curve."
  },
  "4147ad6c8eab7e89dc537a14707096f8": {
   "chose": null,
@@ -1517,6 +1541,12 @@
   "provider": "groq-oss120",
   "reason": "Candidate 1 is about mass and inertia"
  },
+ "7beb593c035a56e232705d05dfb1c3c5": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidates address shifts but not the distinction between shift and movement along the curve."
+ },
  "7c10648f797cc4ef49a93a7674332ebb": {
   "chose": null,
   "judge": "judge.v3",
@@ -2117,6 +2147,12 @@
   "provider": "groq-oss120",
   "reason": "Candidate describes a process, not the pigment chlorophyll."
  },
+ "aa7360dc0b994a49e728225bc241685e": {
+  "chose": "Discriminant and Root Types",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 includes the discriminant concept."
+ },
  "ab39ba7fdcc3148d6ee3bb7d5f4b204d": {
   "chose": "B Cell Activation",
   "judge": "judge.v4",
@@ -2177,6 +2213,12 @@
   "provider": "groq-oss120",
   "reason": "Equivalent notation for average O(1) lookup"
  },
+ "b0590e8c9e23664385a93730f5c9c5ed": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate directly names net/resultant force."
+ },
  "b0e9b1993d12b477ca4eb42955586750": {
   "chose": "Sorted Data Requirement",
   "judge": "judge.v4",
@@ -2212,6 +2254,18 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Candidate 3 covers asymptotic growth rates, which includes dropping constant factors."
+ },
+ "b201829dfc96a78f1bf6a4686cbfe929": {
+  "chose": "Newton's second law statement",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 2 states Newton's second law (F = ma)."
+ },
+ "b25347730b6fddd86cc2887f5499ecea": {
+  "chose": "Discriminant and Root Types",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 2 discusses roots (solutions) of quadratics."
  },
  "b2bc6b14d6cf4d91b3afcc55216d3a80": {
   "chose": null,
@@ -2380,6 +2434,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "Ordered List is a synonym for sorted input"
+ },
+ "c4b1ee74d7579f7c664fa94ae1bf2b32": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate names free‑body diagram."
  },
  "c59adf0a05429c56e2701ac03ca3ff00": {
   "chose": "Shortage + Surplus",
@@ -2627,6 +2687,12 @@
   "provider": "groq-oss120",
   "reason": "Candidate 1 directly names the call stack"
  },
+ "d5e7d448061d1ec7d8281113016c6065": {
+  "chose": "Mass and inertia",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 explicitly mentions mass."
+ },
  "d5ff9c886e3e86e08e1730c31cb294f7": {
   "chose": "Equilibrium Constant K",
   "judge": "judge.v4",
@@ -2644,6 +2710,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "No candidate specifically names boundary updates."
+ },
+ "d73d31f4f2da7c9547cf6e5a32b7d32b": {
+  "chose": "Factoring Quadratics",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 directly names factoring of quadratics."
  },
  "d8286b31dd8b8aa8e9302ba40a9d22f4": {
   "chose": null,
@@ -2674,6 +2746,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "Directly names the triangle legs"
+ },
+ "da936b6a1c102caafe7beedfdbc4d09e": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidates mention producer/consumer surplus, not shortage and surplus."
  },
  "daee5cf980ad2020033e8b4b733d681e": {
   "chose": "Compounding frequency impact",
@@ -4034,6 +4112,13 @@
   "reason": "Historical trivia unrelated to the core aim.",
   "relevant": false
  },
+ "p:1ef203f82edab6d02fd6f0305fa5d1c4": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Graphical representation of supply and demand curves is fundamental introductory material.",
+  "relevant": true
+ },
  "p:1f033cc8188972338b7e835f1c582360": {
   "intro": true,
   "judge": "precision.v2",
@@ -4067,6 +4152,13 @@
   "judge": "precision.v1",
   "provider": "groq-oss120",
   "reason": "Repeats linear time, a fundamental introductory case.",
+  "relevant": true
+ },
+ "p:200dcddb925a3dd59b51afdc57c0fde1": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "The core formula is essential to understand compound interest.",
   "relevant": true
  },
  "p:20958de9ddf1ac31a98779a5aecacef2": {
@@ -4412,6 +4504,13 @@
   "reason": "Basic formula needed to contrast with compound interest.",
   "relevant": true
  },
+ "p:2ff2bac68fe82cbc56004e028325e60b": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Addresses common implementation pitfalls such as overflow and off‑by‑one errors, typical for an introductory treatment.",
+  "relevant": true
+ },
  "p:302a4fbe9a9ed49e5c01e15b6d28c917": {
   "intro": true,
   "judge": "precision.v2",
@@ -4566,6 +4665,13 @@
   "reason": "Historical background of stock exchanges is unrelated to the core supply‑demand concepts.",
   "relevant": false
  },
+ "p:38f5b62511120752a320a968e711471f": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Calculating future value is a basic application of the formula.",
+  "relevant": true
+ },
  "p:396a292001c96e28400b39c4ec4751f3": {
   "intro": true,
   "judge": "precision.v2",
@@ -4713,6 +4819,13 @@
   "reason": "Details T‑cell involvement in vaccine‑induced immunity.",
   "relevant": true
  },
+ "p:3f74cdbf7c50e4d01f0529bd7172b8bf": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Performance implications are typically discussed early on.",
+  "relevant": true
+ },
  "p:3fb4d3c82f72e7386f13ed7b6c208ab2": {
   "intro": false,
   "judge": "precision.v1",
@@ -4797,11 +4910,25 @@
   "reason": "The algebraic statement of the theorem.",
   "relevant": true
  },
+ "p:4406326a645dc4afd670bd54c3035855": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Defines the core concept of demand needed for the aim.",
+  "relevant": true
+ },
  "p:446106b6c24f6e1af37e3da7da6ab8d2": {
   "intro": true,
   "judge": "precision.v2",
   "provider": "groq-oss120",
   "reason": "Describes the mathematical behavior of compound interest",
+  "relevant": true
+ },
+ "p:44fb4f1a93157525e605d9a28a77845d": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Prior probability is a key component of Bayes' theorem.",
   "relevant": true
  },
  "p:4512873cc2f2d7251c210e32e72d0d8b": {
@@ -4858,6 +4985,13 @@
   "judge": "precision.v1",
   "provider": "groq-oss120",
   "reason": "Key parameter describing the relationship.",
+  "relevant": true
+ },
+ "p:494798232e39890fb1c6692568e3fc11": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Covers producer surplus, another basic welfare concept.",
   "relevant": true
  },
  "p:49f526f86cae0bc51e4e2226b450b4e3": {
@@ -5105,6 +5239,13 @@
   "reason": "Basic notion of invoking a function, already covered by function definition.",
   "relevant": false
  },
+ "p:58ed15cb7791448baf60678473a344cc": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Checking found roots is essential and taught in introductory courses.",
+  "relevant": true
+ },
  "p:592104b84f7f28babf8904c27c964a44": {
   "intro": true,
   "judge": "precision.v2",
@@ -5180,6 +5321,13 @@
   "judge": "precision.v1",
   "provider": "groq-oss120",
   "reason": "The statement of the theorem.",
+  "relevant": true
+ },
+ "p:5b74cb80e0b5d71cf4352510deafb700": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Covers consumer surplus, a basic welfare concept in supply‑demand analysis.",
   "relevant": true
  },
  "p:5bca5c062c77a78b7b7ae24ff249e1c0": {
@@ -5287,6 +5435,13 @@
   "reason": "Synonym for line of best fit, central to regression.",
   "relevant": true
  },
+ "p:5fc7ee326114e828d3bc1aea97cbf347": {
+  "intro": false,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Shows how to adapt the algorithm for duplicate keys, a useful extension but not required for a basic understanding.",
+  "relevant": true
+ },
  "p:605a2f973740761e498a2641f39d1f0a": {
   "intro": true,
   "judge": "precision.v2",
@@ -5315,6 +5470,13 @@
   "reason": "Understanding call stack order is fundamental for any recursion learning.",
   "relevant": true
  },
+ "p:61193f96719bb4a33f93d7c94b46308a": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Fundamental to any discussion of Bayes' theorem.",
+  "relevant": true
+ },
  "p:61386310af85e2570ebb5cdfb163cd17": {
   "intro": true,
   "judge": "precision.v2",
@@ -5328,6 +5490,20 @@
   "provider": "groq-oss120",
   "reason": "Historical biography unrelated to solving.",
   "relevant": false
+ },
+ "p:6287eb45f8858d27ac7b19a7fad7362c": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Acceleration is a core quantity in the law.",
+  "relevant": true
+ },
+ "p:62a92e648e02a0d555904163c7f50fe2": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Defines the basic idea needed for the aim.",
+  "relevant": true
  },
  "p:634a1c3041c4b9f632e97e2077e05fcc": {
   "intro": true,
@@ -5461,6 +5637,13 @@
   "provider": "groq-oss120",
   "reason": "Antibiotic resistance is unrelated to vaccine immune training.",
   "relevant": false
+ },
+ "p:6864d0f433d2e9575fca5109f2153ac6": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Understanding joint probability underlies the derivation of Bayes' theorem.",
+  "relevant": true
  },
  "p:6933ee2a4b4024192b5415baf1349278": {
   "intro": true,
@@ -5602,6 +5785,13 @@
   "reason": "Duplicate of standard form, core concept",
   "relevant": true
  },
+ "p:6fa331a24c8f5825ece381dfe7fab93d": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Using the parabola graph to locate roots is a standard introductory method.",
+  "relevant": true
+ },
  "p:6ffe80644ef1fa6cfd00a0f695f08161": {
   "intro": true,
   "judge": "precision.v1",
@@ -5621,6 +5811,13 @@
   "judge": "precision.v1",
   "provider": "groq-oss120",
   "reason": "Oxygenic vs. anoxygenic photosynthesis is a specialized comparison, not needed for a basic explanation.",
+  "relevant": true
+ },
+ "p:70cd5aa5618d484e47dbd039738459e6": {
+  "intro": false,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Limits and extensions go beyond the basic introductory treatment.",
   "relevant": true
  },
  "p:70ea683d8f6e190ceb6cec975491a026": {
@@ -5741,6 +5938,13 @@
   "provider": "groq-oss120",
   "reason": "A biography of Jan Ingenhousz is historical trivia, not part of how photosynthesis works.",
   "relevant": false
+ },
+ "p:777999c0bab36fc8a3ed3fda55efffd9": {
+  "intro": false,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "A numerically stable form of the quadratic formula is useful but beyond a typical first course.",
+  "relevant": true
  },
  "p:77c22c93e9939170694838eba43062df": {
   "intro": true,
@@ -5931,6 +6135,13 @@
   "reason": "Explicit definition of the law",
   "relevant": true
  },
+ "p:7e5988c33d7ae8a7338fe31cce042709": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Explains how supply curves move, a standard introductory topic.",
+  "relevant": true
+ },
  "p:7ebbda676cb892b6d7bb9b16dcfcd6e3": {
   "intro": true,
   "judge": "precision.v2",
@@ -5950,6 +6161,13 @@
   "judge": "precision.v2",
   "provider": "groq-oss120",
   "reason": "Another phrasing of the hypotenuse property, relevant.",
+  "relevant": true
+ },
+ "p:7efbd21ea626c767b0c9951668fd0078": {
+  "intro": false,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Tail recursion and its optimization are advanced topics not normally covered in a first Python course.",
   "relevant": true
  },
  "p:7f0981b3d7e096211338558076ed5892": {
@@ -5978,6 +6196,13 @@
   "judge": "precision.v2",
   "provider": "cf-oss120",
   "reason": "Synonym for the overall topic",
+  "relevant": true
+ },
+ "p:7f8a12f68b785b5a405ac03103841df0": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Defines the core concept of supply needed for the aim.",
   "relevant": true
  },
  "p:7facdb2c83517da9131827269c4af586": {
@@ -6272,6 +6497,13 @@
   "judge": "precision.v2",
   "provider": "groq-oss120",
   "reason": "Definition of residual error, core to regression diagnostics",
+  "relevant": true
+ },
+ "p:8b2a53f85f1849ebea84a7592b146cb2": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "The formal statement of Newton's second law is central.",
   "relevant": true
  },
  "p:8b363fb59f8033696bf6a6cb479c1cfc": {
@@ -6736,6 +6968,13 @@
   "reason": "Key simplification when using Big-O",
   "relevant": true
  },
+ "p:a16d20431c3196d64b455417e8d9cfd8": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Applying F = ma is the primary use of the law.",
+  "relevant": true
+ },
  "p:a1bb609c971867eedbe8fb56e4a1d246": {
   "intro": false,
   "judge": "precision.v1",
@@ -6820,6 +7059,13 @@
   "reason": "Key component of the theorem's prior term",
   "relevant": true
  },
+ "p:a5ca5ffb73ba96fcc4ee576940d72a1d": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Basic experimental verification and simple applications are part of an introductory treatment of the law.",
+  "relevant": true
+ },
  "p:a5d3ebac40057d32d445754922409e3e": {
   "intro": true,
   "judge": "precision.v1",
@@ -6876,6 +7122,13 @@
   "reason": "Typical uses illustrate why hash tables are useful but are not core mechanics",
   "relevant": true
  },
+ "p:a950e160eb4b5db0ddced871f1affaaf": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Typical first‑course examples (e.g., medical testing, spam detection) illustrate the theorem.",
+  "relevant": true
+ },
  "p:a9c5cc52d71159bebb53109e956450a2": {
   "intro": true,
   "judge": "precision.v2",
@@ -6923,6 +7176,20 @@
   "judge": "precision.v1",
   "provider": "groq-oss120",
   "reason": "Comparing the target to the middle value drives the decision.",
+  "relevant": true
+ },
+ "p:ac45546f8daab37a63f96ce3457a6f0f": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Implementation considerations (e.g., base case, recursion depth) are part of an introductory treatment.",
+  "relevant": true
+ },
+ "p:ac8e0dfcc618fd2a0fec6b9070aef803": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Bayes' theorem directly uses conditional probability.",
   "relevant": true
  },
  "p:ad71a08b0c6c2ac0abcde9291620d571": {
@@ -7324,6 +7591,13 @@
   "reason": "Fundamental elementary solving technique",
   "relevant": true
  },
+ "p:c0962137dc120060f483165830b323b2": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Explains when the algorithm stops, essential for understanding its operation.",
+  "relevant": true
+ },
  "p:c0a63b8eef5f8f9fcf8dfb6ac09c892f": {
   "intro": true,
   "judge": "precision.v2",
@@ -7401,6 +7675,13 @@
   "reason": "Discusses performance, an advanced consideration.",
   "relevant": true
  },
+ "p:c419484abc5e4d22b16a624c156f14aa": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Covers standard patterns taught in an introductory course.",
+  "relevant": true
+ },
  "p:c476e632377dc691ba08b63c39fefed9": {
   "intro": false,
   "judge": "precision.v1",
@@ -7443,6 +7724,13 @@
   "reason": "Defines the shape needed for the theorem.",
   "relevant": true
  },
+ "p:c61646010900cc9dae92c2776bfbbe09": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Details the step‑by‑step procedure, the core of how binary search works.",
+  "relevant": true
+ },
  "p:c6299f18f5fb363b517e9a3b00e7d893": {
   "intro": true,
   "judge": "precision.v1",
@@ -7462,6 +7750,13 @@
   "judge": "precision.v1",
   "provider": "groq-oss120",
   "reason": "Antigen is the substance that triggers the immune response taught by vaccines.",
+  "relevant": true
+ },
+ "p:c68ed770baf095ded85ff58c0e416c6f": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Introduces price elasticity of demand, commonly taught in first courses.",
   "relevant": true
  },
  "p:c6db58ba83ce2350cea2c96d0f3cc3d4": {
@@ -7491,6 +7786,13 @@
   "provider": "groq-oss120",
   "reason": "Repeats simple interest basics, not needed for compound interest aim.",
   "relevant": false
+ },
+ "p:c7771a391fbcf0600d1e72a72cd20130": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Debugging is essential for learning recursion.",
+  "relevant": true
  },
  "p:c784f7cc0e6adc349ba64b307b83f8bf": {
   "intro": true,
@@ -7581,6 +7883,13 @@
   "judge": "precision.v2",
   "provider": "groq-oss120",
   "reason": "Step in the adaptive response taught in basic vaccine education.",
+  "relevant": true
+ },
+ "p:cd0ff4ebda73c24c972c859df14eb3c8": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "The formula is the central result the learner must know.",
   "relevant": true
  },
  "p:cd53925992c8b30ddb0d592e2ef3bf57": {
@@ -7674,6 +7983,13 @@
   "reason": "Fundamental notion of modular arithmetic.",
   "relevant": true
  },
+ "p:d0a07238c6610406c528c07cf4e992ca": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Force definition is needed to understand the law.",
+  "relevant": true
+ },
  "p:d0f11f5e92a78640fec65affbfd07ae4": {
   "intro": true,
   "judge": "precision.v1",
@@ -7744,6 +8060,13 @@
   "reason": "Main carbon‑fixing pathway",
   "relevant": true
  },
+ "p:d3ff86990081067ca7911c0a351ca964": {
+  "intro": false,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Discusses other forms (e.g., exponential, interpolation) which are related but beyond a basic explanation.",
+  "relevant": true
+ },
  "p:d44a89ae3bc0abc119b549a2eddd6f38": {
   "intro": false,
   "judge": "precision.v2",
@@ -7765,6 +8088,13 @@
   "reason": "Key distinction for understanding shifts vs. movements.",
   "relevant": true
  },
+ "p:d5d0534009105dae082d3fe99aa5bc59": {
+  "intro": false,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Discusses computational issues beyond the basic curriculum.",
+  "relevant": true
+ },
  "p:d6bb94eaa62b3fa56df4d9158955a565": {
   "intro": false,
   "judge": "precision.v1",
@@ -7784,6 +8114,13 @@
   "judge": "precision.v2",
   "provider": "groq-oss120",
   "reason": "Describes the overall concept",
+  "relevant": true
+ },
+ "p:d83007475f975121c15958bb03785598": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Monthly deposits (annuity calculations) are a standard introductory topic.",
   "relevant": true
  },
  "p:d864069338b8d860b40f4dddaa8d724d": {
@@ -7933,6 +8270,13 @@
   "reason": "Synonym for principal, core concept",
   "relevant": true
  },
+ "p:deb265d4f533f1b971638b8daee2fb53": {
+  "intro": false,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Empirical estimation of curves is an advanced, research‑level technique beyond a typical first course.",
+  "relevant": true
+ },
  "p:df5d97364430c9e6c44a634b4ba0c98e": {
   "intro": true,
   "judge": "precision.v1",
@@ -8052,6 +8396,13 @@
   "reason": "Direct comparison of simple and compound interest, introductory",
   "relevant": true
  },
+ "p:e24e9c38c3c7dbc4d311a48245393c11": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Provides the basic description of binary search.",
+  "relevant": true
+ },
  "p:e26fe6247f56c324512f4f31b0110262": {
   "intro": true,
   "judge": "precision.v2",
@@ -8108,6 +8459,13 @@
   "reason": "Carbohydrate formation describes the overall result of photosynthesis.",
   "relevant": true
  },
+ "p:e4e2f4e2501bbc2ec1faae4e26a3fbf7": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Covers the standard O(log n) analysis, a core part of the topic.",
+  "relevant": true
+ },
  "p:e4ea94d81b2b48fc494f9f9a6ab53153": {
   "intro": true,
   "judge": "precision.v2",
@@ -8127,6 +8485,13 @@
   "judge": "precision.v1",
   "provider": "groq-oss120",
   "reason": "Overall Big‑O notation overview, core introductory material.",
+  "relevant": true
+ },
+ "p:e51a293f2e303e64cabcc04f67e39f4d": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Understanding units and dimensional consistency is needed to apply F=ma correctly.",
   "relevant": true
  },
  "p:e583efe3cdb57b1f2cd0f5b78387a09c": {
@@ -8253,6 +8618,13 @@
   "judge": "precision.v2",
   "provider": "groq-oss120",
   "reason": "General term for the method",
+  "relevant": true
+ },
+ "p:eace6122fadb3ce818a9ed071217092e": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Graphical method is a standard introductory technique for solving quadratics.",
   "relevant": true
  },
  "p:eb14ef7e593b6167fdf6ad7f77a7e2d5": {
@@ -8444,6 +8816,13 @@
   "reason": "Advanced method for Bayesian inference, not needed for basic understanding.",
   "relevant": true
  },
+ "p:f3187d309bbc0616508e6e64d7e4381c": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Explains how demand curves move, a standard introductory topic.",
+  "relevant": true
+ },
  "p:f31b631600f4af53bf18b9d984a9d7fd": {
   "intro": true,
   "judge": "precision.v2",
@@ -8533,6 +8912,13 @@
   "judge": "precision.v1",
   "provider": "groq-oss120",
   "reason": "Core component of Bayes' theorem.",
+  "relevant": true
+ },
+ "p:f625ad2760f37b335aea0e5d5252b694": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Real‑world examples illustrate how the concept is used in practice.",
   "relevant": true
  },
  "p:f6624c2f2f1310842fb0e66bbd9b3127": {
@@ -8694,6 +9080,13 @@
   "judge": "precision.v2",
   "provider": "groq-oss120",
   "reason": "Defines the core concept of supply needed for the aim.",
+  "relevant": true
+ },
+ "p:fd581a3d0ffee06e4b6d51f64265c491": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Understanding that force and acceleration are vectors is essential.",
   "relevant": true
  },
  "p:fda66a576f4f5f53f68e6a237c3c1a20": {

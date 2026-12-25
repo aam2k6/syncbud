@@ -77,8 +77,18 @@ async def rescore_report(embedder: Any, judge: LLMJudge, path: pathlib.Path) -> 
             return None
         return round(sum(got) / len(got), 3) if got else 0.0
 
+    aims = rep["suites"]["aims"]
+    total = len(golden_aims())
+    run = sum(1 for c in aims["cases"] if c.get("status") != "not_run")
+    subs = [x["after"].get("recall_without_source_concepts") for x in ready]
     return {
         "report": str(path.relative_to(ROOT.parent)),
+        # Akul: a run over fewer than all tuning aims is "partial (N/15 aims)", never the recall
+        "partial": f"partial ({run}/{total} aims)" if run < total else None,
+        "pending": sum(len(x["after"].get("recall_pending", [])) for x in ready),
+        "mean_recall_without_source_concepts_after": None
+        if None in subs or not subs
+        else round(sum(subs) / len(subs), 3),
         "model": rep.get("model"),
         "matcher": {"auto_match": AUTO_MATCH, "judge_floor": JUDGE_FLOOR},
         "n": len(cases),
@@ -145,9 +155,14 @@ async def check_pairs(embedder: Any, judge: LLMJudge) -> dict[str, Any]:
 
 
 def write_log(entries: list[dict[str, Any]]) -> None:
-    """The judge's decisions of this run (cassette hits included), one JSON line each."""
+    """The judge's decisions of this run (cassette hits included), one JSON line each,
+    appended after a line marking the run (review 2: overwriting lost the history)."""
+    import datetime
+
     JUDGE_LOG.parent.mkdir(parents=True, exist_ok=True)
-    with JUDGE_LOG.open("w") as f:
+    with JUDGE_LOG.open("a") as f:
+        stamp = datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds")
+        f.write(json.dumps({"run": stamp, "decisions": len(entries)}) + "\n")
         for e in entries:
             f.write(json.dumps(e, ensure_ascii=False) + "\n")
 

@@ -585,6 +585,11 @@ async def test_D_086_labels_differing_by_a_key_word_never_merge_however_similar(
         ("Confusing a demand curve shift", "Confusing a supply curve shift"),
         ("Treating velocity as a scalar", "Treating acceleration as a scalar"),
         ("Confusing mass with weight", "Confusing mass with inertia"),
+        # review 2: opposite meanings, an added verb, a changed preposition
+        ("Ignoring friction", "Assuming friction"),
+        ("Forgetting to compound monthly", "Compounding monthly"),
+        ("Omitting units", "Mixing units"),
+        ("Dividing by the sample size", "Dividing in the sample size"),
     ]
     for a, b in pairs:
         assert not same_wording(a, b)
@@ -597,6 +602,10 @@ async def test_D_086_labels_differing_by_a_key_word_never_merge_however_similar(
         "Ignoring the impact of compounding frequency",
     )
     assert same_wording(
+        "Off-by-one errors in midpoint computation", "Off-by-one errors in midpoint calculation"
+    )
+    # conservative: a rewording with other verbs and words stays two modes
+    assert not same_wording(
         "Applying binary search to unsorted data", "Assuming binary search works on unsorted data"
     )
 
