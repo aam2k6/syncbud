@@ -289,3 +289,27 @@ def test_run2_a_pending_sub_metric_is_never_shown_as_zero() -> None:
     part = summarise_aims([a], total=15)  # partial: no headline sub-metric either
     assert part["mean_recall_without_source_concepts"] is None
     assert part["partial_mean_recall_without_source_concepts"] == 1.0
+
+
+async def test_2A_a_link_labelled_not_the_same_is_never_a_match() -> None:
+    from evals.matcher import rejected_links, score_case
+
+    assert ("worst case", "Upper Bound Property") in rejected_links("big-o")
+    emb = TableEmbedder({"Upper Bound Property": 0.8, "Worst-Case Input": 0.75, "Big-O Notation": 0.5})
+    row = {"id": "big-o", "aim": "Big-O notation", "essential_concepts": ["worst case"]}
+    judge = RecordingJudge({"worst case": "Upper Bound Property"})  # the judge's wrong link
+    out = await score_case(emb, judge, row, ["Upper Bound Property", "Big-O Notation"])
+    assert out["recall"] == 0.0 and out["missing"] == ["worst case"]
+    # another label can still cover it
+    judge = RecordingJudge({"worst case": "Worst-Case Input"})
+    out = await score_case(emb, judge, row, ["Upper Bound Property", "Worst-Case Input"])
+    assert out["matched"]["worst case"][1] == "Worst-Case Input"
+
+
+def test_2A_precision_splits_are_by_row_not_by_aim() -> None:
+    from evals.precision_check import load
+
+    dev, check = load("dev"), load("check")
+    assert all(r["split"] == "dev" for r in dev) and all(r["split"] == "check" for r in check)
+    both = {r["aim_id"] for r in dev} & {r["aim_id"] for r in check}
+    assert "quadratics" in both  # an aim can have rows in both; the row decides

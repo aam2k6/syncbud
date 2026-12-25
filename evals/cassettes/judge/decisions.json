@@ -323,6 +323,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate refers to glucose or its synonyms."
  },
+ "1d1ca8f0c061c4f4cbd9a3f8fc62e5c2": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Intake is absorption, not fixation into organic molecules."
+ },
  "1e5a29abb5c54dd241bf0ab4bcebc0b8": {
   "chose": "Immunological Memory",
   "judge": "judge.v3",
@@ -382,6 +388,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "No candidate directly names boundary updates"
+ },
+ "235c0be57f74b1677832806cc4fb870a": {
+  "chose": "Compound Interest Concept",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 4 names the overall concept of compound interest, which embodies exponential growth."
  },
  "23b83232f1a7befcba7164f078384549": {
   "chose": "Newton's second law statement",
@@ -1145,6 +1157,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate names glucose/sugar."
  },
+ "5a5b535c0e7b4912444fbc4bd84ed714": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate covers both shift of a curve and movement along it."
+ },
  "5a845241da7157cf09c87dd344991cb1": {
   "chose": "T Cell Response",
   "judge": "judge.v4",
@@ -1366,6 +1384,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Different concept"
+ },
+ "6d155f8b24f0e7444cf7da2548d3c318": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Only addresses shift, not the distinction between shift and movement along."
  },
  "6d6612543e47b36c501677692f2dec20": {
   "chose": null,
@@ -2099,6 +2123,12 @@
   "provider": "groq-oss120",
   "reason": "Candidate directly names the call stack concept."
  },
+ "a7612e9dbd8647b3a95c913d38674d04": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "None of the candidates name the concept of exponential growth."
+ },
  "a809f37e6cadf87706dfff17373fc5f2": {
   "chose": "Exponential Growth of Savings",
   "judge": "judge.v4",
@@ -2128,6 +2158,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "Candidate 1 defines residual error, i.e., residuals."
+ },
+ "a8fe0eb7f25b37857ff4247109bfc914": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Compares types of photosynthesis, not the release of oxygen."
  },
  "a998de6d82e2ddc2db1b1eb8b84b63d6": {
   "chose": "B Cells and Antibody Production",
@@ -2248,6 +2284,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Candidates describe related concepts or formulas, not exponential growth itself."
+ },
+ "b1ce72b299ef388d708084627d683983": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Only addresses shift, not the distinction between shift and movement along."
  },
  "b20030652021c8857c188c97a062e9fb": {
   "chose": "Asymptotic Growth Rates",
@@ -2386,6 +2428,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Candidate 1 is Linear Time O(n), the required concept"
+ },
+ "bd169158c038578432a275b79612f8f6": {
+  "chose": "Calvin Cycle Process",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Calvin Cycle Process includes carbon dioxide fixation."
  },
  "bd49c07e939d0d1faa85f61803217efd": {
   "chose": "Big O as an Upper Bound",
@@ -2752,6 +2800,12 @@
   "judge": "judge.v4",
   "provider": "cf-oss120",
   "reason": "Candidates mention producer/consumer surplus, not shortage and surplus."
+ },
+ "dab6b8064fbd8202f42f8d4968c5c763": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Uptake is absorption, not fixation into organic molecules."
  },
  "daee5cf980ad2020033e8b4b733d681e": {
   "chose": "Compounding frequency impact",
@@ -3221,11 +3275,23 @@
   "provider": "groq-oss120",
   "reason": "No candidate directly names the principal amount."
  },
+ "fb8583359682daeaa620f1a3681ab104": {
+  "chose": "Continuous compounding concept",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Concept of continuous compounding directly represents exponential growth."
+ },
  "fb86058e6c4e2d2a991f57812662513b": {
   "chose": "Newton's second law statement",
   "judge": "judge.v3",
   "provider": "cf-oss120",
   "reason": "Candidate 1 directly states Newton's second law"
+ },
+ "fb940dfdce83aa73be1b4979263488da": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Formula is a specific tool, not the concept of exponential growth."
  },
  "fbd5a13865a715a02079ef20a1c74b2f": {
   "chose": "Excess Demand and Excess Supply",

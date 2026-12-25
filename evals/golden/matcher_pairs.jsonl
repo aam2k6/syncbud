@@ -89,3 +89,13 @@
 {"aim": "bayes", "concept": "posterior probability", "label": "Prior, Likelihood, and Posterior", "same": true}
 {"aim": "modular-arithmetic", "concept": "modular inverse", "label": "Modular Exponentiation", "same": false}
 {"aim": "modular-arithmetic", "concept": "modular addition", "label": "Modular Arithmetic Definition", "same": false}
+{"aim": "compound-interest", "concept": "exponential growth", "label": "Interest Definition", "same": false, "review": "Akul 2026-12-25 (2A): the matcher linked them; wrong link"}
+{"aim": "big-o", "concept": "worst case", "label": "Big O as an Upper Bound", "same": false, "review": "Akul 2026-12-25 (2A): the matcher linked them; wrong link"}
+{"aim": "big-o", "concept": "worst case", "label": "Upper Bound Property", "same": false, "review": "Akul 2026-12-25 (2A): the matcher linked them; wrong link"}
+{"aim": "photosynthesis", "concept": "carbon dioxide fixation", "label": "Carbon Dioxide Intake", "same": false, "review": "Akul 2026-12-25 (2A): the matcher linked them; wrong link"}
+{"aim": "photosynthesis", "concept": "carbon dioxide fixation", "label": "Carbon Dioxide Uptake", "same": false, "review": "Akul 2026-12-25 (2A): the matcher linked them; wrong link"}
+{"aim": "supply-demand", "concept": "shift of a curve versus movement along it", "label": "Shift in Demand", "same": false, "review": "Akul 2026-12-25 (2A): the matcher linked them; wrong link"}
+{"aim": "supply-demand", "concept": "shift of a curve versus movement along it", "label": "Shifts in Demand", "same": false, "review": "Akul 2026-12-25 (2A): the matcher linked them; wrong link"}
+{"aim": "photosynthesis", "concept": "oxygen release", "label": "Oxygenic vs. Anoxygenic", "same": false, "review": "Akul 2026-12-25 (2A): the matcher linked them; wrong link"}
+{"aim": "compound-interest", "concept": "exponential growth", "label": "Continuous Compounding Formula", "same": false, "review": "Akul 2026-12-25 (2A): the matcher linked them; wrong link"}
+{"aim": "compound-interest", "concept": "exponential growth", "label": "Continuous compounding concept", "same": false, "review": "Akul 2026-12-25 (2A): the matcher linked them; wrong link"}

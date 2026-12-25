@@ -2,7 +2,7 @@
   "report": "evals/reports/eval-hosted-run2-2026-12-25.json",
   "partial": "partial (7/15 aims)",
   "pending": 0,
-  "mean_recall_without_source_concepts_after": 0.581,
+  "mean_recall_without_source_concepts_after": 0.552,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M + hosted",
   "matcher": {
     "auto_match": 0.95,
@@ -11,10 +11,10 @@
   "n": 7,
   "ready": 7,
   "mean_recall_before": null,
-  "mean_recall_after": 0.581,
+  "mean_recall_after": 0.552,
   "precision_judge": "precision.v2",
   "precision_reliable": false,
-  "precision_conflicts": 1,
+  "precision_conflicts": 0,
   "mean_map_size": 8.4,
   "max_map_size": 12,
   "map_cap": 15,
@@ -492,23 +492,19 @@
         ]
       },
       "after": {
-        "recall": 0.6,
-        "recall_without_source_concepts": 0.6,
+        "recall": 0.4,
+        "recall_without_source_concepts": 0.4,
         "recall_pending": [],
         "missing": [
           "principal",
-          "interest rate"
+          "interest rate",
+          "exponential growth"
         ],
         "matched": {
           "compounding period": [
             "judge",
             "Compounding frequency impact",
             0.79
-          ],
-          "exponential growth": [
-            "judge",
-            "Continuous compounding concept",
-            0.804
           ],
           "simple interest": [
             "contains",
@@ -604,18 +600,19 @@
                 0.811
               ],
               [
-                "Continuous compounding concept",
-                0.804
-              ],
-              [
                 "Compound interest formula",
                 0.712
+              ],
+              [
+                "Future value calculations",
+                0.646
               ]
             ],
-            "chose": "Continuous compounding concept",
-            "reason": "Candidate 3 describes continuous compounding, which embodies exponential growth.",
-            "provider": "groq-oss120",
-            "pending": false
+            "chose": null,
+            "reason": "None of the candidates name the concept of exponential growth.",
+            "provider": "cf-oss120",
+            "pending": false,
+            "rejected_link": "Continuous compounding concept"
           }
         ],
         "judged_without_source_concepts": [],
@@ -630,15 +627,7 @@
             "reason": "Concept of continuous compounding, beyond typical first course"
           }
         ],
-        "precision_conflicts": [
-          {
-            "label": "Continuous compounding concept",
-            "relevant": true,
-            "intro": false,
-            "reason": "Concept of continuous compounding, beyond typical first course",
-            "essential": "exponential growth"
-          }
-        ]
+        "precision_conflicts": []
       }
     },
     {

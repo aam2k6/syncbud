@@ -582,6 +582,15 @@ class LLMJudge:
 # ---- scoring one compiled aim, shared by the harness and evals.rescore ----------------------
 
 
+def rejected_links(aim_id: str) -> set[tuple[str, str]]:
+    """(concept, label) pairs of an aim labelled "same": false in the matcher pairs."""
+    import pathlib
+
+    path = pathlib.Path(__file__).resolve().parent / "golden" / "matcher_pairs.jsonl"
+    rows = [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
+    return {(r["concept"], r["label"]) for r in rows if r["aim"] == aim_id and r["same"] is False}
+
+
 async def score_case(
     embedder: Any,
     judge: Judge | None,
@@ -597,6 +606,18 @@ async def score_case(
     optional = list(row.get("optional_concepts", []))
     aliases = row.get("aliases") or {}
     ms = await match_concepts(embedder, row["aim"], [*want, *optional], labels, aliases, judge)
+    # Akul (2A): a link labelled "not the same" in the matcher pairs is never a match, whatever
+    # the judge said; the concept is matched again without that label
+    no = rejected_links(row.get("id", ""))
+    for k, m in enumerate(ms):
+        bad = {lbl for c, lbl in no if c == m.concept}
+        if m.found and m.label and bad & set(m.label.split(" + ")):
+            rest = [lbl for lbl in labels if lbl not in bad]
+            (again_m,) = await match_concepts(
+                embedder, row["aim"], [m.concept], rest, aliases, judge
+            )
+            again_m.judged = {**(again_m.judged or {}), "rejected_link": m.label}
+            ms[k] = again_m
     ess, opt = ms[: len(want)], ms[len(want) :]
     source_labels = {lbl for lbl in labels if lbl[:40] in added}
     base = [lbl for lbl in labels if lbl not in source_labels]
