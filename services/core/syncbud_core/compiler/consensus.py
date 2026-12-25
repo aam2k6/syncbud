@@ -37,8 +37,9 @@ class Consensus:
 
 async def consensus(candidates: Sequence[Skeleton], embedder: Embedder) -> Consensus:
     if len(candidates) == 1:
-        one = await _dedupe(candidates[0], embedder)
-        return Consensus(one, True, len(one.concepts), len(one.concepts))
+        return Consensus(
+            candidates[0], True, len(candidates[0].concepts), len(candidates[0].concepts)
+        )
     members: list[tuple[int, int, str, str]] = [
         (ci, i, label, summary)
         for ci, c in enumerate(candidates)
@@ -69,8 +70,7 @@ async def consensus(candidates: Sequence[Skeleton], embedder: Embedder) -> Conse
         best_ci = max(
             range(len(candidates)), key=lambda ci: (_agreement(ci, cluster_of, votes), -ci)
         )
-        chosen = await _dedupe(candidates[best_ci].truncate(MAP_CAP), embedder)
-        return Consensus(chosen, True, len(kept), len(heads))
+        return Consensus(candidates[best_ci].truncate(MAP_CAP), True, len(kept), len(heads))
     # order kept clusters by mean relative position in the candidates (foundations first)
     pos: dict[int, list[float]] = {}
     for (ci, i), k in cluster_of.items():
@@ -91,7 +91,7 @@ async def consensus(candidates: Sequence[Skeleton], embedder: Embedder) -> Conse
             if ka in new_index and kb in new_index and ka != kb:
                 edge_votes.setdefault((new_index[ka], new_index[kb]), set()).add(ci)
     edges = sorted(e for e, v in edge_votes.items() if len(v) >= MIN_VOTES)
-    fms = await dedupe_failure_modes(_failure_modes(candidates, cluster_of, new_index), embedder)
+    fms = _failure_modes(candidates, cluster_of, new_index)
     sk = Skeleton(concepts, fms, edges, [f"consensus kept {len(kept)} of {len(heads)} clusters"])
     return Consensus(sk, False, len(kept), len(heads))
 
@@ -105,8 +105,8 @@ def _failure_modes(
     cluster_of: dict[tuple[int, int], int],
     new_index: dict[int, int],
 ) -> list[tuple[str, list[int]]]:
-    """Keep each failure mode whose concepts survive; exact repeats dropped (first wins).
-    Reworded repeats are merged by `dedupe_failure_modes`, which also applies the cap."""
+    """Keep each failure mode whose concepts survive; dedupe by label (first wins). Reworded
+    repeats are merged later, when the map is built (`dedupe_failure_modes`, D-086)."""
     out: dict[str, tuple[str, list[int]]] = {}
     for ci, c in enumerate(candidates):
         for label, idx in c.failure_modes:
@@ -115,35 +115,112 @@ def _failure_modes(
             )
             if mapped and label.lower() not in out:
                 out[label.lower()] = (label, mapped[:5])
-    return list(out.values())
+    return list(out.values())[:MAX_FAILURE_MODES]
+
+
+# D-086 (review): cosine alone merges labels that differ by one key word ("lower" / "upper bound"
+# 0.964, "P(A and B)" / "P(B|A)" 0.994). Two labels merge only when every word that differs
+# between them is one of these generic words (after a light stem).
+_GENERIC_STEMS = frozenset(
+    [
+        "confus",
+        "swap",
+        "mix",
+        "mistak",
+        "misread",
+        "misinterpret",
+        "misunderstand",
+        "ignor",
+        "omit",
+        "forget",
+        "neglect",
+        "overlook",
+        "miss",
+        "skip",
+        "assum",
+        "believ",
+        "think",
+        "treat",
+        "apply",
+        "appli",
+        "use",
+        "us",
+        "work",
+        "effect",
+        "impact",
+        "role",
+        "comput",
+        "calcul",
+        "error",
+        "mistak",
+        "a",
+        "an",
+        "the",
+        "of",
+        "to",
+        "on",
+        "in",
+        "for",
+        "at",
+        "by",
+        "about",
+        "when",
+    ]
+)
+
+
+def _tokens(label: str) -> list[str]:
+    import re
+
+    return [_stem(t) for t in re.findall(r"\w+|[^\w\s]", label.lower())]
+
+
+def _stem(t: str) -> str:
+    for suf in ("ation", "ing", "ed", "es", "s", "e"):
+        if len(t) > len(suf) + 2 and t.endswith(suf):
+            t = t[: -len(suf)]
+            if suf in ("ing", "ed") and len(t) > 2 and t[-1] == t[-2]:
+                t = t[:-1]  # swapping -> swap, omitted -> omit
+            return t
+    return t
+
+
+def same_wording(a: str, b: str) -> bool:
+    """Every token that differs between the two (in order) is a generic word."""
+    import difflib
+
+    ta, tb = _tokens(a), _tokens(b)
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(a=ta, b=tb, autojunk=False).get_opcodes():
+        if op != "equal" and any(t not in _GENERIC_STEMS for t in (*ta[i1:i2], *tb[j1:j2])):
+            return False
+    return True
 
 
 async def dedupe_failure_modes(
     fms: Sequence[tuple[str, list[int]]], embedder: Embedder
 ) -> list[tuple[str, list[int]]]:
-    """Merge failure modes that say the same thing in other words (cosine >= SAME_FAILURE_MODE
-    with a kept one): the first label stays, the concepts are united (at most 5). The cap
-    applies after merging, so a distinct mode takes the place a repeat would have used."""
+    """Merge failure modes that say the same thing in other words: cosine >= SAME_FAILURE_MODE
+    with a kept one AND only generic words differ (`same_wording`). The first label stays; its
+    concepts come first, then the merged ones' (at most 5). Runs when the map is built, after
+    every prompt that lists failure modes, so recorded prompts do not change."""
     if len(fms) < 2:
-        return list(fms)[:MAX_FAILURE_MODES]
+        return [(label, list(idx)) for label, idx in fms]
     vecs = await embedder.embed([label for label, _ in fms])
     kept: list[tuple[str, list[int]]] = []
     kept_vecs: list[list[float]] = []
     for (label, idx), v in zip(fms, vecs, strict=True):
         same = next(
-            (k for k, kv in enumerate(kept_vecs) if cosine(v, kv) >= SAME_FAILURE_MODE), None
+            (
+                k
+                for k, kv in enumerate(kept_vecs)
+                if cosine(v, kv) >= SAME_FAILURE_MODE and same_wording(kept[k][0], label)
+            ),
+            None,
         )
         if same is None:
             kept.append((label, list(idx)))
             kept_vecs.append(v)
         else:
             head, head_idx = kept[same]
-            kept[same] = (head, sorted({*head_idx, *idx})[:5])
-    return kept[:MAX_FAILURE_MODES]
-
-
-async def _dedupe(sk: Skeleton, embedder: Embedder) -> Skeleton:
-    fms = await dedupe_failure_modes(sk.failure_modes, embedder)
-    if fms == list(sk.failure_modes):
-        return sk
-    return Skeleton(sk.concepts, fms, sk.prereqs, sk.notes)
+            kept[same] = (head, [*head_idx, *(i for i in idx if i not in head_idx)][:5])
+    return kept

@@ -30,7 +30,7 @@ from ..llm import LLMError, Router
 from ..retrieval.embed import Embedder, cosine
 from ..retrieval.search import Passage
 from . import gates, validate
-from .consensus import consensus
+from .consensus import consensus, dedupe_failure_modes
 from .coverage import MAX_ADDITIONS, cover_topics
 from .kernels import KernelCallError, KernelClient
 from .skeleton import MAX_CONCEPTS, Skeleton, clean_text
@@ -598,7 +598,10 @@ def build(deps: Deps, fill: bool = False) -> Any:
             )
         for a, b in sk.prereqs:
             edges.append({"source": f"c{a}", "target": f"c{b}", "type": "prereq"})
-        for k, (label, idx) in enumerate(sk.failure_modes):
+        # D-086: reworded repeats from different drafts become one failure mode (after the
+        # prompts that list them, so recorded prompts stay the same)
+        fms = await dedupe_failure_modes(sk.failure_modes, deps.embedder)
+        for k, (label, idx) in enumerate(fms):
             nodes.append(
                 {"id": f"f{k}", "type": "FailureMode", "label": label, "description": None}
             )

@@ -575,12 +575,57 @@ async def test_D_086_reworded_failure_modes_from_drafts_merge_into_one() -> None
     ]
 
 
-async def test_D_086_the_failure_mode_cap_applies_after_merging() -> None:
-    from syncbud_core.compiler.consensus import MAX_FAILURE_MODES, dedupe_failure_modes
+async def test_D_086_labels_differing_by_a_key_word_never_merge_however_similar() -> None:
+    from syncbud_core.compiler.consensus import dedupe_failure_modes, same_wording
 
-    labels = [f"mode {i}" for i in range(MAX_FAILURE_MODES + 1)]
-    emb = _TableEmbedder({lbl: 0.6 * i for i, lbl in enumerate(labels)} | {"mode 0 again": 0.0})
-    fms = [(labels[0], [0]), ("mode 0 again", [1]), *[(lbl, [0]) for lbl in labels[1:]]]
-    got = await dedupe_failure_modes(fms, emb)
-    assert len(got) == MAX_FAILURE_MODES and got[0] == ("mode 0", [0, 1])
-    assert [g[0] for g in got] == labels[:MAX_FAILURE_MODES]  # the repeat freed a slot
+    # the reviewer's pairs: the real embedder scores them 0.887-0.994
+    pairs = [
+        ("Confusing P(A|B) with P(A and B)", "Confusing P(A|B) with P(B|A)"),
+        ("Off-by-one in lower bound", "Off-by-one in upper bound"),
+        ("Confusing a demand curve shift", "Confusing a supply curve shift"),
+        ("Treating velocity as a scalar", "Treating acceleration as a scalar"),
+        ("Confusing mass with weight", "Confusing mass with inertia"),
+    ]
+    for a, b in pairs:
+        assert not same_wording(a, b)
+        emb = _TableEmbedder({a: 0.0, b: 0.0})  # identical vectors: cosine 1.0
+        assert len(await dedupe_failure_modes([(a, [0]), (b, [1])], emb)) == 2
+    # run 2's reworded repeats: only generic words differ
+    assert same_wording("Confusing P(A|B) with P(B|A)", "Swapping P(A|B) with P(B|A)")
+    assert same_wording(
+        "Omitting the effect of compounding frequency",
+        "Ignoring the impact of compounding frequency",
+    )
+    assert same_wording(
+        "Applying binary search to unsorted data", "Assuming binary search works on unsorted data"
+    )
+
+
+async def test_D_086_a_merged_mode_keeps_its_own_concepts_first() -> None:
+    from syncbud_core.compiler.consensus import dedupe_failure_modes
+
+    a, b = "Confusing P(A|B) with P(B|A)", "Swapping P(A|B) with P(B|A)"
+    got = await dedupe_failure_modes(
+        [(a, [6, 7, 8, 9, 10]), (b, [0])], _TableEmbedder({a: 0, b: 0})
+    )
+    assert got == [(a, [6, 7, 8, 9, 10])]  # never [0, 6, 7, 8, 9]
+
+
+async def test_D_086_the_built_map_merges_reworded_failure_modes(monkeypatch: Any) -> None:
+    """Wiring: the merge runs when the map is built, on every path (consensus, fallback,
+    single draft), after the prompts that list failure modes."""
+    import syncbud_core.compiler.consensus as cons
+    import syncbud_core.testing as fake
+
+    two = [
+        {"label": "Ignoring the base rate", "concepts": [5, 4]},
+        {"label": "Overlooking the base rate", "concepts": [5, 3]},
+    ]
+    monkeypatch.setitem(fake.SKELETON, "failure_modes", two)
+    monkeypatch.setattr(cons, "SAME_FAILURE_MODE", 0.0)  # HashEmbedder: wording decides
+    res = await compile_aim(deps(FakeLLM()), "Understand Bayes' theorem")
+    assert res.graph is not None
+    fms = [n for n in res.graph["nodes"] if n["type"] == "FailureMode"]
+    assert [n["label"] for n in fms] == ["Ignoring the base rate"]
+    targets = sorted(e["target"] for e in res.graph["edges"] if e["source"] == fms[0]["id"])
+    assert targets == ["c3", "c4", "c5"]
