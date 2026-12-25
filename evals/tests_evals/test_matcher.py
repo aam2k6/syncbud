@@ -295,7 +295,9 @@ async def test_2A_a_link_labelled_not_the_same_is_never_a_match() -> None:
     from evals.matcher import rejected_links, score_case
 
     assert ("worst case", "Upper Bound Property") in rejected_links("big-o")
-    emb = TableEmbedder({"Upper Bound Property": 0.8, "Worst-Case Input": 0.75, "Big-O Notation": 0.5})
+    emb = TableEmbedder(
+        {"Upper Bound Property": 0.8, "Worst-Case Input": 0.75, "Big-O Notation": 0.5}
+    )
     row = {"id": "big-o", "aim": "Big-O notation", "essential_concepts": ["worst case"]}
     judge = RecordingJudge({"worst case": "Upper Bound Property"})  # the judge's wrong link
     out = await score_case(emb, judge, row, ["Upper Bound Property", "Big-O Notation"])
