@@ -295,3 +295,20 @@ the root cause, and the rule that prevents it. Newest milestone first.
   per day and per minute, and is checked against the provider's docs before a run; a daily
   limit error stops the provider for the day. Plan the day's hosted work (judge included)
   against the token budget, not the request count.
+
+## 2026-12-25 Run 2 review (M1.5)
+- **What:** my first fixes for the quadratics bug and the failure-mode merge both had real
+  flaws (an OR of two judge calls; a cosine-only merge that joined "lower" and "upper bound";
+  a merge that changed recorded prompts), and my draft report lines quoted precision.v2's 97.3%
+  without saying it failed its gate and compared run 1 and run 2 although 4 of 6 maps were the
+  same replayed maps. Independent reviewers found all of it.
+- **Root cause:** grading my own work: I checked that tests passed and numbers moved the right
+  way, not what could make them wrong.
+- **Rule:** a fresh reviewer at every checkpoint (CLAUDE.md, Review & guidance rules B), before
+  any number is reported; a paired comparison first checks which items actually changed.
+- **What:** the scratchpad (/tmp) was wiped by a WSL restart: the secret-guard script and the
+  M2 worktree were gone. The guard also always ran against ~/dev/syncbud, so worktree commits
+  were checked against the wrong tree.
+- **Rule:** tools I rely on across days live outside /tmp
+  (~/.local/share/syncbud-night/secret-guard.sh) and check the repo they are run from; git
+  worktrees are created outside /tmp.

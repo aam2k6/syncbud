@@ -701,3 +701,77 @@ set a sensible concept cap. Keep examples out of golden and held-out aims."
   check reads the body (`exc.body`, `exc.response.text`), and after marking a provider spent
   the call starts over, waiting for a provider that is only minute-bound. Checked against a
   real refused Cloudflare call (no quota used; account id and token redacted).
+
+## D-086 Failure modes from different drafts are merged when only same-meaning words differ (Akul, run 2 review, 2026-12-25)
+(D-062 to D-085 are used on `m2-hobbies`.)
+- Akul: dedupe failure modes across drafts ("Confusing" vs "Swapping" P(A|B)/P(B|A)).
+- Rule: two failure modes merge when their embeddings are close (cosine >= 0.87) AND every
+  difference in wording swaps a word for one of the same meaning (groups: confusing/swapping/
+  mixing/mistaking/misreading..., ignoring/omitting/forgetting/neglecting/overlooking/missing/
+  skipping, effect/impact, computation/calculation; light stemming), or adds/drops an article.
+  The first label stays; its own concepts come first, then the merged ones' (at most 5).
+- It runs when the map is built, after the prompts that list failure modes, so recorded prompts
+  and cassettes do not change (eval-smoke replays with 0 misses).
+- On run 2 it merges 5 clear repeats (bayes "Confusing/Swapping", binary-search midpoint
+  "computation/calculation", recursion "leads/leading", compound-interest "Omitting the
+  effect/Ignoring the impact"); it keeps "Applying ... / Assuming ... works on unsorted data"
+  apart (conservative).
+- Rejected (both found by independent reviews): cosine alone (merged "lower/upper bound",
+  "P(A and B)/P(B|A)", "demand/supply curve shift"; the 0.856/0.879 margin was fitted on the
+  same data); a flat list of generic words (merged opposites: "Ignoring friction / Assuming
+  friction", "by/in the sample size"); merging before the rubric prompts (changed every
+  recorded prompt that lists failure modes, so recorded runs stopped replaying).
+- Known limits: the cap of 8 applies before the merge, so a merged repeat does not free a slot
+  (freeing it would change recorded prompts); a refill job rebuilds its prompts from the merged
+  map, so a refill's rubric prompt can differ from the first compile's.
+
+## D-087 Recall scoring: pending is unknown, and the smaller map is scored from the full map's decisions (Akul, run 2 review, 2026-12-25)
+- Bug (Akul): run 2 quadratics showed recall 0.333 but recall without the added source
+  concepts 1.0. Cause: in collect mode a judge question still pending was counted as a miss, and
+  the smaller map was judged in a separate call over different candidate lists, whose answers
+  were already recorded. Two further faults behind it: collect mode marked a whole batch
+  pending when one item was new; a partial run still printed the sub-metric's mean.
+- Fix: a pending decision is unknown, never a miss (the aim's recall is None and listed in
+  `recall_pending_aims`; no mean over a subset); collect mode answers recorded questions and
+  queues only new ones; the smaller map reuses the full map's decisions and re-matches only a
+  concept covered through an added label, so it can never score above the full map; partial
+  runs and rescoring show "partial (N/15 aims)", the pending count and both numbers; a pending
+  matcher pair is neither a match nor a reject; old reports' pending-as-miss numbers are not
+  copied as "before"; the judge log is appended per run, not overwritten.
+- Rejected: OR-ing the two calls (first fix; a reviewer showed a clear "no" from one judge call
+  could be overruled by a "yes" from the other).
+- **Run 2 result (fixes 1-3, skeleton v1), all 30 decisions judged by gpt-oss-120b: partial
+  (7/15 aims) recall 0.581**, 0 pending. Paired with run 1 under the same scorer: bayes,
+  binary-search, recursion and compound-interest produced the SAME maps as run 1 (their recorded
+  replies replayed: fixes 1-3 did not change their prompts), so only quadratics (0.833 -> 1.0)
+  and newton-2 (1.0 -> 0.667) are new evidence: n = 2, no conclusion about fixes 1-3.
+
+## D-088 The precision judge is checked on labelled pairs; precision stays unreliable until it passes (Akul, run 2 review, 2026-12-25)
+- Akul: the precision judge rated golden essentials ("call stack", "recursion vs iteration")
+  not intro and "Compound interest formula" irrelevant. Validate it like the matcher, fix the
+  prompt, and add a sanity rule; treat precision as unreliable until it passes.
+- Labelled set `evals/golden/precision_labels.jsonl`: dev = the 15 golden aims (all 84
+  essentials, Akul's "Compound interest formula", 132 map labels the matcher linked to an
+  essential, 45 negatives); check = the 10 held-out aims (53 essentials, 30 negatives),
+  measured only for a final prompt, never tuned on. Golden essentials and Akul's example are
+  approved by Akul's rule. The machine links and all negatives are DRAFT until Akul approves
+  them; DRAFT rows are scored and shown but cannot pass the gate. A test checks every golden
+  and held-out essential is in the set.
+- Gate (`python -m evals.precision_check`): on approved rows accuracy >= 0.95 with no approved
+  positive rated off-aim, AND accuracy on (approved) negatives >= 0.95 on its own, so a lenient
+  judge cannot pass by rating everything good.
+- Results on dev: precision.v1 90.4% (25 positives rated not intro, all on "intro" read as
+  "first lesson"); precision.v2 (prompt: "intro" = what a typical complete first course covers,
+  incl. derivations, worked uses, comparisons and named variations; rate the idea, not the
+  wording; example from outside all test sets) 97.3%: golden essentials 84/84, negatives 44/45,
+  machine links 126/132. **The gate does not pass yet** (negatives are DRAFT; the check split
+  is not run). Of the 6 machine links still rated not intro, 5 look like matcher errors
+  (e.g. "Continuous compounding concept" -> "exponential growth", "Euclidean Distance in Polar
+  Coordinates" -> "distance between two points"): Akul decides.
+- Sanity rule: a map label matched to a golden essential but rated off-aim is listed as a
+  `precision_conflict`; any conflict, or a judge version not in `PRECISION_VALIDATED` (empty
+  for now), makes `precision_reliable` false in every report.
+- Known weaknesses (review 2): the negatives are mostly easy (biographies, other topics); the
+  check split has no machine-linked labels; 46 of the local maps' labels are dev positives, so
+  local precision under v2 (0.976, was 0.853 under v1) is partly measured on tuning data.
+  Hard negatives taken from real maps would test leniency (needs Akul's approval).
