@@ -532,3 +532,55 @@ async def test_D_042_coverage_adds_only_up_to_the_cap() -> None:
 
     out = await cover_topics(full, ["Glaciers", "Volcanic arcs"], "Read a map", HashEmbedder(), ask)
     assert out is full and asked == []
+
+
+class _TableEmbedder:
+    """Each text maps to a fixed 2-d unit vector; texts given the same angle are identical."""
+
+    def __init__(self, angle: dict[str, float]) -> None:
+        self.angle = angle
+
+    async def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        import math
+
+        return [[math.cos(self.angle[t]), math.sin(self.angle[t])] for t in texts]
+
+
+async def test_D_086_reworded_failure_modes_from_drafts_merge_into_one() -> None:
+    import math
+
+    from syncbud_core.compiler.consensus import SAME_FAILURE_MODE, dedupe_failure_modes
+
+    near = math.acos(SAME_FAILURE_MODE) * 0.9  # just inside the threshold
+    far = math.acos(SAME_FAILURE_MODE) * 1.1  # just outside
+    fms = [
+        ("Confusing P(A|B) with P(B|A)", [0]),
+        ("Ignoring the base rate", [1]),
+        ("Swapping P(A|B) with P(B|A)", [2]),
+        ("Omitting the normalising constant", [3]),
+    ]
+    emb = _TableEmbedder(
+        {
+            "Confusing P(A|B) with P(B|A)": 0.0,
+            "Swapping P(A|B) with P(B|A)": near,
+            "Ignoring the base rate": 1.5,
+            "Omitting the normalising constant": 1.5 + far,
+        }
+    )
+    got = await dedupe_failure_modes(fms, emb)
+    assert got == [
+        ("Confusing P(A|B) with P(B|A)", [0, 2]),  # first label stays, concepts united
+        ("Ignoring the base rate", [1]),
+        ("Omitting the normalising constant", [3]),  # just outside: a distinct mode
+    ]
+
+
+async def test_D_086_the_failure_mode_cap_applies_after_merging() -> None:
+    from syncbud_core.compiler.consensus import MAX_FAILURE_MODES, dedupe_failure_modes
+
+    labels = [f"mode {i}" for i in range(MAX_FAILURE_MODES + 1)]
+    emb = _TableEmbedder({lbl: 0.6 * i for i, lbl in enumerate(labels)} | {"mode 0 again": 0.0})
+    fms = [(labels[0], [0]), ("mode 0 again", [1]), *[(lbl, [0]) for lbl in labels[1:]]]
+    got = await dedupe_failure_modes(fms, emb)
+    assert len(got) == MAX_FAILURE_MODES and got[0] == ("mode 0", [0, 1])
+    assert [g[0] for g in got] == labels[:MAX_FAILURE_MODES]  # the repeat freed a slot
