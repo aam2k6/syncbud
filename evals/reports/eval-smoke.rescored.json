@@ -2,7 +2,7 @@
   "report": "evals/reports/eval-smoke.json",
   "partial": null,
   "pending": 0,
-  "mean_recall_without_source_concepts_after": 0.726,
+  "mean_recall_without_source_concepts_after": 0.713,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
   "matcher": {
     "auto_match": 0.95,
@@ -11,7 +11,7 @@
   "n": 15,
   "ready": 15,
   "mean_recall_before": 0.739,
-  "mean_recall_after": 0.726,
+  "mean_recall_after": 0.713,
   "precision_judge": "precision.v2",
   "precision_reliable": false,
   "precision_conflicts": 0,
@@ -410,12 +410,13 @@
         ]
       },
       "after": {
-        "recall": 0.4,
-        "recall_without_source_concepts": 0.4,
+        "recall": 0.2,
+        "recall_without_source_concepts": 0.2,
         "recall_pending": [],
         "missing": [
           "principal",
           "interest rate",
+          "exponential growth",
           "simple interest"
         ],
         "matched": {
@@ -423,11 +424,6 @@
             "judge",
             "Compounding Frequency",
             0.842
-          ],
-          "exponential growth": [
-            "judge",
-            "Compound Interest Concept",
-            0.754
           ]
         },
         "judged": [
@@ -453,7 +449,7 @@
             ],
             "chose": null,
             "reason": "Principal is not represented by any candidate label",
-            "provider": "groq-oss120",
+            "provider": "cf-oss120,groq-oss120",
             "pending": false
           },
           {
@@ -478,7 +474,7 @@
             ],
             "chose": null,
             "reason": "Interest rate is not directly named by any candidate",
-            "provider": "groq-oss120",
+            "provider": "cf-oss120,groq-oss120",
             "pending": false
           },
           {
@@ -503,7 +499,7 @@
             ],
             "chose": "Compounding Frequency",
             "reason": "Compounding Frequency is synonymous with compounding period",
-            "provider": "groq-oss120",
+            "provider": "cf-oss120,groq-oss120",
             "pending": false
           },
           {
@@ -518,19 +514,18 @@
                 0.806
               ],
               [
-                "Simple Interest Formula",
-                0.787
+                "Effect of Frequency",
+                0.754
               ],
               [
-                "Compound Interest Concept",
-                0.754
+                "Effect of Rate",
+                0.752
               ]
             ],
-            "chose": "Compound Interest Concept",
-            "reason": "Candidate 4 names the overall concept of compound interest, which embodies exponential growth.",
-            "provider": "cf-oss120",
-            "pending": false,
-            "rejected_link": "Interest Definition"
+            "chose": null,
+            "reason": "No candidate directly names exponential growth.",
+            "provider": "cf-oss120,groq-oss120",
+            "pending": false
           },
           {
             "concept": "simple interest",
@@ -554,17 +549,11 @@
             ],
             "chose": null,
             "reason": "Simple Interest Formula is a formula, not the concept itself",
-            "provider": "groq-oss120",
+            "provider": "cf-oss120,groq-oss120",
             "pending": false
           }
         ],
-        "relinked_after_rejection": [
-          {
-            "concept": "exponential growth",
-            "rejected": "Interest Definition",
-            "now": "Compound Interest Concept"
-          }
-        ],
+        "relinked_after_rejection": [],
         "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 9,
@@ -902,7 +891,7 @@
             ],
             "chose": null,
             "reason": "All candidates are broader or different concepts than the demand curve.",
-            "provider": "groq-oss120",
+            "provider": "cf-oss120,groq-oss120",
             "pending": false
           },
           {
@@ -927,15 +916,15 @@
             ],
             "chose": null,
             "reason": "All candidates are broader or different concepts than the supply curve.",
-            "provider": "groq-oss120",
+            "provider": "cf-oss120,groq-oss120",
             "pending": false
           },
           {
             "concept": "shift of a curve versus movement along it",
             "candidates": [
               [
-                "Shifts in Supply",
-                0.942
+                "Shifts in Demand",
+                0.846
               ],
               [
                 "Demand Definition",
@@ -946,15 +935,14 @@
                 0.824
               ],
               [
-                "Shortage",
-                0.758
+                "Shifts in Supply",
+                0.781
               ]
             ],
             "chose": null,
-            "reason": "No candidate covers both shift of a curve and movement along it.",
-            "provider": "cf-oss120",
-            "pending": false,
-            "rejected_link": "Shifts in Demand"
+            "reason": "Candidates only cover shifts, not the distinction between shifts and movements along the curve.",
+            "provider": "cf-oss120,groq-oss120",
+            "pending": false
           },
           {
             "concept": "shortage and surplus",
@@ -978,17 +966,11 @@
             ],
             "chose": "Shortage + Surplus",
             "reason": "Candidates 1 and 2 together cover shortage and surplus.",
-            "provider": "groq-oss120",
+            "provider": "cf-oss120,groq-oss120",
             "pending": false
           }
         ],
-        "relinked_after_rejection": [
-          {
-            "concept": "shift of a curve versus movement along it",
-            "rejected": "Shifts in Demand",
-            "now": null
-          }
-        ],
+        "relinked_after_rejection": [],
         "judged_without_source_concepts": [],
         "optional_found": [
           "price elasticity"

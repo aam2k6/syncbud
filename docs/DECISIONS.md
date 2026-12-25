@@ -775,3 +775,22 @@ set a sensible concept cap. Keep examples out of golden and held-out aims."
   check split has no machine-linked labels; 46 of the local maps' labels are dev positives, so
   local precision under v2 (0.976, was 0.853 under v1) is partly measured on tuning data.
   Hard negatives taken from real maps would test leniency (needs Akul's approval).
+
+## D-089 Three answer-key fixes after review 3, decided without Akul (Akul delegated, 2026-12-25 23:20 IST)
+Akul: decide yourself; ask only for manual steps (CLAUDE.md rule C, replaced).
+1. Aliases that caused the rejected links are removed from evals/golden/aims.jsonl:
+   big-o "worst case" <- "upper bound" (Big-O is an upper bound on growth, not the worst-case
+   input); supply-demand "shift of a curve versus movement along it" <- "shift in demand/supply"
+   (only half of the idea); compound-interest "exponential growth" <- "interest on interest"
+   (its one content word, "interest", matched "Interest Definition" by containment).
+   Rejected: keep them and block labels one by one (treats the symptom; new labels like
+   "Upper Bound" would be credited again).
+2. Re-links after a rejection: "Compound Interest Concept" = "exponential growth" is rejected
+   (same mistake again); "Calvin Cycle Process" = "carbon dioxide fixation" is accepted (the
+   Calvin cycle is where CO2 is fixed). Rejected: reject both (would undercount a real match).
+3. Rows 8-9 of 2A also become scoring overrides: "Derivation of quadratic formula" is not
+   "quadratic formula"; "Prerequisite concepts for force" is not "force". Rejected: leave them
+   (both are known wrong links that would stay credited).
+4. A re-link that appeared after step 3, "Newton's second law statement" = "force", is rejected too
+   (the statement of the law is not the idea of force).
+The aims set is the golden dev set (not held-out, no hash); held-out aims are untouched.

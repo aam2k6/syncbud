@@ -330,7 +330,7 @@ def test_2A_only_akuls_ten_links_override_scoring() -> None:
         for x in (ROOT_EVALS / "golden" / "matcher_pairs.jsonl").read_text().splitlines()
         if x.strip()
     ]
-    assert sum(1 for r in rows if r.get("scoring_override")) == 10
+    assert sum(1 for r in rows if r.get("scoring_override")) == 14  # 2A (10) + D-089 (4)
     # a hand-written validation pair is never an override
     assert ("separate chaining", "Open Addressing") not in rejected_links("hash-tables")
 

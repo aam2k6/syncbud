@@ -2,7 +2,7 @@
   "report": "evals/reports/eval-hosted-partial-2026-12-23.json",
   "partial": "partial (7/15 aims)",
   "pending": 0,
-  "mean_recall_without_source_concepts_after": 0.639,
+  "mean_recall_without_source_concepts_after": 0.611,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M + hosted",
   "matcher": {
     "auto_match": 0.95,
@@ -11,7 +11,7 @@
   "n": 7,
   "ready": 6,
   "mean_recall_before": 0.644,
-  "mean_recall_after": 0.639,
+  "mean_recall_after": 0.611,
   "precision_judge": "precision.v2",
   "precision_reliable": false,
   "precision_conflicts": 0,
@@ -538,7 +538,7 @@
             ],
             "chose": null,
             "reason": "No candidate names the principal amount.",
-            "provider": "groq-oss120",
+            "provider": "cf-oss120,groq-oss120",
             "pending": false
           },
           {
@@ -563,7 +563,7 @@
             ],
             "chose": null,
             "reason": "No candidate names the interest rate.",
-            "provider": "groq-oss120",
+            "provider": "cf-oss120,groq-oss120",
             "pending": false
           },
           {
@@ -588,7 +588,7 @@
             ],
             "chose": "Compounding frequency impact",
             "reason": "Candidate 2 addresses compounding frequency, equivalent to compounding period.",
-            "provider": "groq-oss120",
+            "provider": "cf-oss120,groq-oss120",
             "pending": false
           },
           {
@@ -599,8 +599,8 @@
                 0.882
               ],
               [
-                "Simple interest basics",
-                0.811
+                "Continuous compounding concept",
+                0.804
               ],
               [
                 "Compound interest formula",
@@ -612,19 +612,12 @@
               ]
             ],
             "chose": null,
-            "reason": "None of the candidates name the concept of exponential growth.",
-            "provider": "cf-oss120",
-            "pending": false,
-            "rejected_link": "Continuous compounding concept"
+            "reason": "No candidate directly names exponential growth.",
+            "provider": "cf-oss120,groq-oss120",
+            "pending": false
           }
         ],
-        "relinked_after_rejection": [
-          {
-            "concept": "exponential growth",
-            "rejected": "Continuous compounding concept",
-            "now": null
-          }
-        ],
+        "relinked_after_rejection": [],
         "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 7,
@@ -808,20 +801,17 @@
         ]
       },
       "after": {
-        "recall": 1.0,
-        "recall_without_source_concepts": 1.0,
+        "recall": 0.833,
+        "recall_without_source_concepts": 0.833,
         "recall_pending": [],
-        "missing": [],
+        "missing": [
+          "force"
+        ],
         "matched": {
           "Newton's second law (F = ma)": [
             "judge",
             "Newton's second law statement",
             0.877
-          ],
-          "force": [
-            "judge",
-            "Prerequisite concepts for force",
-            0.812
           ],
           "mass": [
             "judge",
@@ -874,10 +864,6 @@
             "concept": "force",
             "candidates": [
               [
-                "Prerequisite concepts for force",
-                0.812
-              ],
-              [
                 "Mass and inertia",
                 0.673
               ],
@@ -886,14 +872,15 @@
                 0.638
               ],
               [
-                "Newton's second law statement",
-                0.632
+                "Free‑body diagram problem solving",
+                0.62
               ]
             ],
-            "chose": "Prerequisite concepts for force",
-            "reason": "Candidate 1 covers the concept of force",
-            "provider": "groq-oss120",
-            "pending": false
+            "chose": null,
+            "reason": "No candidate directly names the concept of force.",
+            "provider": "cf-oss120",
+            "pending": false,
+            "rejected_link": "Prerequisite concepts for force"
           },
           {
             "concept": "mass",
@@ -988,34 +975,14 @@
             "pending": false
           }
         ],
-        "relinked_after_rejection": [],
-        "judged_without_source_concepts": [
+        "relinked_after_rejection": [
           {
             "concept": "force",
-            "candidates": [
-              [
-                "Mass and inertia",
-                0.673
-              ],
-              [
-                "Acceleration and its vector nature",
-                0.638
-              ],
-              [
-                "Newton's second law statement",
-                0.632
-              ],
-              [
-                "Free‑body diagram problem solving",
-                0.62
-              ]
-            ],
-            "chose": "Newton's second law statement",
-            "reason": "Candidate 3 presents Newton's second law, covering force",
-            "provider": "groq-oss120",
-            "pending": false
+            "rejected": "Prerequisite concepts for force",
+            "now": null
           }
         ],
+        "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 7,
         "precision": 1.0,

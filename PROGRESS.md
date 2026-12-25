@@ -29,6 +29,9 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
   in aims.jsonl that create rejected links ("upper bound", "shift in demand/supply",
   "interest on interest"); the matcher pair gate runs without aliases; 2 new re-links;
   "applications"/"comparison" wording in the precision prompt vs the approved labels.
+- D-089 (decided by me; Akul delegated all such choices, rule C replaced 23:20 IST): 3
+  aliases removed, 4 more wrong links blocked, Calvin cycle re-link accepted. Recall now:
+  run 1 partial (7/15 aims) 0.611, run 2 partial (7/15 aims) 0.552, local eval 0.713.
 - Active now: `m2-hobbies` (since 08:00 UTC 2026-12-24): Akul's design review fixes, while
   M1.5 waits for the next hosted window (00:00 UTC 2026-12-25).
 - Hosted run 1 (2026-12-23): partial (7/15 aims), mean 0.644 over the 6 ready; not the hosted

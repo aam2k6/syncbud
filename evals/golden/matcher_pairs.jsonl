@@ -99,3 +99,8 @@
 {"aim": "photosynthesis", "concept": "oxygen release", "label": "Oxygenic vs. Anoxygenic", "same": false, "review": "Akul 2026-12-25 (2A): the matcher linked them; wrong link", "scoring_override": true}
 {"aim": "compound-interest", "concept": "exponential growth", "label": "Continuous Compounding Formula", "same": false, "review": "Akul 2026-12-25 (2A): the matcher linked them; wrong link", "scoring_override": true}
 {"aim": "compound-interest", "concept": "exponential growth", "label": "Continuous compounding concept", "same": false, "review": "Akul 2026-12-25 (2A): the matcher linked them; wrong link", "scoring_override": true}
+{"aim": "quadratics", "concept": "quadratic formula", "label": "Derivation of quadratic formula", "same": false, "review": "D-089 (decided 2026-12-25; Akul delegated)", "scoring_override": true}
+{"aim": "newton-2", "concept": "force", "label": "Prerequisite concepts for force", "same": false, "review": "D-089 (decided 2026-12-25; Akul delegated)", "scoring_override": true}
+{"aim": "compound-interest", "concept": "exponential growth", "label": "Compound Interest Concept", "same": false, "review": "D-089 (decided 2026-12-25; Akul delegated)", "scoring_override": true}
+{"aim": "photosynthesis", "concept": "carbon dioxide fixation", "label": "Calvin Cycle Process", "same": true, "review": "D-089 (decided 2026-12-25; Akul delegated)"}
+{"aim": "newton-2", "concept": "force", "label": "Newton's second law statement", "same": false, "review": "D-089 (decided 2026-12-25; Akul delegated)", "scoring_override": true}

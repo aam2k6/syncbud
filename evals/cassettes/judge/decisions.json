@@ -197,6 +197,12 @@
   "provider": "groq-oss120",
   "reason": "Chaining Method corresponds to separate chaining"
  },
+ "1376a240aa7453a21e32f4ce2c7d8dd1": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate directly names exponential growth."
+ },
  "1464122a95101fe6624522fa7ab1172b": {
   "chose": null,
   "judge": "judge.v3",
@@ -953,6 +959,12 @@
   "provider": "groq-oss120",
   "reason": "Binary Search Tree Basis does not name boundary updates."
  },
+ "4b62989554a2c36842eaf2ca0ff18717": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate directly names exponential growth."
+ },
  "4c13e0d48bfdcb582a6ea5b39df72f26": {
   "chose": "Correlation and Slope",
   "judge": "judge.v3",
@@ -1385,6 +1397,12 @@
   "provider": "groq-oss120",
   "reason": "Different concept"
  },
+ "6bcea9d94ff1eec4964d4bd07387044e": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate directly names the concept of force."
+ },
  "6d155f8b24f0e7444cf7da2548d3c318": {
   "chose": null,
   "judge": "judge.v4",
@@ -1703,6 +1721,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate refers to simple interest"
  },
+ "87040068f8ebbe4b87635198f27342e7": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidates only cover shifts, not the distinction between shifts and movements along the curve."
+ },
  "8719da04762e8ef79e4956311050fe59": {
   "chose": "R-squared",
   "judge": "judge.v4",
@@ -1960,6 +1984,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "Statement node includes the Pythagorean equation"
+ },
+ "9b30834548f0d61f7efe18834ed40f1c": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidates only cover shifts, not the distinction between shifts and movements along the curve."
  },
  "9b39f801e5f8bff1bb409c97f859e3b7": {
   "chose": "Standard quadratic form",

@@ -3,8 +3,8 @@
 ## People
 - Akul: product owner and reviewer. Stop at every milestone gate for Akul's approval.
 - Akul approves via numbered lists. Raise extras as questions, don't just add them.
-- Since 2026-12-25, "Review & guidance rules" below (section C) say what to decide and what
-  to ask. Earlier (2026-12-21, Akul): don't ask or wait for approval. Decide with PROMPT.md, the SRS and
+- Since 2026-12-25, "Review & guidance rules" below (section C): decide everything; ask Akul
+  only for manual steps. Earlier (2026-12-21, Akul): don't ask or wait for approval. Decide with PROMPT.md, the SRS and
   the working rules; record each decision and the rejected options in docs/DECISIONS.md or an
   ADR; OSI/free dependencies are pre-approved (THIRD_PARTY.md). Hard stops only, listed in the
   final report: Akul's accounts, logins, API keys, secrets, money, `tofu apply`, production,
@@ -49,12 +49,15 @@ Reviewer checklist (at minimum):
 Fix what the reviewer finds. Each report has one line: "Reviewer: found N issues, fixed X,
 open Y (listed)".
 
-### C. What you decide vs what you ask
-- Decide: implementation details, refactors, test design, bug fixes, anything easy to undo.
-- Ask Akul (don't decide alone): changing a target or requirement, product behaviour/UX
-  choices, answer-key/test-set contents, anything costing money, anything irreversible.
-- When asking: one short question, 2-3 options, recommendation first with one line why, and
-  what you'll do meanwhile. Keep working on other items while waiting.
+### C. What you decide vs what you ask (Akul, 2026-12-25 23:20 IST; replaces the earlier list)
+- Decide everything yourself, using the SRS, PROMPT.md and these rules: implementation,
+  targets' measurement, test design, answer-key and test-set contents, product/UX details.
+  Record each decision and the rejected options in docs/DECISIONS.md, and have it checked
+  by the independent reviewer (B) where a checkpoint applies.
+- Come to Akul only when Akul's own hands are needed: API keys, logins, OAuth apps, GitHub PR
+  review/merge, cloud accounts, deploys, usability tests, Windows settings, money. Then follow
+  D (exact steps). Hard stops stay: never lower a target, spend money or do anything
+  irreversible without that.
 
 ### D. When Akul must do something manually
 (API keys, logins, OAuth apps, GitHub PR merge, cloud accounts, deploy, usability tests,

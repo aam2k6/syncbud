@@ -538,7 +538,7 @@
             ],
             "chose": null,
             "reason": "No candidate names the principal amount.",
-            "provider": "groq-oss120",
+            "provider": "cf-oss120,groq-oss120",
             "pending": false
           },
           {
@@ -563,7 +563,7 @@
             ],
             "chose": null,
             "reason": "No candidate names the interest rate.",
-            "provider": "groq-oss120",
+            "provider": "cf-oss120,groq-oss120",
             "pending": false
           },
           {
@@ -588,7 +588,7 @@
             ],
             "chose": "Compounding frequency impact",
             "reason": "Candidate 2 addresses compounding frequency, equivalent to compounding period.",
-            "provider": "groq-oss120",
+            "provider": "cf-oss120,groq-oss120",
             "pending": false
           },
           {
@@ -599,8 +599,8 @@
                 0.882
               ],
               [
-                "Simple interest basics",
-                0.811
+                "Continuous compounding concept",
+                0.804
               ],
               [
                 "Compound interest formula",
@@ -612,19 +612,12 @@
               ]
             ],
             "chose": null,
-            "reason": "None of the candidates name the concept of exponential growth.",
-            "provider": "cf-oss120",
-            "pending": false,
-            "rejected_link": "Continuous compounding concept"
+            "reason": "No candidate directly names exponential growth.",
+            "provider": "cf-oss120,groq-oss120",
+            "pending": false
           }
         ],
-        "relinked_after_rejection": [
-          {
-            "concept": "exponential growth",
-            "rejected": "Continuous compounding concept",
-            "now": null
-          }
-        ],
+        "relinked_after_rejection": [],
         "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 7,
@@ -1056,11 +1049,7 @@
             "candidates": [
               [
                 "Demand Shifts",
-                0.933
-              ],
-              [
-                "Supply Shifts",
-                0.928
+                0.845
               ],
               [
                 "Law of Demand",
@@ -1069,10 +1058,14 @@
               [
                 "Definition of Demand",
                 0.817
+              ],
+              [
+                "Price Elasticity of Demand",
+                0.79
               ]
             ],
             "chose": null,
-            "reason": "Candidates address shifts but not the distinction between shift and movement along the curve.",
+            "reason": "Candidates only cover shifts, not the distinction between shifts and movements along the curve.",
             "provider": "cf-oss120",
             "pending": false
           },
