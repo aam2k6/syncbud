@@ -12,6 +12,13 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
   failure-mode merge (D-086), precision judge checked on labelled pairs with a v2 prompt, still
   unreliable until Akul approves the DRAFT labels (D-088). Fix 4: skeleton.v3 on local now.
   Two independent reviews done (21 issues; all fixed except those needing Akul).
+- Akul 2026-12-25 23:00 IST: 1A, 2A (13 doubtful links decided; 12-13 not intro), 3A. The 10
+  wrong links (rows 1-7, 10, 12, 13) are "not same" matcher pairs and never count in scoring:
+  recall re-scored: run 1 0.672 -> 0.639, run 2 partial (7/15 aims) 0.581 -> 0.552, local
+  eval 0.739 -> 0.726. Matcher pairs 97/99 (Calvin cycle; "Continuous compounding concept" =
+  "exponential growth" still accepted by the judge). Precision splits are by row (test).
+  Later: general-background hard negatives in the check split; real check-aim maps at the
+  first checkpoint.
 - Active now: `m2-hobbies` (since 08:00 UTC 2026-12-24): Akul's design review fixes, while
   M1.5 waits for the next hosted window (00:00 UTC 2026-12-25).
 - Hosted run 1 (2026-12-23): partial (7/15 aims), mean 0.644 over the 6 ready; not the hosted
