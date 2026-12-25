@@ -1,0 +1,216 @@
+{
+ "split": "dev",
+ "judge": "precision.v1",
+ "n": 261,
+ "correct": 236,
+ "accuracy": 0.904,
+ "by_source": {
+  "golden-essential": "82/84",
+  "matched-label": "109/132",
+  "negative": "45/45"
+ },
+ "positives_rated_off_aim": 25,
+ "passed": false,
+ "wrong": [
+  {
+   "aim": "recursion",
+   "label": "Call Stack Mechanics",
+   "expected_good": true,
+   "relevant": true,
+   "intro": false,
+   "reason": "Shows how recursion uses the call stack."
+  },
+  {
+   "aim": "recursion",
+   "label": "Recursion vs Iteration",
+   "expected_good": true,
+   "relevant": true,
+   "intro": false,
+   "reason": "Compares recursion with iteration, a useful contextual concept."
+  },
+  {
+   "aim": "recursion",
+   "label": "Stack Overflow",
+   "expected_good": true,
+   "relevant": true,
+   "intro": false,
+   "reason": "A possible runtime error caused by deep recursion."
+  },
+  {
+   "aim": "compound-interest",
+   "label": "Compounding Frequency",
+   "expected_good": true,
+   "relevant": true,
+   "intro": false,
+   "reason": "Shows how frequency affects compounding, important but more detailed."
+  },
+  {
+   "aim": "compound-interest",
+   "label": "Compounding Frequency Effects",
+   "expected_good": true,
+   "relevant": true,
+   "intro": false,
+   "reason": "Compounding frequency effects elaborate on how different periods change outcomes."
+  },
+  {
+   "aim": "compound-interest",
+   "label": "Compounding frequency impact",
+   "expected_good": true,
+   "relevant": true,
+   "intro": false,
+   "reason": "Focuses on frequency impact, similar to concept 5, more advanced."
+  },
+  {
+   "aim": "compound-interest",
+   "label": "Continuous Compounding Formula",
+   "expected_good": true,
+   "relevant": true,
+   "intro": false,
+   "reason": "Continuous compounding formula is an advanced extension of basic compounding."
+  },
+  {
+   "aim": "compound-interest",
+   "label": "Continuous compounding concept",
+   "expected_good": true,
+   "relevant": true,
+   "intro": false,
+   "reason": "Continuous compounding is an advanced extension."
+  },
+  {
+   "aim": "compound-interest",
+   "label": "Simple interest basics",
+   "expected_good": true,
+   "relevant": false,
+   "intro": false,
+   "reason": "Repeats simple interest basics, not needed for compound interest aim."
+  },
+  {
+   "aim": "quadratics",
+   "label": "Derivation of quadratic formula",
+   "expected_good": true,
+   "relevant": true,
+   "intro": false,
+   "reason": "Shows how the formula is obtained, deeper detail."
+  },
+  {
+   "aim": "quadratics",
+   "label": "Derivation via Completing the Square",
+   "expected_good": true,
+   "relevant": true,
+   "intro": false,
+   "reason": "Derivation approach, more advanced."
+  },
+  {
+   "aim": "quadratics",
+   "label": "Discriminant Concept",
+   "expected_good": true,
+   "relevant": true,
+   "intro": false,
+   "reason": "Key concept for determining root nature"
+  },
+  {
+   "aim": "quadratics",
+   "label": "Discriminant and Root Types",
+   "expected_good": true,
+   "relevant": true,
+   "intro": false,
+   "reason": "Combines discriminant with root classification"
+  },
+  {
+   "aim": "newton-2",
+   "label": "Free‑body diagram problem solving",
+   "expected_good": true,
+   "relevant": true,
+   "intro": false,
+   "reason": "Applies the law in problem solving, beyond basics"
+  },
+  {
+   "aim": "newton-2",
+   "label": "Prerequisite concepts for force",
+   "expected_good": true,
+   "relevant": true,
+   "intro": false,
+   "reason": "Prerequisite ideas support understanding, more advanced overview"
+  },
+  {
+   "aim": "photosynthesis",
+   "label": "Oxygenic vs. Anoxygenic",
+   "expected_good": true,
+   "relevant": true,
+   "intro": false,
+   "reason": "Oxygenic vs. anoxygenic photosynthesis is a specialized comparison, not needed for a basic explanation."
+  },
+  {
+   "aim": "linear-regression",
+   "label": "Explaining Variation",
+   "expected_good": true,
+   "relevant": true,
+   "intro": false,
+   "reason": "General concept of interpreting regression output."
+  },
+  {
+   "aim": "linear-regression",
+   "label": "Ordinary Least Squares",
+   "expected_good": true,
+   "relevant": true,
+   "intro": false,
+   "reason": "Technical term for the least‑squares method."
+  },
+  {
+   "aim": "linear-regression",
+   "label": "R-Squared Value",
+   "expected_good": true,
+   "relevant": true,
+   "intro": false,
+   "reason": "Metric for goodness‑of‑fit, beyond basics."
+  },
+  {
+   "aim": "linear-regression",
+   "label": "Slope of Fitted Line",
+   "expected_good": true,
+   "relevant": true,
+   "intro": false,
+   "reason": "Redundant phrasing of slope; not needed in intro."
+  },
+  {
+   "aim": "pythagoras",
+   "label": "distance between two points",
+   "expected_good": true,
+   "relevant": true,
+   "intro": false,
+   "reason": "Related concept but not essential for basic understanding."
+  },
+  {
+   "aim": "pythagoras",
+   "label": "Euclidean Distance in Coordinates",
+   "expected_good": true,
+   "relevant": true,
+   "intro": false,
+   "reason": "Application of the theorem in coordinate geometry."
+  },
+  {
+   "aim": "pythagoras",
+   "label": "Euclidean Distance in Polar Coordinates",
+   "expected_good": true,
+   "relevant": true,
+   "intro": false,
+   "reason": "Advanced application in polar coordinates."
+  },
+  {
+   "aim": "modular-arithmetic",
+   "label": "Modular Inverses",
+   "expected_good": true,
+   "relevant": true,
+   "intro": false,
+   "reason": "Important for solving equations but more advanced."
+  },
+  {
+   "aim": "vaccines",
+   "label": "herd immunity",
+   "expected_good": true,
+   "relevant": false,
+   "intro": false,
+   "reason": "Herd immunity describes population effects, not the individual immune training process."
+  }
+ ]
+}

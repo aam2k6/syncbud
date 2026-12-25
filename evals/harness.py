@@ -508,13 +508,26 @@ def judge_usage(router: Any, hosted: Any) -> Any:
     return router.usage if hosted else FileUsageStore(USAGE_DIR)
 
 
+# Precision judge versions that passed evals.precision_check on both splits (dev and the
+# held-out check). Empty until one does: precision is reported, but marked unreliable.
+PRECISION_VALIDATED: frozenset[str] = frozenset()
+
+
 def precision_summary(ready: list[dict[str, Any]]) -> dict[str, Any]:
     """Mean map size and precision over the ready maps (precision None while any is pending)."""
     from syncbud_core.compiler.skeleton import MAP_CAP
 
     sizes = [x.get("map_size", x.get("concepts", 0)) for x in ready]
     precs = [x.get("precision") for x in ready]
+    from evals.matcher import PRECISION_VERSION
+
+    conflicts = sum(len(x.get("precision_conflicts", [])) for x in ready)
     return {
+        # run 2 review: unreliable until the judge passes its labelled check
+        # (evals.precision_check) and no matched essential is rated off-aim
+        "precision_judge": PRECISION_VERSION,
+        "precision_reliable": PRECISION_VERSION in PRECISION_VALIDATED and not conflicts,
+        "precision_conflicts": conflicts,
         "mean_map_size": round(sum(sizes) / len(sizes), 1) if sizes else 0.0,
         "max_map_size": max(sizes, default=0),
         "map_cap": MAP_CAP,
@@ -536,11 +549,9 @@ def summarise_aims(results: list[dict[str, Any]], total: int | None = None) -> d
     completeness = (
         round(sum(x["details_complete"] for x in compiled) / len(compiled), 3) if compiled else 0.0
     )
-    base_recalls = [
-        b for x in ready if (b := x.get("recall_without_source_concepts", x["recall"])) is not None
-    ]
-    if len(base_recalls) < len(ready):
-        base_recalls = []
+    base_all = [x.get("recall_without_source_concepts", x["recall"]) for x in ready]
+    base_recalls = [b for b in base_all if b is not None]
+    base_pending = len(base_recalls) < len(ready)
     out: dict[str, Any] = {
         "n": len(results),
         "ready": len(ready),
@@ -564,15 +575,25 @@ def summarise_aims(results: list[dict[str, Any]], total: int | None = None) -> d
         else 0,
         "cases": results,
     }
-    if recall_pending:  # never a mean over the judged subset only
-        out["mean_recall"], out["recall_met"] = None, None
-        out["mean_recall_without_source_concepts"] = None
-        out["recall_pending_aims"] = [x["id"] for x in ready if x["recall"] is None]
+    if recall_pending or base_pending:  # never a mean over the judged subset only
+        if recall_pending:
+            out["mean_recall"], out["recall_met"] = None, None
+        if base_pending:
+            out["mean_recall_without_source_concepts"] = None
+        out["recall_pending_aims"] = [
+            x["id"]
+            for x in ready
+            if x["recall"] is None or x.get("recall_without_source_concepts", 0) is None
+        ]
     total = max(total or 0, len(results))
     if len(results_run) < total:  # Akul: "partial (N/15 aims)" is never reported as the recall
         out["partial"] = f"partial ({len(results_run)}/{total} aims)"
         out["partial_mean_recall"] = out["mean_recall"]
         out["mean_recall"] = None
+        out["partial_mean_recall_without_source_concepts"] = out[
+            "mean_recall_without_source_concepts"
+        ]
+        out["mean_recall_without_source_concepts"] = None
         out["recall_met"] = None
     return out
 
@@ -657,7 +678,13 @@ async def main(argv: list[str] | None = None) -> int:
             if judge_mode == "collect":  # scores are provisional: nothing was judged
                 pending = len(judge.queue) + len(judge.rate_queue)
                 rep.suites[s]["judge_pending"] = pending
-                for key in ("mean_recall", "partial_mean_recall", "recall_met"):
+                for key in (
+                    "mean_recall",
+                    "partial_mean_recall",
+                    "recall_met",
+                    "mean_recall_without_source_concepts",
+                    "partial_mean_recall_without_source_concepts",
+                ):
                     if key in rep.suites[s]:
                         rep.suites[s][key] = None
             if not rep.suites[s]["passed"]:

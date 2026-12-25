@@ -25,6 +25,7 @@ from evals.harness import precision_summary
 from evals.matcher import (
     AUTO_MATCH,
     JUDGE_FLOOR,
+    PENDING,
     JudgeItem,
     LLMJudge,
     Match,
@@ -59,14 +60,19 @@ async def rescore_report(embedder: Any, judge: LLMJudge, path: pathlib.Path) -> 
                 "id": c["id"],
                 "status": "ready",
                 "sources": c.get("sources", []),
-                "before": {"recall": c["recall"], "missing": c["missing"]},
+                # an older report counted a pending judge decision as a miss: no number
+                "before": {"recall": c["recall"], "missing": c["missing"]}
+                if not any(
+                    (j.get("provider") or "").find("pending") >= 0 for j in c.get("judged", [])
+                )
+                else {"recall": None, "missing": c["missing"], "note": "had pending decisions"},
                 "after": after,
             }
         )
     ready = [x for x in cases if x["status"] == "ready"]
 
     def mean(key: str) -> float | None:
-        got = [x[key]["recall"] for x in ready]
+        got = [x[key]["recall"] for x in ready]  # None: pending, so no mean
         if None in got:  # pending judge decisions: no mean over a subset
             return None
         return round(sum(got) / len(got), 3) if got else 0.0
@@ -95,6 +101,7 @@ async def check_pairs(embedder: Any, judge: LLMJudge) -> dict[str, Any]:
     ]
     aims = {k: v["aim"] for k, v in golden_aims().items()}
     got: dict[int, Match] = {}
+    unknown: set[int] = set()  # a decision still pending is neither a match nor a reject
     pending: dict[str, list[tuple[int, JudgeItem]]] = {}
     for i, r in enumerate(rows):
         m = (await match_concepts(embedder, aims[r["aim"]], [r["concept"]], [r["label"]]))[0]
@@ -106,8 +113,10 @@ async def check_pairs(embedder: Any, judge: LLMJudge) -> dict[str, Any]:
         for k in range(0, len(items), PAIR_BATCH):
             chunk = items[k : k + PAIR_BATCH]
             decisions, _ = await judge(aims[aim_id], [it for _, it in chunk])
-            for (i, _), (label, _reason) in zip(chunk, decisions, strict=True):
-                if label is not None:
+            for (i, _), (label, reason) in zip(chunk, decisions, strict=True):
+                if label is None and reason == PENDING:
+                    unknown.add(i)
+                elif label is not None:
                     got[i].found, got[i].how, got[i].label = True, "judge", label
     rows_out = [
         {
@@ -119,15 +128,17 @@ async def check_pairs(embedder: Any, judge: LLMJudge) -> dict[str, Any]:
         }
         for i, r in enumerate(rows)
     ]
-    gated = [x for x in rows_out if x["same"] is not None]
+    gated = [x for i, x in enumerate(rows_out) if x["same"] is not None and i not in unknown]
     wrong = [x for x in gated if x["found"] != x["same"]]
+    n_pending = sum(1 for i in unknown if rows[i]["same"] is not None)
     false_pos = [w for w in wrong if not w["same"]]
     return {
         "n": len(gated),
         "correct": len(gated) - len(wrong),
         "false_matches": len(false_pos),
         "missed_true": len(wrong) - len(false_pos),
-        "passed": not wrong,
+        "pending": n_pending,
+        "passed": not wrong and not n_pending,
         "wrong": wrong,
         "close_calls": [x for x in rows_out if x["same"] is None],
     }

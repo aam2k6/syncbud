@@ -215,23 +215,38 @@ class PendingFor:
         return out, "pending" if pending else "fake-judge"
 
 
-async def test_run2_quadratics_recall_is_never_below_the_map_without_source_concepts() -> None:
+async def test_run2_quadratics_the_subset_never_scores_above_the_full_map() -> None:
     from evals.matcher import score_case
 
-    # the subset's candidate list was answered before; the full map's list is still pending
+    # run 2: the subset's candidate list had a recorded answer, the full map's was pending
     emb = TableEmbedder({"Splitting the middle term": 0.87, "Graphs of parabolas": 0.7})
     row = {"aim": "Solve quadratics", "essential_concepts": ["factoring"]}
+    labels = ["Splitting the middle term", "Graphs of parabolas"]
+    added = frozenset({"Graphs of parabolas"})
     judge = PendingFor({("factoring", ("Splitting the middle term",)): "Splitting the middle term"})
-    out = await score_case(
-        emb,
-        judge,
-        row,
-        ["Splitting the middle term", "Graphs of parabolas"],
-        frozenset({"Graphs of parabolas"}),
-    )
-    assert out["recall_without_source_concepts"] == 1.0
-    assert out["recall"] == 1.0  # the full map holds every label of the subset
-    assert out["missing"] == [] and out["recall_pending"] == []
+    out = await score_case(emb, judge, row, labels, added)
+    assert out["recall"] is None and out["recall_without_source_concepts"] is None  # was 0 / 1.0
+    # once judged, the subset reuses the full map's decision: no second, different call
+    both = ("Splitting the middle term", "Graphs of parabolas")
+    judge = PendingFor({("factoring", both): None, **judge.known})
+    out = await score_case(emb, judge, row, labels, added)
+    assert out["recall"] == 0.0 and out["recall_without_source_concepts"] == 0.0
+
+
+async def test_run2_a_concept_covered_by_an_added_label_is_matched_again_without_it() -> None:
+    from evals.matcher import score_case
+
+    emb = TableEmbedder({"Splitting the middle term": 0.87, "Graphs of parabolas": 0.9})
+    row = {"aim": "Solve quadratics", "essential_concepts": ["factoring"]}
+    labels = ["Splitting the middle term", "Graphs of parabolas"]
+    both = ("Graphs of parabolas", "Splitting the middle term")
+    judge = PendingFor({("factoring", both): "Graphs of parabolas"})
+    out = await score_case(emb, judge, row, labels, frozenset({"Graphs of parabolas"}))
+    assert out["recall"] == 1.0 and out["recall_without_source_concepts"] is None  # asked again
+    judge.known[("factoring", ("Splitting the middle term",))] = None
+    out = await score_case(emb, judge, row, labels, frozenset({"Graphs of parabolas"}))
+    assert out["recall"] == 1.0 and out["recall_without_source_concepts"] == 0.0
+    assert out["judged_without_source_concepts"][0]["chose"] is None
 
 
 async def test_run2_a_pending_decision_is_unknown_never_a_miss() -> None:
@@ -249,3 +264,28 @@ async def test_run2_a_pending_decision_is_unknown_never_a_miss() -> None:
     done = {"id": "a", "status": "ready", "seconds": 1, "details_complete": 1.0, "recall": 1.0}
     summary = summarise_aims([done, {**done, "id": "b", **out}], total=2)
     assert summary["mean_recall"] is None and summary["recall_pending_aims"] == ["b"]
+
+
+async def test_run2_collect_mode_uses_recorded_answers_and_queues_only_the_rest() -> None:
+    judge = LLMJudge(None, "collect")
+    done = JudgeItem("prior probability", [], [("Prior", 0.8)])
+    done.aim = "Bayes"
+    judge.cache[done.key()] = {"chose": "Prior", "reason": "same", "provider": "groq-oss120"}
+    new = JudgeItem("likelihood", [], [("Evidence", 0.7)])
+    got, provider = await judge("Bayes", [done, new])
+    assert got == [("Prior", "same"), (None, "pending")]  # not both pending
+    assert provider == "groq-oss120,pending" and list(judge.queue) == [new.key()]
+
+
+def test_run2_a_pending_sub_metric_is_never_shown_as_zero() -> None:
+    from evals.harness import summarise_aims
+
+    a = {"id": "a", "status": "ready", "seconds": 1, "details_complete": 1.0, "recall": 1.0}
+    b = {**a, "id": "b", "recall_without_source_concepts": None}
+    out = summarise_aims([a, b], total=2)
+    assert out["mean_recall"] == 1.0
+    assert out["mean_recall_without_source_concepts"] is None
+    assert out["recall_pending_aims"] == ["b"]
+    part = summarise_aims([a], total=15)  # partial: no headline sub-metric either
+    assert part["mean_recall_without_source_concepts"] is None
+    assert part["partial_mean_recall_without_source_concepts"] == 1.0

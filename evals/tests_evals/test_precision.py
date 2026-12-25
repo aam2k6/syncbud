@@ -124,3 +124,43 @@ def test_D_042_no_prompt_borrows_examples_from_golden_or_heldout_aims() -> None:
         for name, text in texts.items()
     }
     assert {k: v for k, v in hits.items() if v} == {}
+
+
+async def test_run2_a_label_matched_to_an_essential_rated_off_aim_is_a_conflict() -> None:
+    from evals.matcher import score_case
+
+    class Emb:
+        async def embed(self, texts: list[str]) -> list[list[float]]:
+            return [[1.0, 0.0] for _ in texts]
+
+    async def rate(aim: str, labels: Any) -> list[dict[str, Any] | None]:
+        return [
+            {"relevant": True, "intro": lbl != "Call Stack Mechanics", "reason": "r"}
+            for lbl in labels
+        ]
+
+    row = {"aim": "Recursion in Python", "essential_concepts": ["call stack"]}
+    out = await score_case(Emb(), None, row, ["Call Stack Mechanics", "Base case"], rate=rate)
+    assert out["matched"]["call stack"][1] == "Call Stack Mechanics"
+    assert out["precision_conflicts"] == [
+        {
+            "label": "Call Stack Mechanics",
+            "relevant": True,
+            "intro": False,
+            "reason": "r",
+            "essential": "call stack",
+        }
+    ]
+    summary = precision_summary([out])
+    assert summary["precision_conflicts"] == 1 and summary["precision_reliable"] is False
+
+
+def test_run2_precision_is_unreliable_until_its_judge_version_is_validated() -> None:
+    from evals import harness
+    from evals.matcher import PRECISION_VERSION
+
+    ok = {"map_size": 2, "precision": 1.0, "precision_conflicts": []}
+    assert precision_summary([ok])["precision_reliable"] is (
+        PRECISION_VERSION in harness.PRECISION_VALIDATED
+    )
+    assert PRECISION_VERSION not in harness.PRECISION_VALIDATED  # not yet: Akul's labels pending
