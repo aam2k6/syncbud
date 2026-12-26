@@ -933,3 +933,8 @@ special cases (linear/quadratic/logarithmic time).
   leaves no report; these notes. Open: eval and e2e recordings must be remade before a push; replies recorded
   from Cloudflare can miss on replay when Groq is tried first; the later attempts of
   the overnight job help only if quota is left.
+- **Review 8 re-check of f0a41b9:** no blocker or major; the overnight job may stay armed. Open, minor,
+  to fix only after that job ends (it is pinned to the code): a job stopped between saving a
+  "partial" map and queueing its fill leaves the map unfinished for ever (queue the fill right after the
+  save); the sweep uses wall time, so a laptop sleep can briefly fail a healthy job; the failure-mode
+  swap tries only the first full mode.
