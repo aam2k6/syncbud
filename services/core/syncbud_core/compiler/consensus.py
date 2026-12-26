@@ -171,23 +171,57 @@ def same_wording(a: str, b: str) -> bool:
 
 
 # Words that never tell two concepts apart; any other differing word may name a sibling.
-_FILLER = _ARTICLES | {
-    "what", "is", "are", "of", "in", "definition", "concept", "basic", "basics", "overview",
-    "introduction", "meaning",
+_FILLER = frozenset(
+    {"what", "is", "are", "definition", "concept", "basic", "basics", "overview",
+     "introduction", "meaning"}
+)  # fmt: skip
+_SPELLINGS = {
+    "vs": "versus", "&": "and", "1st": "first", "2nd": "second", "3rd": "third",
+    "impact": "effect", "computation": "calculation",
 }  # fmt: skip
 
 
-def same_idea(a: str, b: str) -> bool:
-    """The two concept labels use the same content words, in any order ("Supply Definition" /
-    "Definition of Supply"), so siblings such as "... of Supply" / "... of Demand" differ."""
+def _idea_words(text: str) -> list[str]:
+    """Content words in order. Only plurals are folded ("Rate" / "Rating" stay apart)."""
     import re
 
-    def words(label: str) -> set[str]:
-        ws = re.findall(r"\w+|[^\w\s?.,:()'\u2019-]", label.lower())
-        return {_stem(w) for w in ws if w not in _FILLER}
+    out = []
+    for w in re.findall(r"\w+|[^\w\s?.,:;()'\"\u2018\u2019-]", text.lower()):
+        if len(w) > 4 and w.endswith("ies"):
+            w = w[:-3] + "y"
+        elif len(w) > 3 and w.endswith("s") and not w.endswith(("ss", "us", "is")):
+            w = w[:-1]
+        w = _SPELLINGS.get(w, w)
+        if w not in _FILLER:
+            out.append(w)
+    return out
 
-    wa = words(a)
-    return bool(wa) and wa == words(b)
+
+def same_idea(a: str, b: str) -> bool:
+    """The two concept labels say the same thing: the same content words in the same order, or
+    turned around one "of" / "in" ("Shifts in Supply" / "Supply Shifts"). Order matters:
+    "P(A|B)" / "P(B|A)" and "Binary to Decimal" / "Decimal to Binary" are different ideas, and a
+    wrong link locks a lesson, while a lost link only falls back to the nearest concept."""
+    import re
+
+    def parts(label: str) -> list[list[str]]:
+        # hosted models write non-breaking hyphens; "A" stays when it is a name ("Vitamin A")
+        t = re.sub(r"[\u2010-\u2015]", "-", label)
+        t = re.sub(r"^(a|an|the)\s+", "", t.strip(), flags=re.IGNORECASE)
+        t = re.sub(r"(?<=\s)(a|an|the)\s+", "", t)
+        return [_idea_words(x) for x in re.split(r"\s+(?:of|in)\s+", t, flags=re.IGNORECASE)]
+
+    pa, pb = parts(a), parts(b)
+    wa, wb = [w for x in pa for w in x], [w for x in pb for w in x]
+    if not wa or not wb:
+        return False
+    if wa == wb:
+        return True
+    if len(pa) == 2 and len(pb) == 1:
+        return pa[1] + pa[0] == wb
+    if len(pb) == 2 and len(pa) == 1:
+        return pb[1] + pb[0] == wa
+    return False
 
 
 async def dedupe_failure_modes(

@@ -312,3 +312,15 @@ the root cause, and the rule that prevents it. Newest milestone first.
 - **Rule:** tools I rely on across days live outside /tmp
   (~/.local/share/syncbud-night/secret-guard.sh) and check the repo they are run from; git
   worktrees are created outside /tmp.
+
+## 2026-12-26 Recall went up while lesson order got worse (M1.5)
+- **What:** the recovery step raised recall, but linked basics after the ideas that need them, then
+  carried a sibling's link over. Recall and precision see neither. I also reported failure modes
+  as restored when the test only covered an empty list.
+- **Root cause:** I checked the number being improved, not the rest of the map; cosine 0.85 was
+  treated as "the same idea" though siblings reach 0.92.
+- **Rule:** a step that adds concepts is checked on links and failure modes from real replays, not
+  only on recall; a test starts from a realistic (full) map; identity needs wording, not cosine
+  alone.
+- **What:** a re-run stopped by quota overwrote a complete report under the same name.
+- **Rule:** a re-run writes a new file name; a shorter run never replaces a longer one.

@@ -865,6 +865,10 @@ special cases (linear/quadratic/logarithmic time).
 - **Cost:** hosted, 7 aims: 123 -> 157 calls (+28%), because each added concept also needs details
   and questions. ADR-007's local CPU limit (p95 22 min) was measured up to 13 concepts; maps
   now reach 15, so it must be re-measured on CPU before this is accepted.
+- **Review 7 (independent), of 8f64df1:** the wording check ignored word order and joined reversed
+  concepts ("P(A|B)" / "P(B|A)"), and split equal ones over hyphens and spellings. Fixed with
+  tests, with the full-mode gap and a missing test. Two Newton links are still lost to different
+  wording and use the fallback; a lost link is safer than an invented one.
 - **Review 6 (independent), of the first fix a23393d:** 5 findings. Fixed 4: a sibling's link was
   carried over ("Determinants of Supply" -> "Price Elasticity of Demand", in no draft), so the
   wording must now match too; failure modes did not come back when the map had 8 (5 of 6 aims

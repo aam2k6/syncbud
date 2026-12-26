@@ -222,6 +222,27 @@ def test_D_092_siblings_are_never_the_same_idea() -> None:
     assert not same_idea("Determinants of Demand", "Determinants of Supply")
     assert not same_idea("Prior, Likelihood, and Posterior", "Prior probability")
     assert not same_idea("What is it?", "Overview")
+    # review 7: word order, names and near-words
+    for x, y in (
+        ("P(A|B)", "P(B|A)"),
+        ("p(a|b)", "p(b|a)"),
+        ("Probability of A given B", "Probability of B given A"),
+        ("Converting Binary to Decimal", "Converting Decimal to Binary"),
+        ("Effect of Supply on Demand", "Effect of Demand on Supply"),
+        ("Sum of Squares", "Square of Sum"),
+        ("Vitamin A", "Vitamin"),
+        ("Interest Rate", "Interest Rating"),
+    ):
+        assert not same_idea(x, y), (x, y)
+    for x, y in (
+        ("Shifts in Supply", "Supply Shifts"),
+        ("Free\u2011Body Diagrams", "Free-Body Diagram"),
+        ("Recursion vs. Iteration", "Recursion versus Iteration"),
+        ("Newton's 2nd Law", "Newton\u2019s Second Law"),
+        ("The Slope of a Line", "Slope of Line"),
+        ("Impact of Rate", "Rate Effect"),
+    ):
+        assert same_idea(x, y), (x, y)
 
 
 async def test_D_092_a_sibling_in_a_draft_never_links_the_recovered_concept() -> None:
@@ -262,3 +283,27 @@ async def test_D_092_a_full_list_of_failure_modes_still_takes_the_recovered_ones
     assert out.failure_modes[2] == (full[2][0], [0, b])  # an existing mode gains the concept
     assert out.failure_modes[8:] == [("Counting a case twice", [a])]  # one per concept
     assert repair(out).failure_modes == [(x, sorted(i)) for x, i in out.failure_modes]
+
+
+async def test_D_092_concepts_linked_only_to_each_other_still_join_the_map() -> None:
+    d = Skeleton([("Counting outcomes", "s"), ("Tides", "s")], [], [(0, 1)])
+
+    async def ask(concepts: list[str], dropped: list[str]) -> Any:
+        return reply((0, "x"), (1, "x"))
+
+    out = await recover_drafted(SK, [d], HashEmbedder(), ask)
+    n = len(SK.concepts)
+    extra = out.prereqs[len(SK.prereqs) :]
+    assert extra[0] == (n, n + 1)
+    assert len(extra) == 2 and extra[1][0] < n <= extra[1][1]  # one link from the map
+
+
+async def test_D_092_a_full_failure_mode_makes_room_for_a_concept_with_no_other() -> None:
+    sk = Skeleton(SK.concepts, [("Counting a case twice", [0, 1, 2, 3, 4])], SK.prereqs)
+    d = Skeleton([("Counting outcomes", "s")], [("Counting a case twice", [0])])
+
+    async def ask(concepts: list[str], dropped: list[str]) -> Any:
+        return reply((0, "x"))
+
+    out = await recover_drafted(sk, [d], HashEmbedder(), ask)
+    assert out.failure_modes == [("Counting a case twice", [0, 1, 2, 3, len(SK.concepts)])]

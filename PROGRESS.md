@@ -46,9 +46,9 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
   (simulated, not a full compile): hosted partial (7/15 aims) recall 0.552 -> 0.833, local
   0.702 -> 0.777, precision not lower (still unreliable), maps about 2 concepts larger. Two
   credits are doubtful (see D-092). Review 5: 14 issues, main ones fixed, rest listed there. rescore follow-ups fixed (09ed5b1).
-- Akul (2026-12-26): follow the reviewer: trial, SRS unchanged (ADR-011). Next, in order: score both
-  runs; the other 8 hosted aims (new quota from 5:30 AM IST); CPU timing at 14-15 concepts;
-  then held-out, stability and the human check before any SRS change.
+- Akul (2026-12-26): follow the reviewer: trial, SRS unchanged (ADR-011). Next, in the reviewer's order:
+  score the local run; CPU timing (D); all 15 hosted aims (C, quota from 5:30 AM IST); merge question
+  (E); human check (H), stability (G), held-out last (F).
 - (Older) Active: `m2-hobbies` (since 08:00 UTC 2026-12-24): Akul's design review fixes, while
   M1.5 waits for the next hosted window (00:00 UTC 2026-12-25).
 - Hosted run 1 (2026-12-23): partial (7/15 aims), mean 0.644 over the 6 ready; not the hosted

@@ -212,6 +212,9 @@ def _drafted_failure_modes(
     out."""
     out = [(label, list(idx)) for label, idx in have]
     lost: list[tuple[str, list[int]]] = []
+    full: list[
+        tuple[list[int], list[int]]
+    ] = []  # (concepts of a full mode, recovered ones left out)
     for d, at in _by_draft(drafts, names):
         for label, idx in d.failure_modes:
             mapped = {k for i in idx if 0 <= i < len(at) and (k := at[i]) is not None}
@@ -221,12 +224,17 @@ def _drafted_failure_modes(
             known = next((o for o in out if same_wording(o[0], label)), None)
             if known is None:
                 lost.append((label, [*back, *sorted(mapped - set(back))][:5]))
-            else:
-                known[1].extend([k for k in back if k not in known[1]][: max(0, 5 - len(known[1]))])
+                continue
+            for k in back:
+                if k not in known[1] and len(known[1]) < 5:
+                    known[1].append(k)
+            full.append((known[1], [k for k in back if k not in known[1]]))
     for j in new:
         if any(j in idx for _, idx in out):
             continue
         mode = next((m for m in lost if j in m[1] and m not in out), None)
         if mode is not None:
             out.append(mode)
+        elif at_limit := next((idx for idx, left in full if j in left), None):
+            at_limit[-1] = j  # its only drafted mode already lists 5 concepts
     return out[: MAX_FAILURE_MODES + len(new)]
