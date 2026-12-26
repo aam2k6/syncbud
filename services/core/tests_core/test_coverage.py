@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any
 
-from syncbud_core.compiler.coverage import MAX_TOPICS, candidate_topics, cover_topics
+from syncbud_core.compiler.coverage import (
+    MAX_TOPICS,
+    candidate_topics,
+    cover_topics,
+    recover_drafted,
+)
 from syncbud_core.compiler.pipeline import Deps, compile_aim
-from syncbud_core.compiler.skeleton import Skeleton
+from syncbud_core.compiler.skeleton import MAP_CAP, Skeleton
 from syncbud_core.llm import LLMError, Router
 from syncbud_core.llm.config import Provider, RouterConfig
 from syncbud_core.retrieval.embed import HashEmbedder
@@ -103,3 +109,72 @@ async def test_D_023_coverage_failure_keeps_the_map() -> None:
 
     res = await compile_aim(deps(Failing()), "Understand Bayes' theorem")
     assert res.status == "ready"
+
+
+# ---- D-092: ideas the drafts named but consensus dropped ------------------------------------
+
+
+def draft(*labels: str) -> Skeleton:
+    return Skeleton([(x, f"About {x}.") for x in labels])
+
+
+async def test_D_092_a_dropped_draft_idea_is_offered_and_added_in_the_drafts_own_words() -> None:
+    seen: list[list[str]] = []
+
+    async def ask(concepts: list[str], dropped: list[str]) -> Any:
+        seen.append(dropped)
+        return reply((1, "Rewritten by the reviewer"), (1, "again"), (99, "Out of range"))
+
+    known = SK.concepts[0][0]  # already in the map: never offered
+    out = await recover_drafted(
+        SK, [draft(known, "Tides"), draft("Tides", "Base rate")], HashEmbedder(), ask
+    )
+    assert seen == [["Tides - About Tides.", "Base rate - About Base rate."]]  # offered once
+    assert out.concepts == [*SK.concepts, ("Base rate", "About Base rate.")]
+    assert any(b == 5 for _, b in out.prereqs)  # wired into the DAG
+    assert out.notes[-1] == "recovered draft concept: Base rate"
+
+
+async def test_D_092_never_grows_past_the_cap_and_asks_nothing_when_nothing_was_dropped() -> None:
+    async def many(concepts: list[str], dropped: list[str]) -> Any:
+        return reply(*((i, "x") for i in range(5)))
+
+    async def never(concepts: list[str], dropped: list[str]) -> Any:
+        raise AssertionError("no call expected")
+
+    full = draft(*(f"Kept {i} item{i}" for i in range(MAP_CAP - 2)))
+    extra = draft(*(f"Dropped {i} thing{i}" for i in range(6)))
+    out = await recover_drafted(full, [extra], HashEmbedder(), many)
+    assert len(out.concepts) == MAP_CAP
+    assert await recover_drafted(out, [extra], HashEmbedder(), never) is out
+    assert await recover_drafted(SK, [SK], HashEmbedder(), never) is SK
+
+
+class OneOddDraft(FakeLLM):
+    """Only the first draft names "Base rate"; the reviewer picks it, or is down."""
+
+    def __init__(self, down: bool = False) -> None:
+        super().__init__()
+        self.down, self.drafts = down, 0
+
+    async def complete(self, req: Any) -> Any:
+        out = await super().complete(req)
+        if req.schema_name == "GraphSkeleton":
+            self.drafts += 1
+            if self.drafts == 1:
+                sk = json.loads(out.text)
+                sk["concepts"].append({"label": "Base rate", "summary": "How common it is."})
+                return replace(out, text=json.dumps(sk))
+        if "also\nproposed" in req.messages[0]["content"] and self.down:
+            raise LLMError("down")
+        return out
+
+
+async def test_D_092_compile_recovers_a_single_draft_idea_and_survives_a_failure() -> None:
+    for down in (False, True):
+        # no source headings: only the recovery step can bring "Base rate" back
+        only_drafts = replace(deps(OneOddDraft(down)), grounder=ground)
+        res = await compile_aim(only_drafts, "Understand Bayes' theorem")
+        assert res.status == "ready" and res.graph is not None
+        labels = [n["label"] for n in res.graph["nodes"]]
+        assert ("Base rate" in labels) is not down

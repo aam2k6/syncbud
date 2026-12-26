@@ -95,3 +95,45 @@ async def cover_topics(
             edges.append((sims.index(max(sims)), len(concepts) - 1))
         notes.append(f"added source concept: {label[:40]}")
     return Skeleton(concepts, sk.failure_modes, edges, notes)
+
+
+def leftovers(mapped: Sequence[Sequence[float]], vecs: Sequence[Sequence[float]]) -> list[int]:
+    """Indexes of the drafted ideas (`vecs`) neither in the map nor a repeat of an earlier one."""
+    have, out = list(mapped), []
+    for i, v in enumerate(vecs):
+        if have and max(cosine(v, h) for h in have) >= DUPLICATE:
+            continue
+        out.append(i)
+        have.append(v)
+    return out[:MAX_TOPICS]
+
+
+async def recover_drafted(
+    sk: Skeleton, drafts: Sequence[Skeleton], embedder: Embedder, ask: Ask
+) -> Skeleton:
+    """D-092: consensus drops an idea only one draft names, or that drafts word differently.
+    The model reviews those ideas against the map and picks at most MAX_ADDITIONS essentials,
+    within MAP_CAP. The label and summary added are the draft's own, never the reviewer's."""
+    room = min(MAX_ADDITIONS, MAP_CAP - len(sk.concepts))
+    pool = [c for d in drafts for c in d.concepts if c[0]]
+    if room <= 0 or not pool:
+        return sk
+    vecs = await embedder.embed([*sk.labels(), *(label for label, _ in pool)])
+    mvecs, pvecs = list(vecs[: len(sk.concepts)]), vecs[len(sk.concepts) :]
+    left = leftovers(mvecs, pvecs)
+    if not left:
+        return sk
+    m = await ask(
+        [f"[{i}] {label}" for i, label in enumerate(sk.labels())],
+        [f"{pool[i][0]} - {pool[i][1][:120]}" for i in left],
+    )
+    picks = list(dict.fromkeys(int(a.topic) for a in m.additions if 0 <= int(a.topic) < len(left)))
+    concepts, edges, notes = list(sk.concepts), list(sk.prereqs), list(sk.notes)
+    for t in picks[:room]:
+        label, summary = pool[left[t]]
+        sims = [cosine(pvecs[left[t]], v) for v in mvecs]
+        if sims:
+            edges.append((sims.index(max(sims)), len(concepts)))
+        concepts.append((label, summary))
+        notes.append(f"recovered draft concept: {label[:40]}")
+    return Skeleton(concepts, sk.failure_modes, edges, notes)

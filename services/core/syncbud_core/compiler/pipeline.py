@@ -31,7 +31,7 @@ from ..retrieval.embed import Embedder, cosine
 from ..retrieval.search import Passage
 from . import gates, validate
 from .consensus import consensus, dedupe_failure_modes
-from .coverage import MAX_ADDITIONS, cover_topics
+from .coverage import MAX_ADDITIONS, cover_topics, recover_drafted
 from .kernels import KernelCallError, KernelClient
 from .skeleton import MAX_CONCEPTS, Skeleton, clean_text
 
@@ -365,6 +365,28 @@ def build(deps: Deps, fill: bool = False) -> Any:
             sk = await cover_topics(sk, state["grounding"].topics, state["aim"], deps.embedder, ask)
         except LLMError as exc:
             log.warning("compile.coverage_failed", error=str(exc)[:200])
+
+        async def review(concepts: list[str], dropped: list[str]) -> Any:
+            return await llm(
+                CoverageAdditions,
+                "compiler/CoverageAdditions.json",
+                prompts.render(
+                    "recover",
+                    max_additions=MAX_ADDITIONS,
+                    data={
+                        "aim": state["aim"],
+                        "concepts": "\n".join(concepts),
+                        "candidates": "\n".join(f"{i}. {t}" for i, t in enumerate(dropped)),
+                    },
+                ),
+                temperature=0.0,
+                max_tokens=1200,
+            )
+
+        try:  # D-092: ideas the drafts named but consensus dropped; best effort, like above
+            sk = await recover_drafted(sk, state["candidates"], deps.embedder, review)
+        except LLMError as exc:
+            log.warning("compile.recover_failed", error=str(exc)[:200])
         sk = validate.repair(sk)
         report = validate.check(sk)
         if not report.ok:
