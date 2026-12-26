@@ -1,6 +1,7 @@
 # ADR-011: Trial of recovering ideas that the drafts did not agree on (FR-AIM-4)
 
-- **Status:** PROPOSED TRIAL, needs Akul's OK before merge to main. SRS unchanged.
+- **Status:** ACCEPTED AS A TRIAL (Akul, 2026-12-26: "do whatever the reviewer says"). SRS
+  unchanged; FR-AIM-4 stays an open deviation. This does not approve the merge or an SRS change.
 - **Date:** 2026-12-26. Details and results: D-092.
 
 ## Context
@@ -9,7 +10,7 @@ essential ideas. The recovery step adds at most 5 single-draft ideas, with that 
 within the cap of 15. As written, FR-AIM-4 is not met while the step is on. The independent
 reviewer's verdict on changing the SRS: **not yet**; keep it as a trial.
 
-## Decision (proposed)
+## Decision
 Keep the step on branch `m1.5-recall` as a trial until the M1.5 gate. Revert it if C or D fails.
 
 Before merge to main:
@@ -18,13 +19,14 @@ Before merge to main:
 - **C.** All 15 tuning aims, hosted and local, with recover.v1 frozen: recall rises, precision
   falls by at most 0.02, no map over 15, 0 pending.
 - **D.** Local CPU compile at 14-15 concepts within ADR-007's p95 of 22 minutes.
-- **E.** Akul accepts this open deviation.
+- **E.** Akul accepts this open deviation. Done, 2026-12-26, as a trial until the M1.5 gate.
 
 Before the SRS wording changes, also:
 - **F.** Held-out aims, once, with and without the step: recall up by at least 0.10, precision down
   by at most 0.02 (fixed now, before the run).
 - **G.** Stability: at least 5 aims compiled twice with new draft seeds, with and without the step;
-  the limit is written here before the run.
+  the mean share of concepts common to both compiles may fall by at most 0.05 (fixed now,
+  before the run).
 - **H.** A person checks the recovered concepts and links on the 15 aims: at least 95% on aim and no
   wrong prerequisite that locks a lesson.
 
