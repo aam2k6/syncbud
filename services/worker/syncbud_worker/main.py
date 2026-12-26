@@ -34,6 +34,11 @@ FILL_DELAYS_S = (0, 120, 600)  # before attempt 1, 2, 3
 FILL_JOB_TIMEOUT_S = 1800
 
 
+JOB_TIMEOUT_S = 1800  # CPU-only local model; progress is streamed throughout (NFR-PERF-2)
+STALE_COMPILE_S = JOB_TIMEOUT_S + 900  # no job can still be running
+STOPPED_MESSAGE = "This map could not be finished. Please try again."
+
+
 async def ping(ctx: dict[str, Any]) -> str:
     log.info("worker.ping", job_id=ctx.get("job_id"))
     return "pong"
@@ -54,6 +59,50 @@ async def run_compile(
         last["stage"] = stage
         await events.publish(redis, aim.user_id, events.compile_progress(aim.id, stage, message, n))
 
+    try:
+        result = await _compile_and_save(ctx, store, deps_for, aim, progress, last)
+    except (asyncio.CancelledError, Exception) as exc:
+        # A job timeout, a worker restart, or a failed save. Jobs run once (max_tries), so
+        # without this the aim would stay "compiling" for ever (D-093).
+        log.error(
+            "compile.stopped", aim_id=str(aim.id), stage=last["stage"], error=type(exc).__name__
+        )
+        await _end_stopped(store, aim.id, last["stage"], type(exc).__name__, progress)
+        raise
+    n = len(result.graph["concepts"]) if result.graph else 0
+    await progress(result.status, result.message or "Your concept map is ready", n)
+    if result.status == "partial":
+        await enqueue_fill(ctx, aim.id, 1)
+    return result
+
+
+async def _end_stopped(
+    store: LearningStore, aim_id: uuid.UUID, stage: str, error: str, progress: Any
+) -> None:
+    """Best effort: each step is tried even if another fails; the sweep catches the rest. A map
+    that was saved before the job stopped keeps its status."""
+    try:
+        now = await store.get_aim(aim_id)
+        if now is None or now.status not in ("queued", "compiling"):
+            return
+        await store.set_aim_status(aim_id, "failed", STOPPED_MESSAGE)
+        await store.record_job(aim_id, "failed", stage, error, [])
+    except Exception:
+        log.exception("compile.stop_not_saved", aim_id=str(aim_id))
+    try:
+        await progress("failed", STOPPED_MESSAGE, 0)
+    except Exception:
+        log.exception("compile.stop_not_sent", aim_id=str(aim_id))
+
+
+async def _compile_and_save(
+    ctx: dict[str, Any],
+    store: LearningStore,
+    deps_for: Any,
+    aim: Any,
+    progress: Any,
+    last: dict[str, str],
+) -> CompileResult:
     await store.set_aim_status(aim.id, "compiling")
     await store.record_job(aim.id, "running", "queued", None, [])
     try:
@@ -61,15 +110,6 @@ async def run_compile(
         # ADR-008: read the learner's consent at compile time; off by default.
         deps.notes_to_hosted = await store.notes_to_hosted(aim.user_id)
         result = await compile_aim(deps, aim.text, aim.upload_ids)
-    except asyncio.CancelledError:
-        # The job timeout or a worker restart. Jobs run once (max_tries), so without this the
-        # aim would stay "compiling" for ever (D-093).
-        log.error("compile.cancelled", aim_id=str(aim.id), stage=last["stage"])
-        msg = "This map took too long to build. Please try again."
-        await store.set_aim_status(aim.id, "failed", msg)
-        await store.record_job(aim.id, "failed", last["stage"], "CancelledError", [])
-        await progress("failed", msg, 0)
-        raise
     except Exception as exc:
         log.exception("compile.crashed", aim_id=str(aim.id))
         result = CompileResult("failed", "Something went wrong while compiling. Please try again.")
@@ -97,10 +137,6 @@ async def run_compile(
             None,
             result.notes,
         )
-    n = len(result.graph["concepts"]) if result.graph else 0
-    await progress(result.status, result.message or "Your concept map is ready", n)
-    if result.status == "partial":
-        await enqueue_fill(ctx, aim.id, 1)
     return result
 
 
@@ -192,6 +228,14 @@ async def compile_aim_job(ctx: dict[str, Any], aim_id: str) -> str:
     return result.status if result else "missing"
 
 
+async def sweep_stale_compiles(ctx: dict[str, Any]) -> int:
+    """D-093: a job killed outright (out of memory, power cut) cannot mark its own aim."""
+    n: int = await ctx["store"].fail_stale_compiles(STALE_COMPILE_S, STOPPED_MESSAGE)
+    if n:
+        log.error("compile.stale_ended", aims=n)
+    return n
+
+
 async def startup(ctx: dict[str, Any]) -> None:
     config = from_env()
     ctx["store"] = PostgresLearningStore.from_url(
@@ -218,12 +262,13 @@ class WorkerSettings:
     ]
     # ADR-009: nightly aim seeds at 03:00 UTC, one seed at a time within a time budget.
     cron_jobs: ClassVar[list[Any]] = [
-        cron(seed_aims_job, hour={3}, minute={0}, timeout=SEED_JOB_TIMEOUT_S, unique=True)
+        cron(seed_aims_job, hour={3}, minute={0}, timeout=SEED_JOB_TIMEOUT_S, unique=True),
+        cron(sweep_stale_compiles, minute=set(range(0, 60, 10)), unique=True),
     ]
     on_startup = startup
     on_shutdown = shutdown
     redis_settings = arq_redis_settings()
     health_check_interval = 10
     max_jobs = 2  # FR-INT-10: at most 2 LLM-backed jobs at a time
-    job_timeout = 1800  # CPU-only local model; progress is streamed throughout (NFR-PERF-2)
+    job_timeout = JOB_TIMEOUT_S
     max_tries = 1

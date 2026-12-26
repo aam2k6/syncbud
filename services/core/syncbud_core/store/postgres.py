@@ -229,6 +229,18 @@ class PostgresLearningStore:
                 },
             )
 
+    async def fail_stale_compiles(self, older_than_s: float, message: str) -> int:
+        """End aims whose job is gone: "compiling" for longer than a job may run (D-093)."""
+        async with self._engine.begin() as c:
+            res = await c.execute(
+                text(
+                    "UPDATE aims SET status = 'failed', message = :m, updated_at = now() "
+                    "WHERE status = 'compiling' AND updated_at < now() - make_interval(secs => :s)"
+                ),
+                {"m": message, "s": older_than_s},
+            )
+        return res.rowcount
+
     async def save_compiled(
         self, aim_id: uuid.UUID, result: dict[str, Any], key_vector: Sequence[float] | None
     ) -> list[Concept]:

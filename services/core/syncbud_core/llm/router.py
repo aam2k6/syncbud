@@ -227,12 +227,14 @@ class Router:
         quota_wait_s: float = 0.0,
         hosted_budget_s: float | None = None,
         local_fix: Callable[[Any], Any] | None = None,
+        allow_local: bool = True,
     ) -> StructuredResult[T]:
         """`quota_wait_s` (background work such as compiles): wait up to this long for a hosted
         provider's minute window, or a short 429 retry-after, instead of falling back to the
         much slower local model. The learning loop leaves it at 0 (NFR-REL-1).
         `local_fix` may tidy a local reply's parsed JSON before validation (D-093); the result
-        still has to pass the full schema."""
+        still has to pass the full schema. `allow_local=False`: raise LLMError
+        instead of falling back, for a call too large for the local model."""
         attempts: list[str] = []
         hosted: list[Provider] = []
         waited = 0.0
@@ -246,7 +248,7 @@ class Router:
                 hosted = [p for p in self.config.hosted if await self.under_cutoff(p, self._now())]
         budget = self.config.hosted_budget_s if hosted_budget_s is None else hosted_budget_s
         start = time.monotonic()
-        for p in [*hosted, self.config.local]:
+        for p in [*hosted, *([self.config.local] if allow_local else [])]:
             if p.hosted:
                 left = budget - (time.monotonic() - start)
                 if left <= 0.05:
@@ -290,6 +292,7 @@ class Router:
                             quota_wait_s=quota_wait_s - waited,
                             hosted_budget_s=hosted_budget_s,
                             local_fix=local_fix,
+                            allow_local=allow_local,
                         )
                     continue
                 retry_after = _retry_after(exc) if p.hosted else None

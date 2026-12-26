@@ -453,6 +453,8 @@ def build(deps: Deps, fill: bool = False) -> Any:
                     "compiler/ConceptDetails.json",
                     msgs,
                     max_tokens=2048,
+                    # hosted is down: ask again in small calls, not this one on the CPU
+                    allow_local=len(idx) <= DETAIL_LOCAL_BATCH,
                     local_fix=lambda reply: tidy_details(reply, drop=not last),
                 )
             except LLMError:

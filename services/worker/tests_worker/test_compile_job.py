@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import json
 import uuid
+from datetime import timedelta
 from typing import Any
 
 import fakeredis
@@ -16,7 +17,14 @@ from syncbud_core.retrieval.embed import HashEmbedder, OverlapReranker
 from syncbud_core.store import InMemoryLearningStore
 from syncbud_core.testing import LABELS, FakeKernels, FakeLLM, ground
 from syncbud_worker import queues
-from syncbud_worker.main import WorkerSettings, compile_aim_job, run_compile, run_fill
+from syncbud_worker.main import (
+    STALE_COMPILE_S,
+    WorkerSettings,
+    compile_aim_job,
+    run_compile,
+    run_fill,
+    sweep_stale_compiles,
+)
 from syncbud_worker.retrieval import RetrievalWorkerSettings, embed_texts, ground_aim
 
 
@@ -104,6 +112,43 @@ async def test_D_093_a_timed_out_compile_ends_as_failed_not_compiling() -> None:
     saved = await store.get_aim(aim.id)
     assert saved is not None and saved.status == "failed"
     assert (await _drain(pubsub))[-1]["value"]["stage"] == "failed"
+
+
+async def test_D_093_a_job_stopped_while_saving_ends_as_failed() -> None:
+    class SaveFails(InMemoryLearningStore):
+        async def save_compiled(self, *a: Any, **kw: Any) -> Any:
+            raise asyncio.CancelledError
+
+    redis, store = fakeredis.FakeAsyncRedis(), SaveFails()
+    aim = await store.create_aim(uuid.uuid4(), "Bayes", [])
+    with pytest.raises(asyncio.CancelledError):
+        await run_compile({"redis": redis}, store, _deps_for(FakeLLM(), store), aim.id)
+    assert store.aims[aim.id].status == "failed"
+
+
+async def test_D_093_a_job_stopped_after_saving_keeps_its_map() -> None:
+    class StoppedAfterSaving(InMemoryLearningStore):
+        async def record_job(self, *a: Any, **kw: Any) -> None:
+            if "done" in a:  # written right after the map
+                raise asyncio.CancelledError
+            await super().record_job(*a, **kw)
+
+    redis, store = fakeredis.FakeAsyncRedis(), StoppedAfterSaving()
+    aim = await store.create_aim(uuid.uuid4(), "Bayes", [])
+    with pytest.raises(asyncio.CancelledError):
+        await run_compile({"redis": redis}, store, _deps_for(FakeLLM(), store), aim.id)
+    assert store.aims[aim.id].status == "ready"
+
+
+async def test_D_093_the_sweep_ends_only_stale_compiles() -> None:
+    store = InMemoryLearningStore()
+    old, new, done = [await store.create_aim(uuid.uuid4(), x, []) for x in ("a", "b", "c")]
+    for a in (old, new, done):
+        await store.set_aim_status(a.id, "compiling")
+        store.compiling_since[a.id] -= timedelta(seconds=0 if a is new else STALE_COMPILE_S + 1)
+    done.status = "ready"
+    assert await sweep_stale_compiles({"store": store}) == 1
+    assert [a.status for a in (old, new, done)] == ["failed", "compiling", "ready"]
 
 
 async def test_compile_job_entry_uses_context() -> None:

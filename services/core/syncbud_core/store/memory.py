@@ -4,6 +4,7 @@ import hashlib
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from ..compiler.cache import InMemoryCompileCache
@@ -26,6 +27,7 @@ from .models import (
 class InMemoryLearningStore:
     uploads: dict[uuid.UUID, Upload] = field(default_factory=dict)
     aims: dict[uuid.UUID, Aim] = field(default_factory=dict)
+    compiling_since: dict[uuid.UUID, datetime] = field(default_factory=dict)
     notes_opt_in: set[uuid.UUID] = field(default_factory=set)  # ADR-008, off by default
     seeds: dict[str, dict[str, Any]] = field(default_factory=dict)  # ADR-009 provenance
     concept_rows: dict[uuid.UUID, Concept] = field(default_factory=dict)
@@ -113,8 +115,17 @@ class InMemoryLearningStore:
     ) -> None:
         a = self.aims[aim_id]
         a.status, a.message = status, message
+        self.compiling_since[aim_id] = datetime.now(UTC)
         if aim_type is not None:
             a.aim_type = aim_type
+
+    async def fail_stale_compiles(self, older_than_s: float, message: str) -> int:
+        since = self.compiling_since
+        limit = datetime.now(UTC) - timedelta(seconds=older_than_s)
+        stale = [a for a in self.aims.values() if a.status == "compiling" and since[a.id] < limit]
+        for a in stale:
+            a.status, a.message = "failed", message
+        return len(stale)
 
     async def save_compiled(
         self, aim_id: uuid.UUID, result: dict[str, Any], key_vector: Sequence[float] | None

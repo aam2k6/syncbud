@@ -7,6 +7,7 @@ import os
 import uuid
 
 import pytest
+from sqlalchemy import text
 from syncbud_api.db import PostgresUserRepository
 from syncbud_core.compiler.pipeline import Deps, canonical_key, compile_aim
 from syncbud_core.llm import Router
@@ -210,3 +211,29 @@ async def test_D_036_partial_map_fill_and_mark_preparing() -> None:
     finally:
         await store.dispose()
         await users.dispose()
+
+
+async def test_D_093_stale_compiles_end_as_failed() -> None:
+    assert URL
+    users = PostgresUserRepository.from_url(URL)
+    store = PostgresLearningStore.from_url(URL)
+    try:
+        user = await users.create_guest()
+        old = await store.create_aim(user.id, "stale", [])
+        new = await store.create_aim(user.id, "running", [])
+        for a in (old, new):
+            await store.set_aim_status(a.id, "compiling")
+        async with store._engine.begin() as c:
+            await c.execute(
+                text("UPDATE aims SET updated_at = now() - interval '46 minutes' WHERE id = :id"),
+                {"id": old.id},
+            )
+        assert await store.fail_stale_compiles(2700, "Please try again.") >= 1
+        got = await store.get_aim(old.id)
+        assert got is not None and (got.status, got.message) == ("failed", "Please try again.")
+        still = await store.get_aim(new.id)
+        assert still is not None and still.status == "compiling"
+        await store.delete_aim(new.id)
+    finally:
+        await users.dispose()
+        await store.dispose()

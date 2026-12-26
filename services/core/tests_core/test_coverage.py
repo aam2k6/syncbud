@@ -298,12 +298,25 @@ async def test_D_092_concepts_linked_only_to_each_other_still_join_the_map() -> 
     assert len(extra) == 2 and extra[1][0] < n <= extra[1][1]  # one link from the map
 
 
-async def test_D_092_a_full_failure_mode_makes_room_for_a_concept_with_no_other() -> None:
-    sk = Skeleton(SK.concepts, [("Counting a case twice", [0, 1, 2, 3, 4])], SK.prereqs)
-    d = Skeleton([("Counting outcomes", "s")], [("Counting a case twice", [0])])
+async def _recover_into(modes: list[tuple[str, list[int]]], labels: list[str]) -> Skeleton:
+    sk = Skeleton(SK.concepts, modes, SK.prereqs)
+    drafted = [("Counting a case twice", list(range(len(labels))))]
+    d = Skeleton([(x, "s") for x in labels], drafted)
 
     async def ask(concepts: list[str], dropped: list[str]) -> Any:
-        return reply((0, "x"))
+        return reply(*((k, "x") for k in range(len(labels))))
 
-    out = await recover_drafted(sk, [d], HashEmbedder(), ask)
-    assert out.failure_modes == [("Counting a case twice", [0, 1, 2, 3, len(SK.concepts)])]
+    return await recover_drafted(sk, [d], HashEmbedder(), ask)
+
+
+async def test_D_092_a_full_failure_mode_makes_room_without_taking_a_last_one() -> None:
+    n = len(SK.concepts)
+    full = ("Counting a case twice", [0, 1, 2, 3, 4])
+    # 2 has another mode, so 2 makes room; 3 and 4 keep the only one they have
+    out = await _recover_into([full, ("Other", [2])], ["Counting outcomes"])
+    assert out.failure_modes[0][1] == [0, 1, n, 3, 4]
+    # nobody can spare theirs: the mode stays as voted
+    assert (await _recover_into([full], ["Counting outcomes"])).failure_modes == [full]
+    # two recovered concepts: the second never pushes out the first
+    out = await _recover_into([full, ("Other", [1, 2])], ["Counting outcomes", "Tides"])
+    assert out.failure_modes[0][1] == [0, n + 1, n, 3, 4]

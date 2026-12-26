@@ -378,6 +378,27 @@ async def test_D_093_local_details_start_small_and_hosted_ones_stay_at_six() -> 
     assert hosted.detail_sizes[0] == 6  # hosted: fewer requests against the daily quota
 
 
+async def test_D_093_opted_out_notes_use_the_small_local_calls() -> None:
+    llm = _SlowBigBatches()
+    d = Deps(_hosted_router(llm), HashEmbedder(), ground, FakeKernels())
+    await compile_aim(d, "Bayes", ["upload-1"])  # hosted is up, but these notes stay local
+    assert max(llm.detail_sizes) == 3
+
+
+async def test_D_093_a_large_hosted_call_never_falls_back_to_the_cpu() -> None:
+    class HostedDown(_SlowBigBatches):
+        async def complete(self, req: ChatRequest) -> ChatReply:
+            if req.schema_name == "ConceptDetails" and req.model.startswith("groq"):
+                raise ConnectionError("down")
+            return await super().complete(req)
+
+    llm = HostedDown()
+    res = await compile_aim(
+        Deps(_hosted_router(llm), HashEmbedder(), ground, FakeKernels()), "Bayes"
+    )
+    assert res.status == "ready" and max(llm.detail_sizes) == 2  # sizes the local model was sent
+
+
 def _detail(index: int, *marks: bool | None) -> dict[str, Any]:
     rels = [
         {"subject": "a", "relation": f"r{k}", "object": "b"}
