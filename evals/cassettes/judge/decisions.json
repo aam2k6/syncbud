@@ -143,6 +143,12 @@
   "provider": "cf-oss120",
   "reason": "Candidate 4 names the standard form of a quadratic equation."
  },
+ "0bf1c0bc9c3385e4f5aa6a0367447b0c": {
+  "chose": "Least Squares Method",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 directly names least squares"
+ },
  "0c97f93a858e842fc1c0fac495d8de45": {
   "chose": null,
   "judge": "judge.v4",
@@ -250,6 +256,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "Label includes slope (plus extra info)"
+ },
+ "168c930ee0714fbe97947183a5c5e9fb": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate names glucose or its synonyms"
  },
  "171bb8db6aabb50aee5f4a153ff6a57c": {
   "chose": "Community Immunity",
@@ -521,6 +533,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate specifically names halving the search interval."
  },
+ "262aef8eeba9c9d5c4f270058250613d": {
+  "chose": "Chlorophyll Function",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 refers to chlorophyll."
+ },
  "2647200d9feaa5eadb1d3d13249061e0": {
   "chose": "Ignoring Constants",
   "judge": "judge.v4",
@@ -569,6 +587,12 @@
   "provider": "groq-oss120",
   "reason": "R-squared is the coefficient of determination"
  },
+ "27fd7b10c3e69a3a2f3bcda0b140d8ed": {
+  "chose": "What is Residual Error",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 describes residual error, i.e., residuals"
+ },
  "281be83d2d576ff826846f5faa4f2487": {
   "chose": "Middle Element Comparison",
   "judge": "judge.v3",
@@ -598,6 +622,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "No candidate names a free‑body diagram."
+ },
+ "29eb2e2b9142ef1b4175e5e10f5a1fba": {
+  "chose": "Sorted List Requirement + Array Order Requirement",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "All three candidates name the sorted input requirement."
  },
  "2a10b903e3b8efd77438083665875729": {
   "chose": null,
@@ -694,6 +724,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Synonymous wording"
+ },
+ "300e1af9c37cb627055cf28ca1b9f83a": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate refers to logarithmic time complexity."
  },
  "31431507a353ee38542b72c126081e90": {
   "chose": "Pythagorean theorem",
@@ -1079,6 +1115,12 @@
   "provider": "cf-oss120",
   "reason": "Candidate 3 names the quadratic equation itself (standard form)."
  },
+ "4a3857a4532f33501c36fcb9af603dff": {
+  "chose": "Simple Interest Formula",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 is the simple interest formula, representing simple interest."
+ },
  "4acdda9bd76543eb61afec1f50ff61de": {
   "chose": null,
   "judge": "judge.v3",
@@ -1168,6 +1210,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "Different concept; associative array is the whole table"
+ },
+ "4f6ae461fdc0e1749b4aa57742fbb220": {
+  "chose": "R-Squared Value",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 is the R-squared value, same as coefficient of determination"
  },
  "4f72a676e85c0b39e399bb1e4c793ee0": {
   "chose": null,
@@ -1307,6 +1355,12 @@
   "provider": "groq-oss120",
   "reason": "Candidate 1 directly names the Calvin cycle."
  },
+ "569116ab7a5635fe59ed0d9aa0ef09c5": {
+  "chose": "Principal Amount",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 is the principal amount."
+ },
  "56b3bc71d43b6b34fee13ba22e690183": {
   "chose": null,
   "judge": "judge.v4",
@@ -1402,6 +1456,12 @@
   "judge": "judge.v4",
   "provider": "cf-oss120",
   "reason": "Candidate 1 directly names least squares."
+ },
+ "5e9cdbd44dfb99d12c4219ca55357d66": {
+  "chose": "Carbon Dioxide Uptake",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 describes carbon dioxide uptake, i.e., fixation."
  },
  "6030676adb47c8132a8d60d5461a14b0": {
   "chose": "Middle Element Comparison",
@@ -1595,6 +1655,12 @@
   "provider": "groq-oss120",
   "reason": "Metastable States are not the same as dynamic equilibrium."
  },
+ "6b563f91212f7d8db6fa34ade9b2599f": {
+  "chose": "Light Reactions",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 names light reactions, i.e., light‑dependent reactions."
+ },
  "6b600ded7b4907a576a856ad6fd00d75": {
   "chose": "Prior, Likelihood, and Posterior",
   "judge": "judge.v3",
@@ -1673,6 +1739,12 @@
   "provider": "groq-oss120",
   "reason": "Middle index denotes the middle element"
  },
+ "728fa346948f22228aa2dc74c99a795c": {
+  "chose": "How to Calculate Slope",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 addresses slope calculation"
+ },
  "72e84621f3fe512efbbc535bdd4059cd": {
   "chose": "Force Diagram",
   "judge": "judge.v3",
@@ -1708,6 +1780,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Different concept"
+ },
+ "7607393323c6e2262814b614e74f36ff": {
+  "chose": "Compounding Frequency",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 names the compounding frequency, i.e., the period."
  },
  "761f5bab2df9613d0a87f1fb9f4dc034": {
   "chose": null,
@@ -2026,6 +2104,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "T‑Cell Activation refers to a different cell type"
+ },
+ "8f3944de0a55019bd5c329df270063ac": {
+  "chose": "Calvin Cycle Process",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 names the Calvin cycle."
  },
  "8f94a308ee104b023fbc4c059dc3c8ca": {
   "chose": "How to Calculate Slope",
@@ -2807,6 +2891,12 @@
   "provider": "groq-oss120",
   "reason": "Candidate 1 is specifically about factoring."
  },
+ "c0ba71c2f731d1d54ef3f00b67ac0179": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidates describe parts of the algorithm but not the boundary update concept."
+ },
  "c19681ae7e6bb6815d4a664c4a8a676f": {
   "chose": "Prior, Likelihood, Posterior",
   "judge": "judge.v4",
@@ -2866,6 +2956,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "No candidate directly names the line of best fit."
+ },
+ "c8429af6471715fe6779c7d03ca334a8": {
+  "chose": "Stack Overflow",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 3 directly names stack overflow."
  },
  "c893da6838b2c2da22b991f39a33c9d2": {
   "chose": "Concentration Change",
@@ -2968,6 +3064,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "Factoring by Inspection is a method of factoring."
+ },
+ "cf8eb78b5f7f2024d67b2406cc0db90e": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate refers to carbon dioxide fixation."
  },
  "cfbd8e31e67aee3fec03f536beb234af": {
   "chose": null,
@@ -3143,6 +3245,12 @@
   "provider": "cf-oss120",
   "reason": "Candidate 1 directly names factoring of quadratics."
  },
+ "d764542dbb3f000edbd6e09eee25f480": {
+  "chose": "Modular Equivalence",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 uses synonym modular equivalence for congruence"
+ },
  "d7646154de947330f1f556bb716ee515": {
   "chose": "Load factor impact",
   "judge": "judge.v4",
@@ -3202,6 +3310,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Light-Independent Reactions is another name for the Calvin cycle."
+ },
+ "db9336ce38bd72d6fc2beafb7c828da8": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "None of the candidates contrast recursion with iteration."
  },
  "dbf49f20e919c878e375ae99403bf9f5": {
   "chose": "Acceleration and its vector nature",
@@ -3316,6 +3430,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "Marginal Probability matches the required concept"
+ },
+ "e21cdebef404f5a3c2c219312409a40f": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate directly names remainder"
  },
  "e22c595abdd8c3086a86034b8e6188bd": {
   "chose": null,
@@ -3910,6 +4030,13 @@
   "reason": "Primary carbohydrate product of photosynthesis.",
   "relevant": true
  },
+ "p:01304e310d9dd1bc688f83ed2e49b3e7": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Understanding recursion depth and stack limits is essential for basic recursive programming in Python.",
+  "relevant": true
+ },
  "p:0172c8d7c26d750333ed225a1c67648f": {
   "intro": true,
   "judge": "precision.v1",
@@ -4440,6 +4567,13 @@
   "judge": "precision.v2",
   "provider": "groq-oss120",
   "reason": "Fundamental operation in modular arithmetic.",
+  "relevant": true
+ },
+ "p:14ab65cd986a32bd99ff9606385bde62": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Common intuitive example used in introductory teaching.",
   "relevant": true
  },
  "p:15943e4452ae96bd9d67f303e4d326f8": {
@@ -5184,6 +5318,13 @@
   "reason": "Basic formula needed to contrast with compound interest.",
   "relevant": true
  },
+ "p:2fdc555bf6ff71ba69ecba25e9bf51ec": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "The regression line is the core output of linear regression.",
+  "relevant": true
+ },
  "p:2ff2bac68fe82cbc56004e028325e60b": {
   "intro": true,
   "judge": "precision.v2",
@@ -5373,6 +5514,13 @@
   "reason": "Result of solving the equation.",
   "relevant": true
  },
+ "p:374f6b7ca494cc785ad4f7036bd8b58d": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Recursively traversing a list demonstrates recursion on data structures and is covered in introductory material.",
+  "relevant": true
+ },
  "p:374f82b5e2859ba3e6048cd37bd160d8": {
   "intro": true,
   "judge": "precision.v1",
@@ -5406,6 +5554,13 @@
   "judge": "precision.v1",
   "provider": "groq-oss120",
   "reason": "Fundamental component of the law",
+  "relevant": true
+ },
+ "p:388e8e0a5a226074186dd15648e6119d": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Binary search needs the array to be ordered.",
   "relevant": true
  },
  "p:38b64678ead29c0b6ffc406812452619": {
@@ -5525,6 +5680,13 @@
   "judge": "precision.v2",
   "provider": "groq-oss120",
   "reason": "Combines the three main pieces of Bayes' theorem.",
+  "relevant": true
+ },
+ "p:3d3b8fc33f5c9d16be82a665512d6eb5": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Future Value Formula is essential for understanding compound interest and covered in an introductory treatment.",
   "relevant": true
  },
  "p:3d42932b4637ec865665ac645d8cc18e": {
@@ -5757,6 +5919,13 @@
   "provider": "groq-oss120",
   "reason": "Advanced formulation beyond basic law",
   "relevant": false
+ },
+ "p:48d71493c9b53ee457817a6d392507b8": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Fundamental definition of modular arithmetic.",
+  "relevant": true
  },
  "p:48e1163f2a5d2aa258b3411a973caa8c": {
   "intro": true,
@@ -6093,6 +6262,13 @@
   "provider": "groq-oss120",
   "reason": "Basic notion of invoking a function, already covered by function definition.",
   "relevant": false
+ },
+ "p:580be19ad02b70219e708faf91665bf3": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Understanding the best fit line is essential for linear regression.",
+  "relevant": true
  },
  "p:58ed15cb7791448baf60678473a344cc": {
   "intro": true,
@@ -6885,6 +7061,13 @@
   "reason": "Vertex relates to the graph; useful for understanding but not part of basic solution techniques.",
   "relevant": true
  },
+ "p:7430a426117c9098c1d0548f0383f621": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Each iteration compares the target with the middle element.",
+  "relevant": true
+ },
  "p:7463f0b8c2d062fbc3a2e3576041adcf": {
   "intro": false,
   "judge": "precision.v2",
@@ -7107,6 +7290,13 @@
   "judge": "precision.v2",
   "provider": "groq-oss120",
   "reason": "Key parameter of the regression line",
+  "relevant": true
+ },
+ "p:7c0d874bd0efde3c57b14b8bf41b073a": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "The algorithm repeatedly halves the search interval.",
   "relevant": true
  },
  "p:7cb4c4109ab6a0409d3b9131c069fa1b": {
@@ -7578,6 +7768,13 @@
   "reason": "Definition of residual error, core to regression diagnostics",
   "relevant": true
  },
+ "p:8b1281a6487757b23c9cdb682f482910": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "The overall photosynthesis equation is a fundamental introductory component.",
+  "relevant": true
+ },
  "p:8b2a53f85f1849ebea84a7592b146cb2": {
   "intro": true,
   "judge": "precision.v2",
@@ -7618,6 +7815,13 @@
   "judge": "precision.v2",
   "provider": "groq-oss120",
   "reason": "Basic calculation step for the intercept",
+  "relevant": true
+ },
+ "p:8c839eeede3785939da7ed9f75b7aee4": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Sum of squares is a basic metric used to assess fit in linear regression.",
   "relevant": true
  },
  "p:8d3508896d3456c462063e06d5f570aa": {
@@ -7730,6 +7934,13 @@
   "judge": "precision.v1",
   "provider": "groq-oss120",
   "reason": "Core method for estimating regression parameters.",
+  "relevant": true
+ },
+ "p:90f7c188eb8f3a80b499faa17051ca77": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Stomata function is part of the basic description of photosynthesis.",
   "relevant": true
  },
  "p:912563fc536c6e1af2a9a2266fd00802": {
@@ -8425,6 +8636,13 @@
   "reason": "Formal definition of the likelihood used in Bayes' theorem.",
   "relevant": true
  },
+ "p:ae41de73aa6c3b2fc08cd50e6ab8fced": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Light reactions are a primary stage covered in any introductory treatment.",
+  "relevant": true
+ },
  "p:ae7e977e7d2cf7e1931123618626f04b": {
   "intro": true,
   "judge": "precision.v1",
@@ -8591,6 +8809,13 @@
   "judge": "precision.v1",
   "provider": "groq-oss120",
   "reason": "Compounding period defines how often interest is applied.",
+  "relevant": true
+ },
+ "p:b4e9a4498f6405bc69de9ac3c12f6e85": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Interaction of photosystems is a core element of the standard explanation.",
   "relevant": true
  },
  "p:b5b3c5a2562b6c47ea02b7213a7016c4": {
@@ -9622,6 +9847,13 @@
   "reason": "Emphasises why a base case is needed; same idea as concept 1.",
   "relevant": true
  },
+ "p:dc91261ccbb3b0448493b73426a43eec": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "A sorted list is the prerequisite for binary search.",
+  "relevant": true
+ },
  "p:dd0af038c265e47913f6b402aaa2a4ff": {
   "intro": true,
   "judge": "precision.v2",
@@ -9739,6 +9971,13 @@
   "judge": "precision.v1",
   "provider": "groq-oss120",
   "reason": "Implementation issues are advanced considerations beyond the core concept.",
+  "relevant": true
+ },
+ "p:e114883b311bf4796a9668d107bb9e0a": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Factorial calculation is a classic example used to teach recursion in Python.",
   "relevant": true
  },
  "p:e11510b8f068797ba41326d205b9ce6f": {
@@ -10161,6 +10400,13 @@
   "reason": "Repeats exponential time, essential early concept.",
   "relevant": true
  },
+ "p:ed9f40ace1b726425bcd375762a81269": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Fibonacci sequence is a standard recursive problem introduced early when learning recursion.",
+  "relevant": true
+ },
  "p:ee704338dc84554939199c6cf089cdc0": {
   "intro": false,
   "judge": "precision.v2",
@@ -10264,6 +10510,13 @@
   "judge": "precision.v2",
   "provider": "groq-oss120",
   "reason": "Core element of compound interest calculation",
+  "relevant": true
+ },
+ "p:f37b091da2c4a07bc348d8c97f69b7f6": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Core concept describing equivalence classes modulo n.",
   "relevant": true
  },
  "p:f3d84a4f7123b69c6dd20f69c5baaf26": {
@@ -10383,6 +10636,13 @@
   "judge": "precision.v1",
   "provider": "groq-oss120",
   "reason": "Specific focus on factoring technique",
+  "relevant": true
+ },
+ "p:f74c95970de2334e33e3d56fefc06dca": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Energy conversion (ATP/NADPH formation) is essential to the basic mechanism.",
   "relevant": true
  },
  "p:f74fc6dedfda93f1591e752e2a026bea": {
@@ -10572,6 +10832,13 @@
   "judge": "precision.v1",
   "provider": "groq-oss120",
   "reason": "Essential for assessing model fit.",
+  "relevant": true
+ },
+ "p:fe035dba9baa9a92b024739e7829980d": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Knowing what a linear relationship is underpins the regression model.",
   "relevant": true
  },
  "p:fe1441f87a79c175770c51850ea90439": {

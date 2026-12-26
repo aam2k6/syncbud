@@ -860,6 +860,10 @@ special cases (linear/quadratic/logarithmic time).
 - **Hosted re-run on the final code (8f64df1), 2026-12-26 evening:** stopped by the daily limits after 2
   of 7 aims (bayes 1.0, binary-search 0.6, as before); too few for a number. The 0.829 report is
   from 7d941b0, before the link and failure-mode fixes, which do not change the labels scored.
+- **Real local run (2026-12-26), 15/15 aims ready, 0 pending, tuning aims (in-sample):** recall
+  0.702 -> 0.777; precision 0.976 -> 0.980 (unreliable); mean map size 8.9 -> 10.7, max 15. No aim
+  lost an essential. "Simple Interest Formula" = "simple interest" is judge noise (the label did
+  not change); without it 0.763. ADR-011 condition C holds for local; hosted still needs all 15.
 - **Acceptance** (D-042's rule, on real compiles): mean recall rises, precision falls by at most
   0.02, no map over the cap.
 - **Cost:** hosted, 7 aims: 123 -> 157 calls (+28%), because each added concept also needs details
