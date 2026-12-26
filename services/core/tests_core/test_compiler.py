@@ -4,6 +4,8 @@ from collections.abc import Sequence
 from typing import Any
 
 import jsonschema
+import pytest
+from pydantic import ValidationError
 from referencing import Registry, Resource
 from syncbud_core.compiler import validate
 from syncbud_core.compiler.cache import InMemoryCompileCache
@@ -16,6 +18,7 @@ from syncbud_core.compiler.pipeline import (
     compile_aim,
     fill_concepts,
     skeleton_of,
+    tidy_details,
 )
 from syncbud_core.compiler.skeleton import Skeleton
 from syncbud_core.llm import Router
@@ -24,6 +27,7 @@ from syncbud_core.llm.transport import ChatReply, ChatRequest
 from syncbud_core.retrieval.embed import HashEmbedder
 from syncbud_core.testing import LABELS, FakeKernels, FakeLLM, ground
 from syncbud_schemas._schema_files import load_schema
+from syncbud_schemas.compiler.ConceptDetails import ConceptDetails
 
 
 def sk(
@@ -354,11 +358,57 @@ async def test_D_032_timed_out_detail_batches_are_retried_split() -> None:
     llm = _SlowBigBatches()
     res = await compile_aim(deps(llm), "Understand Bayes' theorem")
     assert res.status == "ready" and res.graph is not None
-    assert llm.detail_sizes[0] > 2 and all(n <= 2 for n in llm.detail_sizes[1:])
+    assert llm.detail_sizes[:2] == [3, 3] and all(n <= 2 for n in llm.detail_sizes[2:])
     for c in res.graph["concepts"]:  # every concept kept its own details, not the fallback
         assert not (len(c["relations"]) == 1 and c["relations"][0]["relation"] == "means"), c[
             "node_id"
         ]
+
+
+async def test_D_093_local_details_start_small_and_hosted_ones_stay_at_six() -> None:
+    llm = _SlowBigBatches()
+    await compile_aim(deps(llm), "Understand Bayes' theorem")
+    assert max(llm.detail_sizes) == 3  # local: a full batch would run past its timeout on CPU
+    hosted = _SlowBigBatches()
+    d = deps(hosted)
+    p = Provider("h", "groq/m", hosted=True)
+    d.router = Router(RouterConfig(d.router.config.local, hosted=(p,)), hosted)
+    d.notes_to_hosted = True
+    await compile_aim(d, "Understand Bayes' theorem")
+    assert hosted.detail_sizes[0] == 6  # hosted: fewer requests against the daily quota
+
+
+def _detail(index: int, *marks: bool | None) -> dict[str, Any]:
+    rels = [
+        {"subject": "a", "relation": f"r{k}", "object": "b"}
+        | ({} if m is None else {"essential": m})
+        for k, m in enumerate(marks)
+    ]
+    return {
+        "index": index,
+        "relations": rels,
+        "oracle": "rubric",
+        "math_family": None,
+        "rubric": [],
+    }
+
+
+def test_D_093_usable_concepts_of_a_partly_invalid_reply_are_kept() -> None:
+    reply = {"concepts": [_detail(0, True, None), _detail(1, None, None), _detail(2, True)]}
+    out = tidy_details(reply, drop=True)
+    # 0: an unmarked fact beside a marked one is not essential; 1: nothing marked, ask again
+    assert [c["index"] for c in out["concepts"]] == [0, 2]
+    assert [r["essential"] for r in out["concepts"][0]["relations"]] == [True, False]
+    ConceptDetails.model_validate(out)
+    # last round: nothing is dropped silently, so the reply is still invalid and gets repaired
+    last = tidy_details(reply, drop=False)
+    assert [c["index"] for c in last["concepts"]] == [0, 1, 2]
+    with pytest.raises(ValidationError):
+        ConceptDetails.model_validate(last)
+    # no usable concept: the repair call sees the whole reply
+    assert len(tidy_details({"concepts": [_detail(1, None)]}, drop=True)["concepts"]) == 1
+    assert tidy_details([1], drop=True) == [1]
+    assert tidy_details({"concepts": ["x"]}, drop=True) == {"concepts": ["x"]}
 
 
 class _NoDetails(FakeLLM):
@@ -379,9 +429,11 @@ class _NoDetails(FakeLLM):
 async def test_D_032_missing_details_make_the_map_partial_and_uncached() -> None:
     cache = InMemoryCompileCache()
     events: list[str] = []
-    res = await compile_aim(deps(_NoDetails({LABELS[2]}), cache, events), "Understand Bayes")
+    res = await compile_aim(
+        deps(_NoDetails({LABELS[2], LABELS[3]}), cache, events), "Understand Bayes"
+    )
     assert res.status == "partial" and res.graph is not None
-    assert res.preparing == ["c2", "c3"]  # c3 shared the failing retry call
+    assert res.preparing == ["c2", "c3"]  # the two whose calls failed
     assert res.message == "2 of 6 concepts are still being prepared."
     assert res.key_vector is None and events[-1] == "partial"
     assert cache.rows == []  # a partial map never enters the shared cache
@@ -391,7 +443,7 @@ async def test_D_032_missing_details_make_the_map_partial_and_uncached() -> None
 
 
 async def test_D_036_fill_rebuilds_only_the_preparing_concepts() -> None:
-    res = await compile_aim(deps(_NoDetails({LABELS[2]})), "Understand Bayes")
+    res = await compile_aim(deps(_NoDetails({LABELS[2], LABELS[3]})), "Understand Bayes")
     assert res.status == "partial" and res.graph is not None
     graph = res.graph
     sk = skeleton_of(graph)
@@ -418,7 +470,7 @@ async def test_D_036_fill_rebuilds_only_the_preparing_concepts() -> None:
 
 
 async def test_D_036_fill_that_still_fails_reports_the_missing_concepts() -> None:
-    res = await compile_aim(deps(_NoDetails({LABELS[2]})), "Understand Bayes")
+    res = await compile_aim(deps(_NoDetails({LABELS[2], LABELS[3]})), "Understand Bayes")
     assert res.graph is not None
     filled = await fill_concepts(
         deps(_NoDetails({LABELS[2]})), "Understand Bayes", res.graph, res.preparing

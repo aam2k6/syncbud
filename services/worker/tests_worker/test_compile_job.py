@@ -1,18 +1,20 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import uuid
 from typing import Any
 
 import fakeredis
 import httpx
+import pytest
 from syncbud_core.compiler.pipeline import Deps
 from syncbud_core.llm import Router
 from syncbud_core.llm.config import Provider, RouterConfig
 from syncbud_core.retrieval import wikipedia
 from syncbud_core.retrieval.embed import HashEmbedder, OverlapReranker
 from syncbud_core.store import InMemoryLearningStore
-from syncbud_core.testing import FakeKernels, FakeLLM, ground
+from syncbud_core.testing import LABELS, FakeKernels, FakeLLM, ground
 from syncbud_worker import queues
 from syncbud_worker.main import WorkerSettings, compile_aim_job, run_compile, run_fill
 from syncbud_worker.retrieval import RetrievalWorkerSettings, embed_texts, ground_aim
@@ -82,6 +84,26 @@ async def test_refused_and_crashing_compiles_end_in_a_final_status() -> None:
     await run_compile({"redis": redis}, store, broken, crash.id)
     assert (await store.get_aim(crash.id)).status == "failed"  # type: ignore[union-attr]
     assert await run_compile({"redis": redis}, store, broken, uuid.uuid4()) is None
+
+
+async def test_D_093_a_timed_out_compile_ends_as_failed_not_compiling() -> None:
+    redis = fakeredis.FakeAsyncRedis()
+    store = InMemoryLearningStore()
+    user = uuid.uuid4()
+    aim = await store.create_aim(user, "Bayes", [])
+    pubsub = await _listen(redis, user)
+
+    class Hangs(FakeLLM):
+        async def complete(self, req: Any) -> Any:
+            await asyncio.sleep(60)
+
+    with pytest.raises(TimeoutError):  # as arq runs a job
+        await asyncio.wait_for(
+            run_compile({"redis": redis}, store, _deps_for(Hangs(), store), aim.id), 0.2
+        )
+    saved = await store.get_aim(aim.id)
+    assert saved is not None and saved.status == "failed"
+    assert (await _drain(pubsub))[-1]["value"]["stage"] == "failed"
 
 
 async def test_compile_job_entry_uses_context() -> None:
@@ -192,10 +214,17 @@ async def test_ADR_008_run_compile_reads_the_learner_opt_in() -> None:
 
 
 class _NoDetailsFor(FakeLLM):
+    failing: tuple[str, ...] = (LABELS[2], LABELS[3])
+
     async def complete(self, req: Any) -> Any:
-        if req.schema_name == "ConceptDetails" and "Prior belief" in req.messages[1]["content"]:
+        text = req.messages[1]["content"] if len(req.messages) > 1 else ""
+        if req.schema_name == "ConceptDetails" and any(x in text for x in self.failing):
             raise TimeoutError
         return await super().complete(req)
+
+
+class _StillNoDetails(_NoDetailsFor):
+    failing = (LABELS[2],)  # by the time of the fill, the other concept's calls work again
 
 
 async def test_D_032_a_map_with_missing_details_is_saved_as_partial() -> None:
@@ -208,7 +237,7 @@ async def test_D_032_a_map_with_missing_details_is_saved_as_partial() -> None:
     assert result is not None and result.status == "partial"
     saved = await store.get_aim(aim.id)
     assert saved is not None and saved.status == "partial" and saved.concept_count == 6
-    assert saved.message == "2 of 6 concepts are still being prepared."  # retry pairs c2+c3
+    assert saved.message == "2 of 6 concepts are still being prepared."
     assert [e["value"]["stage"] for e in await _drain(pubsub)][-1] == "partial"
     assert ("done", "partial") in [(s, st) for _, s, st, _ in store.jobs]
     assert store.cache.rows == []  # never served to another learner from the cache
@@ -259,7 +288,7 @@ async def test_D_036_fill_retries_then_gives_up_loudly() -> None:
     redis, store = _ArqLikeRedis(), InMemoryLearningStore()
     aim = await _partial_aim(redis, store)
     redis.enqueued.clear()
-    still_down = _deps_for(_NoDetailsFor(), store)
+    still_down = _deps_for(_StillNoDetails(), store)
     assert await run_fill({"redis": redis}, store, still_down, aim.id, 1) == (1, 6)  # c3 filled
     assert [(a, kw["_defer_by"]) for _, a, kw in redis.enqueued] == [((str(aim.id), 2), 120)]
     saved = await store.get_aim(aim.id)

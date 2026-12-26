@@ -6,6 +6,7 @@ retrieval queue, so it stays small (LiteLLM + LangGraph).
 
 from __future__ import annotations
 
+import asyncio
 import os
 import uuid
 from typing import Any, ClassVar
@@ -60,6 +61,15 @@ async def run_compile(
         # ADR-008: read the learner's consent at compile time; off by default.
         deps.notes_to_hosted = await store.notes_to_hosted(aim.user_id)
         result = await compile_aim(deps, aim.text, aim.upload_ids)
+    except asyncio.CancelledError:
+        # The job timeout or a worker restart. Jobs run once (max_tries), so without this the
+        # aim would stay "compiling" for ever (D-093).
+        log.error("compile.cancelled", aim_id=str(aim.id), stage=last["stage"])
+        msg = "This map took too long to build. Please try again."
+        await store.set_aim_status(aim.id, "failed", msg)
+        await store.record_job(aim.id, "failed", last["stage"], "CancelledError", [])
+        await progress("failed", msg, 0)
+        raise
     except Exception as exc:
         log.exception("compile.crashed", aim_id=str(aim.id))
         result = CompileResult("failed", "Something went wrong while compiling. Please try again.")

@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol, TypedDict
 
 import structlog
+from pydantic import ValidationError
 from syncbud_schemas._schema_files import load_schema
 from syncbud_schemas.AimGraph import AimGraph
 from syncbud_schemas.compiler.CodeDraft import CodeDraft
@@ -45,6 +46,9 @@ DETAIL_BATCH = 6
 # A failed or skipped batch is retried in smaller calls (D-032): a 6-concept batch can run past
 # the local timeout on CPU, and repeating the same batch fails the same way.
 DETAIL_RETRY_BATCH = 2
+# On the local model a 6-concept batch needs ~1,700 tokens, more than its timeout allows on CPU:
+# up to 6 minutes a map were spent on calls that were thrown away (D-093).
+DETAIL_LOCAL_BATCH = 3
 MATH_FAMILIES = sorted(
     load_schema("kernels/KernelTask.json")["anyOf"][0]["properties"]["family"]["enum"]
 )
@@ -166,6 +170,33 @@ def _passages_text(passages: Sequence[Passage], limit: int = 6000) -> str:
         out.append(block)
         used += len(block)
     return "\n\n".join(out) or "(no sources found)"
+
+
+def tidy_details(reply: Any, drop: bool) -> Any:
+    """Keep the usable concepts of a local details reply; the rest are asked again (D-093).
+
+    The prompt says to mark essential relations, and the model often leaves the mark off the
+    others: no mark means not essential, but only when the concept has a marked relation.
+    Without `drop` (the last round, nobody asks again) or without one usable concept, every
+    concept stays, so an invalid reply still gets its repair call."""
+    concepts = reply.get("concepts") if isinstance(reply, dict) else None
+    if not isinstance(concepts, list):
+        return reply
+    kept, tidy = [], []
+    for c in concepts:
+        rels = c.get("relations") if isinstance(c, dict) else None
+        if isinstance(rels, list) and any(
+            isinstance(r, dict) and r.get("essential") is True for r in rels
+        ):
+            tidied = [{"essential": False, **r} if isinstance(r, dict) else r for r in rels]
+            c = {**c, "relations": tidied}
+        tidy.append(c)
+        try:
+            ConceptDetails.model_validate({"concepts": [c]})
+        except ValidationError:
+            continue
+        kept.append(c)
+    return {**reply, "concepts": kept if drop and kept else tidy}
 
 
 def _relations(
@@ -406,8 +437,10 @@ def build(deps: Deps, fill: bool = False) -> Any:
         indexes = list(state.get("only") or range(len(sk.concepts)))
         # fill mode (D-036) starts with the small calls that already failed once at full size
         first, retry = (DETAIL_RETRY_BATCH, 1) if fill else (DETAIL_BATCH, DETAIL_RETRY_BATCH)
+        if not fill and not (hosted_after_grounding["ok"] and await deps.router.hosted_ready()):
+            first = DETAIL_LOCAL_BATCH
 
-        async def batch(idx: list[int]) -> None:
+        async def batch(idx: list[int], last: bool) -> None:
             listing = "\n".join(f"{i}: {sk.concepts[i][0]} - {sk.concepts[i][1]}" for i in idx)
             msgs = prompts.render(
                 "concept_details",
@@ -416,7 +449,11 @@ def build(deps: Deps, fill: bool = False) -> Any:
             )
             try:
                 m: ConceptDetails = await llm(
-                    ConceptDetails, "compiler/ConceptDetails.json", msgs, max_tokens=2048
+                    ConceptDetails,
+                    "compiler/ConceptDetails.json",
+                    msgs,
+                    max_tokens=2048,
+                    local_fix=lambda reply: tidy_details(reply, drop=not last),
                 )
             except LLMError:
                 return
@@ -425,13 +462,13 @@ def build(deps: Deps, fill: bool = False) -> Any:
                     out[c.index] = c
 
         await asyncio.gather(
-            *(batch(indexes[i : i + first]) for i in range(0, len(indexes), first))
+            *(batch(indexes[i : i + first], False) for i in range(0, len(indexes), first))
         )
         missing = [i for i in indexes if i not in out]
         if missing:  # one retry, split into smaller calls (D-032)
             step = retry
             await asyncio.gather(
-                *(batch(missing[i : i + step]) for i in range(0, len(missing), step))
+                *(batch(missing[i : i + step], True) for i in range(0, len(missing), step))
             )
         missing = [i for i in indexes if i not in out]
         if missing:  # never silent: the map is "partial" (M1.5 fills these in the background)

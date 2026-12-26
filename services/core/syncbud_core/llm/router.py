@@ -13,6 +13,7 @@ import asyncio
 import json
 import math
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -204,6 +205,14 @@ class Router:
             key, ttl = window_key(p.name, window, self._now())
             await self.usage.incr(key, ttl)
 
+    async def hosted_ready(self) -> bool:
+        """Whether a hosted provider can serve now, or after its minute window. False means the
+        next calls run on the local model."""
+        for p in self.config.hosted:
+            if await self.under_cutoff(p, self._now()):
+                return True
+        return await self._minute_bound()
+
     async def structured[T: BaseModel](
         self,
         model: type[T],
@@ -217,10 +226,13 @@ class Router:
         max_tokens: int = 2048,
         quota_wait_s: float = 0.0,
         hosted_budget_s: float | None = None,
+        local_fix: Callable[[Any], Any] | None = None,
     ) -> StructuredResult[T]:
         """`quota_wait_s` (background work such as compiles): wait up to this long for a hosted
         provider's minute window, or a short 429 retry-after, instead of falling back to the
-        much slower local model. The learning loop leaves it at 0 (NFR-REL-1)."""
+        much slower local model. The learning loop leaves it at 0 (NFR-REL-1).
+        `local_fix` may tidy a local reply's parsed JSON before validation (D-093); the result
+        still has to pass the full schema."""
         attempts: list[str] = []
         hosted: list[Provider] = []
         waited = 0.0
@@ -253,6 +265,7 @@ class Router:
                     seed,
                     temperature,
                     max_tokens,
+                    local_fix,
                 )
             except TimeoutError:
                 attempts.append(f"{p.name}:timeout")
@@ -276,6 +289,7 @@ class Router:
                             max_tokens=max_tokens,
                             quota_wait_s=quota_wait_s - waited,
                             hosted_budget_s=hosted_budget_s,
+                            local_fix=local_fix,
                         )
                     continue
                 retry_after = _retry_after(exc) if p.hosted else None
@@ -295,6 +309,7 @@ class Router:
                             seed,
                             temperature,
                             max_tokens,
+                            local_fix,
                         )
                     except Exception as again:
                         exc = again
@@ -324,6 +339,7 @@ class Router:
                             seed,
                             temperature,
                             max_tokens,
+                            local_fix,
                         )
                     except Exception as again:
                         exc = again
@@ -361,6 +377,7 @@ class Router:
         seed: int | None,
         temperature: float,
         max_tokens: int,
+        local_fix: Callable[[Any], Any] | None,
         timeout_s: float,
     ) -> tuple[T, bool] | None:
         first_mode = "object" if not p.hosted and self.config.local_format == "object" else "schema"
@@ -404,7 +421,10 @@ class Router:
                 await self._count(p)
                 await self._count_units(p, reply)
             try:
-                return model.model_validate(_parse_json(reply.text)), attempt == 1
+                parsed = _parse_json(reply.text)
+                if local_fix is not None and not p.hosted:
+                    parsed = local_fix(parsed)
+                return model.model_validate(parsed), attempt == 1
             except (ValidationError, ValueError) as exc:
                 log.info("llm.invalid", provider=p.name, schema=schema_name, attempt=attempt)
                 if p.hosted or len(reply.text) <= REPAIR_ECHO_MAX:
