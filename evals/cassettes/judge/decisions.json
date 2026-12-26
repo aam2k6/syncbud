@@ -275,6 +275,12 @@
   "provider": "groq-oss120",
   "reason": "Exact term"
  },
+ "187415c6f129106e75faee2c854af383": {
+  "chose": "Prior vs Posterior",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate 3 includes posterior probability"
+ },
  "1881e8188f73adf2d0ed3b1506f03bc6": {
   "chose": "Euclidean Distance in Coordinates",
   "judge": "judge.v3",
@@ -533,6 +539,18 @@
   "provider": "groq-oss120",
   "reason": "Loop invariant not explicitly named by any candidate"
  },
+ "279763d2b2bb307778d0f1e509acc3ac": {
+  "chose": "Key variables: principal, rate, time",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate 4 includes interest rate among key variables"
+ },
+ "27bb4654934f66f5af2c05b33e7ea631": {
+  "chose": "Python Recursion Limits",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 covers recursion depth/stack overflow"
+ },
  "27c025a234ca9ed321d52627899e3fa9": {
   "chose": "R-squared",
   "judge": "judge.v3",
@@ -550,6 +568,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Candidate 1 explicitly refers to the remainder operation."
+ },
+ "28c474e2dc99528b651b9f40b671bbec": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "No candidate explicitly names loop invariant"
  },
  "29a167339e6f7e047d998cd011cf357a": {
   "chose": null,
@@ -593,6 +617,12 @@
   "provider": "cf-oss120",
   "reason": "No candidate names the concept of force itself."
  },
+ "2b3f9aa3d9b90f59d55736c1d1fb53b3": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "No candidate explicitly names halving the search interval"
+ },
  "2bcf8a8cb430042adef856b66b039dae": {
   "chose": "Carbon Fixation Process",
   "judge": "judge.v3",
@@ -611,6 +641,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate directly describes halving the search interval"
  },
+ "2c7970fbb411c203908cdcb08b74080d": {
+  "chose": "Sorted Data Requirement",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 directly names sorted input"
+ },
  "2d3a0a1598c17c7876e5fcb4e2c7bc00": {
   "chose": null,
   "judge": "judge.v3",
@@ -622,6 +658,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Candidate 1 directly names the chaining method used for separate chaining."
+ },
+ "2deaff07ab8e0aa18634190c845cebc5": {
+  "chose": "Shifts vs. Movements",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 2 explicitly addresses shifts versus movements along a curve."
  },
  "2e51681ccbdc56aac7dda505d75f14dc": {
   "chose": "Pythagorean Theorem Statement",
@@ -989,6 +1031,12 @@
   "provider": "groq-oss120",
   "reason": "Candidate 1 deals with immune memory formation, covering memory cells."
  },
+ "46ccd6b91d425f3bbe8e28f05651d714": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidates cover surplus types but not both shortage and surplus together."
+ },
  "477e237688dffc790058cdc617d45f1f": {
   "chose": null,
   "judge": "judge.v3",
@@ -1193,6 +1241,12 @@
   "provider": "groq-oss120",
   "reason": "Joint probability is not conditional probability"
  },
+ "54aaedcd1c2f8c20c444c90fc21e9cbe": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "No candidate explicitly names logarithmic time"
+ },
  "551baf4ea237663763396197f410527c": {
   "chose": "B Cells and Antibody Production",
   "judge": "judge.v3",
@@ -1247,6 +1301,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate directly names average constant-time lookup"
  },
+ "578671da9f037de99469ca22c49f85e0": {
+  "chose": "Practical Use: Free‑Body Diagrams",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 directly names free‑body diagram"
+ },
  "57fdbf1eced3b2642292d5310f631608": {
   "chose": "Ignoring Constants",
   "judge": "judge.v3",
@@ -1258,6 +1318,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "Candidate is a synonym for remainder"
+ },
+ "59d27f6718439dd8d50e197c77b85dfd": {
+  "chose": "Net Force and Resultant Acceleration",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 directly names net force"
  },
  "5a2d04a9bcf09c89dde08019c16b3666": {
   "chose": null,
@@ -1360,6 +1426,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Candidates refer to effects or formulas, not the compounding period itself."
+ },
+ "6470b90fab58eba1a350d5bdd074b340": {
+  "chose": "Key variables: principal, rate, time",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 lists principal among key variables"
  },
  "64e1e673d3e05da0dead124234d58295": {
   "chose": "How to Calculate Slope",
@@ -2897,6 +2969,12 @@
   "provider": "cf-oss120",
   "reason": "Candidate 1 includes acceleration (with a minor qualifier)."
  },
+ "d1c16df075df4b93bf2b273341720d71": {
+  "chose": "Interval Update Logic",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 describes boundary/interval updates"
+ },
  "d1d91a0090e3313561354fe56c8f975b": {
   "chose": null,
   "judge": "judge.v3",
@@ -3233,6 +3311,12 @@
   "provider": "cf-oss120",
   "reason": "Candidate includes the discriminant"
  },
+ "e442ef5409734975274e5cabc295382d": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate directly names the supply curve."
+ },
  "e5471b813affd17d6fee6cd97526f3ac": {
   "chose": "Slope of Fitted Line",
   "judge": "judge.v3",
@@ -3520,6 +3604,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Candidate 1 directly refers to the call stack."
+ },
+ "f74e076260415db0078ed4aff85c272c": {
+  "chose": "Applying F = ma + Newton's second law statement",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidates 1 and 3 both name Newton's second law (F=ma)"
  },
  "f7eb773e8520a601542d6f08dddf753d": {
   "chose": "Concentration effects on equilibria",
@@ -4172,6 +4262,13 @@
   "reason": "Specific manifestation of the temperature effect.",
   "relevant": true
  },
+ "p:0f717b5a611e98ace78c59e14d0d11d0": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Comparing iterative and recursive versions is standard introductory material.",
+  "relevant": true
+ },
  "p:0f8e9d05d24cdbc748ae0be482d4060c": {
   "intro": true,
   "judge": "precision.v2",
@@ -4739,6 +4836,13 @@
   "reason": "Advanced metric for recursion depth limits.",
   "relevant": true
  },
+ "p:263798a726b9c3c640fd009a0b3845d1": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Understanding units and dimensional consistency is essential for applying F=ma.",
+  "relevant": true
+ },
  "p:26e81d25d193efdba8a50dfd10003673": {
   "intro": true,
   "judge": "precision.v1",
@@ -4773,6 +4877,13 @@
   "provider": "groq-oss120",
   "reason": "Historical trivia, not needed for learning regression.",
   "relevant": false
+ },
+ "p:288520e895297b6ef6ef4c99a917b09f": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Free‑body diagrams are the usual introductory tool for visualising forces in Newton's second law problems.",
+  "relevant": true
  },
  "p:28e3532c2fd7b0374410a48ad191fe0f": {
   "intro": true,
@@ -4892,6 +5003,20 @@
   "provider": "groq-oss120",
   "reason": "Pertains to other geometries, not needed for the Euclidean theorem.",
   "relevant": false
+ },
+ "p:2c64d7377587825f3a357b7ba7e0c913": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "The comparison of the target with the middle element drives the search.",
+  "relevant": true
+ },
+ "p:2cec7be9613ce8ae35c4af05b4ef6eb4": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Principal, rate, and time are the fundamental variables needed to understand compound interest.",
+  "relevant": true
  },
  "p:2d166acced9dbbab15e096b6f0cb7a7e": {
   "intro": true,
@@ -5159,6 +5284,13 @@
   "reason": "Understanding side lengths is necessary to apply the theorem.",
   "relevant": true
  },
+ "p:36f91bb53d0edb16d37000accf032781": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Effective annual rate is a standard concept used to express compound interest results.",
+  "relevant": true
+ },
  "p:374bdca9e8bbf54bb141ebfedc4656f9": {
   "intro": true,
   "judge": "precision.v1",
@@ -5255,6 +5387,13 @@
   "judge": "precision.v1",
   "provider": "groq-oss120",
   "reason": "Extends solving to complex coefficients, advanced.",
+  "relevant": true
+ },
+ "p:3b325ec3638fb0371e796d9727af9ddf": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Market basics provide the foundational context for supply and demand analysis.",
   "relevant": true
  },
  "p:3bc7e781d83161de3b9490a1b1f802cb": {
@@ -5614,6 +5753,13 @@
   "reason": "Basic probability underpins all other concepts.",
   "relevant": true
  },
+ "p:4b2320351a7b731bff33a4bccca05f1b": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Understanding shifts vs. movements is essential for interpreting supply and demand curves.",
+  "relevant": true
+ },
  "p:4b424d5f474e57e2bba0b7bc3e6e056e": {
   "intro": true,
   "judge": "precision.v2",
@@ -5654,6 +5800,13 @@
   "judge": "precision.v2",
   "provider": "groq-oss120",
   "reason": "Essential term in Bayes' theorem.",
+  "relevant": true
+ },
+ "p:4ea8b04c0e5585440949724567e99283": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Step‑by‑step iterative procedure is taught in introductory courses.",
   "relevant": true
  },
  "p:4ee7df157970d4063eccc426ccb7b0f4": {
@@ -5789,6 +5942,13 @@
   "reason": "Specific notation example",
   "relevant": true
  },
+ "p:5460372809ec3ac2dec2222c076bef5f": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Binary search is a classic divide‑and‑conquer algorithm.",
+  "relevant": true
+ },
  "p:550ededf3f2fc0aa4073263687c5b48b": {
   "intro": true,
   "judge": "precision.v1",
@@ -5857,6 +6017,13 @@
   "judge": "precision.v2",
   "provider": "groq-oss120",
   "reason": "Common simplification rule",
+  "relevant": true
+ },
+ "p:59236e8416851c36b3bb73460404c57d": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Recursion depth limits are a basic practical aspect of using recursion in Python.",
   "relevant": true
  },
  "p:593b24d3422d4c170f4debf1db8506da": {
@@ -6151,6 +6318,13 @@
   "judge": "precision.v2",
   "provider": "cf-oss120",
   "reason": "Comparing the middle value with the target determines the next step.",
+  "relevant": true
+ },
+ "p:6271cc0885d1450c04b73ca3ea0d60d8": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "A standard problem‑solving procedure teaches how to apply the law in typical physics problems.",
   "relevant": true
  },
  "p:6287eb45f8858d27ac7b19a7fad7362c": {
@@ -7539,6 +7713,13 @@
   "reason": "Primary Le Chatelier effect for gases covered in an introductory course",
   "relevant": true
  },
+ "p:95bd95375faae6c19cec90ab4e48b7e0": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Determinants of supply are core factors needed to explain supply changes.",
+  "relevant": true
+ },
  "p:95eab9b51b5d234f5cf5912ca470b273": {
   "intro": true,
   "judge": "precision.v1",
@@ -8568,6 +8749,13 @@
   "reason": "The two legs are the other sides used in the formula.",
   "relevant": true
  },
+ "p:c17db751a2fc1aa8cc53799b75c1d27d": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Net force and the resulting acceleration are the core statement of Newton's second law.",
+  "relevant": true
+ },
  "p:c1a7e1bbbbb4f5a4631ef731852ef430": {
   "intro": true,
   "judge": "precision.v2",
@@ -8650,6 +8838,13 @@
   "judge": "precision.v2",
   "provider": "groq-oss120",
   "reason": "Links mass to inertia, a basic concept for the law.",
+  "relevant": true
+ },
+ "p:c57da65bd0b742a0928ff1305afb3bcb": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "The normalizing constant appears in the basic formulation of Bayes' theorem.",
   "relevant": true
  },
  "p:c5e0a0d6ebd5a40d2b74852577ad238b": {
@@ -9140,6 +9335,13 @@
   "judge": "precision.v1",
   "provider": "groq-oss120",
   "reason": "Core statement of the aim",
+  "relevant": true
+ },
+ "p:d9b295d1bb59e63091ed5c2f936859eb": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Essential distinction needed to apply Bayes' theorem.",
   "relevant": true
  },
  "p:d9d2cb12edb990ecc4640ca286e9636e": {
@@ -10183,6 +10385,13 @@
   "judge": "precision.v1",
   "provider": "groq-oss120",
   "reason": "Essential for assessing model fit.",
+  "relevant": true
+ },
+ "p:fe1441f87a79c175770c51850ea90439": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Updating the low/high interval is core to the algorithm’s operation.",
   "relevant": true
  },
  "p:fe643ab554e592f4498f7d28bb4fd0b2": {

@@ -849,6 +849,9 @@ special cases (linear/quadratic/logarithmic time).
   0.976, size 8.9 -> 10.8. Doubtful credits: "Python Recursion Limits" = stack overflow
   (hosted), and "simple interest", which flipped to a match on an unchanged label (local; judge
   noise). Without them: hosted about 0.805, local about 0.763.
+- **Real hosted run (2026-12-26), partial (7/15 aims), 0 pending:** recall 0.552 (run 2) ->
+  0.829; precision 0.883 -> 0.910 (unreliable); mean map size 8.4 -> 11.0, max 15 (cap 15). The
+  drafts are run 2's recorded ones, so the change is the recovery step plus judge noise.
 - **Acceptance** (D-042's rule, on real compiles): mean recall rises, precision falls by at most
   0.02, no map over the cap.
 - **Cost:** one more call per compile.
