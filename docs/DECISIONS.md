@@ -916,3 +916,20 @@ special cases (linear/quadratic/logarithmic time).
 - **Rejected:** compact one-line JSON (measured: the model wrote more facts, no time saved); marking a
   relation essential when the model marked none (a guess about what a learner must master);
   unwrapping quiz replies (saves 1 of 11); a longer timeout (ADR-007); a higher limit.
+- **Result (run 2, CPU only, code d484e81):** linear regression 18.4 min, Big-O 19.6, binary search
+  **20.9** (15 concepts each); compound interest 12.8 (13 concepts, not counted). Worst of 3 is under
+  22 min, so ADR-011 D passes, narrowly: three samples are not a robust p95. Any added local
+  model call needs a new measurement. The reviewer ran a disk search for 2-3 minutes during the
+  binary search run, which can only have slowed it. Compound interest gained more (8.0 min) than the
+  discarded calls explain (2.8-5.7); different replies probably account for the rest.
+- **The limit itself:** 22 min was set from a 21.5 min run timed with the possibly fast clock. At 8%
+  fast that run took about 20 min, less than today's worst. The limit is unchanged.
+- **Review 8 (independent), 11 findings.** Fixed: a stop while saving, or a failed save, also ends as
+  `failed`, and a sweep every 10 minutes ends aims "compiling" for over 45 minutes; a recovered
+  concept no longer takes another concept's only failure mode or pushes out another recovered one; a
+  6-concept call whose hosted provider is down is asked again in small calls, never on the CPU; a
+  test that opted-out notes use the small calls; neutral message; the overnight script counts only
+  complete maps, refuses to overwrite a report, is pinned to one commit and stops if a run
+  leaves no report; these notes. Open: eval and e2e recordings must be remade before a push; replies recorded
+  from Cloudflare can miss on replay when Groq is tried first; the later attempts of
+  the overnight job help only if quota is left.

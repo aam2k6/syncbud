@@ -21,6 +21,7 @@ Before merge to main:
 - **B.** Lost failure modes come back even when the list, or the mode itself, is full. Tests.
 - **D.** Local CPU compile at 14-15 concepts within ADR-007's p95 of 22 minutes: CPU only, nothing
   else running, at least 3 aims that really reach 14-15 concepts, the worst time taken as p95.
+  **Passed narrowly 2026-12-26: 18.4, 19.6 and 20.9 min at 15 concepts (D-093).**
   First, because it is the likeliest to fail (estimate 21-29 min) and a lower cap changes C.
 - **C.** All 15 tuning aims on real compiles (not a simulation), hosted and local, with recover.v1
   frozen: recall rises, precision falls by at most 0.02, no map over 15, 0 pending.

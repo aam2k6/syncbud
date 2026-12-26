@@ -68,10 +68,16 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
 
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
 - **CPU timing (ADR-011 D), run 1: FAILED** (20.8 min at 13 concepts, 22.3 at 15, Big-O timed out; D-093).
-- **CPU timing, run 2 (after D-093)** started 9:45 PM IST 2026-12-26: Big-O, linear regression, compound
-  interest. Expected finish 10:45-11:00 PM IST. Report evals/reports/adr007-cpu-d093.json.
-- **Hosted, all 15 aims (ADR-011 C):** script `~/.local/share/syncbud-night/m15-adr011-hosted.sh` written, NOT
-  armed; arm it only if run 2 passes (a lower cap would make it useless).
+- **CPU timing, run 2 (after D-093): PASSED narrowly**, worst 20.9 min at 15 concepts, limit 22 (ADR-011 D).
+- **Hosted, all 15 aims (ADR-011 C), unattended:** user unit `syncbud-m15-adr011`, armed 11:03 PM IST 2026-12-26.
+  Attempts 5:35 AM and 1:45 PM IST on 12-27 and 12-28 until 15 maps are complete (about two days of
+  quota). Status: `cat ~/.local/state/syncbud/m15-adr011.status`; log `m15-adr011.log` beside it. Pinned
+  to f0a41b9: **do not change code under services/, packages/ or evals/*.py while it is armed**; it stops loudly.
+  Reports evals/reports/eval-hosted-recover15-a1..a4.json, to be judged after.
+- **Local re-recording after D-093** (GPU) started 11:02 PM IST 2026-12-26, expected 11:45 PM-12:15 AM IST. Report
+  evals/reports/eval-record-recover-local-d093.json; the concept labels must equal the scored run's.
+- **Open before a push:** eval-smoke fails until that recording is committed; e2e recordings may also need
+  remaking; full `make lint typecheck test`, web tests, e2e not run on the final code.
 - Local recovery run: DONE, 15/15 ready, recall 0.702 -> 0.777 (D-092). Hosted: 7-aim report 0.829
   (0.800 without one doubtful credit); the final-code run stopped at 2 of 7 on the daily limits.
   Next hosted window 5:30 AM IST 2026-12-27.
