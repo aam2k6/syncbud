@@ -170,6 +170,26 @@ def same_wording(a: str, b: str) -> bool:
     return True
 
 
+# Words that never tell two concepts apart; any other differing word may name a sibling.
+_FILLER = _ARTICLES | {
+    "what", "is", "are", "of", "in", "definition", "concept", "basic", "basics", "overview",
+    "introduction", "meaning",
+}  # fmt: skip
+
+
+def same_idea(a: str, b: str) -> bool:
+    """The two concept labels use the same content words, in any order ("Supply Definition" /
+    "Definition of Supply"), so siblings such as "... of Supply" / "... of Demand" differ."""
+    import re
+
+    def words(label: str) -> set[str]:
+        ws = re.findall(r"\w+|[^\w\s?.,:()'\u2019-]", label.lower())
+        return {_stem(w) for w in ws if w not in _FILLER}
+
+    wa = words(a)
+    return bool(wa) and wa == words(b)
+
+
 async def dedupe_failure_modes(
     fms: Sequence[tuple[str, list[int]]], embedder: Embedder
 ) -> list[tuple[str, list[int]]]:

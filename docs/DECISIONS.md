@@ -843,9 +843,8 @@ special cases (linear/quadratic/logarithmic time).
   appear in at least 2 candidates". The vote is unchanged, but the final map can now hold ideas
   with one vote, and their edges and failure modes come from single drafts. The second check is
   by the same model that drafted them, so it is weaker than D-023's outside source. FR-AIM-4 is
-  not met as written while this stands. Proposed SRS wording: "...and keep nodes and edges that
-  appear in at least 2 candidates; at most 5 essential concepts named by a single candidate may
-  be added, with that candidate's edges, after a separate review call, within the map cap."
+  not met as written while this stands. The reviewer's
+  verdict on changing the SRS is "not yet": trial and conditions in ADR-011.
 - **Spike** (picks simulated on recorded maps, judge.v4; not a full compile): hosted partial
   (7/15 aims) recall 0.552 -> 0.833 (ceiling with every dropped idea 0.886), precision 0.883 ->
   0.909, map size 8.4 -> 10.9; local 15 aims 0.702 -> 0.777 (ceiling 0.824), precision 0.976 ->
@@ -863,6 +862,14 @@ special cases (linear/quadratic/logarithmic time).
 - **Cost:** hosted, 7 aims: 123 -> 157 calls (+28%), because each added concept also needs details
   and questions. ADR-007's local CPU limit (p95 22 min) was measured up to 13 concepts; maps
   now reach 15, so it must be re-measured on CPU before this is accepted.
+- **Review 6 (independent), of the first fix a23393d:** 5 findings. Fixed 4: a sibling's link was
+  carried over ("Determinants of Supply" -> "Price Elasticity of Demand", in no draft), so the
+  wording must now match too; failure modes did not come back when the map had 8 (5 of 6 aims
+  got none), now one per recovered concept on top; existing modes gain the recovered concept;
+  concepts linked only to each other get the nearest link. Checked on the 7 hosted aims: every
+  new link is in a draft or is the nearest-concept fallback. Open: filler edges from `repair`
+  can outrank a draft's edge. The order is only as good as the draft's ("Likelihood" comes after
+  the Bayes formula).
 - **Review 5 (independent), 14 findings.** Fixed: recovered concepts were always linked after
   their nearest concept, so basics came after the ideas that need them; now the drafts' own
   prerequisites are used (nearest only when there are none, never closing a cycle); failure

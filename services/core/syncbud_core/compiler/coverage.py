@@ -16,7 +16,7 @@ import networkx as nx
 import structlog
 
 from ..retrieval.embed import Embedder, cosine
-from .consensus import MAX_FAILURE_MODES
+from .consensus import MAX_FAILURE_MODES, same_idea, same_wording
 from .skeleton import MAP_CAP, MAX_CONCEPTS, Skeleton, clean_text
 
 log = structlog.get_logger()
@@ -143,17 +143,23 @@ async def recover_drafted(
     for t in picks:
         concepts.append(pool[left[t]])
         notes.append(f"recovered draft concept: {pool[left[t]][0][:40]}")
-    # each drafted idea -> the map concept it names (nearest at cosine >= DUPLICATE)
+    # each drafted idea -> the map concept it names. Cosine alone joins siblings ("... of Supply" /
+    # "... of Demand" 0.924) and a wrong link locks a lesson, so the wording must match too.
     all_vecs = [*mvecs, *(pvecs[left[t]] for t in picks)]
     names: list[int | None] = []
-    for v in pvecs:
-        sims = [cosine(v, w) for w in all_vecs]
+    for (label, _), v in zip(pool, pvecs, strict=True):
+        sims = [
+            cosine(v, w) if same_idea(label, concepts[k][0]) else 0.0
+            for k, w in enumerate(all_vecs)
+        ]
         best = sims.index(max(sims))
         names.append(best if sims[best] >= DUPLICATE else None)
     new = range(len(mvecs), len(concepts))
     edges = _drafted_edges(sk.prereqs, drafts, names, new)
-    for j in new:  # no draft links it to the map: after its nearest concept
-        if mvecs and not any(j in e for e in edges):
+    for j in new:  # no draft links it to the map, even through another: after its nearest concept
+        g = nx.Graph(edges)
+        linked = nx.node_connected_component(g, j) if j in g else {j}
+        if mvecs and min(linked) >= len(mvecs):
             sims = [cosine(all_vecs[j], v) for v in mvecs]
             edges.append((sims.index(max(sims)), j))
     fms = _drafted_failure_modes(sk.failure_modes, drafts, names, new)
@@ -200,16 +206,27 @@ def _drafted_failure_modes(
     names: Sequence[int | None],
     new: range,
 ) -> list[tuple[str, list[int]]]:
-    """The map's failure modes plus those the drafts tied to a recovered concept, which
-    consensus dropped with it (at most MAX_FAILURE_MODES in all)."""
+    """The map's failure modes, all kept, with the drafts' links to recovered concepts restored:
+    a mode the map already has gains the concept (at most 5 a mode); a mode lost with its concept
+    comes back, at most one per recovered concept that has none, so a full list cannot crowd it
+    out."""
     out = [(label, list(idx)) for label, idx in have]
-    seen = {label.lower() for label, _ in out}
+    lost: list[tuple[str, list[int]]] = []
     for d, at in _by_draft(drafts, names):
         for label, idx in d.failure_modes:
-            mapped = sorted({k for i in idx if 0 <= i < len(at) and (k := at[i]) is not None})
-            if label.lower() in seen or not any(k in new for k in mapped):
+            mapped = {k for i in idx if 0 <= i < len(at) and (k := at[i]) is not None}
+            back = sorted(k for k in mapped if k in new)
+            if not back:
                 continue
-            seen.add(label.lower())
-            # the recovered concepts first: they are why it is back
-            out.append((label, sorted(mapped, key=lambda k: (k not in new, k))[:5]))
-    return out[: max(MAX_FAILURE_MODES, len(have))]
+            known = next((o for o in out if same_wording(o[0], label)), None)
+            if known is None:
+                lost.append((label, [*back, *sorted(mapped - set(back))][:5]))
+            else:
+                known[1].extend([k for k in back if k not in known[1]][: max(0, 5 - len(known[1]))])
+    for j in new:
+        if any(j in idx for _, idx in out):
+            continue
+        mode = next((m for m in lost if j in m[1] and m not in out), None)
+        if mode is not None:
+            out.append(mode)
+    return out[: MAX_FAILURE_MODES + len(new)]

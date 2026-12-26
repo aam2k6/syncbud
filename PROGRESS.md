@@ -65,8 +65,8 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
   (backend only until the design review). One thing at a time; never two Docker stacks.
 
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
-- `recover` runs restarted about 8:00 PM IST 2026-12-26 after review 5's fixes: local (15 aims,
-  expected 9:00-10:00 PM IST) and hosted (7 aims, mostly replayed). The first hosted run scored
+- `recover` runs restarted about 8:10 PM IST 2026-12-26 on the final code (reviews 5 and 6 fixed; ADR-011 trial): local (15 aims,
+  expected 9:00-10:15 PM IST) and hosted (7 aims, mostly replayed). The first hosted run scored
   partial (7/15 aims) 0.829, 0.800 without one doubtful credit (D-092). Reports:
   evals/reports/eval-record-recover-local.json, eval-hosted-recover-2026-12-26.json.
 - Local skeleton.v3 recording (fix 4): DONE 18:49 UTC 2026-12-25 (12:19 AM IST 12-26), 14/15

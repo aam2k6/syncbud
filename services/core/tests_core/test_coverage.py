@@ -7,6 +7,7 @@ from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any
 
+from syncbud_core.compiler.consensus import same_idea
 from syncbud_core.compiler.coverage import (
     MAX_TOPICS,
     candidate_topics,
@@ -212,3 +213,52 @@ async def test_D_092_notes_stay_local_in_the_recovery_call() -> None:
         # `ground` has no source headings, so this is the recovery call
         used = [model for schema, model in llm.routed if schema == "CoverageAdditions"]
         assert used == [expected]
+
+
+def test_D_092_siblings_are_never_the_same_idea() -> None:
+    assert same_idea("Definition of Supply", "Supply Definition")
+    assert same_idea("What is a Residual?", "Residuals")
+    assert not same_idea("Price Elasticity of Supply", "Price Elasticity of Demand")
+    assert not same_idea("Determinants of Demand", "Determinants of Supply")
+    assert not same_idea("Prior, Likelihood, and Posterior", "Prior probability")
+    assert not same_idea("What is it?", "Overview")
+
+
+async def test_D_092_a_sibling_in_a_draft_never_links_the_recovered_concept() -> None:
+    class Close(HashEmbedder):  # every label is near every other, as real siblings are
+        async def embed(self, texts: Any) -> Any:
+            return [[1.0, 0.0, 0.0] if "Tides" in t else [0.9, 0.43589, 0.0] for t in texts]
+
+    sk = Skeleton([("Elasticity of Demand", "s"), ("Market", "s")], [], [(1, 0)])
+    d = Skeleton([("Tides", "s"), ("Elasticity of Supply", "s")], [("Slip", [1])], [(0, 1), (1, 0)])
+
+    async def ask(concepts: list[str], dropped: list[str]) -> Any:
+        return reply((0, "x"))
+
+    from unittest.mock import patch
+
+    with patch("syncbud_core.compiler.coverage.leftovers", lambda mapped, vecs: [0]):
+        out = await recover_drafted(sk, [d], Close(), ask)
+    assert out.prereqs == [(1, 0), (0, 2)]  # only the nearest-concept link, no sibling's edge
+    assert out.failure_modes == []
+
+
+async def test_D_092_a_full_list_of_failure_modes_still_takes_the_recovered_ones() -> None:
+    full = [
+        (f"Mistake number {w}", [0])
+        for w in ["one", "two", "three", "four", "five", "six", "seven", "eight"]
+    ]
+    sk = Skeleton(SK.concepts, full, SK.prereqs)
+    d = Skeleton(
+        [("Counting outcomes", "s"), ("Tides", "s")],
+        [("Counting a case twice", [0]), ("Another slip", [0]), (full[2][0], [1])],
+    )
+
+    async def ask(concepts: list[str], dropped: list[str]) -> Any:
+        return reply((0, "x"), (1, "x"))
+
+    out = await recover_drafted(sk, [d], HashEmbedder(), ask)
+    a, b = len(SK.concepts), len(SK.concepts) + 1
+    assert out.failure_modes[2] == (full[2][0], [0, b])  # an existing mode gains the concept
+    assert out.failure_modes[8:] == [("Counting a case twice", [a])]  # one per concept
+    assert repair(out).failure_modes == [(x, sorted(i)) for x, i in out.failure_modes]
