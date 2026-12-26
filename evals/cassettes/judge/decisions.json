@@ -101,6 +101,12 @@
   "provider": "cf-oss120",
   "reason": "Candidate 1 directly describes the effect of temperature."
  },
+ "07e60c85472aba94ad99ff2ba357f58e": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate directly names loop invariant"
+ },
  "08a1229004b0c3e223921e4366247024": {
   "chose": null,
   "judge": "judge.v4",
@@ -376,6 +382,12 @@
   "judge": "judge.v4",
   "provider": "cf-oss120",
   "reason": "No candidate is B cells themselves"
+ },
+ "1e0900baaf7eaff6e46a5446a770e934": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate directly names logarithmic time"
  },
  "1e5a29abb5c54dd241bf0ab4bcebc0b8": {
   "chose": "Immunological Memory",
@@ -1085,6 +1097,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate labels refer to memory cells or immunological memory."
  },
+ "4b4cda8768cf3fea560bc0d04285b72c": {
+  "chose": "Prior, Likelihood, Posterior",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 2 includes 'Prior'"
+ },
  "4b51a18472b2aece0afdadf1a4c878aa": {
   "chose": null,
   "judge": "judge.v4",
@@ -1403,6 +1421,12 @@
   "provider": "groq-oss120",
   "reason": "Different concept (associative array vs buckets)"
  },
+ "612bde27617a84612861e790400f80da": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate directly names halving the search interval"
+ },
  "6282c023ddf0b70a0da1b33404f640c5": {
   "chose": null,
   "judge": "judge.v3",
@@ -1510,6 +1534,12 @@
   "judge": "judge.v4",
   "provider": "cf-oss120",
   "reason": "Factoring by Grouping is a form of factoring"
+ },
+ "6890a3f5a91e548ac55564d055b7052f": {
+  "chose": "Sorted array requirement",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 names the sorted input requirement"
  },
  "68b38becae35a0af58b0dab06d1b5c28": {
   "chose": null,
@@ -1978,6 +2008,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "Label includes posterior among listed concepts"
+ },
+ "8e3aed3d74c83b0918afca5388e433e7": {
+  "chose": "Midpoint calculation",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 refers to the midpoint calculation (middle element)"
  },
  "8e3d197945bee2149d6ec9535bc42ec6": {
   "chose": null,
@@ -2771,6 +2807,12 @@
   "provider": "groq-oss120",
   "reason": "Candidate 1 is specifically about factoring."
  },
+ "c19681ae7e6bb6815d4a664c4a8a676f": {
+  "chose": "Prior, Likelihood, Posterior",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 includes 'Likelihood'"
+ },
  "c3e3372b050c832c5c3dd53368dd6e0c": {
   "chose": "Quadratic Equation Form",
   "judge": "judge.v3",
@@ -2950,6 +2992,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Synonym for distance between points"
+ },
+ "d085bd2dad71fc37ac2e8ea16c9d9c63": {
+  "chose": "Prior, Likelihood, Posterior",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 2 includes 'Posterior'"
  },
  "d10b6e8dbf7eb7370a68d08aeffafa2e": {
   "chose": "Community Immunity",
@@ -3358,6 +3406,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "Candidate 3 presents Newton's second law, covering force"
+ },
+ "e9d67229d33c8254a1f4176a1fe82428": {
+  "chose": "Search interval bounds",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 4 names search interval bounds (boundary updates)"
  },
  "e9f1584d727b531a452834c8188ab99b": {
   "chose": "Pressure Change",
@@ -4549,6 +4603,13 @@
   "reason": "Halving the search interval is the core mechanism.",
   "relevant": true
  },
+ "p:1a48199dca9923a9d01e18718dda7108": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Marginal probability (evidence) appears in the denominator of Bayes' formula.",
+  "relevant": true
+ },
  "p:1a60f392f00951ada46e5e6946162bec": {
   "intro": true,
   "judge": "precision.v2",
@@ -5095,6 +5156,13 @@
   "reason": "B cells generate antibodies and form memory after vaccination.",
   "relevant": true
  },
+ "p:2f254a6705f1978f168c0fbdcfdea37c": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "The comparison step is a fundamental operation in each iteration.",
+  "relevant": true
+ },
  "p:2f271ee933cb6381ec852f1d443deffe": {
   "intro": true,
   "judge": "precision.v2",
@@ -5256,6 +5324,13 @@
   "reason": "Synonym for principal, core concept",
   "relevant": true
  },
+ "p:3480388731d26763798db8dfd6fea94d": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Iterative implementation is a standard way to teach binary search.",
+  "relevant": true
+ },
  "p:350d4cfa88fce38adfe385a456647c29": {
   "intro": true,
   "judge": "precision.v1",
@@ -5394,6 +5469,13 @@
   "judge": "precision.v2",
   "provider": "cf-oss120",
   "reason": "Market basics provide the foundational context for supply and demand analysis.",
+  "relevant": true
+ },
+ "p:3bbe5ab5cf838f99b9f448aa29e29104": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Typical introductory applications illustrate how Bayes' theorem is used.",
   "relevant": true
  },
  "p:3bc7e781d83161de3b9490a1b1f802cb": {
@@ -5548,6 +5630,13 @@
   "judge": "precision.v1",
   "provider": "groq-oss120",
   "reason": "Specific term for demand shift, introductory.",
+  "relevant": true
+ },
+ "p:40f18df8ee9dc46421dc896e8b12425b": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Basic probability concepts are needed to use Bayes' theorem.",
   "relevant": true
  },
  "p:40fa6bded22718e6f16db78ecaf73bdf": {
@@ -6404,6 +6493,13 @@
   "reason": "Interest rate directly determines the amount of interest accrued.",
   "relevant": true
  },
+ "p:650c890ac480a879cc54fe1930076de7": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Edge‑case handling is typically included in an introductory presentation.",
+  "relevant": true
+ },
  "p:65185403555f43a8edd196ff5f71f9e1": {
   "intro": false,
   "judge": "precision.v1",
@@ -7230,6 +7326,13 @@
   "reason": "Uses graph to locate roots, an alternative method",
   "relevant": true
  },
+ "p:83c8f9da4567a7c59dc777c4339a4c2c": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Defines the search problem needed for binary search.",
+  "relevant": true
+ },
  "p:8461942e0995afede842a65710db3536": {
   "intro": true,
   "judge": "precision.v1",
@@ -7412,6 +7515,13 @@
   "reason": "Describes memory cells, completing the picture of lasting immunity.",
   "relevant": true
  },
+ "p:8a6800db221a9d7395a623c358753695": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Binary search requires a sorted array.",
+  "relevant": true
+ },
  "p:8aac6ee6e4b1de16ebe98a2151bbd3d1": {
   "intro": true,
   "judge": "precision.v2",
@@ -7508,6 +7618,13 @@
   "judge": "precision.v2",
   "provider": "groq-oss120",
   "reason": "Basic calculation step for the intercept",
+  "relevant": true
+ },
+ "p:8d3508896d3456c462063e06d5f570aa": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Understanding interval bounds is necessary for implementing the algorithm.",
   "relevant": true
  },
  "p:8d3a31671de70f41b707b7af6a0ce34b": {
@@ -7648,6 +7765,13 @@
   "judge": "precision.v1",
   "provider": "groq-oss120",
   "reason": "Light‑dependent reactions are a core stage of how photosynthesis works.",
+  "relevant": true
+ },
+ "p:931a903a47fe7451ce248331dda422b6": {
+  "intro": false,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Handling duplicates is an extra detail often covered after basics.",
   "relevant": true
  },
  "p:932eafa92bbe394eb46ff7b7335d8d19": {
@@ -8056,6 +8180,13 @@
   "reason": "Defines the problem to solve",
   "relevant": true
  },
+ "p:a29eb10870d84d762d414a26cdb037aa": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Complexity analysis is part of a typical introductory treatment.",
+  "relevant": true
+ },
  "p:a2fc0c725e1d45e183ddc7dab9fc7538": {
   "intro": true,
   "judge": "precision.v2",
@@ -8315,6 +8446,13 @@
   "reason": "Identifies the hypotenuse, a key element of the theorem.",
   "relevant": true
  },
+ "p:af4a10ba5f742dcbd81cb4dd925b204a": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "The statement of Bayes' theorem is the core target.",
+  "relevant": true
+ },
  "p:af78959572e9f3adef28b8a2e9e78e41": {
   "intro": false,
   "judge": "precision.v2",
@@ -8490,6 +8628,13 @@
   "reason": "Defines the right angle needed for the theorem.",
   "relevant": true
  },
+ "p:b7e314a2321349ddb338a8947bd6fabd": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Law of total probability underlies the derivation and use of Bayes' theorem.",
+  "relevant": true
+ },
  "p:b87d15631be545b0841897381d6198ac": {
   "intro": false,
   "judge": "precision.v1",
@@ -8509,6 +8654,13 @@
   "judge": "precision.v2",
   "provider": "groq-oss120",
   "reason": "Covers formation of memory cells, a core vaccine concept.",
+  "relevant": true
+ },
+ "p:b8d1ce357800e940787e11f05eba532d": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Midpoint calculation is a core step of the method.",
   "relevant": true
  },
  "p:b8e64f4afed3d49588e404594523bf7c": {
@@ -8761,6 +8913,13 @@
   "judge": "precision.v2",
   "provider": "groq-oss120",
   "reason": "Explains impact of different frequencies, basic introductory topic",
+  "relevant": true
+ },
+ "p:c1c8bf5d108adb5e5fe2731542ea47bb": {
+  "intro": false,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Variants (e.g., lower‑bound, upper‑bound) go beyond the basic algorithm.",
   "relevant": true
  },
  "p:c1dad0b719918a20b248e2c9f31faf9c": {
@@ -9225,6 +9384,13 @@
   "reason": "Main carbon‑fixing pathway",
   "relevant": true
  },
+ "p:d3a90d6fe66cd67ddac8ab50e68a06df": {
+  "intro": false,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Broad additional considerations are beyond a first‑course scope.",
+  "relevant": true
+ },
  "p:d3ff86990081067ca7911c0a351ca964": {
   "intro": false,
   "judge": "precision.v2",
@@ -9258,6 +9424,20 @@
   "judge": "precision.v2",
   "provider": "cf-oss120",
   "reason": "Discusses computational issues beyond the basic curriculum.",
+  "relevant": true
+ },
+ "p:d60c4b0597045f1a27b7abb73389ac95": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Recursive version is a common introductory alternative.",
+  "relevant": true
+ },
+ "p:d67b17147fe8447de63050149d5be574": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Understanding prior, likelihood, and posterior is essential for applying Bayes' theorem.",
   "relevant": true
  },
  "p:d6bb94eaa62b3fa56df4d9158955a565": {
@@ -10331,6 +10511,13 @@
   "reason": "Core outcome of vaccination, part of standard curriculum.",
   "relevant": true
  },
+ "p:fba854f6d87bea641ee5a7ad3c83674c": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Explains the divide‑and‑conquer idea underlying the algorithm.",
+  "relevant": true
+ },
  "p:fbdb412959232eb8a94d50d14f72999d": {
   "intro": true,
   "judge": "precision.v1",
@@ -10420,6 +10607,13 @@
   "judge": "precision.v1",
   "provider": "groq-oss120",
   "reason": "Fundamental law describing demand behavior.",
+  "relevant": true
+ },
+ "p:ff464b6f12820330a5dfc0e4eef863a6": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Loop termination conditions are essential for correct operation.",
   "relevant": true
  },
  "p:ff9c5d81f191540681f6cac9eb7019cc": {

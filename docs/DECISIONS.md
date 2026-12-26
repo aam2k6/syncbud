@@ -857,6 +857,9 @@ special cases (linear/quadratic/logarithmic time).
   (review 5). **In-sample:** the loss was diagnosed on these tuning aims; held-out not run.
   Without the doubtful "Python Recursion Limits" credit: 0.800. Still missed although offered:
   "Search Interval Halving" and "Time Complexity O(log n)" (it picked implementation steps).
+- **Hosted re-run on the final code (8f64df1), 2026-12-26 evening:** stopped by the daily limits after 2
+  of 7 aims (bayes 1.0, binary-search 0.6, as before); too few for a number. The 0.829 report is
+  from 7d941b0, before the link and failure-mode fixes, which do not change the labels scored.
 - **Acceptance** (D-042's rule, on real compiles): mean recall rises, precision falls by at most
   0.02, no map over the cap.
 - **Cost:** hosted, 7 aims: 123 -> 157 calls (+28%), because each added concept also needs details
