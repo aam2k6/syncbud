@@ -67,10 +67,11 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
   (backend only until the design review). One thing at a time; never two Docker stacks.
 
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
-- `recover` runs restarted about 8:10 PM IST 2026-12-26 on the final code (reviews 5 and 6 fixed; ADR-011 trial): local (15 aims,
-  expected 9:00-10:15 PM IST) and hosted (7 aims, mostly replayed). The first hosted run scored
-  partial (7/15 aims) 0.829, 0.800 without one doubtful credit (D-092). Reports:
-  evals/reports/eval-record-recover-local.json, eval-hosted-recover-2026-12-26.json.
+- **CPU timing (ADR-011 D)** started 8:22 PM IST 2026-12-26: 3 large maps, CPU only, one at a time.
+  Expected finish 9:30-10:00 PM IST. Report evals/reports/adr007-cpu-recover.json. Limit: 22 min.
+- Local recovery run: DONE, 15/15 ready, recall 0.702 -> 0.777 (D-092). Hosted: 7-aim report 0.829
+  (0.800 without one doubtful credit); the final-code run stopped at 2 of 7 on the daily limits.
+  Next hosted window 5:30 AM IST 2026-12-27.
 - Local skeleton.v3 recording (fix 4): DONE 18:49 UTC 2026-12-25 (12:19 AM IST 12-26), 14/15
   ready + photosynthesis partial; rejected (D-091). Nothing armed. No jobs running.
 - M1.5 hosted run 2 (unattended unit `syncbud-m15-run2`): DONE 00:14 UTC 2026-12-25, 7/7 aims.
