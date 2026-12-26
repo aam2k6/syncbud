@@ -1,0 +1,32 @@
+{
+  "machine": {
+    "cpu": "x86_64",
+    "note": "CPU-only stack"
+  },
+  "runs": [
+    {
+      "aim": "Big-O notation",
+      "status": "ready",
+      "concepts": 15,
+      "message": null,
+      "first_progress_s": 1.02,
+      "done_s": 1177.7
+    },
+    {
+      "aim": "Linear regression",
+      "status": "ready",
+      "concepts": 15,
+      "message": null,
+      "first_progress_s": 0.28,
+      "done_s": 1102.1
+    },
+    {
+      "aim": "How compound interest works",
+      "status": "ready",
+      "concepts": 13,
+      "message": null,
+      "first_progress_s": 0.5,
+      "done_s": 767.9
+    }
+  ]
+}
