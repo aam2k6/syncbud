@@ -6,9 +6,11 @@ re-running any compile: the compiled Concept labels are already in each report.
 
 Writes `<report>.rescored.json` next to each report (before and after, per aim) and every
 judge decision used to evals/reports/judge-log.jsonl. Mode `replay` uses only the recorded
-decisions (no network). `record` runs twice: the first pass collects every question the
-recorded decisions do not answer, the judge answers them in batches (a handful of requests:
-Groq's free tier allows 100 a day), and the second pass scores from the decisions.
+decisions (no network). `record` first collects every question the recorded decisions do not
+answer and has the judge answer them in batches (a handful of requests: Groq's free tier allows
+100 a day). An answer can raise a follow-up question (a rejected link is matched again without
+its label), so collecting repeats until nothing is open; then a last pass scores from the
+decisions.
 """
 
 from __future__ import annotations
@@ -19,6 +21,7 @@ import json
 import os
 import pathlib
 import sys
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from evals.harness import precision_summary
@@ -38,6 +41,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 JUDGE_CASSETTE = ROOT / "cassettes" / "judge" / "decisions.json"  # one decision per question
 JUDGE_LOG = ROOT / "reports" / "judge-log.jsonl"
 PAIR_BATCH = 10
+MAX_ROUNDS = 6  # follow-up questions settle in 2-3 rounds; more means a loop, so fail loudly
 
 
 def golden_aims() -> dict[str, dict[str, Any]]:
@@ -154,6 +158,25 @@ async def check_pairs(embedder: Any, judge: LLMJudge) -> dict[str, Any]:
     }
 
 
+async def answer_all(collect: Callable[[], Awaitable[Any]], judge: LLMJudge) -> int:
+    """Collect open questions and have the judge answer them until none is left (D-091: one
+    round missed the follow-ups raised by its own answers). Returns the number of rounds that
+    asked something."""
+    for n in range(MAX_ROUNDS + 1):
+        await collect()
+        if not judge.queue and not judge.rate_queue:
+            return n
+        if n == MAX_ROUNDS:
+            break
+        print(
+            f"judge: round {n + 1}: {len(judge.queue)} new questions, "
+            f"{len(judge.rate_queue)} concepts to rate",
+            file=sys.stderr,
+        )
+        print(f"judge: {await judge.flush()} requests", file=sys.stderr)
+    raise RuntimeError(f"the judge still has open questions after {MAX_ROUNDS} rounds")
+
+
 def write_log(entries: list[dict[str, Any]]) -> None:
     """The judge's decisions of this run (cassette hits included), one JSON line each,
     appended after a line marking the run (review 2: overwriting lost the history)."""
@@ -216,13 +239,7 @@ async def main(argv: list[str] | None = None) -> int:
 
     try:
         if a.mode == "record":
-            await run(final=False)  # collect the unanswered questions
-            print(
-                f"judge: {len(judge.queue)} new questions, "
-                f"{len(judge.rate_queue)} concepts to rate",
-                file=sys.stderr,
-            )
-            print(f"judge: {await judge.flush()} requests", file=sys.stderr)
+            await answer_all(lambda: run(final=False), judge)
             judge.mode = "replay"
         judge.log.clear()
         ok = await run(final=True)

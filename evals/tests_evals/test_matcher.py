@@ -423,3 +423,50 @@ def test_D_089_rejected_links_and_removed_aliases_stay_out() -> None:
     ]
     for aim, concept, alias in gone:
         assert alias not in aims[aim].get("aliases", {}).get(concept, [])
+
+
+async def test_D_091_follow_up_questions_are_answered_in_the_same_run() -> None:
+    from evals.rescore import answer_all
+
+    class Asks(LLMJudge):
+        async def flush(self) -> int:
+            for k in self.queue:
+                self.cache[k] = {"chose": None, "reason": "r", "provider": "p", "judge": "j"}
+            self.queue = {}
+            return 1
+
+    judge = Asks(None, "collect")
+    first = JudgeItem("a", [], [("x", 0.7), ("y", 0.7)])
+    follow_up = JudgeItem("a", [], [("y", 0.7)])  # only asked once `first` is answered
+
+    async def collect() -> None:
+        _, provider = await judge("aim", [first])
+        if provider == "p":
+            await judge("aim", [follow_up])
+
+    assert await answer_all(collect, judge) == 2
+    judge.mode = "replay"
+    await judge("aim", [first, follow_up])  # no JudgeMissError: both are recorded
+
+
+async def test_D_091_questions_that_never_settle_fail_loudly() -> None:
+    import pytest
+
+    from evals.rescore import MAX_ROUNDS, answer_all
+
+    judge = LLMJudge(None, "collect")
+    rounds = 0
+
+    async def collect() -> None:
+        nonlocal rounds
+        rounds += 1
+        judge.rate_queue["k"] = ("aim", "label")
+
+    async def flush() -> int:
+        judge.rate_queue.clear()
+        return 1
+
+    judge.flush = flush  # type: ignore[method-assign]
+    with pytest.raises(RuntimeError, match="open questions"):
+        await answer_all(collect, judge)
+    assert rounds == MAX_ROUNDS + 1
