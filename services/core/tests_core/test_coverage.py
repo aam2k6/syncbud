@@ -15,6 +15,7 @@ from syncbud_core.compiler.coverage import (
 )
 from syncbud_core.compiler.pipeline import Deps, compile_aim
 from syncbud_core.compiler.skeleton import MAP_CAP, Skeleton
+from syncbud_core.compiler.validate import check, repair
 from syncbud_core.llm import LLMError, Router
 from syncbud_core.llm.config import Provider, RouterConfig
 from syncbud_core.retrieval.embed import HashEmbedder
@@ -178,3 +179,36 @@ async def test_D_092_compile_recovers_a_single_draft_idea_and_survives_a_failure
         assert res.status == "ready" and res.graph is not None
         labels = [n["label"] for n in res.graph["nodes"]]
         assert ("Base rate" in labels) is not down
+
+
+async def test_D_092_a_recovered_basic_comes_before_what_needs_it_with_its_failure_mode() -> None:
+    last = len(SK.concepts) - 1
+    d = Skeleton(
+        [("Counting outcomes", "Count the cases."), SK.concepts[0], SK.concepts[last]],
+        [("Counting a case twice", [0, 1]), ("Unrelated slip", [1])],
+        [(0, 1), (0, 2), (2, 0), (1, 2)],  # (2, 0) would close a cycle: left out
+    )
+
+    async def ask(concepts: list[str], dropped: list[str]) -> Any:
+        return reply((0, "x"))
+
+    out = await recover_drafted(SK, [d], HashEmbedder(), ask)
+    new = len(SK.concepts)
+    assert out.concepts[new][0] == "Counting outcomes"
+    assert out.prereqs == [*SK.prereqs, (new, 0), (new, last)]  # no "nearest -> new" edge
+    # the mode consensus lost with the concept is back; one it never needed is not added
+    assert out.failure_modes == [("Counting a case twice", [new, 0])]
+    assert check(repair(out)).ok
+
+
+async def test_D_092_notes_stay_local_in_the_recovery_call() -> None:
+    cloud = Provider("groq", "groq/test", hosted=True)
+    for opted_in, expected in ((False, "m"), (True, "groq/test")):
+        llm = OneOddDraft()
+        config = RouterConfig(local=Provider("local", "m", hosted=False), hosted=(cloud,))
+        d = Deps(Router(config, llm), HashEmbedder(), ground, FakeKernels())
+        d.notes_to_hosted = opted_in
+        assert (await compile_aim(d, "Bayes", ["upload-1"])).status == "ready"
+        # `ground` has no source headings, so this is the recovery call
+        used = [model for schema, model in llm.routed if schema == "CoverageAdditions"]
+        assert used == [expected]

@@ -12,8 +12,14 @@ import re
 from collections.abc import Awaitable, Callable, Sequence
 from typing import Any
 
+import networkx as nx
+import structlog
+
 from ..retrieval.embed import Embedder, cosine
+from .consensus import MAX_FAILURE_MODES
 from .skeleton import MAP_CAP, MAX_CONCEPTS, Skeleton, clean_text
+
+log = structlog.get_logger()
 
 MAX_TOPICS = 40  # schema: topic index <= 39
 MAX_ADDITIONS = 5  # schema: maxItems
@@ -105,6 +111,8 @@ def leftovers(mapped: Sequence[Sequence[float]], vecs: Sequence[Sequence[float]]
             continue
         out.append(i)
         have.append(v)
+    if len(out) > MAX_TOPICS:  # the schema's topic index stops at 39
+        log.info("compile.recover_truncated", dropped=len(out) - MAX_TOPICS)
     return out[:MAX_TOPICS]
 
 
@@ -128,12 +136,80 @@ async def recover_drafted(
         [f"{pool[i][0]} - {pool[i][1][:120]}" for i in left],
     )
     picks = list(dict.fromkeys(int(a.topic) for a in m.additions if 0 <= int(a.topic) < len(left)))
-    concepts, edges, notes = list(sk.concepts), list(sk.prereqs), list(sk.notes)
-    for t in picks[:room]:
-        label, summary = pool[left[t]]
-        sims = [cosine(pvecs[left[t]], v) for v in mvecs]
-        if sims:
-            edges.append((sims.index(max(sims)), len(concepts)))
-        concepts.append((label, summary))
-        notes.append(f"recovered draft concept: {label[:40]}")
-    return Skeleton(concepts, sk.failure_modes, edges, notes)
+    picks = picks[:room]
+    if not picks:
+        return sk
+    concepts, notes = list(sk.concepts), list(sk.notes)
+    for t in picks:
+        concepts.append(pool[left[t]])
+        notes.append(f"recovered draft concept: {pool[left[t]][0][:40]}")
+    # each drafted idea -> the map concept it names (nearest at cosine >= DUPLICATE)
+    all_vecs = [*mvecs, *(pvecs[left[t]] for t in picks)]
+    names: list[int | None] = []
+    for v in pvecs:
+        sims = [cosine(v, w) for w in all_vecs]
+        best = sims.index(max(sims))
+        names.append(best if sims[best] >= DUPLICATE else None)
+    new = range(len(mvecs), len(concepts))
+    edges = _drafted_edges(sk.prereqs, drafts, names, new)
+    for j in new:  # no draft links it to the map: after its nearest concept
+        if mvecs and not any(j in e for e in edges):
+            sims = [cosine(all_vecs[j], v) for v in mvecs]
+            edges.append((sims.index(max(sims)), j))
+    fms = _drafted_failure_modes(sk.failure_modes, drafts, names, new)
+    return Skeleton(concepts, fms, edges, notes)
+
+
+def _by_draft(
+    drafts: Sequence[Skeleton], names: Sequence[int | None]
+) -> list[tuple[Skeleton, list[int | None]]]:
+    """Each draft with the map index of each of its concepts (`names` runs over all drafts,
+    unlabelled concepts left out)."""
+    it = iter(names)
+    return [(d, [next(it) if label else None for label, _ in d.concepts]) for d in drafts]
+
+
+def _drafted_edges(
+    have: Sequence[tuple[int, int]],
+    drafts: Sequence[Skeleton],
+    names: Sequence[int | None],
+    new: range,
+) -> list[tuple[int, int]]:
+    """The map's edges plus the drafts' own prerequisites of the recovered concepts, so a
+    recovered basic comes before the ideas that need it. An edge that would close a cycle with
+    the map's voted edges is left out."""
+    g = nx.DiGraph(list(have))
+    out = list(have)
+    for d, idx in _by_draft(drafts, names):
+        for a, b in d.prereqs:
+            if not (0 <= a < len(idx) and 0 <= b < len(idx)):
+                continue
+            x, y = idx[a], idx[b]
+            if x is None or y is None or x == y or (x, y) in out or (x not in new and y not in new):
+                continue
+            if g.has_node(x) and g.has_node(y) and nx.has_path(g, y, x):
+                continue
+            g.add_edge(x, y)
+            out.append((x, y))
+    return out
+
+
+def _drafted_failure_modes(
+    have: Sequence[tuple[str, list[int]]],
+    drafts: Sequence[Skeleton],
+    names: Sequence[int | None],
+    new: range,
+) -> list[tuple[str, list[int]]]:
+    """The map's failure modes plus those the drafts tied to a recovered concept, which
+    consensus dropped with it (at most MAX_FAILURE_MODES in all)."""
+    out = [(label, list(idx)) for label, idx in have]
+    seen = {label.lower() for label, _ in out}
+    for d, at in _by_draft(drafts, names):
+        for label, idx in d.failure_modes:
+            mapped = sorted({k for i in idx if 0 <= i < len(at) and (k := at[i]) is not None})
+            if label.lower() in seen or not any(k in new for k in mapped):
+                continue
+            seen.add(label.lower())
+            # the recovered concepts first: they are why it is back
+            out.append((label, sorted(mapped, key=lambda k: (k not in new, k))[:5]))
+    return out[: max(MAX_FAILURE_MODES, len(have))]

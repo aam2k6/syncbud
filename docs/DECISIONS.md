@@ -839,10 +839,13 @@ special cases (linear/quadratic/logarithmic time).
   sees the map and the draft ideas not in it (cosine below 0.85 to every map label and to each
   other) and picks at most 5 essentials, within the cap of 15 (D-042). The label and summary
   added are the draft's own. Best effort: a failed call keeps the map.
-- **Relation to FR-AIM-4:** the vote itself is unchanged (3 drafts, cosine 0.85, 2 votes). An
-  idea with one vote can now enter through a second, separate check, as source headings
-  already do (D-023). This departs from the wording "keep only nodes that appear in at least 2
-  candidates"; it is recorded here and reported to Akul, and the SRS text is not changed.
+- **OPEN DEVIATION from FR-AIM-4 (Must), for Akul:** the SRS says "keep only nodes and edges that
+  appear in at least 2 candidates". The vote is unchanged, but the final map can now hold ideas
+  with one vote, and their edges and failure modes come from single drafts. The second check is
+  by the same model that drafted them, so it is weaker than D-023's outside source. FR-AIM-4 is
+  not met as written while this stands. Proposed SRS wording: "...and keep nodes and edges that
+  appear in at least 2 candidates; at most 5 essential concepts named by a single candidate may
+  be added, with that candidate's edges, after a separate review call, within the map cap."
 - **Spike** (picks simulated on recorded maps, judge.v4; not a full compile): hosted partial
   (7/15 aims) recall 0.552 -> 0.833 (ceiling with every dropped idea 0.886), precision 0.883 ->
   0.909, map size 8.4 -> 10.9; local 15 aims 0.702 -> 0.777 (ceiling 0.824), precision 0.976 ->
@@ -851,10 +854,25 @@ special cases (linear/quadratic/logarithmic time).
   noise). Without them: hosted about 0.805, local about 0.763.
 - **Real hosted run (2026-12-26), partial (7/15 aims), 0 pending:** recall 0.552 (run 2) ->
   0.829; precision 0.883 -> 0.910 (unreliable); mean map size 8.4 -> 11.0, max 15 (cap 15). The
-  drafts are run 2's recorded ones, so the change is the recovery step plus judge noise.
+  drafts are run 2's recorded ones and every new credit comes through a recovered label
+  (review 5). **In-sample:** the loss was diagnosed on these tuning aims; held-out not run.
+  Without the doubtful "Python Recursion Limits" credit: 0.800. Still missed although offered:
+  "Search Interval Halving" and "Time Complexity O(log n)" (it picked implementation steps).
 - **Acceptance** (D-042's rule, on real compiles): mean recall rises, precision falls by at most
   0.02, no map over the cap.
-- **Cost:** one more call per compile.
+- **Cost:** hosted, 7 aims: 123 -> 157 calls (+28%), because each added concept also needs details
+  and questions. ADR-007's local CPU limit (p95 22 min) was measured up to 13 concepts; maps
+  now reach 15, so it must be re-measured on CPU before this is accepted.
+- **Review 5 (independent), 14 findings.** Fixed: recovered concepts were always linked after
+  their nearest concept, so basics came after the ideas that need them; now the drafts' own
+  prerequisites are used (nearest only when there are none, never closing a cycle); failure
+  modes lost with a concept come back with it; a test that notes stay local in the new call;
+  a log line when the list is cut; the figures and wording above. Open: the 0.85 repeat filter
+  hides distinct siblings ("Determinants of Demand" / "of Supply"); the picks ignore part of
+  the prompt; near-duplicates per map are not counted; upload headings use up the room; the
+  judge stores "no decision" as a miss (0 cases so far); a rescored mean skips partial aims
+  (see `ready`/`n`); learner maps cached before the change are still served; e2e recordings
+  may not reach the new step. recover.v1 is frozen until the other 8 hosted aims are run.
 - **Rejected:** clustering on cleaned labels or on label plus summary (offline on the same
   drafts: no recall gain on local, none or a loss on hosted); a lower clustering threshold
   (D-028); keeping every dropped idea (maps of 17-21 concepts, over the cap).
