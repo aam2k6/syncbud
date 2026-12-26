@@ -74,10 +74,14 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
   quota). Status: `cat ~/.local/state/syncbud/m15-adr011.status`; log `m15-adr011.log` beside it. Pinned
   to f0a41b9: **do not change code under services/, packages/ or evals/*.py while it is armed**; it stops loudly.
   Reports evals/reports/eval-hosted-recover15-a1..a4.json, to be judged after.
-- **Local re-recording after D-093** (GPU) started 11:02 PM IST 2026-12-26, expected 11:45 PM-12:15 AM IST. Report
-  evals/reports/eval-record-recover-local-d093.json; the concept labels must equal the scored run's.
-- **Open before a push:** eval-smoke fails until that recording is committed; e2e recordings may also need
-  remaking; full `make lint typecheck test`, web tests, e2e not run on the final code.
+- **Local re-recording after D-093** (GPU): DONE 12:03 AM IST 2026-12-27 (exit 0). 15/15 ready, details 100%, every
+  concept label equal to the scored run; replayed offline: recall 0.777. Report
+  evals/reports/eval-record-recover-local-d093.json.
+- **Open before a push:** `make eval-smoke` still FAILS, on the matcher suite only (types, red and aims pass
+  one by one): 5 labelled pairs from D-089/D-090 never got a judge answer (quadratic formula; force x2;
+  exponential growth; carbon dioxide fixation). Ask them with the hosted judging batch after the
+  `syncbud-m15-adr011` job (`evals.rescore --pairs --mode record`), not before: they share its quota.
+  e2e recordings may also need remaking; e2e not run on the final code.
 - Local recovery run: DONE, 15/15 ready, recall 0.702 -> 0.777 (D-092). Hosted: 7-aim report 0.829
   (0.800 without one doubtful credit); the final-code run stopped at 2 of 7 on the daily limits.
   Next hosted window 5:30 AM IST 2026-12-27.
