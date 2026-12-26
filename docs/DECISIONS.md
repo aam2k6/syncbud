@@ -829,3 +829,29 @@ entries are discarded. Follow-ups: matcher pairs for "<cell/molecule> activation
 labels; rescore must judge follow-up questions raised by re-matching in the same run (it
 failed once with JudgeMissError and needed a second pass); then a v4 that keeps named
 special cases (linear/quadratic/logarithmic time).
+
+## D-092 Ideas that consensus dropped are reviewed once and the essential ones recovered (2026-12-26)
+- **Finding:** replaying the recorded drafts shows many missed essentials were drafted and then
+  dropped, because only one draft named them or the drafts worded them differently (cosine
+  below 0.85): "Likelihood", "Interest Rate", "Principal Amount", "Best Fit Line" / "Regression
+  Line", "Search Interval Halving". skeleton.v2 and v3 could not fix a loss after the draft.
+- **Decision:** after consensus and the source coverage check, one model call (`recover.v1`)
+  sees the map and the draft ideas not in it (cosine below 0.85 to every map label and to each
+  other) and picks at most 5 essentials, within the cap of 15 (D-042). The label and summary
+  added are the draft's own. Best effort: a failed call keeps the map.
+- **Relation to FR-AIM-4:** the vote itself is unchanged (3 drafts, cosine 0.85, 2 votes). An
+  idea with one vote can now enter through a second, separate check, as source headings
+  already do (D-023). This departs from the wording "keep only nodes that appear in at least 2
+  candidates"; it is recorded here and reported to Akul, and the SRS text is not changed.
+- **Spike** (picks simulated on recorded maps, judge.v4; not a full compile): hosted partial
+  (7/15 aims) recall 0.552 -> 0.833 (ceiling with every dropped idea 0.886), precision 0.883 ->
+  0.909, map size 8.4 -> 10.9; local 15 aims 0.702 -> 0.777 (ceiling 0.824), precision 0.976 ->
+  0.976, size 8.9 -> 10.8. Doubtful credits: "Python Recursion Limits" = stack overflow
+  (hosted), and "simple interest", which flipped to a match on an unchanged label (local; judge
+  noise). Without them: hosted about 0.805, local about 0.763.
+- **Acceptance** (D-042's rule, on real compiles): mean recall rises, precision falls by at most
+  0.02, no map over the cap.
+- **Cost:** one more call per compile.
+- **Rejected:** clustering on cleaned labels or on label plus summary (offline on the same
+  drafts: no recall gain on local, none or a loss on hosted); a lower clustering threshold
+  (D-028); keeping every dropped idea (maps of 17-21 concepts, over the cap).

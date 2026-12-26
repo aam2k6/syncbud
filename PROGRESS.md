@@ -40,7 +40,14 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
 - Fix 4 (skeleton.v3) measured on local and REJECTED (D-091): recall 0.716 -> 0.668 on the
   same 14 aims. Hosted v3 job not armed. Next session: matcher pairs for "activation/
   production" labels, rescore follow-up questions, v4 prompt, eval-smoke rerun before push.
-- Active now: `m2-hobbies` (since 08:00 UTC 2026-12-24): Akul's design review fixes, while
+- 2026-12-26 (IST evening): most misses are LOST BY CONSENSUS, not by the prompt: the idea is in
+  a draft but only one draft names it. New step `recover` (D-092, code committed): the model
+  reviews dropped draft ideas and picks at most 5 within the cap. Spike on recorded drafts
+  (simulated, not a full compile): hosted partial (7/15 aims) recall 0.552 -> 0.833, local
+  0.702 -> 0.777, precision not lower (still unreliable), maps about 2 concepts larger. Two
+  credits are doubtful (see D-092). Not reviewed yet. rescore follow-ups fixed (09ed5b1).
+- Next: judge both real runs, D-092 result, independent review, then the other 8 hosted aims.
+- (Older) Active: `m2-hobbies` (since 08:00 UTC 2026-12-24): Akul's design review fixes, while
   M1.5 waits for the next hosted window (00:00 UTC 2026-12-25).
 - Hosted run 1 (2026-12-23): partial (7/15 aims), mean 0.644 over the 6 ready; not the hosted
   recall. Analysis: docs/analysis/hosted-vs-local-2026-12-23.md (Cloudflare replies truncated
@@ -58,6 +65,9 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
   (backend only until the design review). One thing at a time; never two Docker stacks.
 
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
+- `recover` runs, started 7:38 PM (local, 15 aims) and about 7:42 PM IST (hosted, 7 aims) on
+  2026-12-26. Expected finish 8:00-8:45 PM IST. Reports: evals/reports/eval-record-recover-local.json
+  and eval-hosted-recover-2026-12-26.json (then judge with evals.rescore).
 - Local skeleton.v3 recording (fix 4): DONE 18:49 UTC 2026-12-25 (12:19 AM IST 12-26), 14/15
   ready + photosynthesis partial; rejected (D-091). Nothing armed. No jobs running.
 - M1.5 hosted run 2 (unattended unit `syncbud-m15-run2`): DONE 00:14 UTC 2026-12-25, 7/7 aims.
