@@ -324,3 +324,10 @@ the root cause, and the rule that prevents it. Newest milestone first.
   alone.
 - **What:** a re-run stopped by quota overwrote a complete report under the same name.
 - **Rule:** a re-run writes a new file name; a shorter run never replaces a longer one.
+
+## 2026-12-26 The stopwatch was wrong and a timed-out map looked busy for ever (M1.5)
+- **What:** the CPU timer read 8% high on WSL2; a job stopped by its timeout left the aim "compiling".
+- **Root cause:** CLOCK_MONOTONIC was trusted without a check; `except Exception` does not catch
+  CancelledError.
+- **Rule:** compare a timer with timestamps from the logs before reporting it; test each job's timeout
+  path for a final status.

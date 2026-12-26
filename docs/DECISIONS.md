@@ -894,3 +894,25 @@ special cases (linear/quadratic/logarithmic time).
 - **Rejected:** clustering on cleaned labels or on label plus summary (offline on the same
   drafts: no recall gain on local, none or a loss on hosted); a lower clustering threshold
   (D-028); keeping every dropped idea (maps of 17-21 concepts, over the cap).
+
+## D-093 Local details: smaller calls, usable concepts kept; timed-out maps end as failed (2026-12-26)
+- **Finding (ADR-011 D, first run, FAILED):** CPU only, one map at a time, on 8ff2c84: compound interest
+  13 concepts 20.8 min, linear regression 15 concepts 22.3 min, Big-O stopped by the 30-minute job
+  timeout after 27.8 min. Limit: 22 min.
+- **Times are wall clock.** The timer used CLOCK_MONOTONIC, which on this WSL2 machine ran 8% fast
+  (100.6 s against 93.0 s by Google's and Windows' clocks; CLOCK_MONOTONIC_RAW was exact). It had
+  printed 22.2, 24.1 and 30.0 min. `compile_timing` now uses the raw clock. The runs behind
+  ADR-007 may be overstated too (not known); the 22-minute limit is unchanged.
+- **Where the time went:** details calls of 6 concepts need about 1,700 tokens, more than the 180 s
+  local timeout allows on CPU: 1-2 of them per map were thrown away (2.8-5.7 min). 28 of 71 recorded
+  local details replies were invalid, most often because "essential" was left off some relations.
+- **Decision:** (1) 3 concepts per details call on the local model, 6 on hosted as before. (2) In the
+  first round, a partly invalid local reply keeps its valid concepts and only the others are asked
+  again. An unmarked relation counts as not essential only beside a marked one; with nothing
+  marked, the concept is asked again. The last round keeps the full repair call. (3) A cancelled or
+  timed-out compile sets the aim to `failed` with a message; before, it stayed "compiling" for ever.
+- **Effect on scores:** which concepts are in the map is decided before the details, so recall and
+  precision do not change. Local eval recordings of the details stage must be made again.
+- **Rejected:** compact one-line JSON (measured: the model wrote more facts, no time saved); marking a
+  relation essential when the model marked none (a guess about what a learner must master);
+  unwrapping quiz replies (saves 1 of 11); a longer timeout (ADR-007); a higher limit.

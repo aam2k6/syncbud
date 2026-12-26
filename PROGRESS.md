@@ -67,8 +67,11 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
   (backend only until the design review). One thing at a time; never two Docker stacks.
 
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
-- **CPU timing (ADR-011 D)** started 8:22 PM IST 2026-12-26: 3 large maps, CPU only, one at a time.
-  Expected finish 9:30-10:00 PM IST. Report evals/reports/adr007-cpu-recover.json. Limit: 22 min.
+- **CPU timing (ADR-011 D), run 1: FAILED** (20.8 min at 13 concepts, 22.3 at 15, Big-O timed out; D-093).
+- **CPU timing, run 2 (after D-093)** started 9:45 PM IST 2026-12-26: Big-O, linear regression, compound
+  interest. Expected finish 10:45-11:00 PM IST. Report evals/reports/adr007-cpu-d093.json.
+- **Hosted, all 15 aims (ADR-011 C):** script `~/.local/share/syncbud-night/m15-adr011-hosted.sh` written, NOT
+  armed; arm it only if run 2 passes (a lower cap would make it useless).
 - Local recovery run: DONE, 15/15 ready, recall 0.702 -> 0.777 (D-092). Hosted: 7-aim report 0.829
   (0.800 without one doubtful credit); the final-code run stopped at 2 of 7 on the daily limits.
   Next hosted window 5:30 AM IST 2026-12-27.
