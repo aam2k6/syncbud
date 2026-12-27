@@ -59,6 +59,8 @@ async def run_compile(
         last["stage"] = stage
         await events.publish(redis, aim.user_id, events.compile_progress(aim.id, stage, message, n))
 
+    running: set[uuid.UUID] = ctx.setdefault("compiling", set())
+    running.add(aim.id)  # the sweep leaves these alone, however long the laptop slept
     try:
         result = await _compile_and_save(ctx, store, deps_for, aim, progress, last)
     except (asyncio.CancelledError, Exception) as exc:
@@ -67,22 +69,30 @@ async def run_compile(
         log.error(
             "compile.stopped", aim_id=str(aim.id), stage=last["stage"], error=type(exc).__name__
         )
-        await _end_stopped(store, aim.id, last["stage"], type(exc).__name__, progress)
+        await _end_stopped(ctx, store, aim.id, last["stage"], type(exc).__name__, progress)
         raise
+    finally:
+        running.discard(aim.id)
     n = len(result.graph["concepts"]) if result.graph else 0
     await progress(result.status, result.message or "Your concept map is ready", n)
-    if result.status == "partial":
-        await enqueue_fill(ctx, aim.id, 1)
     return result
 
 
 async def _end_stopped(
-    store: LearningStore, aim_id: uuid.UUID, stage: str, error: str, progress: Any
+    ctx: dict[str, Any],
+    store: LearningStore,
+    aim_id: uuid.UUID,
+    stage: str,
+    error: str,
+    progress: Any,
 ) -> None:
     """Best effort: each step is tried even if another fails; the sweep catches the rest. A map
-    that was saved before the job stopped keeps its status."""
+    that was saved before the job stopped keeps its status, and a partial one is still filled in
+    (one job id per attempt, so queueing the fill twice does nothing)."""
     try:
         now = await store.get_aim(aim_id)
+        if now is not None and now.status == "partial":
+            await enqueue_fill(ctx, aim_id, 1)
         if now is None or now.status not in ("queued", "compiling"):
             return
         await store.set_aim_status(aim_id, "failed", STOPPED_MESSAGE)
@@ -127,6 +137,8 @@ async def _compile_and_save(
             },
             None if result.cached or result.preparing else result.key_vector,
         )
+        if result.status == "partial":  # at once: nothing after this may lose the fill
+            await enqueue_fill(ctx, aim.id, 1)
         await store.record_job(aim.id, "done", result.status, None, result.notes)
     else:
         await store.set_aim_status(aim.id, result.status, result.message, result.aim_type)
@@ -230,7 +242,9 @@ async def compile_aim_job(ctx: dict[str, Any], aim_id: str) -> str:
 
 async def sweep_stale_compiles(ctx: dict[str, Any]) -> int:
     """D-093: a job killed outright (out of memory, power cut) cannot mark its own aim."""
-    n: int = await ctx["store"].fail_stale_compiles(STALE_COMPILE_S, STOPPED_MESSAGE)
+    n: int = await ctx["store"].fail_stale_compiles(
+        STALE_COMPILE_S, STOPPED_MESSAGE, frozenset(ctx.get("compiling") or ())
+    )
     if n:
         log.error("compile.stale_ended", aims=n)
     return n

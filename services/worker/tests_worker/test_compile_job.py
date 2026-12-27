@@ -151,6 +151,24 @@ async def test_D_093_the_sweep_ends_only_stale_compiles() -> None:
     assert [a.status for a in (old, new, done)] == ["failed", "compiling", "ready"]
 
 
+async def test_D_093_the_sweep_leaves_a_running_job_alone_after_the_laptop_slept() -> None:
+    redis, store = fakeredis.FakeAsyncRedis(), InMemoryLearningStore()
+    aim = await store.create_aim(uuid.uuid4(), "Bayes", [])
+    ctx: dict[str, Any] = {"redis": redis, "store": store}
+    swept: list[int] = []
+
+    class SleepsMidway(FakeLLM):
+        async def complete(self, req: Any) -> Any:
+            if not swept:
+                store.compiling_since[aim.id] -= timedelta(seconds=STALE_COMPILE_S + 1)
+                swept.append(await sweep_stale_compiles(ctx))
+            return await super().complete(req)
+
+    result = await run_compile(ctx, store, _deps_for(SleepsMidway(), store), aim.id)
+    assert swept == [0] and result is not None and result.status == "ready"
+    assert ctx["compiling"] == set()  # a job that ended is swept again like any other
+
+
 async def test_compile_job_entry_uses_context() -> None:
     redis = fakeredis.FakeAsyncRedis()
     store = InMemoryLearningStore()
@@ -327,6 +345,22 @@ async def test_D_036_a_partial_map_is_filled_in_the_background() -> None:
     assert [e["value"]["stage"] for e in await _drain(pubsub)] == ["ready"]
     # a second run (duplicate job) does nothing
     assert await run_fill({"redis": redis}, store, _deps_for(FakeLLM(), store), aim.id, 2) is None
+
+
+async def test_D_093_a_job_stopped_after_saving_a_partial_map_still_queues_its_fill() -> None:
+    class StoppedWhileQueueing(_ArqLikeRedis):
+        async def enqueue_job(self, name: str, *args: Any, **kw: Any) -> None:
+            if not self.enqueued:
+                self.enqueued.append(("stopped", (), {}))
+                raise asyncio.CancelledError
+            await super().enqueue_job(name, *args, **kw)
+
+    redis, store = StoppedWhileQueueing(), InMemoryLearningStore()
+    aim = await store.create_aim(uuid.uuid4(), "Understand Bayes' theorem", [])
+    with pytest.raises(asyncio.CancelledError):
+        await run_compile({"redis": redis}, store, _deps_for(_NoDetailsFor(), store), aim.id)
+    assert store.aims[aim.id].status == "partial"
+    assert [(n, a) for n, a, _ in redis.enqueued[1:]] == [("fill_aim_job", (str(aim.id), 1))]
 
 
 async def test_D_036_fill_retries_then_gives_up_loudly() -> None:
