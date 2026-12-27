@@ -81,6 +81,12 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
 - **CPU timing (ADR-011 D), run 1: FAILED** (20.8 min at 13 concepts, 22.3 at 15, Big-O timed out; D-093).
 - **CPU timing, run 2 (after D-093): PASSED narrowly**, worst 20.9 min at 15 concepts, limit 22 (ADR-011 D).
+- **NOW (2:30 PM IST 2026-12-27):** attempts 1-2 done: 13 of 15 aims complete in report a1 (a2 found no quota). The unit
+  is re-armed with `m15-adr011-last2.sh` for **modular-arithmetic and vaccines only**: 5:35 AM IST 12-28 (expected
+  5-20 min), again 1:45 PM; report a3. Reason: Cloudflare-recorded replies miss when Groq is tried first, so a full
+  re-run would re-spend quota. Score a1 (13) + a3 (2) together, same code f0a41b9.
+- **Branch `m1.5-fixes`** (worktree `~/dev/syncbud-fixes`): review 8 minors and D-094. Merge into `m1.5-recall` only
+  after the unit ends.
 - **Hosted, all 15 aims (ADR-011 C), unattended:** user unit `syncbud-m15-adr011`, re-armed after a laptop
   shutdown; attempt 1 started 11:26 AM IST 2026-12-27 (expected end by 12:55 PM IST, earlier if the quota runs
   out). Next attempts 1:45 PM IST 12-27, then 5:35 AM and 1:45 PM IST 12-28, until 15 maps are complete (about two days of
