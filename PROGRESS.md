@@ -2,6 +2,21 @@
 
 Updated after every working step, so work can resume from here.
 
+## M1.5: key-terms trial (2026-12-27 night, branch `m1.5-fixes`)
+- **Where ideas are lost** (recorded drafts, local 15 and hosted 13 aims): most are never drafted by name, only folded
+  into a heading ("Common Big-O classes", "Sides of a Triangle"); others are offered, but the recovery
+  picks advanced or implementation ideas instead ("Master Theorem").
+- **Idea on trial:** one call lists a beginner's key terms from the aim alone; those and the dropped draft
+  ideas go to a stricter picker (it replaces `recover.v1`). Not in the compiler yet.
+- **Local trial (simulated on recorded maps, NOT scored: new labels are unjudged):** it now names right triangle,
+  legs, remainder, glucose and reversible reaction; still missing logarithmic time, demand curve and
+  supply curve. It also picks some weak ideas ("Newton", "Virus").
+- **Next, 2026-12-28 after 5:35 AM IST:** finish the last 2 hosted aims; judge a1 + a3 (94+ questions), the 5 old pairs
+  and the 31 story pairs; then the same trial on hosted (about 30 calls) if quota is left; judge; reviewer.
+  Adopt only on D-042's rule. A new local call needs CPU re-timing (ADR-011 D). Scripts:
+  `~/.local/state/syncbud/keyterms/`.
+- Ten unseen aims are frozen (D-095), waiting for Akul's look.
+
 ## Current: M1.5 "Recall to 0.90" (branch `m1.5-recall`, rebased onto main after PR #3)
 
 Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops only.
