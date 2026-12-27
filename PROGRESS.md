@@ -66,6 +66,18 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
 - When the day's hosted quota is spent and nothing local is left: switch to `m2-hobbies`
   (backend only until the design review). One thing at a time; never two Docker stacks.
 
+### Akul's app test, "Ramayana" (2026-12-27, local model, 7 concepts, 8.8 min on GPU): "okayish, not up to the mark"
+- **Quiz items with more than one right choice** (worst): "Which character is a main character?" offers both Rama
+  and Sita; "Which moral value is central?" offers duty, loyalty and righteousness, all in the concept's relations.
+- **Wrong quiz fact:** an item's key says Hanuman is not a main character.
+- **Empty concept and questions:** "Plot Structure" teaches that the story has a beginning, middle and end.
+- **Missing ideas:** Rama's exile only inside another concept; Hanuman and the search, Lakshmana, Kaikeyi's
+  demand, the vanara alliance and bridge, Valmiki, the seven books: no concept.
+- **Garbled words:** "Ramaythan", "Ram-than".
+- Idea to test first (no model call, so no CPU time added): reject an item when another choice also satisfies the
+  concept's stored relations, or is the key of a near-identical question. Not covered by the recall metric.
+  Code only after the `syncbud-m15-adr011` job. Never a golden or held-out aim (Akul saw its output).
+
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
 - **CPU timing (ADR-011 D), run 1: FAILED** (20.8 min at 13 concepts, 22.3 at 15, Big-O timed out; D-093).
 - **CPU timing, run 2 (after D-093): PASSED narrowly**, worst 20.9 min at 15 concepts, limit 22 (ADR-011 D).
