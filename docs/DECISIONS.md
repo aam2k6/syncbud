@@ -951,3 +951,19 @@ special cases (linear/quadratic/logarithmic time).
   differently), wrong keys ("Hanuman is not a main character"), vague concepts. A model check would find more
   but needs a CPU re-timing (ADR-011 D is 1.1 min under its limit), or runs on hosted only: open.
 - **Rejected:** dropping near-identical questions with different answers (0 found in 509).
+
+## D-095 Ten unseen aims from other kinds of subject (2026-12-27)
+- **Why (Akul):** 15 science, maths and finance aims do not show that any typed topic works.
+- **Decision:** `evals/golden/unseen_aims.jsonl`, 10 aims: two stories, three history, philosophy, cooking,
+  photography, civics, technology, in real-user wording. Never used for tuning; scored only at checkpoints and
+  reported on its own, next to the 15 tuning and 10 held-out aims, whose targets do not change.
+  Akul has not approved the lists. The Ramayana is left out because its result was already seen.
+- **Timing:** drafted before the key-terms fix was designed or tried; no unseen aim has been compiled. The
+  lists were corrected from the review while that fix was being tried on tuning aims; the reviewer did
+  not know about the fix.
+- **Independent review: 25 findings.** Applied: every replacement list (double ideas split, aliases that
+  gave false credit removed), the sources and their gaps, the hash, this entry, stronger tests.
+  Open: (1) the recall judge is not validated on stories, history or philosophy: 20-30 labelled pairs on
+  *other* such topics are needed, or every decision checked by hand, before a score is trusted; (2) the precision
+  judge calls history "not relevant", so precision is not reported on this set; (3) the set is a
+  little harder (6.5 essentials an aim against 5.6 and 5.3), so its mean is not like for like.

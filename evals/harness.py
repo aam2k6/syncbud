@@ -623,7 +623,8 @@ async def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--aims-file",
         default="aims.jsonl",
-        help="golden aims file in evals/golden (heldout_aims.jsonl: M1.5 checkpoints only)",
+        help="golden aims file in evals/golden (heldout_aims.jsonl and "
+        "unseen_aims.jsonl: checkpoints only)",
     )
     ap.add_argument("--out", default="")
     ap.add_argument("--no-gate", action="store_true", help="report only (model comparison)")

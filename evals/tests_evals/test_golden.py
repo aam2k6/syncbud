@@ -49,9 +49,39 @@ def test_D_034_heldout_set_is_frozen() -> None:
     assert digest == HELDOUT_SHA256, "heldout_aims.jsonl is frozen (D-034): ask Akul first"
 
 
+# Frozen after its independent review (D-095): a checkpoint set, never used for tuning.
+UNSEEN_SHA256 = "971ae40ae355c540574928fcac016d5802bb6fa1d7c7151e8bbdb1c4975de5c5"
+
+
+def test_D_095_unseen_aims_are_frozen_and_separate_from_the_other_sets() -> None:
+    import hashlib
+
+    from evals.matcher import content_words
+
+    assert hashlib.sha256((GOLDEN / "unseen_aims.jsonl").read_bytes()).hexdigest() == UNSEEN_SHA256
+    unseen = _load("unseen_aims.jsonl")
+    _check(unseen)
+    others = [*_load("aims.jsonl"), *_load("heldout_aims.jsonl")]
+    assert len({r["id"] for r in unseen}) == len(unseen) == 10
+    assert not {r["id"] for r in unseen} & {r["id"] for r in others}
+    assert not {r["aim"].lower() for r in unseen} & {r["aim"].lower() for r in others}
+    for r in unseen:  # one name never credits two concepts of the same aim
+        owner: dict[tuple[str, ...], str] = {}
+        for c in [*r["essential_concepts"], *r.get("optional_concepts", [])]:
+            for name in [c, *r["aliases"].get(c, [])]:
+                key = tuple(content_words(name))
+                assert owner.setdefault(key, c) == c, (r["id"], name)
+
+
 # D-035 leakage guard: golden references are never compile sources.
 RUNTIME_DIRS = ("services", "packages", "apps/web/src", "data")
-GOLDEN_MARKERS = ("evals/golden", "essential_concepts", "heldout_aims", "aims.jsonl")
+GOLDEN_MARKERS = (
+    "evals/golden",
+    "essential_concepts",
+    "heldout_aims",
+    "unseen_aims",
+    "aims.jsonl",
+)
 
 
 def test_D_035_runtime_code_never_reads_golden_references() -> None:
@@ -103,7 +133,7 @@ def test_D_035_allowed_compile_sources_come_from_config() -> None:
 
 def test_D_035_every_golden_aim_records_its_reference_sources() -> None:
     hosts = allowed_hosts()
-    for name in ("aims.jsonl", "heldout_aims.jsonl"):
+    for name in ("aims.jsonl", "heldout_aims.jsonl", "unseen_aims.jsonl"):
         for case in _load(name):
             refs = case.get("reference_sources")
             assert refs, case["id"]
@@ -116,6 +146,6 @@ def test_D_035_every_golden_aim_records_its_reference_sources() -> None:
 
 
 def test_D_035_no_golden_aim_names_all_its_references() -> None:
-    for name in ("aims.jsonl", "heldout_aims.jsonl"):
+    for name in ("aims.jsonl", "heldout_aims.jsonl", "unseen_aims.jsonl"):
         for case in _load(name):
             assert leakage_problems(case, []) == [], case["id"]
