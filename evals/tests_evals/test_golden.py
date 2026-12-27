@@ -73,6 +73,14 @@ def test_D_095_unseen_aims_are_frozen_and_separate_from_the_other_sets() -> None
                 assert owner.setdefault(key, c) == c, (r["id"], name)
 
 
+def test_D_095_story_pairs_never_use_the_unseen_aims() -> None:
+    unseen, pairs = _load("unseen_aims.jsonl"), _load("matcher_pairs_stories.jsonl")
+    assert not {p["aim"] for p in pairs} & {r["id"] for r in unseen}
+    names = {c.lower() for r in unseen for c in r["essential_concepts"]}
+    assert not {p["concept"].lower() for p in pairs} & names
+    assert {p["same"] for p in pairs} == {True, False} and all(p["aim_text"] for p in pairs)
+
+
 # D-035 leakage guard: golden references are never compile sources.
 RUNTIME_DIRS = ("services", "packages", "apps/web/src", "data")
 GOLDEN_MARKERS = (
