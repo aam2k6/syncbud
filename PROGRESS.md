@@ -69,8 +69,9 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
 - **CPU timing (ADR-011 D), run 1: FAILED** (20.8 min at 13 concepts, 22.3 at 15, Big-O timed out; D-093).
 - **CPU timing, run 2 (after D-093): PASSED narrowly**, worst 20.9 min at 15 concepts, limit 22 (ADR-011 D).
-- **Hosted, all 15 aims (ADR-011 C), unattended:** user unit `syncbud-m15-adr011`, armed 11:03 PM IST 2026-12-26.
-  Attempts 5:35 AM and 1:45 PM IST on 12-27 and 12-28 until 15 maps are complete (about two days of
+- **Hosted, all 15 aims (ADR-011 C), unattended:** user unit `syncbud-m15-adr011`, re-armed after a laptop
+  shutdown; attempt 1 started 11:26 AM IST 2026-12-27 (expected end by 12:55 PM IST, earlier if the quota runs
+  out). Next attempts 1:45 PM IST 12-27, then 5:35 AM and 1:45 PM IST 12-28, until 15 maps are complete (about two days of
   quota). Status: `cat ~/.local/state/syncbud/m15-adr011.status`; log `m15-adr011.log` beside it. Pinned
   to f0a41b9: **do not change code under services/, packages/ or evals/*.py while it is armed**; it stops loudly.
   Reports evals/reports/eval-hosted-recover15-a1..a4.json, to be judged after.
