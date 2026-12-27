@@ -600,7 +600,7 @@ def build(deps: Deps, fill: bool = False) -> Any:
                 m: RubricItems = await llm(RubricItems, "compiler/RubricItems.json", msgs)
             except LLMError:
                 return
-            good = [
+            good: list[dict[str, Any]] = [
                 {
                     "prompt": it.prompt,
                     "choices": [c.root for c in it.choices],
