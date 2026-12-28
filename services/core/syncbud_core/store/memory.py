@@ -162,6 +162,10 @@ class InMemoryLearningStore:
     async def aim_graph(self, aim_id: uuid.UUID) -> dict[str, Any] | None:
         return self.graphs.get(aim_id)
 
+    async def maths_aims(self) -> list[uuid.UUID]:
+        ids = {c.aim_id for c in self.concept_rows.values() if c.oracle == "math"}
+        return [a.id for a in reversed(self.aims.values()) if a.id in ids and a.status == "ready"]
+
     async def mark_preparing(self, concept_id: uuid.UUID) -> None:
         c = self.concept_rows[concept_id]
         c.preparing = True

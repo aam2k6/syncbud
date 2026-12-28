@@ -16,11 +16,13 @@ from arq import cron, func
 from syncbud_core import events
 from syncbud_core.compiler.kernels import HttpKernelClient, KernelCallError, KernelUnavailableError
 from syncbud_core.compiler.pipeline import CompileResult, Deps, compile_aim, fill_concepts
+from syncbud_core.compiler.seeds import hosted_has_room
+from syncbud_core.learning import oracle_of
 from syncbud_core.llm import Router
 from syncbud_core.llm.config import from_env
 from syncbud_core.llm.factory import transport_from_env
 from syncbud_core.llm.usage import RedisUsageStore
-from syncbud_core.store import LearningStore, PostgresLearningStore
+from syncbud_core.store import ConceptState, LearningStore, PostgresLearningStore
 
 from .queues import QueueEmbedder, QueueGrounder, arq_redis_settings
 from .seeds import SEED_JOB_TIMEOUT_S, seed_aims_job
@@ -295,6 +297,38 @@ async def sweep_stale_compiles(ctx: dict[str, Any]) -> int:
     return n
 
 
+REPAIR_SHARE = 0.5  # of the free daily quota: the rest is for learners
+
+
+async def repair_misfits(ctx: dict[str, Any]) -> int:
+    """D-108: maps saved before the rule hold maths exercises that are not about their concept,
+    and no quiz. One map per run goes back to the background fill, which writes the quizzes.
+    What a learner already understood stays; a concept in progress starts its count again."""
+    store: LearningStore = ctx["store"]
+    router: Router = ctx["router"]
+    if ctx.get("compiling"):
+        return 0
+    if router.config.hosted and not await hosted_has_room(router, REPAIR_SHARE):
+        return 0
+    for aim_id in await store.maths_aims():
+        aim = await store.get_aim(aim_id)
+        if aim is None:
+            continue
+        wrong = [c for c in await store.concepts(aim_id) if oracle_of(c) != c.oracle]
+        states = await store.states(aim.user_id, [c.id for c in wrong])
+        todo = [c for c in wrong if c.id not in states or states[c.id].stage != "UNDERSTOOD"]
+        if not todo:
+            continue
+        for c in todo:
+            if c.id in states:
+                await store.put_state(aim.user_id, c.id, ConceptState("TRANSFER"))
+            await store.mark_preparing(c.id)
+        await enqueue_fill(ctx, aim_id, 1)
+        log.info("compile.misfits_repaired", aim_id=str(aim_id), concepts=len(todo))
+        return len(todo)
+    return 0
+
+
 async def startup(ctx: dict[str, Any]) -> None:
     config = from_env()
     ctx["store"] = PostgresLearningStore.from_url(
@@ -323,6 +357,7 @@ class WorkerSettings:
     cron_jobs: ClassVar[list[Any]] = [
         cron(seed_aims_job, hour={3}, minute={0}, timeout=SEED_JOB_TIMEOUT_S, unique=True),
         cron(sweep_stale_compiles, minute=set(range(0, 60, 10)), unique=True),
+        cron(repair_misfits, minute=set(range(5, 60, 10)), unique=True),  # D-108
     ]
     on_startup = startup
     on_shutdown = shutdown

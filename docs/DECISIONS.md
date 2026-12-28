@@ -1181,7 +1181,8 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   judged** (3 requests). Precision 0.908 to 0.911, but its judge has not passed its own check.
 - **D: no longer valid since D-108, the timing must be repeated.** The argument was: carries over to `m1.5-fixes`: timed at d484e81, worst 20.9 of 22 min. Since then no local model call was added while
   `quiz_check` and `quiz_batch` are off (both hosted only). New local calls or v3 need a new timing.
-- **C on the local model:** measured in D-092 (0.702 to 0.777). It carries over by the same argument, and the PR must state it.
+- **C on the local model:** measured in D-092 (0.702 to 0.777). It still holds: later changes, D-108 included, alter exercises, not which concepts are in
+  the map. The PR must state it.
 - **The matcher pair check fails (3 of 105 wrong, 8 answers pending), so CI would fail. Diagnosis only, nothing changed yet:**
   1. "Calvin cycle" / "Light-Independent Reactions": the check calls the matcher without the golden aliases that scoring passes. With them
      it is right without asking the judge.
@@ -1207,8 +1208,15 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Decision:** `compiler/families.py`: a family counts only when the concept's **whole** name is its topic. The rest get quiz questions or, if none could be
   written, a simple question built from the map; their rubric comes from the essential relations (FR-KER-5). Strict on purpose: a wrong exercise is
   worse than a quiz. The first version searched for one word in the name; the reviewer showed it accepted "Plant Roots" and "Cell Differentiation".
-- **Saved maps are repaired when read** (`learning.oracle_of`): the misfit exercise is not asked, and one already open is closed. Seed maps are made again
-  (`RULES` in their provenance). **Evidence already earned on wrong exercises is kept.**
+- **Saved maps:** a misfit exercise is never asked again: an open one is closed, and an answer sent from an old page does not count (`learning.oracle_of`).
+  These concepts have no quiz (105 of 105 on the dev machine), and the simple question built from the map would repeat, so they go back to the
+  background fill: maps served from the cache at once, maps learners already have one at a time by the worker (`repair_misfits`, every 10 minutes,
+  within half of the free quota). Meanwhile they show "being prepared". **What a learner already understood stays**; a concept in progress starts its
+  count again, and only quiz answers count for it.
+- **Seed maps are all made again** (`RULES` in their provenance): 30 seeds, about 20 min each on CPU, so about 10 hours or three nights.
+- **Known limits of the name rule:** a bare "Derivatives", "Differentiation" or "Determinants" is taken as maths in any subject; "Mean of a Function" gets the
+  average of a list. The reviewer tried 299 new labels: none that clearly names another subject was accepted. Some that fit are refused ("Bayes' Law",
+  "Solving Two-Step Equations") and get a quiz.
 - **Rejected:** asking the model again (it made the mistake, and costs a call per concept); matching the summary too (a passing mention fools it); a list of
   forbidden words (cannot keep up); a similarity threshold (not explainable, needs tuning); fixing only the missing `math_family` key (3 of 4 cases).
 - **A replay now fails when a quiz is missing** (`no_quiz`), and the compile logs `quiz_missing`. Before, a missing recording passed unseen.

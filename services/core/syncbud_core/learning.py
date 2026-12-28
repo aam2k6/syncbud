@@ -356,6 +356,18 @@ class Loop:
         n = await self.store.count_items(user_id, concept.id)
         if item.kind == "rubric" and not item.payload.get("mcq"):
             raise LoopError("item")  # an empty item from before D-102 has nothing to answer
+        if item.answered_at is None and item.kind == "math" and oracle_of(concept) != "math":
+            await self.store.answer_item(item.id)  # D-108: sent from a page opened before
+            return {
+                "verdict": {
+                    "correct": False,
+                    "score": 0.0,
+                    "explanation": "This question was replaced by a better one. It did not count.",
+                    "expected": "",
+                    "judged": True,
+                },
+                "concept": await self.view(user_id, concept, extra=[]),
+            }
         # D-102: check first, so a kernel that is down never uses up the learner's answer
         checked = None
         if name != "skip" and item.answered_at is None:
@@ -428,6 +440,8 @@ class Loop:
             "TRANSFER"
         )
         recent = await self.store.evidence(user_id, concept.id, WINDOW)
+        if oracle_of(concept) == "rubric":  # D-108: not what an unrelated maths exercise gave
+            recent = [e for e in recent if e.judged]
         total_w = sum(e.weight for e in recent)
         score = sum(e.outcome * e.weight for e in recent) / total_w if total_w else 0.0
         answered, n_correct = state.answered + 1, state.correct + (1 if correct else 0)

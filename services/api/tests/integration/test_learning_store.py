@@ -244,6 +244,7 @@ async def test_D_093_stale_compiles_end_as_failed() -> None:
                 text("UPDATE aims SET updated_at = now() - interval '46 minutes' WHERE id = :id"),
                 {"id": old.id},
             )
+        assert old.id not in await store.maths_aims()  # D-108: only ready maps
         await store.fail_stale_compiles(2700, "Please try again.", frozenset({old.id}))
         kept = await store.get_aim(old.id)  # its job is still running
         assert kept is not None and kept.status == "compiling"

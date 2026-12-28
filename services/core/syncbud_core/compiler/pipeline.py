@@ -262,13 +262,24 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
             ).value
 
     def served(hit: dict[str, Any]) -> CompileResult:
+        labels = {n["id"]: n["label"] for n in hit["graph"]["nodes"]}
+        # D-108: a map made before the rule may hold maths exercises about something else;
+        # the background fill writes their quizzes
+        redo = [
+            c["node_id"]
+            for c in hit["graph"]["concepts"]
+            if (c.get("kernel_task") or {}).get("kind") == "math"
+            and not family_fits(str(c["kernel_task"].get("family")), labels[c["node_id"]])
+        ]
+        total = len(hit["graph"]["concepts"])
         return CompileResult(
-            "ready",
-            None,
+            "partial" if redo else "ready",
+            f"{len(redo)} of {total} concepts are still being prepared." if redo else None,
             hit["graph"],
             hit.get("items") or {},
             hit.get("aim_type"),
             cached=True,
+            preparing=redo,
         )
 
     async def safety(state: State) -> State:

@@ -320,6 +320,17 @@ class PostgresLearningStore:
             )
         return g
 
+    async def maths_aims(self) -> list[uuid.UUID]:
+        async with self._engine.connect() as c:
+            rows = await c.execute(
+                text(
+                    "SELECT a.id FROM aims a WHERE a.status = 'ready' AND EXISTS (SELECT 1 "
+                    "FROM concepts k WHERE k.aim_id = a.id AND k.oracle = 'math') "
+                    "ORDER BY a.created_at DESC"
+                )
+            )
+            return list(rows.scalars())
+
     async def mark_preparing(self, concept_id: uuid.UUID) -> None:
         async with self._engine.begin() as c:
             aim_id = await c.scalar(
