@@ -1040,4 +1040,9 @@ special cases (linear/quadratic/logarithmic time).
 - **Next (proposal):** a blind check. A strong model answers each question without seeing the marked answer, and may say "several are
   right" or "none"; a disagreement drops the question. Validate it on this sample first (it must catch most of the 11 and keep the
   good ones). It costs hosted calls (one batched call per few concepts), so it waits for quota after the v3 trial.
+- **First trial, local 4B model, one answer per question (2026-12-28):** each choice is judged without the key, options shuffled; a question
+  is dropped unless exactly the marked choice is called right. It catches 6 of the 11 unfair questions (2 of 4 wrong, 4 of 7 with
+  several right), drops 4 of 46 good ones and 0 of 3 loose ones; about 2 s a question. Kept questions would be 5 in 50 unfair instead of
+  11 in 60. Small sample, one labeller, no tuning. Answers: `docs/review/quiz-blind-local-2026-12-28.jsonl`. Next: the same prompt on
+  gpt-oss-120b, which must do better than this; then replacement questions, so that a concept keeps at least 4.
 - **Rejected:** the local 4B model as the checker without validation; hiding all quiz questions (concepts would lose their check).
