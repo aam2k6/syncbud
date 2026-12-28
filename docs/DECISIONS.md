@@ -1273,6 +1273,10 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   and 2 in binary search; 77 of 159 quizzes have fewer than 4 questions.
 - **Found by the reviewer:** `tidy_additions` dropped "Sorted List Requirement" although it is word for word one of the listed topics; the model had
   written -1 beside it, and the old repair call had corrected that.
+  **Fixed:** a pick with -1 whose label is word for word one listed topic keeps that topic's number. Among all recorded replies this changes only
+  that one, so binary search must be recorded again. Not chosen: matching similar wording (a guess), or always asking again (about 20 s).
+- **One-line JSON for the drafts, tried and rejected:** same requests, one line instead of indented. Six drafts of Big-O and binary search used 480 to 700
+  tokens instead of 680 to 1,060, but the Big-O drafts named 10, 10 and 14 ideas instead of 15 each. That could cost recall.
 - **Expected CPU time, new estimate:** 21.5 to 23 min for the worst map (Big-O), at best an even chance. The one timing run is not used yet.
 
 ## D-110 A background fill that is stopped does not strand its concepts (2026-12-29)

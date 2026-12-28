@@ -741,8 +741,12 @@ def test_D_109_a_wrapped_quiz_is_unwrapped_and_bad_questions_are_left_out() -> N
 
 def test_D_109_minus_one_means_none_of_these_and_nothing_else_is_lost() -> None:
     real = {"topic": 1, "label": "Kept", "summary": "x" * 900}  # too long: still a repair call
-    out = tidy_additions({"additions": [{"topic": -1, "label": "x", "summary": "y"}, real]})
-    assert out == {"additions": [real]}
+    none = {"topic": -1, "label": "x", "summary": "y"}
+    copied = {"topic": -1, "label": "sorted list Requirement", "summary": "y"}
+    twice = {"topic": -1, "label": "Same", "summary": "y"}
+    listed = ["Same - a", "Kept - b", "Same - c", "Sorted List Requirement - it must be sorted"]
+    out = tidy_additions({"additions": [none, copied, twice, real]}, listed)
+    assert out == {"additions": [{**copied, "topic": 3}, real]}
     mode = {"label": "Mixes up a and b", "concepts": [-1, 2]}
     ok = {"label": "Another", "concepts": [1]}
     out = tidy_skeleton({"concepts": [], "failure_modes": [mode, {}, ok], "prereqs": []})

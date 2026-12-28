@@ -254,12 +254,22 @@ def _negative(value: Any) -> bool:
     return isinstance(value, int) and value < 0
 
 
-def tidy_additions(reply: Any) -> Any:
-    """ "topic: -1" is the model's way to say that no topic fits; nothing else is dropped (D-109)."""
+def tidy_additions(reply: Any, topics: Sequence[str]) -> Any:
+    """ "topic: -1" is the model's way to say that no topic fits. It also writes it beside a
+    label copied word for word from the list: then the list decides, and the pick stays (D-109).
+    `topics`: as the model saw them, "label" or "label - summary"."""
     found = reply.get("additions") if isinstance(reply, dict) else None
     if not isinstance(found, list):
         return reply
-    keep = [a for a in found if not (isinstance(a, dict) and _negative(a.get("topic")))]
+    labels = [t.split(" - ", 1)[0].strip().casefold() for t in topics]
+    keep = []
+    for a in found:
+        if isinstance(a, dict) and _negative(a.get("topic")):
+            label = str(a.get("label", "")).strip().casefold()
+            if not label or labels.count(label) != 1:
+                continue
+            a = {**a, "topic": labels.index(label)}
+        keep.append(a)
     return {**reply, "additions": keep}
 
 
@@ -512,7 +522,7 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                 ),
                 temperature=0.0,
                 max_tokens=768,
-                local_fix=_tidied(tidy_additions, "CoverageAdditions"),
+                local_fix=_tidied(lambda r: tidy_additions(r, topics), "CoverageAdditions"),
             )
 
         try:  # ADR-002 option 3 (D-023): best effort; the map stands without it
@@ -535,7 +545,7 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                 ),
                 temperature=0.0,
                 max_tokens=1200,
-                local_fix=_tidied(tidy_additions, "CoverageAdditions"),
+                local_fix=_tidied(lambda r: tidy_additions(r, dropped), "CoverageAdditions"),
             )
 
         try:  # D-092: ideas the drafts named but consensus dropped; best effort, like above
