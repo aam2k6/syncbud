@@ -1081,7 +1081,7 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
      Check at the first deploy (`externalTrafficPolicy: Local`).
   3. (Fixed in D-103.)
   4. Four questions but three question styles, so the fourth repeats a style (numbers can still repeat by rare chance, inputs only when all were used).
-  5. Home shows a developer link ("A2UI renderer demo"), here and on the M2 branch. "Free tier" wording is already gone on M2.
+  5. (Fixed here: the developer link on Home is gone; the page stays at /dev/a2ui. The M2 branch still shows it until it merges this.)
   6. Quiz correctness (D-101) and concepts with fewer than four quiz questions (D-100).
   7. No limit on creating guest sessions or on starting concepts and answering (kernel runs).
   8. (Fixed in D-105.)

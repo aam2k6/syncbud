@@ -62,10 +62,6 @@ export default function HomePage() {
         </section>
         <p className="text-xs text-ink-600 md:col-span-3" role="status" data-testid="stream-status">
           Live updates: {stream}
-          {" · "}
-          <Link href="/dev/a2ui" className="underline">
-            A2UI renderer demo
-          </Link>
         </p>
       </main>
     </>
