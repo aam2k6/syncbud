@@ -73,6 +73,28 @@ def test_D_095_unseen_aims_are_frozen_and_separate_from_the_other_sets() -> None
                 assert owner.setdefault(key, c) == c, (r["id"], name)
 
 
+def test_D_097_development_aims_are_separate_from_every_scored_set() -> None:
+    from evals.matcher import content_words
+
+    dev = _load("dev_aims.jsonl")
+    _check(dev)
+    assert len({r["id"] for r in dev}) == len(dev) == 10
+    others = [r for n in ("aims", "heldout_aims", "unseen_aims") for r in _load(f"{n}.jsonl")]
+    pairs = _load("matcher_pairs_stories.jsonl")
+    assert not {r["id"] for r in dev} & ({r["id"] for r in others} | {p["aim"] for p in pairs})
+    # no subject is shared: at most one essential in common with any checkpoint aim
+    for r in dev:
+        mine = {c.lower() for c in r["essential_concepts"]}
+        for o in others:
+            assert len(mine & {c.lower() for c in o["essential_concepts"]}) <= 1, (r["id"], o["id"])
+    for r in dev:  # one name never credits two concepts of the same aim
+        owner: dict[tuple[str, ...], str] = {}
+        for c in [*r["essential_concepts"], *r["optional_concepts"]]:
+            for name in [c, *r["aliases"].get(c, [])]:
+                key = tuple(sorted(content_words(name)))
+                assert owner.setdefault(key, c) == c, (r["id"], name)
+
+
 def test_D_095_story_pairs_never_use_the_unseen_aims() -> None:
     unseen, pairs = _load("unseen_aims.jsonl"), _load("matcher_pairs_stories.jsonl")
     assert not {p["aim"] for p in pairs} & {r["id"] for r in unseen}
@@ -88,6 +110,7 @@ GOLDEN_MARKERS = (
     "essential_concepts",
     "heldout_aims",
     "unseen_aims",
+    "dev_aims",
     "aims.jsonl",
 )
 
@@ -141,7 +164,7 @@ def test_D_035_allowed_compile_sources_come_from_config() -> None:
 
 def test_D_035_every_golden_aim_records_its_reference_sources() -> None:
     hosts = allowed_hosts()
-    for name in ("aims.jsonl", "heldout_aims.jsonl", "unseen_aims.jsonl"):
+    for name in ("aims.jsonl", "heldout_aims.jsonl", "unseen_aims.jsonl", "dev_aims.jsonl"):
         for case in _load(name):
             refs = case.get("reference_sources")
             assert refs, case["id"]
@@ -154,6 +177,6 @@ def test_D_035_every_golden_aim_records_its_reference_sources() -> None:
 
 
 def test_D_035_no_golden_aim_names_all_its_references() -> None:
-    for name in ("aims.jsonl", "heldout_aims.jsonl", "unseen_aims.jsonl"):
+    for name in ("aims.jsonl", "heldout_aims.jsonl", "unseen_aims.jsonl", "dev_aims.jsonl"):
         for case in _load(name):
             assert leakage_problems(case, []) == [], case["id"]
