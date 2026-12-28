@@ -188,6 +188,15 @@ async def kernels_down(kernels: Any) -> bool:
     return False
 
 
+async def _wait_needed(kernels: Any, at: dict[str, str]) -> bool:
+    """A job stopped during this check, or right after it, waits too: it costs no attempt."""
+    at["step"] = "waiting"
+    if await kernels_down(kernels):
+        return True
+    at["step"] = "filling"
+    return False
+
+
 async def run_fill(
     ctx: dict[str, Any],
     store: LearningStore,
@@ -324,7 +333,7 @@ async def _run_fill(
         and (left == len(filled.blocked) or attempt >= FILL_ATTEMPTS)
         # a runner that answers but fails on one concept is no outage: normal attempts, or each
         # wait would run a full fill again and spend the model quota
-        and await kernels_down(deps.kernels)
+        and await _wait_needed(deps.kernels, at)
     ):
         # D-102: an outage uses up no attempt, and concepts that need only the model do not wait
         # for it: they get their normal attempts first

@@ -1274,4 +1274,5 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Not chosen:** letting ARQ repeat the job by itself (`max_tries` above 1): it would run again beside our own attempts and their waiting times.
 - **Still open (reviewer):** a worker killed outright (power cut, out of memory) runs no clean-up. Redis keeps nothing on disk, so `make down` or a Redis
   restart loses a queued attempt. If the database is still away during the clean-up, nothing is queued either. A sweep that queues forgotten
-  partial maps again would cover all three. A fill saves only at its end, so one that needs more than 30 minutes starts from zero each time.
+  partial maps again would cover all three. A fill saves only at its end, so one that needs more than 30 minutes starts from zero each time. A second stop during
+  the clean-up queues nothing.

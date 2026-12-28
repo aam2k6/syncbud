@@ -532,19 +532,42 @@ async def test_D_110_a_stop_while_waiting_for_the_kernels_uses_up_no_attempt(
     assert redis.enqueued[-1][1] == (str(aim.id), 3, 6, True)
 
 
-async def test_D_110_a_stop_after_the_next_job_is_queued_starts_no_second_chain(
-    monkeypatch: pytest.MonkeyPatch,
+@pytest.mark.parametrize("attempt", [1, 3])
+@pytest.mark.parametrize("stopped_in", ["kernels_down", "events.publish"])
+async def test_D_110_a_stop_around_a_kernel_wait_leaves_only_the_wait(
+    monkeypatch: pytest.MonkeyPatch, stopped_in: str, attempt: int
 ) -> None:
+    from syncbud_core.compiler.kernels import KernelUnavailableError
+
+    class Down(FakeKernels):
+        async def run(self, kernel: str, op: str, payload: dict[str, Any]) -> dict[str, Any]:
+            raise KernelUnavailableError("ConnectError")
+
     redis, store = _ArqLikeRedis(), InMemoryLearningStore()
-    aim = await _partial_aim(redis, store)
+
+    def with_down(llm: FakeLLM) -> Any:
+        def deps(a: Any, progress: Any) -> Any:
+            d = _deps_for(llm, store)(a, progress)
+            d.kernels = Down()
+            return d
+
+        return deps
+
+    aim = await store.create_aim(uuid.uuid4(), "Understand Bayes' theorem", [])
+    await run_compile({"redis": redis}, store, with_down(_NoDetailsFor()), aim.id)
+    redis.enqueued.clear()
 
     async def stops(*a: Any) -> Any:
         raise asyncio.CancelledError
 
-    monkeypatch.setattr("syncbud_worker.main.events.publish", stops)
+    monkeypatch.setattr(f"syncbud_worker.main.{stopped_in}", stops)
     with pytest.raises(asyncio.CancelledError):
-        await run_fill({"redis": redis}, store, _deps_for(_NoDetailsFor(), store), aim.id, 1)
-    assert [a for _, a, _ in redis.enqueued] == [(str(aim.id), 1), (str(aim.id), 2)]
+        await run_fill({"redis": redis}, store, with_down(FakeLLM()), aim.id, attempt)
+    ((_, args, kw),) = redis.enqueued  # the wait, and no second chain or lost attempt
+    assert args == (str(aim.id), attempt, 1, True)
+    assert kw["_job_id"] == f"fill:{aim.id}:{attempt}:w1"
+    now = await store.get_aim(aim.id)
+    assert now is not None and now.message is not None and "could not" not in now.message
 
 
 async def test_D_036_fill_job_is_registered_with_a_timeout() -> None:
