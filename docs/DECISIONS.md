@@ -987,3 +987,8 @@ special cases (linear/quadratic/logarithmic time).
 - **Development aims:** the 15 are used up for tuning, so v3 also needs about 10 new development aims before more changes.
 - **Rejected:** v1 (one more call than today, doubtful credits); v2 (tuned on v1's misses, its extra rules did not work);
   showing the judge every label above the floor (a lenient judge could credit one heading for three ideas).
+- **Trial script corrected before its first hosted run (2026-12-28, 4:15 PM IST; the run starts 5:35 AM IST on 12-29).** An
+  independent review of the matching app code found that a glossary term could be added although the map already had the idea in
+  other words ("Slope" / "How to Calculate Slope"), and that the aim's own name could be added. Both are now excluded in
+  `spike3.py`; the copy from before is `spike3-before-review.py`. The adoption rule is unchanged. The saved local v3 results are
+  from an older script and must not be quoted.
