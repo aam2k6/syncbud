@@ -405,7 +405,7 @@ async def test_D_036_fill_job_is_registered_with_a_timeout() -> None:
 
 async def test_D_102_a_long_kernel_outage_uses_up_no_fill_attempt() -> None:
     from syncbud_core.compiler.kernels import KernelUnavailableError
-    from syncbud_worker.main import KERNEL_WAIT_S, KERNEL_WAITS
+    from syncbud_worker.main import KERNEL_WAIT_S
 
     class Kernels(FakeKernels):
         down = True
@@ -416,7 +416,6 @@ async def test_D_102_a_long_kernel_outage_uses_up_no_fill_attempt() -> None:
             return await super().run(kernel, op, payload)
 
     redis, store, kernels = _ArqLikeRedis(), InMemoryLearningStore(), Kernels()
-    aim = await _partial_aim(redis, store)
     make = _deps_for(FakeLLM(), store)
 
     def deps(a: Any, progress: Any) -> Any:
@@ -424,15 +423,75 @@ async def test_D_102_a_long_kernel_outage_uses_up_no_fill_attempt() -> None:
         d.kernels = kernels
         return d
 
-    for waits in range(6):  # half an hour
-        redis.enqueued.clear()
-        assert await run_fill({"redis": redis}, store, deps, aim.id, 1, waits) is None
+    # compiled with two concepts the model lost, and one whose code check could not run
+    aim = await store.create_aim(uuid.uuid4(), "Understand Bayes' theorem", [])
+    lost = _deps_for(_NoDetailsFor(), store)
+
+    def first_deps(a: Any, progress: Any) -> Any:
+        d = lost(a, progress)
+        d.kernels = kernels
+        return d
+
+    await run_compile({"redis": redis}, store, first_deps, aim.id)
+
+    before = {c.node_id for c in await store.concepts(aim.id) if c.preparing}
+    assert {"c2", "c3"} < before
+    redis.enqueued.clear()
+    first = await run_fill({"redis": redis}, store, deps, aim.id, 1)
+    waiting = {c.node_id for c in await store.concepts(aim.id) if c.preparing}
+    assert first == (len(waiting), 6) and waiting == before - {"c2", "c3"}
+    calls = 0
+
+    def no_model(a: Any, progress: Any) -> Any:
+        nonlocal calls
+        d = deps(a, progress)
+
+        class Counting(FakeLLM):
+            async def complete(self, req: Any) -> Any:
+                nonlocal calls
+                calls += 1
+                return await super().complete(req)
+
+        d.router.transport = Counting()
+        return d
+
+    for waits in range(1, 7):  # half an hour
         ((_, args, kw),) = redis.enqueued
-        assert args == (str(aim.id), 1, waits + 1) and kw["_defer_by"] == KERNEL_WAIT_S
-        assert kw["_job_id"].endswith(f":w{waits + 1}")
+        assert args == (str(aim.id), 1, waits) and kw["_defer_by"] == KERNEL_WAIT_S
+        assert kw["_job_id"].endswith(f":w{waits}")
+        redis.enqueued.clear()
+        assert await run_fill({"redis": redis}, store, no_model, aim.id, 1, waits) is None
+    assert calls == 0
     kernels.down = False
-    assert await run_fill({"redis": redis}, store, deps, aim.id, 1, 6) == (0, 6)
-    # it never waits for ever: after a day the normal attempts run out loudly
-    aim = await _partial_aim(redis, store)
-    kernels.down = True
-    assert await run_fill({"redis": redis}, store, deps, aim.id, 3, KERNEL_WAITS) is not None
+    assert await run_fill({"redis": redis}, store, deps, aim.id, 1, 7) == (0, 6)
+
+
+async def test_D_102_the_wait_for_the_kernels_ends_after_a_day() -> None:
+    from syncbud_core.compiler.kernels import KernelUnavailableError
+    from syncbud_worker.main import KERNEL_WAITS
+
+    class Down(FakeKernels):
+        async def run(self, kernel: str, op: str, payload: dict[str, Any]) -> dict[str, Any]:
+            raise KernelUnavailableError("ConnectError")
+
+    redis, store = _ArqLikeRedis(), InMemoryLearningStore()
+    make = _deps_for(FakeLLM(), store)
+
+    def deps(a: Any, progress: Any) -> Any:
+        d = make(a, progress)
+        d.kernels = Down()
+        return d
+
+    aim = await store.create_aim(uuid.uuid4(), "Understand Bayes' theorem", [])
+    await run_compile({"redis": redis}, store, deps, aim.id)
+
+    jobs, seconds, ids = 0, 0, set()
+    while redis.enqueued:
+        ((_, args, kw),) = redis.enqueued
+        redis.enqueued.clear()
+        jobs, seconds = jobs + 1, seconds + kw["_defer_by"]
+        ids.add(kw["_job_id"])
+        await run_fill({"redis": redis}, store, deps, aim.id, *args[1:])
+    assert jobs == len(ids) <= KERNEL_WAITS + 4 and 23 <= seconds / 3600 <= 25
+    saved = await store.get_aim(aim.id)
+    assert saved is not None and "could not be prepared" in (saved.message or "")

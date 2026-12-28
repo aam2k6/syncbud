@@ -568,7 +568,7 @@ def summarise_aims(results: list[dict[str, Any]], total: int | None = None) -> d
         "recall_met": len(ready) == len(results)
         and bool(recalls)
         and sum(recalls) / len(recalls) >= RECALL_TARGET,
-        "not_ready": [x["id"] for x in results_run if x["status"] != "ready"],
+        "not_ready": [x["id"] for x in results if x["status"] != "ready"],
         "mean_recall_without_source_concepts": round(sum(base_recalls) / len(base_recalls), 3)
         if base_recalls
         else 0.0,
@@ -717,6 +717,7 @@ async def main(argv: list[str] | None = None) -> int:
                 "correct",
                 "false_matches",
                 "ready",
+                "not_ready",
                 "mean_recall",
                 "details_complete",
                 "recall_met",

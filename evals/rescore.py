@@ -97,7 +97,7 @@ async def rescore_report(embedder: Any, judge: LLMJudge, path: pathlib.Path) -> 
         "matcher": {"auto_match": AUTO_MATCH, "judge_floor": JUDGE_FLOOR},
         "n": len(cases),
         "ready": len(ready),
-        "not_ready": [x["id"] for x in cases if x["status"] not in ("ready", "not_run")],
+        "not_ready": [x["id"] for x in cases if x["status"] != "ready"],
         "mean_recall_before": mean("before"),
         "mean_recall_after": mean("after"),
         **precision_summary([x["after"] for x in ready]),

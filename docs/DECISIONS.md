@@ -1060,8 +1060,8 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Kernel runner down:** connection errors were not recognised (HTTP 500 instead of "The checker is busy"); an answer sent at that
   moment was used up and lost; a question could be saved empty and block the concept for good. Now: 503, an unchecked
   answer stays open, a checked one shows its result even if the next question cannot be made, nothing empty is saved, old empty
-  items are closed. A code concept whose check could not run stays "being prepared" (never cached); the fill checks
-  every 5 minutes, for up to a day, and uses up no attempt while the runner is down.
+  items are closed. A code concept whose check could not run stays "being prepared" (never cached); the fill first
+  does what needs only the model, then checks the runner every 5 minutes, for a day at most per map, without using up an attempt.
 - **Sandbox:** a program that prints without end filled the runner's memory (container killed at 1 GB). Output is now cut at 256 kB
   and the program killed (24 MB peak in the real container).
 - **Repeated questions (FR-LOOP-8):** with 5 inputs, 8 of 10 code rounds asked an input again after showing its answer; 2 of 10
@@ -1090,7 +1090,9 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   10. Two versions of a program that return `True` and `1` now count as disagreeing, so such a concept becomes a quiz (rare).
   11. A traced loop can still pass through the asked value on its way (only calls are detected).
 - **Scoring:** `recall_met` could be true although an aim had failed (the mean covers ready maps only). It now needs every map ready,
-  and reports name the aims left out. Two old reports were affected; the numbers quoted from them (0.583, 0.668) already said so.
-- **Review:** 11 findings by an independent reviewer, then 7 more on the corrections. All fixed except item 8 and, in part, repeats
+  and reports name the aims left out. No saved report has a wrong flag. Two rescored
+  reports leave one failed aim out of their mean (`eval-hosted-partial-2026-12-23`, `eval-record-v3-local`); where their numbers
+  (0.583, 0.668) are quoted, the text says so.
+- **Review:** 11 findings by an independent reviewer, then 7 and 5 smaller ones on the corrections. All fixed except item 8 and, in part, repeats
   (items 4 and 9) and traces of loops (item 11).
   Not checked: web tests, browser tests and evals on this branch (they need the app's containers; after the v3 run).

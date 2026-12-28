@@ -153,7 +153,7 @@ async def _compile_and_save(
 
 
 KERNEL_WAIT_S = 300
-KERNEL_WAITS = 288  # a day of 5-minute checks (one tiny kernel call each), then the fill runs on
+KERNEL_WAITS = 288  # per map, over all its attempts: a day of 5-minute checks, then it gives up
 
 
 async def enqueue_fill(
@@ -203,8 +203,8 @@ async def run_fill(
         return None
     deps = deps_for(aim, None)  # quiet: the learner sees one event when the fill ends
     deps.notes_to_hosted = await store.notes_to_hosted(aim.user_id)
-    if waits < KERNEL_WAITS and await kernels_down(deps.kernels):
-        # D-102: an outage uses up no attempt (and no model calls); look again in 5 minutes
+    if 0 < waits < KERNEL_WAITS and await kernels_down(deps.kernels):
+        # D-102: what needs only the model was filled before the first wait; look again later
         log.warning("compile.fill_waits_for_kernels", aim_id=str(aim.id), waits=waits + 1)
         await enqueue_fill(ctx, aim.id, attempt, waits + 1)
         return None
@@ -219,9 +219,14 @@ async def run_fill(
     redis = ctx["redis"]
     if left == 0:
         msg, stage = "Your concept map is ready", "ready"
+    elif waits < KERNEL_WAITS and await kernels_down(deps.kernels):
+        # D-102: an outage uses up no attempt
+        msg, stage = f"{left} of {total} concepts are still being prepared.", "partial"
+        log.warning("compile.fill_waits_for_kernels", aim_id=str(aim.id), waits=waits + 1)
+        await enqueue_fill(ctx, aim.id, attempt, waits + 1)
     elif attempt < FILL_ATTEMPTS:
         msg, stage = f"{left} of {total} concepts are still being prepared.", "partial"
-        await enqueue_fill(ctx, aim.id, attempt + 1)
+        await enqueue_fill(ctx, aim.id, attempt + 1, waits)
     else:
         log.error("compile.fill_gave_up", aim_id=str(aim.id), left=left, total=total)
         msg, stage = f"{left} of {total} concepts could not be prepared yet.", "partial"
