@@ -1,0 +1,2027 @@
+{
+  "report": "evals/reports/eval-record-v2-local.json",
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "matcher": {
+    "auto_match": 0.95,
+    "judge_floor": 0.6
+  },
+  "n": 15,
+  "ready": 15,
+  "mean_recall_before": 0.433,
+  "mean_recall_after": 0.717,
+  "mean_map_size": 7.3,
+  "max_map_size": 12,
+  "map_cap": 15,
+  "mean_precision": 0.91,
+  "cases": [
+    {
+      "id": "bayes",
+      "status": "ready",
+      "sources": [
+        "Bayes' theorem"
+      ],
+      "before": {
+        "recall": 0.8,
+        "missing": [
+          "marginal probability of the evidence"
+        ]
+      },
+      "after": {
+        "recall": 1.0,
+        "recall_without_source_concepts": 1.0,
+        "missing": [],
+        "matched": {
+          "conditional probability": [
+            "contains",
+            "Conditional Probability",
+            1.0
+          ],
+          "prior probability": [
+            "contains",
+            "Prior Probability",
+            1.0
+          ],
+          "likelihood": [
+            "contains",
+            "Likelihood",
+            1.0
+          ],
+          "posterior probability": [
+            "contains",
+            "Posterior Probability",
+            1.0
+          ],
+          "marginal probability of the evidence": [
+            "judge",
+            "Marginal Probability",
+            0.897
+          ]
+        },
+        "judged": [
+          {
+            "concept": "marginal probability of the evidence",
+            "candidates": [
+              [
+                "Marginal Probability",
+                0.897
+              ],
+              [
+                "Joint Probability",
+                0.841
+              ],
+              [
+                "Prior Probability",
+                0.809
+              ],
+              [
+                "Posterior Probability",
+                0.804
+              ]
+            ],
+            "chose": "Marginal Probability",
+            "reason": "Marginal Probability matches the required concept",
+            "provider": "groq-oss120"
+          }
+        ],
+        "optional_found": [],
+        "map_size": 7,
+        "precision": 1.0,
+        "off_aim": []
+      }
+    },
+    {
+      "id": "binary-search",
+      "status": "ready",
+      "sources": [
+        "Binary search"
+      ],
+      "before": {
+        "recall": 0.0,
+        "missing": [
+          "sorted input",
+          "middle element",
+          "halving the search interval",
+          "logarithmic time",
+          "boundary updates"
+        ]
+      },
+      "after": {
+        "recall": 0.6,
+        "recall_without_source_concepts": 0.6,
+        "missing": [
+          "logarithmic time",
+          "boundary updates"
+        ],
+        "matched": {
+          "sorted input": [
+            "judge",
+            "Array ordering",
+            0.785
+          ],
+          "middle element": [
+            "judge",
+            "Middle index",
+            0.783
+          ],
+          "halving the search interval": [
+            "judge",
+            "Left half + Right half",
+            0.744
+          ]
+        },
+        "judged": [
+          {
+            "concept": "sorted input",
+            "candidates": [
+              [
+                "Array ordering",
+                0.785
+              ],
+              [
+                "Comparison step",
+                0.674
+              ],
+              [
+                "Search range",
+                0.663
+              ],
+              [
+                "Middle index",
+                0.651
+              ]
+            ],
+            "chose": "Array ordering",
+            "reason": "Array ordering is synonymous with sorted input",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "middle element",
+            "candidates": [
+              [
+                "Middle index",
+                0.783
+              ],
+              [
+                "Left half",
+                0.693
+              ],
+              [
+                "Right half",
+                0.672
+              ]
+            ],
+            "chose": "Middle index",
+            "reason": "Middle index denotes the middle element",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "halving the search interval",
+            "candidates": [
+              [
+                "Search range",
+                0.803
+              ],
+              [
+                "Left half",
+                0.744
+              ],
+              [
+                "Search target",
+                0.734
+              ],
+              [
+                "Right half",
+                0.718
+              ]
+            ],
+            "chose": "Left half + Right half",
+            "reason": "Left half and Right half together express halving the interval",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "logarithmic time",
+            "candidates": [
+              [
+                "Comparison step",
+                0.604
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate represents logarithmic time",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "boundary updates",
+            "candidates": [
+              [
+                "Middle index",
+                0.755
+              ],
+              [
+                "Search target",
+                0.747
+              ],
+              [
+                "Right half",
+                0.696
+              ],
+              [
+                "Search range",
+                0.695
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate directly names boundary updates",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "loop invariant",
+            "candidates": [
+              [
+                "Array ordering",
+                0.65
+              ],
+              [
+                "Comparison step",
+                0.62
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate names loop invariant",
+            "provider": "groq-oss120"
+          }
+        ],
+        "optional_found": [],
+        "map_size": 7,
+        "precision": 1.0,
+        "off_aim": []
+      }
+    },
+    {
+      "id": "recursion",
+      "status": "ready",
+      "sources": [
+        "Recursion (computer science)"
+      ],
+      "before": {
+        "recall": 0.6,
+        "missing": [
+          "stack overflow (non-terminating recursion)",
+          "recursion versus iteration"
+        ]
+      },
+      "after": {
+        "recall": 0.6,
+        "recall_without_source_concepts": 0.6,
+        "missing": [
+          "stack overflow (non-terminating recursion)",
+          "recursion versus iteration"
+        ],
+        "matched": {
+          "base case": [
+            "contains",
+            "Base Case",
+            1.0
+          ],
+          "recursive case": [
+            "contains",
+            "Recursive Case",
+            1.0
+          ],
+          "call stack": [
+            "contains",
+            "Call Stack",
+            1.0
+          ]
+        },
+        "judged": [
+          {
+            "concept": "stack overflow (non-terminating recursion)",
+            "candidates": [
+              [
+                "Recursive Depth",
+                0.912
+              ],
+              [
+                "Recursive Case",
+                0.759
+              ],
+              [
+                "Execution Order in Recursion",
+                0.749
+              ],
+              [
+                "Factorial Through Recursion",
+                0.741
+              ]
+            ],
+            "chose": null,
+            "reason": "Recursive Depth is about limit, not stack overflow itself",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "recursion versus iteration",
+            "candidates": [
+              [
+                "Execution Order in Recursion",
+                0.794
+              ],
+              [
+                "Factorial Through Recursion",
+                0.773
+              ],
+              [
+                "Binary Search Recursive Approach",
+                0.758
+              ],
+              [
+                "Recursive Case",
+                0.754
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate contrasts recursion with iteration",
+            "provider": "groq-oss120"
+          }
+        ],
+        "optional_found": [],
+        "map_size": 12,
+        "precision": 0.583,
+        "off_aim": [
+          {
+            "label": "Function Call",
+            "relevant": false,
+            "intro": false,
+            "reason": "Basic notion of invoking a function, already covered by function definition."
+          },
+          {
+            "label": "Stack Frame",
+            "relevant": false,
+            "intro": false,
+            "reason": "Low‑level detail of the call stack, not needed for introductory learning."
+          },
+          {
+            "label": "Recursive Depth",
+            "relevant": true,
+            "intro": false,
+            "reason": "Advanced metric for recursion depth limits."
+          },
+          {
+            "label": "Towers of Hanoi Recursive Solution",
+            "relevant": true,
+            "intro": false,
+            "reason": "Towers of Hanoi demonstrates recursion but is more complex than introductory examples."
+          },
+          {
+            "label": "Binary Search Recursive Approach",
+            "relevant": true,
+            "intro": false,
+            "reason": "Binary search recursion applies recursion to a common algorithm, beyond basic intro."
+          }
+        ]
+      }
+    },
+    {
+      "id": "compound-interest",
+      "status": "ready",
+      "sources": [
+        "Compound interest"
+      ],
+      "before": {
+        "recall": 0.4,
+        "missing": [
+          "principal",
+          "exponential growth",
+          "simple interest"
+        ]
+      },
+      "after": {
+        "recall": 0.6,
+        "recall_without_source_concepts": 0.6,
+        "missing": [
+          "exponential growth",
+          "simple interest"
+        ],
+        "matched": {
+          "principal": [
+            "judge",
+            "Principal Amount",
+            0.896
+          ],
+          "interest rate": [
+            "contains",
+            "Interest Rate",
+            1.0
+          ],
+          "compounding period": [
+            "contains",
+            "Compounding Period",
+            1.0
+          ]
+        },
+        "judged": [
+          {
+            "concept": "principal",
+            "candidates": [
+              [
+                "Principal Amount",
+                0.896
+              ],
+              [
+                "Final Amount",
+                0.791
+              ],
+              [
+                "Compounding Period",
+                0.67
+              ],
+              [
+                "Interest Rate",
+                0.667
+              ]
+            ],
+            "chose": "Principal Amount",
+            "reason": "Candidate 1 uses synonymous wording for principal",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "exponential growth",
+            "candidates": [
+              [
+                "Compounding Period",
+                0.847
+              ],
+              [
+                "Growth Over Time",
+                0.806
+              ],
+              [
+                "Interest Rate",
+                0.785
+              ],
+              [
+                "Compound Interest Formula",
+                0.712
+              ]
+            ],
+            "chose": null,
+            "reason": "Candidates are broader or unrelated to exponential growth",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "simple interest",
+            "candidates": [
+              [
+                "Interest Rate",
+                0.735
+              ],
+              [
+                "Compound Interest Formula",
+                0.712
+              ],
+              [
+                "Principal Amount",
+                0.604
+              ],
+              [
+                "Compounding Period",
+                0.604
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate refers to simple interest",
+            "provider": "groq-oss120"
+          }
+        ],
+        "optional_found": [],
+        "map_size": 6,
+        "precision": 0.833,
+        "off_aim": [
+          {
+            "label": "Compounding Period",
+            "relevant": true,
+            "intro": false,
+            "reason": "Compounding period defines frequency, important but more detailed."
+          }
+        ]
+      }
+    },
+    {
+      "id": "quadratics",
+      "status": "ready",
+      "sources": [
+        "Quadratic equation"
+      ],
+      "before": {
+        "recall": 0.5,
+        "missing": [
+          "quadratic equation",
+          "factoring",
+          "roots"
+        ]
+      },
+      "after": {
+        "recall": 1.0,
+        "recall_without_source_concepts": 1.0,
+        "missing": [],
+        "matched": {
+          "quadratic equation": [
+            "judge",
+            "Standard Form of Quadratic",
+            0.796
+          ],
+          "factoring": [
+            "judge",
+            "Factoring Method",
+            0.947
+          ],
+          "quadratic formula": [
+            "contains",
+            "Quadratic Formula",
+            1.0
+          ],
+          "discriminant": [
+            "contains",
+            "Discriminant",
+            1.0
+          ],
+          "roots": [
+            "judge",
+            "Roots of Equation",
+            0.845
+          ],
+          "completing the square": [
+            "contains",
+            "Completing the Square",
+            1.0
+          ]
+        },
+        "judged": [
+          {
+            "concept": "quadratic equation",
+            "candidates": [
+              [
+                "Quadratic Formula",
+                0.907
+              ],
+              [
+                "Quadratic Expression",
+                0.887
+              ],
+              [
+                "Standard Form of Quadratic",
+                0.796
+              ],
+              [
+                "Roots of Equation",
+                0.782
+              ]
+            ],
+            "chose": "Standard Form of Quadratic",
+            "reason": "Candidate 3 names the standard form of a quadratic equation",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "factoring",
+            "candidates": [
+              [
+                "Factoring Method",
+                0.947
+              ],
+              [
+                "Quadratic Expression",
+                0.709
+              ],
+              [
+                "Quadratic Formula",
+                0.677
+              ],
+              [
+                "Roots of Equation",
+                0.671
+              ]
+            ],
+            "chose": "Factoring Method",
+            "reason": "Candidate 1 directly names the factoring method",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "roots",
+            "candidates": [
+              [
+                "Roots of Equation",
+                0.845
+              ],
+              [
+                "Factoring Method",
+                0.696
+              ],
+              [
+                "Quadratic Formula",
+                0.695
+              ],
+              [
+                "Quadratic Expression",
+                0.691
+              ]
+            ],
+            "chose": "Roots of Equation",
+            "reason": "Candidate 1 directly names the roots of the equation",
+            "provider": "groq-oss120"
+          }
+        ],
+        "optional_found": [],
+        "map_size": 7,
+        "precision": 0.857,
+        "off_aim": [
+          {
+            "label": "Discriminant",
+            "relevant": true,
+            "intro": false,
+            "reason": "Duplicate of discriminant, essential but not introductory depth"
+          }
+        ]
+      }
+    },
+    {
+      "id": "newton-2",
+      "status": "ready",
+      "sources": [
+        "Newton's laws of motion"
+      ],
+      "before": {
+        "recall": 0.667,
+        "missing": [
+          "Newton's second law (F = ma)",
+          "free-body diagram"
+        ]
+      },
+      "after": {
+        "recall": 0.833,
+        "recall_without_source_concepts": 0.833,
+        "missing": [
+          "free-body diagram"
+        ],
+        "matched": {
+          "Newton's second law (F = ma)": [
+            "judge",
+            "Newton's Second Law",
+            0.906
+          ],
+          "force": [
+            "contains",
+            "Force",
+            1.0
+          ],
+          "mass": [
+            "contains",
+            "Mass",
+            1.0
+          ],
+          "acceleration": [
+            "contains",
+            "Acceleration",
+            1.0
+          ],
+          "net force": [
+            "contains",
+            "Net Force",
+            1.0
+          ]
+        },
+        "judged": [
+          {
+            "concept": "Newton's second law (F = ma)",
+            "candidates": [
+              [
+                "Newton's Second Law",
+                0.906
+              ],
+              [
+                "Net Force",
+                0.82
+              ],
+              [
+                "Acceleration",
+                0.815
+              ],
+              [
+                "Force",
+                0.78
+              ]
+            ],
+            "chose": "Newton's Second Law",
+            "reason": "Candidate 1 directly names Newton's second law (F = ma)",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "free-body diagram",
+            "candidates": [
+              [
+                "Force",
+                0.649
+              ],
+              [
+                "Net Force",
+                0.63
+              ],
+              [
+                "Newton's Second Law",
+                0.624
+              ],
+              [
+                "Acceleration",
+                0.601
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate names free-body diagram",
+            "provider": "groq-oss120"
+          }
+        ],
+        "optional_found": [],
+        "map_size": 5,
+        "precision": 1.0,
+        "off_aim": []
+      }
+    },
+    {
+      "id": "supply-demand",
+      "status": "ready",
+      "sources": [
+        "Supply and demand"
+      ],
+      "before": {
+        "recall": 0.8,
+        "missing": [
+          "shortage and surplus"
+        ]
+      },
+      "after": {
+        "recall": 0.8,
+        "recall_without_source_concepts": 0.8,
+        "missing": [
+          "shortage and surplus"
+        ],
+        "matched": {
+          "demand curve": [
+            "contains",
+            "Demand curve",
+            1.0
+          ],
+          "supply curve": [
+            "contains",
+            "Supply curve",
+            1.0
+          ],
+          "market equilibrium": [
+            "contains",
+            "Market equilibrium",
+            1.0
+          ],
+          "shift of a curve versus movement along it": [
+            "embedding",
+            "Shift in demand",
+            0.96
+          ]
+        },
+        "judged": [
+          {
+            "concept": "shortage and surplus",
+            "candidates": [
+              [
+                "Quantity demanded",
+                0.797
+              ],
+              [
+                "Shift in supply",
+                0.759
+              ],
+              [
+                "Shift in demand",
+                0.747
+              ],
+              [
+                "Market equilibrium",
+                0.7
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate names shortage or surplus",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "price elasticity",
+            "candidates": [
+              [
+                "Price mechanism",
+                0.791
+              ],
+              [
+                "Market equilibrium",
+                0.773
+              ],
+              [
+                "Demand curve",
+                0.738
+              ],
+              [
+                "Shift in demand",
+                0.724
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate names price elasticity",
+            "provider": "groq-oss120"
+          }
+        ],
+        "optional_found": [],
+        "map_size": 7,
+        "precision": 1.0,
+        "off_aim": []
+      }
+    },
+    {
+      "id": "photosynthesis",
+      "status": "ready",
+      "sources": [
+        "Photosynthesis"
+      ],
+      "before": {
+        "recall": 0.167,
+        "missing": [
+          "chlorophyll",
+          "light-dependent reactions",
+          "Calvin cycle",
+          "carbon dioxide fixation",
+          "glucose"
+        ]
+      },
+      "after": {
+        "recall": 0.667,
+        "recall_without_source_concepts": 0.667,
+        "missing": [
+          "light-dependent reactions",
+          "Calvin cycle"
+        ],
+        "matched": {
+          "chlorophyll": [
+            "judge",
+            "Chlorophyll Function",
+            0.905
+          ],
+          "carbon dioxide fixation": [
+            "judge",
+            "Carbon Dioxide Intake",
+            0.786
+          ],
+          "glucose": [
+            "judge",
+            "Glucose Production",
+            0.873
+          ],
+          "oxygen release": [
+            "contains",
+            "Oxygen Release",
+            1.0
+          ]
+        },
+        "judged": [
+          {
+            "concept": "chlorophyll",
+            "candidates": [
+              [
+                "Chlorophyll Function",
+                0.905
+              ],
+              [
+                "Chloroplast Structure",
+                0.796
+              ],
+              [
+                "Photosynthesis Definition",
+                0.772
+              ],
+              [
+                "Sunlight Energy",
+                0.66
+              ]
+            ],
+            "chose": "Chlorophyll Function",
+            "reason": "Candidate 1 directly references chlorophyll",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "light-dependent reactions",
+            "candidates": [
+              [
+                "Sunlight Energy",
+                0.785
+              ],
+              [
+                "Energy Conversion Efficiency",
+                0.709
+              ],
+              [
+                "Photosynthesis Definition",
+                0.68
+              ],
+              [
+                "Chlorophyll Function",
+                0.664
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate names light-dependent reactions",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "Calvin cycle",
+            "candidates": [
+              [
+                "Photosynthesis Definition",
+                0.688
+              ],
+              [
+                "Sunlight Energy",
+                0.657
+              ],
+              [
+                "Chloroplast Structure",
+                0.651
+              ],
+              [
+                "Chlorophyll Function",
+                0.64
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate names the Calvin cycle",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "carbon dioxide fixation",
+            "candidates": [
+              [
+                "Carbon Dioxide Intake",
+                0.786
+              ],
+              [
+                "Oxygen Release",
+                0.686
+              ],
+              [
+                "Glucose Production",
+                0.646
+              ],
+              [
+                "Photosynthesis Definition",
+                0.633
+              ]
+            ],
+            "chose": "Carbon Dioxide Intake",
+            "reason": "Candidate 1 is a synonym for carbon dioxide fixation",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "glucose",
+            "candidates": [
+              [
+                "Glucose Production",
+                0.873
+              ],
+              [
+                "Photosynthesis Definition",
+                0.706
+              ],
+              [
+                "Chloroplast Structure",
+                0.681
+              ],
+              [
+                "Carbon Dioxide Intake",
+                0.661
+              ]
+            ],
+            "chose": "Glucose Production",
+            "reason": "Candidate 1 refers to glucose production, covering glucose",
+            "provider": "groq-oss120"
+          }
+        ],
+        "optional_found": [],
+        "map_size": 9,
+        "precision": 0.889,
+        "off_aim": [
+          {
+            "label": "Energy Conversion Efficiency",
+            "relevant": false,
+            "intro": false,
+            "reason": "Advanced metric not required for a basic understanding."
+          }
+        ]
+      }
+    },
+    {
+      "id": "le-chatelier",
+      "status": "ready",
+      "sources": [
+        "Le Chatelier's principle"
+      ],
+      "before": {
+        "recall": 0.429,
+        "missing": [
+          "reversible reaction",
+          "effect of concentration",
+          "effect of temperature",
+          "effect of pressure (gases)"
+        ]
+      },
+      "after": {
+        "recall": 0.857,
+        "recall_without_source_concepts": 0.857,
+        "missing": [
+          "reversible reaction"
+        ],
+        "matched": {
+          "dynamic equilibrium": [
+            "contains",
+            "Dynamic Equilibrium",
+            1.0
+          ],
+          "equilibrium constant": [
+            "contains",
+            "Equilibrium Constant",
+            1.0
+          ],
+          "Le Chatelier's principle": [
+            "contains",
+            "Le Chatelier's Principle",
+            1.0
+          ],
+          "effect of concentration": [
+            "judge",
+            "Concentration Change",
+            0.902
+          ],
+          "effect of temperature": [
+            "judge",
+            "Temperature Change",
+            0.853
+          ],
+          "effect of pressure (gases)": [
+            "judge",
+            "Pressure Change",
+            0.791
+          ]
+        },
+        "judged": [
+          {
+            "concept": "reversible reaction",
+            "candidates": [
+              [
+                "Reverse Reaction Rate",
+                0.81
+              ],
+              [
+                "Forward Reaction Rate",
+                0.738
+              ],
+              [
+                "Dynamic Equilibrium",
+                0.698
+              ],
+              [
+                "Equilibrium Constant",
+                0.654
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate directly names reversible reaction",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "effect of concentration",
+            "candidates": [
+              [
+                "Concentration Change",
+                0.902
+              ],
+              [
+                "Dynamic Equilibrium",
+                0.675
+              ],
+              [
+                "Forward Reaction Rate",
+                0.665
+              ],
+              [
+                "Reverse Reaction Rate",
+                0.659
+              ]
+            ],
+            "chose": "Concentration Change",
+            "reason": "Candidate 1 describes the effect of concentration",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "effect of temperature",
+            "candidates": [
+              [
+                "Temperature Change",
+                0.853
+              ],
+              [
+                "Concentration Change",
+                0.691
+              ],
+              [
+                "Pressure Change",
+                0.681
+              ],
+              [
+                "Forward Reaction Rate",
+                0.663
+              ]
+            ],
+            "chose": "Temperature Change",
+            "reason": "Candidate 1 describes the effect of temperature",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "effect of pressure (gases)",
+            "candidates": [
+              [
+                "Pressure Change",
+                0.791
+              ],
+              [
+                "Temperature Change",
+                0.664
+              ],
+              [
+                "Dynamic Equilibrium",
+                0.649
+              ],
+              [
+                "Concentration Change",
+                0.649
+              ]
+            ],
+            "chose": "Pressure Change",
+            "reason": "Candidate 1 describes the effect of pressure on gases",
+            "provider": "groq-oss120"
+          }
+        ],
+        "optional_found": [],
+        "map_size": 8,
+        "precision": 1.0,
+        "off_aim": []
+      }
+    },
+    {
+      "id": "linear-regression",
+      "status": "ready",
+      "sources": [
+        "Linear regression"
+      ],
+      "before": {
+        "recall": 0.5,
+        "missing": [
+          "least squares",
+          "residuals",
+          "coefficient of determination"
+        ]
+      },
+      "after": {
+        "recall": 0.5,
+        "recall_without_source_concepts": 0.5,
+        "missing": [
+          "least squares",
+          "residuals",
+          "coefficient of determination"
+        ],
+        "matched": {
+          "line of best fit": [
+            "contains",
+            "Line of Best Fit",
+            1.0
+          ],
+          "slope": [
+            "contains",
+            "Slope",
+            1.0
+          ],
+          "intercept": [
+            "contains",
+            "Intercept",
+            1.0
+          ]
+        },
+        "judged": [
+          {
+            "concept": "least squares",
+            "candidates": [
+              [
+                "Regression Equation",
+                0.744
+              ],
+              [
+                "Independent Variable",
+                0.679
+              ],
+              [
+                "Correlation",
+                0.66
+              ],
+              [
+                "Variable",
+                0.625
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate names least squares method",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "residuals",
+            "candidates": [
+              [
+                "Independent Variable",
+                0.689
+              ],
+              [
+                "Regression Equation",
+                0.68
+              ],
+              [
+                "Dependent Variable",
+                0.673
+              ],
+              [
+                "Variable",
+                0.661
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate names residuals",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "coefficient of determination",
+            "candidates": [
+              [
+                "Regression Equation",
+                0.728
+              ],
+              [
+                "Independent Variable",
+                0.715
+              ],
+              [
+                "Dependent Variable",
+                0.694
+              ],
+              [
+                "Variable",
+                0.688
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate names coefficient of determination",
+            "provider": "groq-oss120"
+          }
+        ],
+        "optional_found": [],
+        "map_size": 9,
+        "precision": 0.778,
+        "off_aim": [
+          {
+            "label": "Variable",
+            "relevant": false,
+            "intro": false,
+            "reason": "Too generic; not specific to linear regression."
+          },
+          {
+            "label": "Correlation",
+            "relevant": true,
+            "intro": false,
+            "reason": "Related but more advanced statistical concept."
+          }
+        ]
+      }
+    },
+    {
+      "id": "big-o",
+      "status": "ready",
+      "sources": [
+        "Big O notation"
+      ],
+      "before": {
+        "recall": 0.333,
+        "missing": [
+          "asymptotic growth",
+          "worst case",
+          "dropping constant factors",
+          "logarithmic time"
+        ]
+      },
+      "after": {
+        "recall": 0.5,
+        "recall_without_source_concepts": 0.5,
+        "missing": [
+          "worst case",
+          "dropping constant factors",
+          "logarithmic time"
+        ],
+        "matched": {
+          "asymptotic growth": [
+            "judge",
+            "Function Growth",
+            0.783
+          ],
+          "linear time": [
+            "contains",
+            "Linear Time",
+            1.0
+          ],
+          "quadratic time": [
+            "contains",
+            "Quadratic Time",
+            1.0
+          ]
+        },
+        "judged": [
+          {
+            "concept": "asymptotic growth",
+            "candidates": [
+              [
+                "Function Growth",
+                0.783
+              ],
+              [
+                "Linear Time",
+                0.631
+              ],
+              [
+                "Quadratic Time",
+                0.623
+              ],
+              [
+                "Exponential Time",
+                0.605
+              ]
+            ],
+            "chose": "Function Growth",
+            "reason": "Candidate 1 'Function Growth' matches asymptotic growth",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "worst case",
+            "candidates": [
+              [
+                "Big-O Notation",
+                0.649
+              ],
+              [
+                "Linear Time",
+                0.639
+              ],
+              [
+                "Constant Time",
+                0.636
+              ],
+              [
+                "Function Growth",
+                0.629
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate directly names worst case / upper bound",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "dropping constant factors",
+            "candidates": [
+              [
+                "Constant Time",
+                0.721
+              ],
+              [
+                "Quadratic Time",
+                0.652
+              ],
+              [
+                "Linear Time",
+                0.646
+              ],
+              [
+                "Exponential Time",
+                0.628
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate refers to dropping constant factors",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "logarithmic time",
+            "candidates": [
+              [
+                "Quadratic Time",
+                0.788
+              ],
+              [
+                "Exponential Time",
+                0.788
+              ],
+              [
+                "Linear Time",
+                0.774
+              ],
+              [
+                "Constant Time",
+                0.756
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate denotes logarithmic time",
+            "provider": "groq-oss120"
+          }
+        ],
+        "optional_found": [],
+        "map_size": 6,
+        "precision": 1.0,
+        "off_aim": []
+      }
+    },
+    {
+      "id": "pythagoras",
+      "status": "ready",
+      "sources": [
+        "Pythagorean theorem"
+      ],
+      "before": {
+        "recall": 0.4,
+        "missing": [
+          "legs",
+          "a squared plus b squared equals c squared",
+          "distance between two points"
+        ]
+      },
+      "after": {
+        "recall": 1.0,
+        "recall_without_source_concepts": 1.0,
+        "missing": [],
+        "matched": {
+          "right triangle": [
+            "contains",
+            "Right triangle",
+            1.0
+          ],
+          "hypotenuse": [
+            "contains",
+            "Hypotenuse",
+            1.0
+          ],
+          "legs": [
+            "judge",
+            "Legs of a triangle",
+            0.814
+          ],
+          "a squared plus b squared equals c squared": [
+            "judge",
+            "Pythagorean theorem",
+            0.88
+          ],
+          "distance between two points": [
+            "judge",
+            "Hypotenuse",
+            0.66
+          ]
+        },
+        "judged": [
+          {
+            "concept": "legs",
+            "candidates": [
+              [
+                "Legs of a triangle",
+                0.814
+              ],
+              [
+                "Right triangle",
+                0.695
+              ],
+              [
+                "Hypotenuse",
+                0.625
+              ],
+              [
+                "Pythagorean theorem",
+                0.605
+              ]
+            ],
+            "chose": "Legs of a triangle",
+            "reason": "Candidate 1 'Legs of a triangle' matches legs",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "a squared plus b squared equals c squared",
+            "candidates": [
+              [
+                "Pythagorean theorem",
+                0.88
+              ],
+              [
+                "Square of a number",
+                0.753
+              ],
+              [
+                "Hypotenuse",
+                0.677
+              ],
+              [
+                "Legs of a triangle",
+                0.667
+              ]
+            ],
+            "chose": "Pythagorean theorem",
+            "reason": "Candidate 1 'Pythagorean theorem' includes the equation",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "distance between two points",
+            "candidates": [
+              [
+                "Legs of a triangle",
+                0.683
+              ],
+              [
+                "Right triangle",
+                0.675
+              ],
+              [
+                "Square of a number",
+                0.664
+              ],
+              [
+                "Hypotenuse",
+                0.66
+              ]
+            ],
+            "chose": "Hypotenuse",
+            "reason": "Candidate 4 'Hypotenuse' represents the distance between two points",
+            "provider": "groq-oss120"
+          }
+        ],
+        "optional_found": [],
+        "map_size": 5,
+        "precision": 1.0,
+        "off_aim": []
+      }
+    },
+    {
+      "id": "hash-tables",
+      "status": "ready",
+      "sources": [
+        "Hash table"
+      ],
+      "before": {
+        "recall": 0.333,
+        "missing": [
+          "buckets",
+          "separate chaining",
+          "load factor",
+          "average constant-time lookup"
+        ]
+      },
+      "after": {
+        "recall": 0.5,
+        "recall_without_source_concepts": 0.5,
+        "missing": [
+          "buckets",
+          "load factor",
+          "average constant-time lookup"
+        ],
+        "matched": {
+          "hash function": [
+            "contains",
+            "Hash Function",
+            1.0
+          ],
+          "collisions": [
+            "contains",
+            "Collision",
+            1.0
+          ],
+          "separate chaining": [
+            "judge",
+            "Chaining",
+            0.901
+          ]
+        },
+        "judged": [
+          {
+            "concept": "buckets",
+            "candidates": [
+              [
+                "Open Addressing",
+                0.678
+              ],
+              [
+                "Chaining",
+                0.651
+              ],
+              [
+                "Value",
+                0.645
+              ],
+              [
+                "Key",
+                0.643
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate names buckets/slots",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "separate chaining",
+            "candidates": [
+              [
+                "Chaining",
+                0.901
+              ],
+              [
+                "Collision",
+                0.651
+              ],
+              [
+                "Collision Resolution",
+                0.63
+              ],
+              [
+                "Open Addressing",
+                0.628
+              ]
+            ],
+            "chose": "Chaining",
+            "reason": "Candidate 1 'Chaining' matches separate chaining",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "load factor",
+            "candidates": [
+              [
+                "Collision Resolution",
+                0.64
+              ],
+              [
+                "Value",
+                0.617
+              ],
+              [
+                "Chaining",
+                0.603
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate denotes load factor",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "average constant-time lookup",
+            "candidates": [
+              [
+                "Open Addressing",
+                0.666
+              ],
+              [
+                "Value",
+                0.652
+              ],
+              [
+                "Array Index",
+                0.637
+              ],
+              [
+                "Key",
+                0.618
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate directly names average constant-time lookup",
+            "provider": "groq-oss120"
+          }
+        ],
+        "optional_found": [],
+        "map_size": 8,
+        "precision": 1.0,
+        "off_aim": []
+      }
+    },
+    {
+      "id": "modular-arithmetic",
+      "status": "ready",
+      "sources": [
+        "Modular arithmetic"
+      ],
+      "before": {
+        "recall": 0.4,
+        "missing": [
+          "remainder",
+          "congruence",
+          "modular addition"
+        ]
+      },
+      "after": {
+        "recall": 0.8,
+        "recall_without_source_concepts": 0.8,
+        "missing": [
+          "remainder"
+        ],
+        "matched": {
+          "congruence": [
+            "judge",
+            "Modular Equivalence",
+            0.714
+          ],
+          "modular addition": [
+            "judge",
+            "Modular Addition Rule",
+            0.9
+          ],
+          "modular multiplication": [
+            "contains",
+            "Modular Multiplication",
+            1.0
+          ],
+          "modular inverse": [
+            "contains",
+            "Modular Inverse",
+            1.0
+          ]
+        },
+        "judged": [
+          {
+            "concept": "remainder",
+            "candidates": [
+              [
+                "Integer Addition",
+                0.742
+              ],
+              [
+                "Modular Addition Rule",
+                0.721
+              ],
+              [
+                "Modular Multiplication",
+                0.714
+              ],
+              [
+                "Modular Equivalence",
+                0.699
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate names remainder.",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "congruence",
+            "candidates": [
+              [
+                "Modular Equivalence",
+                0.714
+              ],
+              [
+                "Modular Addition Rule",
+                0.664
+              ],
+              [
+                "Modular Multiplication",
+                0.642
+              ],
+              [
+                "Integer Addition",
+                0.627
+              ]
+            ],
+            "chose": "Modular Equivalence",
+            "reason": "Modular Equivalence is another term for congruence.",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "modular addition",
+            "candidates": [
+              [
+                "Modular Addition Rule",
+                0.9
+              ],
+              [
+                "Modular Multiplication",
+                0.842
+              ],
+              [
+                "Modular Equivalence",
+                0.781
+              ],
+              [
+                "Integer Addition",
+                0.776
+              ]
+            ],
+            "chose": "Modular Addition Rule",
+            "reason": "Modular Addition Rule describes modular addition.",
+            "provider": "groq-oss120"
+          }
+        ],
+        "optional_found": [],
+        "map_size": 7,
+        "precision": 0.714,
+        "off_aim": [
+          {
+            "label": "Integer Addition",
+            "relevant": false,
+            "intro": false,
+            "reason": "General integer addition, not specific to modular arithmetic."
+          },
+          {
+            "label": "Modular Inverse",
+            "relevant": true,
+            "intro": false,
+            "reason": "Specific technique for finding inverses, more advanced."
+          }
+        ]
+      }
+    },
+    {
+      "id": "vaccines",
+      "status": "ready",
+      "sources": [
+        "Vaccine"
+      ],
+      "before": {
+        "recall": 0.167,
+        "missing": [
+          "antigen",
+          "antibody",
+          "B cells",
+          "T cells",
+          "herd immunity"
+        ]
+      },
+      "after": {
+        "recall": 0.5,
+        "recall_without_source_concepts": 0.5,
+        "missing": [
+          "antigen",
+          "antibody",
+          "herd immunity"
+        ],
+        "matched": {
+          "B cells": [
+            "judge",
+            "B Cell Activation",
+            0.862
+          ],
+          "T cells": [
+            "judge",
+            "T Cell Response",
+            0.867
+          ],
+          "memory cells": [
+            "contains",
+            "Memory Cells",
+            1.0
+          ]
+        },
+        "judged": [
+          {
+            "concept": "antigen",
+            "candidates": [
+              [
+                "Antigen Presentation",
+                0.858
+              ],
+              [
+                "T Cell Response",
+                0.732
+              ],
+              [
+                "B Cell Activation",
+                0.694
+              ],
+              [
+                "Immune System Overview",
+                0.659
+              ]
+            ],
+            "chose": null,
+            "reason": "Antigen Presentation is a process, not the antigen itself.",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "antibody",
+            "candidates": [
+              [
+                "Antigen Presentation",
+                0.763
+              ],
+              [
+                "T Cell Response",
+                0.704
+              ],
+              [
+                "B Cell Activation",
+                0.703
+              ],
+              [
+                "Immune System Overview",
+                0.685
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate directly names antibody.",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "B cells",
+            "candidates": [
+              [
+                "B Cell Activation",
+                0.862
+              ],
+              [
+                "T Cell Response",
+                0.768
+              ],
+              [
+                "Memory Cells",
+                0.756
+              ],
+              [
+                "Immune System Overview",
+                0.719
+              ]
+            ],
+            "chose": "B Cell Activation",
+            "reason": "B Cell Activation includes the concept B cells with a minor qualifier.",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "T cells",
+            "candidates": [
+              [
+                "T Cell Response",
+                0.867
+              ],
+              [
+                "B Cell Activation",
+                0.743
+              ],
+              [
+                "Memory Cells",
+                0.733
+              ],
+              [
+                "Immune System Overview",
+                0.723
+              ]
+            ],
+            "chose": "T Cell Response",
+            "reason": "T Cell Response includes the concept T cells with a minor qualifier.",
+            "provider": "groq-oss120"
+          },
+          {
+            "concept": "herd immunity",
+            "candidates": [
+              [
+                "Immune Memory Formation",
+                0.718
+              ],
+              [
+                "T Cell Response",
+                0.711
+              ],
+              [
+                "Immune System Overview",
+                0.706
+              ],
+              [
+                "Antigen Presentation",
+                0.693
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate mentions herd immunity.",
+            "provider": "groq-oss120"
+          }
+        ],
+        "optional_found": [],
+        "map_size": 6,
+        "precision": 1.0,
+        "off_aim": []
+      }
+    }
+  ]
+}

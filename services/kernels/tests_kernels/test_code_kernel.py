@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 import pytest
 from syncbud_kernels import code_kernel
+from syncbud_kernels.answers import AnswerError
 from syncbud_kernels.code_kernel import KernelError
+from syncbud_kernels.sandbox import Limits
 from syncbud_schemas.kernels.KernelItem import KernelItem
 
 BSEARCH = """def binary_search(xs, target):
@@ -117,8 +120,127 @@ async def test_FR_KER_1_exceptions_are_answers(runner: Any) -> None:
     item = {"code": code, "params": {"function": "head", "args": [[]]}}
     assert (await code_kernel.check(runner, item, "raises IndexError"))["correct"]
     assert not (await code_kernel.check(runner, item, "0"))["correct"]
+    assert not (await code_kernel.check(runner, item, "KeyError"))["correct"]
+    with pytest.raises(AnswerError):  # D-103: asked again, whether or not the code raises
+        await code_kernel.check(runner, item, "abc")
+    fine = {"code": code, "params": {"function": "head", "args": [[5]]}}
+    for said in ("raises IndexError", "IndexError", "StopIteration", "error"):
+        assert not (await code_kernel.check(runner, fine, said))["correct"]
+    with pytest.raises(AnswerError):
+        await code_kernel.check(runner, fine, "abc")
 
 
 def test_param_names() -> None:
     assert code_kernel.param_names("f(xs: list[tuple[int, int]], k: int = 3) -> int") == ["xs", "k"]
     assert code_kernel.param_names("g()") == []
+
+
+@pytest.mark.parametrize(
+    ("body", "answer", "ok"),
+    [
+        ("return True", "1", False),
+        ("return True", "True", True),
+        ("return True", "true", True),
+        ("return 1", "True", False),
+        ("return [0, 1]", "[False, True]", False),
+        ("return 2.0", "2", True),
+    ],
+)
+async def test_D_102_true_is_not_one(runner: Any, body: str, answer: str, ok: bool) -> None:
+    item = {"code": f"def f():\n    {body}\n", "params": {"function": "f", "args": []}}
+    assert (await code_kernel.check(runner, item, answer))["correct"] is ok
+
+
+async def test_D_102_endless_output_is_cut_and_stopped(monkeypatch: pytest.MonkeyPatch) -> None:
+    import sys
+
+    flood = "import sys\nwhile True: sys.stdout.write('x' * 65536)"
+    monkeypatch.setattr(code_kernel, "nsjail_argv", lambda *_: [sys.executable, "-c", flood])
+    for _ in range(5):  # a pipe left full made the wait hang now and then
+        res = await asyncio.wait_for(
+            code_kernel.NsjailRunner().run("", code_kernel.DEFAULT_LIMITS), timeout=4
+        )
+        assert res.stderr == "output limit" and res.exit_code == 137 and res.stdout == ""
+
+
+async def test_D_102_a_silent_program_is_stopped_at_the_time_limit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import sys
+
+    argv = [sys.executable, "-c", "import time; time.sleep(60)"]
+    monkeypatch.setattr(code_kernel, "nsjail_argv", lambda *_: argv)
+    limits = Limits(wall_seconds=-2)  # the runner waits wall + 3 seconds
+    res = await asyncio.wait_for(code_kernel.NsjailRunner().run("", limits), timeout=5)
+    assert res.stderr == "timeout" and res.exit_code == 137
+
+
+async def test_D_102_noisy_errors_do_not_lose_the_result(monkeypatch: pytest.MonkeyPatch) -> None:
+    import sys
+
+    noisy = "import sys\nsys.stderr.write('e' * 900000)\nprint('done')"
+    monkeypatch.setattr(code_kernel, "nsjail_argv", lambda *_: [sys.executable, "-c", noisy])
+    res = await code_kernel.NsjailRunner().run("", code_kernel.DEFAULT_LIMITS)
+    assert res.stdout == "done\n" and res.exit_code == 0 and len(res.stderr) == 4000
+
+
+FACT = "def fact(n):\n    if n < 2:\n        return 1\n    r = fact(n - 1)\n    return n * r\n"
+
+
+async def test_D_102_a_trace_never_runs_through_the_question(runner: Any) -> None:
+    spec = {**SPEC, "function_name": "fact", "reference_impl": FACT,
+            "cases": [[1], [2], [3], [4], [5]]}  # fmt: skip
+    traced = 0
+    for seed in range(40):
+        first = await code_kernel.generate(runner, spec, seed, 0)
+        item = await code_kernel.generate(runner, spec, seed + 100, 1, [first["params"]["args"]])
+        p = item["params"]
+        assert p["args"] != first["params"]["args"]
+        if p["trace"]:
+            traced += 1
+            assert p["trace_args"][0] < p["args"][0]  # a larger one would call the asked one
+        else:
+            assert item["surface"] == 0 and "Read the code" in item["prompt"]
+    assert 0 < traced < 40
+
+
+async def test_D_102_few_or_equal_inputs(runner: Any) -> None:
+    one = {**SPEC, "cases": [CASES[0]] * 5}
+    item = await code_kernel.generate(runner, one, 1, 1, [CASES[0]])
+    assert item["surface"] == 0 and item["params"]["trace"] is None
+    two = {**SPEC, "cases": [CASES[0], CASES[1], CASES[0]]}
+    item = await code_kernel.generate(runner, two, 1, 0, [CASES[0], CASES[1], CASES[0]])
+    assert item["params"]["args"] == CASES[1]  # all used: the one asked least
+
+
+async def test_D_102_versions_that_return_true_and_one_disagree(runner: Any) -> None:
+    a, b = "def f(x):\n    return True\n", "def f(x):\n    return 1\n"
+    res = await code_kernel.differential(runner, a, b, "f", "f(x)", [[i] for i in range(5)], [])
+    assert not res["agree"]
+
+
+def test_D_102_same_looks_inside_dictionaries() -> None:
+    from syncbud_kernels.answers import same
+
+    assert same({"a": [1]}, {"a": [1]}) and not same({"a": 1}, {"a": True})
+    assert not same({"a": 1}, {"b": 1})
+
+
+async def test_D_102_a_trace_with_default_arguments_hides_the_answer_too(runner: Any) -> None:
+    code = "def fact(n, memo=None):\n    if n < 2:\n        return 1\n    return n * fact(n - 1)\n"
+    spec = {**SPEC, "function_name": "fact", "reference_impl": code,
+            "cases": [[1], [2], [3], [4], [5]]}  # fmt: skip
+    for seed in range(30):
+        item = await code_kernel.generate(runner, spec, seed, 1, [[5]])
+        assert item["params"]["trace"] is None  # fact(5) runs through every other input
+
+
+async def test_D_102_after_all_inputs_the_oldest_comes_back(runner: Any) -> None:
+    for seed in range(20):
+        item = await code_kernel.generate(runner, SPEC, seed, 0, list(CASES))
+        assert item["params"]["args"] == CASES[0]
+    doubled = {**SPEC, "cases": [CASES[0]] * 4 + [CASES[1]]}
+    got = [
+        (await code_kernel.generate(runner, doubled, s, 0))["params"]["args"] for s in range(200)
+    ]
+    assert 60 < got.count(CASES[1]) < 140  # a repeated input counts once

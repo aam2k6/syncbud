@@ -1,0 +1,51 @@
+{"aim": "cinderella", "aim_text": "What happens in the story of Cinderella", "concept": "the glass slipper", "label": "Cinderella's Lost Shoe", "same": true}
+{"aim": "cinderella", "aim_text": "What happens in the story of Cinderella", "concept": "the fairy godmother", "label": "Fairy Godmother's Magic", "same": true}
+{"aim": "cinderella", "aim_text": "What happens in the story of Cinderella", "concept": "the royal ball", "label": "The Prince's Search", "same": false}
+{"aim": "cinderella", "aim_text": "What happens in the story of Cinderella", "concept": "cruel stepmother", "label": "Stepmother and Stepsisters", "same": true}
+{"aim": "cinderella", "aim_text": "What happens in the story of Cinderella", "concept": "cruel stepmother", "label": "Main Characters", "same": false}
+{"aim": "macbeth", "aim_text": "Tell me the story of Macbeth", "concept": "murder of King Duncan", "label": "Killing of the King", "same": true}
+{"aim": "macbeth", "aim_text": "Tell me the story of Macbeth", "concept": "the witches' prophecy", "label": "The Three Witches' Prediction", "same": true}
+{"aim": "macbeth", "aim_text": "Tell me the story of Macbeth", "concept": "Lady Macbeth", "label": "Macbeth's Ambition", "same": false}
+{"aim": "macbeth", "aim_text": "Tell me the story of Macbeth", "concept": "Lady Macbeth", "label": "Lady Macbeth's Guilt", "same": true}
+{"aim": "macbeth", "aim_text": "Tell me the story of Macbeth", "concept": "murder of King Duncan", "label": "Murder of Banquo", "same": false}
+{"aim": "macbeth", "aim_text": "Tell me the story of Macbeth", "concept": "ambition", "label": "Themes of the Play", "same": false}
+{"aim": "french-revolution", "aim_text": "why did the French Revolution happen", "concept": "food shortages", "label": "Bread Prices and Hunger", "same": true}
+{"aim": "french-revolution", "aim_text": "why did the French Revolution happen", "concept": "royal debt", "label": "France's Financial Crisis", "same": null, "review": "close call, not gated (independent review 2026-12-28): the label is broader"}
+{"aim": "french-revolution", "aim_text": "why did the French Revolution happen", "concept": "storming of the Bastille", "label": "Reign of Terror", "same": false}
+{"aim": "french-revolution", "aim_text": "why did the French Revolution happen", "concept": "the three estates", "label": "Estates System", "same": true}
+{"aim": "french-revolution", "aim_text": "why did the French Revolution happen", "concept": "food shortages", "label": "Social Causes", "same": false}
+{"aim": "magna-carta", "aim_text": "What was the Magna Carta", "concept": "rebellion of the barons", "label": "Barons' Revolt", "same": true}
+{"aim": "magna-carta", "aim_text": "What was the Magna Carta", "concept": "King John", "label": "King Henry III", "same": false}
+{"aim": "magna-carta", "aim_text": "What was the Magna Carta", "concept": "the king is subject to the law", "label": "Limits on Royal Power", "same": true}
+{"aim": "buddhism", "aim_text": "basics of Buddhism", "concept": "the Four Noble Truths", "label": "Four Noble Truths Overview", "same": true}
+{"aim": "buddhism", "aim_text": "basics of Buddhism", "concept": "the Noble Eightfold Path", "label": "Four Noble Truths", "same": false}
+{"aim": "buddhism", "aim_text": "basics of Buddhism", "concept": "suffering", "label": "Dukkha", "same": true}
+{"aim": "buddhism", "aim_text": "basics of Buddhism", "concept": "nirvana", "label": "Karma and Rebirth", "same": false}
+{"aim": "us-constitution", "aim_text": "How does the US Constitution limit the government", "concept": "separation of powers", "label": "Three Branches of Government", "same": null, "review": "close call, not gated (independent review 2026-12-28): the label is the structure, not the principle"}
+{"aim": "us-constitution", "aim_text": "How does the US Constitution limit the government", "concept": "checks and balances", "label": "Bill of Rights", "same": false}
+{"aim": "silk-road", "aim_text": "what was the Silk Road", "concept": "caravan trade", "label": "Camel Caravans", "same": true}
+{"aim": "silk-road", "aim_text": "what was the Silk Road", "concept": "spread of Buddhism along the route", "label": "Goods Traded", "same": false}
+{"aim": "tea", "aim_text": "how is tea made from the plant", "concept": "oxidation of the leaves", "label": "Leaf Oxidation Stage", "same": true}
+{"aim": "tea", "aim_text": "how is tea made from the plant", "concept": "withering", "label": "Rolling the Leaves", "same": false}
+{"aim": "utilitarianism", "aim_text": "utilitarianism explained simply", "concept": "greatest happiness principle", "label": "Maximizing Overall Happiness", "same": true}
+{"aim": "utilitarianism", "aim_text": "utilitarianism explained simply", "concept": "consequentialism", "label": "Rule Utilitarianism", "same": false}
+{"aim": "cinderella", "aim_text": "What happens in the story of Cinderella", "concept": "the royal ball", "label": "The King's Palace", "same": false, "review": "D-097: harder pair, reaches the judge"}
+{"aim": "cinderella", "aim_text": "What happens in the story of Cinderella", "concept": "the fairy godmother", "label": "Cinderella's Stepmother", "same": false, "review": "D-097: harder pair, reaches the judge"}
+{"aim": "cinderella", "aim_text": "What happens in the story of Cinderella", "concept": "midnight deadline", "label": "Magic Ends at Midnight", "same": true, "review": "D-097: harder pair, reaches the judge"}
+{"aim": "macbeth", "aim_text": "Tell me the story of Macbeth", "concept": "the witches' prophecy", "label": "Lady Macbeth's Prophecy Letter", "same": false, "review": "D-097: harder pair, reaches the judge"}
+{"aim": "macbeth", "aim_text": "Tell me the story of Macbeth", "concept": "murder of Banquo", "label": "Banquo's Ghost", "same": false, "review": "D-097: harder pair, reaches the judge"}
+{"aim": "macbeth", "aim_text": "Tell me the story of Macbeth", "concept": "death of Macbeth", "label": "Death of Lady Macbeth", "same": false, "review": "D-097: harder pair, reaches the judge"}
+{"aim": "macbeth", "aim_text": "Tell me the story of Macbeth", "concept": "death of Macbeth", "label": "Macduff Kills Macbeth", "same": true, "review": "D-097: harder pair, reaches the judge"}
+{"aim": "french-revolution", "aim_text": "why did the French Revolution happen", "concept": "the Third Estate", "label": "The First Estate", "same": false, "review": "D-097: harder pair, reaches the judge"}
+{"aim": "french-revolution", "aim_text": "why did the French Revolution happen", "concept": "execution of Louis XVI", "label": "Execution of Robespierre", "same": false, "review": "D-097: harder pair, reaches the judge"}
+{"aim": "french-revolution", "aim_text": "why did the French Revolution happen", "concept": "execution of Louis XVI", "label": "The King Is Guillotined", "same": true, "review": "D-097: harder pair, reaches the judge"}
+{"aim": "french-revolution", "aim_text": "why did the French Revolution happen", "concept": "the National Assembly", "label": "The Legislative Assembly", "same": false, "review": "D-097: harder pair, reaches the judge"}
+{"aim": "magna-carta", "aim_text": "What was the Magna Carta", "concept": "King John", "label": "Prince John's Childhood Castle", "same": false, "review": "D-097: harder pair, reaches the judge"}
+{"aim": "magna-carta", "aim_text": "What was the Magna Carta", "concept": "right to a fair trial", "label": "Trial by Combat", "same": false, "review": "D-097: harder pair, reaches the judge"}
+{"aim": "buddhism", "aim_text": "basics of Buddhism", "concept": "the Four Noble Truths", "label": "The Five Precepts", "same": false, "review": "D-097: harder pair, reaches the judge"}
+{"aim": "us-constitution", "aim_text": "How does the US Constitution limit the government", "concept": "checks and balances", "label": "Separation of Powers", "same": false, "review": "D-097: harder pair, reaches the judge"}
+{"aim": "us-constitution", "aim_text": "How does the US Constitution limit the government", "concept": "legislative branch", "label": "Executive Branch", "same": false, "review": "D-097: harder pair, reaches the judge"}
+{"aim": "us-constitution", "aim_text": "How does the US Constitution limit the government", "concept": "Bill of Rights", "label": "First Ten Amendments", "same": true, "review": "D-097: harder pair, reaches the judge"}
+{"aim": "silk-road", "aim_text": "what was the Silk Road", "concept": "maritime routes", "label": "Overland Trade Routes", "same": false, "review": "D-097: harder pair, reaches the judge"}
+{"aim": "tea", "aim_text": "how is tea made from the plant", "concept": "green tea", "label": "Black Tea Oxidation", "same": false, "review": "D-097: harder pair, reaches the judge"}
+{"aim": "utilitarianism", "aim_text": "utilitarianism explained simply", "concept": "act utilitarianism", "label": "Rule Utilitarianism", "same": false, "review": "D-097: harder pair, reaches the judge"}

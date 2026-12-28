@@ -1,11 +1,10 @@
 """M2: hobby nodes and schemas (global cache), seeds, the learner's hobby profile, pairwise
 choices and schema patches (SRS 9.1; FR-INT-4, FR-INT-5, FR-INT-8, FR-INT-7).
 
-Numbered 0007 because M1.5 (branch m1.5-recall) adds 0006; when M2 is rebased after M1.5
-merges, down_revision becomes "0006" (docs/plans/M2.md).
+Follows M1.5's 0006.
 
 Revision ID: 0007
-Revises: 0005
+Revises: 0006
 Create Date: 2026-12-23
 """
 
@@ -14,7 +13,7 @@ from __future__ import annotations
 from alembic import op
 
 revision = "0007"
-down_revision = "0005"
+down_revision = "0006"
 branch_labels = None
 depends_on = None
 

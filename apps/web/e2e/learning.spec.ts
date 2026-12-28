@@ -60,6 +60,7 @@ test("M1: aim to concept map to UNDERSTOOD with checked Transfer items", async (
   await expect.poll(() => view !== null).toBe(true);
   await expectNoAxeViolations(page);
 
+  let askedAgain = false;
   for (let i = 0; i < 12; i++) {
     if (await page.getByTestId("understood").isVisible()) break;
     const card = openCard(view!);
@@ -71,7 +72,18 @@ test("M1: aim to concept map to UNDERSTOOD with checked Transfer items", async (
     const { answer } = (await res.json()) as { answer: string };
     const active = page.getByTestId("scenario-card").last();
     if (card!.answer.kind === "choice") await active.locator(`input[type=radio][value="${answer}"]`).check();
-    else await active.getByRole("textbox").fill(answer);
+    else {
+      if (!askedAgain) {
+        // D-103: text that is not an answer gets a hint in view, and the question stays open
+        await active.getByRole("textbox").fill("not an answer");
+        await active.getByRole("button", { name: "Check" }).click();
+        await expect(page.getByTestId("answer-error")).toContainText("Type a");
+        await expect(page.getByTestId("answer-error")).toBeInViewport();
+        await expectNoAxeViolations(page);
+        askedAgain = true;
+      }
+      await active.getByRole("textbox").fill(answer);
+    }
     const before = view;
     await active.getByRole("button", { name: "Check" }).click();
     await expect.poll(() => view !== before).toBe(true);
@@ -84,4 +96,41 @@ test("M1: aim to concept map to UNDERSTOOD with checked Transfer items", async (
   // Back on the map, the concept shows as understood.
   await page.getByRole("link", { name: "Back to the map for the next concept" }).click();
   await expect(page.getByTestId("concept-list")).toContainText("Understood");
+});
+
+// D-036 (ADR-007 condition): a concept whose details are still being filled in is shown as
+// "Being prepared", cannot be opened, and the rest of the map stays usable. The fill job
+// itself is covered by the worker tests; here the test-only route marks a compiled concept.
+test("D-036: concepts still being prepared are marked and stay closed", async ({ page }) => {
+  test.setTimeout(6 * 60_000); // a cache hit after the test above; a full compile when run alone
+  await finishOnboardingPlain(page);
+  await page.getByTestId("aim-input").fill(E2E_AIM);
+  await page.getByRole("button", { name: "Build my map" }).click();
+  await page.waitForURL("**/aims/**");
+  await expect(page.getByTestId("start-here")).toBeVisible({ timeout: 5 * 60_000 });
+
+  const token = await page.evaluate(() => window.localStorage.getItem("syncbud.guestToken"));
+  const headers = { Authorization: `Bearer ${token}` };
+  const aimId = page.url().split("/aims/")[1]!.split(/[?#]/)[0]!;
+  const map = (await (await page.request.get(`${API}/v1/aims/${aimId}/map`, { headers })).json()) as {
+    concepts: { concept_id: string; label: string }[];
+    start_concept_id: string;
+  };
+  const target = map.concepts.find((c) => c.concept_id !== map.start_concept_id)!;
+  const mark = await page.request.post(`${API}/v1/test/concepts/${target.concept_id}/preparing`, { headers });
+  expect(mark.status()).toBe(204);
+
+  await page.reload();
+  await expect(page.getByTestId("aim-partial")).toContainText("1 of");
+  await expect(page.getByTestId("concept-list")).toContainText("Being prepared");
+  await expect(page.getByTestId("start-here")).toBeVisible();
+  await expectNoAxeViolations(page);
+  const escaped = target.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  await page.getByTestId("concept-list").getByRole("button", { name: new RegExp(escaped) }).click();
+  await expect(page.getByTestId("preparing-notice")).toContainText("is still being prepared");
+  expect(page.url()).toContain(`/aims/${aimId}`);
+
+  await page.goto(`/concepts/${target.concept_id}`);
+  await expect(page.getByTestId("concept-preparing")).toBeVisible();
+  await expectNoAxeViolations(page);
 });

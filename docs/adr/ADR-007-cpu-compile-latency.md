@@ -64,13 +64,21 @@ Learner-facing targets sit alongside the background number:
   2. Store the safety and aim-type verdicts with each seed phrasing, so an exact seeded
      phrasing (normalized text) skips both LLM calls, while new text still gets a safety check
      (about 0.5 day). Both together are expected to reach the target.
+
+  **Done in M1.5 (D-037), measured CPU-only (2026-12-23):** the cache is checked before any
+  model call. An exact phrasing (a compiled aim or a seed phrasing, normalised) opens with no
+  model call: 0.5-2.6 s over 13 runs (the steps are the timer's ~2 s poll). Another phrasing
+  that matches the cache runs only the safety call: 2.6 s with the model loaded, 19.2 s on a
+  cold model load; production now keeps the model loaded (`OLLAMA_KEEP_ALIVE=-1`). Way 2
+  turned out unnecessary: every cacheable row's own key is a phrasing that passed safety or a
+  reviewed seed phrasing, so "exact" needs no stored verdict. Target met for warm models.
 - **(c) Hosted first verified lesson < 2 min** (already in M1.5).
 - **No concept may silently end without questions or details.** On a timeout, retry with a
   smaller or split call (done: D-032, with a test). If it still fails, the map reports
   **`partial`** with the count of concepts still preparing, never `ready` (done in M1, D-032
-  follow-up), and eval-smoke gates detail completeness at 100% for the recorded aims. Marking
-  each such concept "preparing" in the UI and filling it in the background is a **blocking
-  item for M1.5**.
+  follow-up), and eval-smoke gates detail completeness at 100% for the recorded aims. Each
+  such concept is marked "Being prepared" in the UI and filled by a background job (**done in
+  M1.5, D-036**, with core, worker, API, integration and e2e tests).
 
 ## Rejected alternatives
 

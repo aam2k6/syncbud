@@ -22,14 +22,24 @@ REPHRASE_MESSAGE = (
 REFUSE_MESSAGE = "This aim can't be taught here. Try a different topic."
 
 
+# D-037: the verdict is two enum fields; a short budget bounds the worst case. gpt-oss counts
+# its (low-effort) reasoning in max_tokens, so this leaves room for it.
+SAFETY_MAX_TOKENS = 384
+
+
 async def safety_verdict(
-    router: Router, text: str, kind: Literal["aim", "hobby"] = "aim", model: Any = SafetyVerdict
+    router: Router,
+    text: str,
+    kind: Literal["aim", "hobby"] = "aim",
+    model: Any = SafetyVerdict,
+    max_tokens: int = 2048,
 ) -> SafetyVerdict:
     res = await router.structured(
         model,
         "SafetyVerdict",
         load_schema("compiler/SafetyVerdict.json"),
         prompts.render("safety_gate", kind=kind, data={"text": text}),
+        max_tokens=max_tokens,
     )
     verdict: SafetyVerdict = res.value
     return verdict

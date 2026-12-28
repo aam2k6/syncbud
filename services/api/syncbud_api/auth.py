@@ -20,7 +20,7 @@ ALGORITHM = "HS256"
 AUDIENCE = "syncbud-api"
 TOKEN_TYPE = "guest"  # noqa: S105 - a JWT "typ" claim, not a secret
 ACCOUNT_TYPE = "account"
-CLOCK_SKEW_S = 30
+CLOCK_SKEW_S = 60
 TYPE_FOR_KIND = {"guest": TOKEN_TYPE, "oauth": ACCOUNT_TYPE}
 
 

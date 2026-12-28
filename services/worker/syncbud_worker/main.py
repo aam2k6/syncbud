@@ -6,6 +6,7 @@ retrieval queue, so it stays small (LiteLLM + LangGraph).
 
 from __future__ import annotations
 
+import asyncio
 import os
 import uuid
 from typing import Any, ClassVar
@@ -14,8 +15,8 @@ import httpx
 import structlog
 from arq import Retry, cron, func
 from syncbud_core import events
-from syncbud_core.compiler.kernels import HttpKernelClient
-from syncbud_core.compiler.pipeline import CompileResult, Deps, compile_aim
+from syncbud_core.compiler.kernels import HttpKernelClient, KernelCallError, KernelUnavailableError
+from syncbud_core.compiler.pipeline import CompileResult, Deps, compile_aim, fill_concepts
 from syncbud_core.llm import Router
 from syncbud_core.llm.config import from_env
 from syncbud_core.llm.factory import transport_from_env
@@ -32,6 +33,17 @@ from .queues import QueueEmbedder, QueueGrounder, arq_redis_settings
 from .seeds import SEED_JOB_TIMEOUT_S, seed_aims_job
 
 log = structlog.get_logger()
+
+# D-036: concepts a compile left "preparing" are filled in the background. A few attempts with
+# growing gaps, then the job gives up loudly (CLAUDE.md rule 6: never retry forever).
+FILL_ATTEMPTS = 3
+FILL_DELAYS_S = (0, 120, 600)  # before attempt 1, 2, 3
+FILL_JOB_TIMEOUT_S = 1800
+
+
+JOB_TIMEOUT_S = 1800  # CPU-only local model; progress is streamed throughout (NFR-PERF-2)
+STALE_COMPILE_S = JOB_TIMEOUT_S + 900  # no job can still be running
+STOPPED_MESSAGE = "This map could not be finished. Please try again."
 
 
 async def ping(ctx: dict[str, Any]) -> str:
@@ -54,6 +66,60 @@ async def run_compile(
         last["stage"] = stage
         await events.publish(redis, aim.user_id, events.compile_progress(aim.id, stage, message, n))
 
+    running: set[uuid.UUID] = ctx.setdefault("compiling", set())
+    running.add(aim.id)  # the sweep leaves these alone, however long the laptop slept
+    try:
+        result = await _compile_and_save(ctx, store, deps_for, aim, progress, last)
+    except (asyncio.CancelledError, Exception) as exc:
+        # A job timeout, a worker restart, or a failed save. Jobs run once (max_tries), so
+        # without this the aim would stay "compiling" for ever (D-093).
+        log.error(
+            "compile.stopped", aim_id=str(aim.id), stage=last["stage"], error=type(exc).__name__
+        )
+        await _end_stopped(ctx, store, aim.id, last["stage"], type(exc).__name__, progress)
+        raise
+    finally:
+        running.discard(aim.id)
+    n = len(result.graph["concepts"]) if result.graph else 0
+    await progress(result.status, result.message or "Your concept map is ready", n)
+    return result
+
+
+async def _end_stopped(
+    ctx: dict[str, Any],
+    store: LearningStore,
+    aim_id: uuid.UUID,
+    stage: str,
+    error: str,
+    progress: Any,
+) -> None:
+    """Best effort: each step is tried even if another fails; the sweep catches the rest. A map
+    that was saved before the job stopped keeps its status, and a partial one is still filled in
+    (one job id per attempt, so queueing the fill twice does nothing)."""
+    try:
+        now = await store.get_aim(aim_id)
+        if now is not None and now.status == "partial":
+            await enqueue_fill(ctx, aim_id, 1)
+        if now is None or now.status not in ("queued", "compiling"):
+            return
+        await store.set_aim_status(aim_id, "failed", STOPPED_MESSAGE)
+        await store.record_job(aim_id, "failed", stage, error, [])
+    except Exception:
+        log.exception("compile.stop_not_saved", aim_id=str(aim_id))
+    try:
+        await progress("failed", STOPPED_MESSAGE, 0)
+    except Exception:
+        log.exception("compile.stop_not_sent", aim_id=str(aim_id))
+
+
+async def _compile_and_save(
+    ctx: dict[str, Any],
+    store: LearningStore,
+    deps_for: Any,
+    aim: Any,
+    progress: Any,
+    last: dict[str, str],
+) -> CompileResult:
     await store.set_aim_status(aim.id, "compiling")
     await store.record_job(aim.id, "running", "queued", None, [])
     try:
@@ -74,9 +140,12 @@ async def run_compile(
                 "aim_type": result.aim_type,
                 "status": result.status,
                 "message": result.message,
+                "preparing": result.preparing,
             },
             None if result.cached or result.preparing else result.key_vector,
         )
+        if result.status == "partial":  # at once: nothing after this may lose the fill
+            await enqueue_fill(ctx, aim.id, 1)
         await store.record_job(aim.id, "done", result.status, None, result.notes)
     else:
         await store.set_aim_status(aim.id, result.status, result.message, result.aim_type)
@@ -87,9 +156,113 @@ async def run_compile(
             None,
             result.notes,
         )
-    n = len(result.graph["concepts"]) if result.graph else 0
-    await progress(result.status, result.message or "Your concept map is ready", n)
     return result
+
+
+KERNEL_WAIT_S = 300
+KERNEL_WAITS = 288  # per map, over all its attempts: a day of 5-minute checks, then it gives up
+
+
+async def enqueue_fill(
+    ctx: dict[str, Any], aim_id: uuid.UUID, attempt: int, waits: int = 0, waiting: bool = False
+) -> bool:
+    """`waiting`: the kernel runner is all that is missing, so only look whether it is back.
+    `waits`: how often that was done for this map, over all attempts."""
+    enqueue = getattr(ctx["redis"], "enqueue_job", None)
+    if enqueue is None:  # only in tests that pass a plain Redis client
+        log.warning("compile.fill_not_enqueued", aim_id=str(aim_id))
+        return False
+    await enqueue(
+        "fill_aim_job",
+        str(aim_id),
+        attempt,
+        *([waits, waiting] if waits else []),
+        _job_id=f"fill:{aim_id}:{attempt}" + (f":w{waits}" if waits else ""),
+        _defer_by=KERNEL_WAIT_S if waiting else FILL_DELAYS_S[attempt - 1],
+    )
+    log.info("compile.fill_queued", aim_id=str(aim_id), attempt=attempt)
+    return True
+
+
+async def kernels_down(kernels: Any) -> bool:
+    try:
+        await kernels.run("math", "generate", {"family": "stats.mean", "seed": 0, "surface": 0})
+    except KernelUnavailableError:
+        return True
+    except KernelCallError:
+        return False  # it answered
+    return False
+
+
+async def run_fill(
+    ctx: dict[str, Any],
+    store: LearningStore,
+    deps_for: Any,
+    aim_id: uuid.UUID,
+    attempt: int,
+    waits: int = 0,
+    waiting: bool = False,
+) -> tuple[int, int] | None:
+    """D-036: fill the "preparing" concepts of a partial map; (left, total) or None if not due."""
+    aim = await store.get_aim(aim_id)
+    if aim is None or aim.status != "partial":
+        return None  # deleted, recompiled or already complete
+    graph = await store.aim_graph(aim.id)
+    todo = [c.node_id for c in await store.concepts(aim.id) if c.preparing]
+    if graph is None or not todo:
+        return None
+    deps = deps_for(aim, None)  # quiet: the learner sees one event when the fill ends
+    deps.notes_to_hosted = await store.notes_to_hosted(aim.user_id)
+    if waiting and waits < KERNEL_WAITS and await kernels_down(deps.kernels):
+        log.warning("compile.fill_waits_for_kernels", aim_id=str(aim.id), waits=waits + 1)
+        await enqueue_fill(ctx, aim.id, attempt, waits + 1, waiting=True)
+        return None
+    try:
+        filled = await fill_concepts(deps, aim.text, graph, todo, upload_ids=aim.upload_ids)
+    except Exception:
+        log.exception("compile.fill_crashed", aim_id=str(aim.id), attempt=attempt)
+        filled = None
+    entries = filled.concepts if filled else {}
+    left, total = await store.fill_concepts(aim.id, entries, filled.items if filled else {})
+    log.info("compile.fill", aim_id=str(aim.id), attempt=attempt, filled=len(entries), left=left)
+    redis = ctx["redis"]
+    if left == 0:
+        msg, stage = "Your concept map is ready", "ready"
+    elif (
+        filled is not None
+        and filled.blocked
+        and waits < KERNEL_WAITS
+        and (left == len(filled.blocked) or attempt >= FILL_ATTEMPTS)
+        # a runner that answers but fails on one concept is no outage: normal attempts, or each
+        # wait would run a full fill again and spend the model quota
+        and await kernels_down(deps.kernels)
+    ):
+        # D-102: an outage uses up no attempt, and concepts that need only the model do not wait
+        # for it: they get their normal attempts first
+        msg, stage = f"{left} of {total} concepts are still being prepared.", "partial"
+        log.warning("compile.fill_waits_for_kernels", aim_id=str(aim.id), waits=waits + 1)
+        await enqueue_fill(ctx, aim.id, attempt, waits + 1, waiting=True)
+    elif attempt < FILL_ATTEMPTS:
+        msg, stage = f"{left} of {total} concepts are still being prepared.", "partial"
+        await enqueue_fill(ctx, aim.id, attempt + 1, waits)
+    else:
+        log.error("compile.fill_gave_up", aim_id=str(aim.id), left=left, total=total)
+        msg, stage = f"{left} of {total} concepts could not be prepared yet.", "partial"
+        await store.set_aim_status(aim.id, "partial", msg)
+    await events.publish(redis, aim.user_id, events.compile_progress(aim.id, stage, msg, total))
+    return left, total
+
+
+async def fill_aim_job(
+    ctx: dict[str, Any], aim_id: str, attempt: int = 1, waits: int = 0, waiting: bool = False
+) -> str:
+    make = compile_deps(ctx)
+
+    def deps_for(aim: Any, progress: Any) -> Deps:
+        return make(ctx["router"], aim, progress)  # type: ignore[no-any-return]
+
+    out = await run_fill(ctx, ctx["store"], deps_for, uuid.UUID(aim_id), attempt, waits, waiting)
+    return "skipped" if out is None else f"{out[0]} of {out[1]} left"
 
 
 def compile_deps(ctx: dict[str, Any]) -> Any:
@@ -117,6 +290,16 @@ async def compile_aim_job(ctx: dict[str, Any], aim_id: str) -> str:
 
     result = await run_compile(ctx, store, deps_for, uuid.UUID(aim_id))
     return result.status if result else "missing"
+
+
+async def sweep_stale_compiles(ctx: dict[str, Any]) -> int:
+    """D-093: a job killed outright (out of memory, power cut) cannot mark its own aim."""
+    n: int = await ctx["store"].fail_stale_compiles(
+        STALE_COMPILE_S, STOPPED_MESSAGE, frozenset(ctx.get("compiling") or ())
+    )
+    if n:
+        log.error("compile.stale_ended", aims=n)
+    return n
 
 
 RESOLVE_TRIES = 3
@@ -220,6 +403,7 @@ class WorkerSettings:
     functions: ClassVar[list[Any]] = [
         ping,
         compile_aim_job,
+        func(fill_aim_job, timeout=FILL_JOB_TIMEOUT_S),  # D-036
         func(resolve_hobby_job, max_tries=RESOLVE_TRIES),  # LLM-backed: shares max_jobs = 2
         func(deepen_hobby_job, max_tries=RESOLVE_TRIES),
         func(fill_schema_job, max_tries=1),
@@ -229,6 +413,7 @@ class WorkerSettings:
     # ADR-009: nightly aim seeds at 03:00 UTC, one seed at a time within a time budget.
     cron_jobs: ClassVar[list[Any]] = [
         cron(seed_aims_job, hour={3}, minute={0}, timeout=SEED_JOB_TIMEOUT_S, unique=True),
+        cron(sweep_stale_compiles, minute=set(range(0, 60, 10)), unique=True),
         # FR-HOB-10: hobby seeds at 23:30 UTC; the default 3 h budget ends at 02:30, before
         # the aim seeds at 03:00 (a seed still running then finishes alongside)
         cron(
@@ -244,5 +429,5 @@ class WorkerSettings:
     redis_settings = arq_redis_settings()
     health_check_interval = 10
     max_jobs = 2  # FR-INT-10: at most 2 LLM-backed jobs at a time
-    job_timeout = 1800  # CPU-only local model; progress is streamed throughout (NFR-PERF-2)
+    job_timeout = JOB_TIMEOUT_S
     max_tries = 1

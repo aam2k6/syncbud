@@ -35,7 +35,8 @@ spec:
           env:
             - { name: OLLAMA_MAX_LOADED_MODELS, value: "1" }
             - { name: OLLAMA_NUM_PARALLEL, value: "1" }
-            - { name: OLLAMA_KEEP_ALIVE, value: 30m }
+            # D-037: always loaded; a cold load (~15-20 s) would break p95 <= 5 s for cached aims
+            - { name: OLLAMA_KEEP_ALIVE, value: "-1" }
             - { name: OLLAMA_CONTEXT_LENGTH, value: "4096" }
             - { name: OLLAMA_FLASH_ATTENTION, value: "1" }
             - { name: OLLAMA_KV_CACHE_TYPE, value: q8_0 }

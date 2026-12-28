@@ -1,7 +1,6 @@
 "use client";
 
 import type { AimSummaryType } from "@syncbud/schemas";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AimCards } from "@/aims/AimCards";
 import { AimComposer } from "@/aims/AimComposer";
@@ -61,10 +60,6 @@ export default function HomePage() {
         </section>
         <p className="text-xs text-fg-muted md:col-span-3" role="status" data-testid="stream-status">
           Live updates: {stream}
-          {" · "}
-          <Link href="/dev/a2ui" className="underline">
-            A2UI renderer demo
-          </Link>
         </p>
       </main>
     </>

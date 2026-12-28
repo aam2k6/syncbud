@@ -48,6 +48,7 @@ class Concept:
     relations: list[dict[str, Any]]  # {id, subject, relation, object, order, essential}
     prereqs: list[str]  # node ids
     mcq: list[dict[str, Any]] = field(default_factory=list)
+    preparing: bool = False  # D-036: details are placeholders until the background fill
 
 
 @dataclass(slots=True)
@@ -80,8 +81,28 @@ class Evidence:
     created_at: datetime
 
 
+def preparing_message(n: int, total: int) -> str | None:
+    """The aim message while concepts are still being prepared (D-032, D-036)."""
+    return f"{n} of {total} concepts are still being prepared." if n else None
+
+
+def filled_fields(entry: dict[str, Any], items: list[dict[str, Any]]) -> dict[str, Any]:
+    """Concept row fields from a filled AimGraph concept entry (D-036)."""
+    essential = set(entry["essential_relation_ids"])
+    task = entry["kernel_task"] or {"kind": "rubric", "rubric": ["Explains the idea correctly"]}
+    return {
+        "oracle": task["kind"],
+        "kernel_task": task,
+        "relations": [{**r, "essential": r["id"] in essential} for r in entry["relations"]],
+        "mcq": list(items),
+    }
+
+
 def concepts_from_graph(
-    aim_id: uuid.UUID, graph: dict[str, Any], items: dict[str, list[dict[str, Any]]]
+    aim_id: uuid.UUID,
+    graph: dict[str, Any],
+    items: dict[str, list[dict[str, Any]]],
+    preparing: frozenset[str] = frozenset(),
 ) -> list[Concept]:
     labels = {n["id"]: n for n in graph["nodes"]}
     prereqs: dict[str, list[str]] = {}
@@ -106,6 +127,7 @@ def concepts_from_graph(
                 relations=[{**r, "essential": r["id"] in essential} for r in c["relations"]],
                 prereqs=sorted(prereqs.get(c["node_id"], [])),
                 mcq=list(items.get(c["node_id"], [])),
+                preparing=c["node_id"] in preparing,
             )
         )
     return out

@@ -10,12 +10,16 @@ compared with that result; the LLM never decides correctness.
 from __future__ import annotations
 
 import asyncio
+import builtins
+import contextlib
 import json
 import random
+import re
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from .answers import AnswerError, normalise, parse_literal, show
+from .answers import normalise, parse_literal, same, show
 from .sandbox import Limits, nsjail_argv
 
 MARKER = "__SYNCBUD_RESULT__"
@@ -35,6 +39,20 @@ class Runner(Protocol):
     async def run(self, script: str, limits: Limits) -> RunResult: ...
 
 
+async def _drain(
+    stream: asyncio.StreamReader | None, keep: int, on_limit: Callable[[], None] | None = None
+) -> bytes:
+    """The first `keep` bytes. `communicate()` would buffer an endless print loop in the
+    runner's own memory and take the whole runner down (D-102). Reading always goes on to the
+    end: a pipe left full keeps `proc.wait()` from returning, even after a kill."""
+    buf = bytearray()
+    while stream is not None and (part := await stream.read(65_536)):
+        if len(buf) + len(part) > keep and on_limit is not None:
+            on_limit()
+        buf += part[: keep - len(buf)]
+    return bytes(buf)
+
+
 class NsjailRunner:
     """Runs a script in nsjail. At most `concurrency` jails at once."""
 
@@ -49,17 +67,33 @@ class NsjailRunner:
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
             )
-            try:
-                out, err = await asyncio.wait_for(
-                    proc.communicate(), timeout=limits.wall_seconds + 3
+            flooded = False
+
+            def stop() -> None:
+                nonlocal flooded
+                flooded = True
+                if proc.returncode is None:
+                    proc.kill()
+
+            async def finish() -> tuple[bytes, bytes]:
+                out, err, _ = await asyncio.gather(
+                    _drain(proc.stdout, MAX_OUTPUT, stop), _drain(proc.stderr, 4000), proc.wait()
                 )
+                return out, err
+
+            try:
+                out, err = await asyncio.wait_for(finish(), timeout=limits.wall_seconds + 3)
             except TimeoutError:
-                proc.kill()
-                await proc.wait()
+                if proc.returncode is None:
+                    proc.kill()
+                with contextlib.suppress(TimeoutError):
+                    await asyncio.wait_for(finish(), timeout=2)
                 return RunResult("", "timeout", 137)
+            if flooded:  # the result line comes last, so it is lost
+                return RunResult("", "output limit", 137)
             return RunResult(
-                out[:MAX_OUTPUT].decode("utf-8", "replace"),
-                err[:4000].decode("utf-8", "replace"),
+                out.decode("utf-8", "replace"),
+                err.decode("utf-8", "replace"),
                 proc.returncode if proc.returncode is not None else 1,
             )
 
@@ -214,7 +248,7 @@ async def differential(
     for i, (ra, rb) in enumerate(zip(a["results"], b["results"], strict=True)):
         if "error" in ra or "error" in rb:
             return {"agree": False, "reason": f"case {i} raised an error"}
-        if ra["value"] != rb["value"]:
+        if not same(ra["value"], rb["value"]):
             return {"agree": False, "reason": f"case {i} disagrees"}
         if not all(ra.get("checks", [])):
             return {"agree": False, "reason": f"case {i} fails a property check"}
@@ -224,23 +258,55 @@ async def differential(
 # ---- items (FR-LOOP-8 surfaces) ----------------------------------------------------------
 
 
-async def generate(runner: Runner, spec: dict[str, Any], seed: int, surface: int) -> dict[str, Any]:
+def _calls(trace: list[dict[str, Any]], args: list[Any]) -> bool:
+    """The traced run itself calls the function with `args` (recursion), so it would show the
+    answer: factorial(5) runs through factorial(4)."""
+    want = [_short(a) for a in args]  # parameters come first; defaults (memo=None) follow
+    return any(
+        e["event"] == "call" and [v["value"] for v in e["vars"][: len(want)]] == want for e in trace
+    )
+
+
+def _short(value: Any) -> str:
+    s = repr(value)  # as `_r` in the harness
+    return s if len(s) <= 120 else s[:117] + "..."
+
+
+async def generate(
+    runner: Runner,
+    spec: dict[str, Any],
+    seed: int,
+    surface: int,
+    asked: Sequence[list[Any]] = (),
+) -> dict[str, Any]:
     """Output-prediction item. Surface 0: read the code. Surface 1: watch a traced run on one
-    input, then predict another. Surface 2: predict for an input built from two cases."""
+    input, then predict another. Surface 2: predict without help. `asked` are the inputs
+    this learner already had, oldest first: a new one is taken while there is one, and the
+    traced run shows one of them (any other input when `asked` is empty)."""
     rng = random.Random(f"code:{spec['function_name']}:{seed}")
-    cases: list[list[Any]] = list(spec["cases"])
+    cases: list[list[Any]] = list({json.dumps(c): c for c in spec["cases"]}.values())
     rng.shuffle(cases)
     s = surface % 3
-    target = cases[0]
-    shown_case = cases[1] if len(cases) > 1 else cases[0]
-    trace = None
+    had = [json.dumps(a) for a in asked]
+    last = {a: k for k, a in enumerate(had)}
+
+    def use(case: list[Any]) -> tuple[int, int]:
+        key = json.dumps(case)
+        return had.count(key), last.get(key, -1)
+
+    target = min(cases, key=use)  # least asked, then longest ago
+    trace, shown_case = None, None
     if s == 1:
-        traced = await execute(
-            runner, spec["reference_impl"], spec["function_name"], [shown_case], trace=True
-        )
-        trace = traced["trace"]
-    if s == 2 and len(cases) > 2:
-        target = cases[2]
+        before = [c for c in reversed(asked) if c != target] or [c for c in cases if c != target]
+        for case in before[:2]:
+            traced = await execute(
+                runner, spec["reference_impl"], spec["function_name"], [case], trace=True
+            )
+            if not _calls(traced["trace"], target):
+                trace, shown_case = traced["trace"], case
+                break
+        else:
+            s = 0  # every trace would show the answer: only the code then
     call = f"{spec['function_name']}({', '.join(json.dumps(a) for a in target)})"
     prompts = [
         f"Read the code. What does {call} return?",
@@ -261,7 +327,7 @@ async def generate(runner: Runner, spec: dict[str, Any], seed: int, surface: int
             "function": spec["function_name"],
             "args": target,
             "trace": trace,
-            "trace_args": shown_case if trace else None,
+            "trace_args": shown_case,
         },
     }
 
@@ -274,22 +340,27 @@ async def solve(runner: Runner, item: dict[str, Any]) -> Any:
     return rec["value"]
 
 
+def _says_it_raises(answer: str) -> bool:
+    """ "error", "raises ..." or the name of a built-in exception."""
+    word = (re.match(r"\w*", answer.strip()) or [""])[0].lower()
+    return word in {"error", "errors", "raise", "raises", "raised"} | {
+        n.lower()
+        for n, t in vars(builtins).items()
+        if isinstance(t, type) and issubclass(t, BaseException)
+    }
+
+
 async def check(runner: Runner, item: dict[str, Any], answer: str) -> dict[str, Any]:
     expected = await solve(runner, item)
+    guess = _says_it_raises(answer)  # a real answer in both cases, never asked again
     if isinstance(expected, dict) and "raises" in expected:
-        correct = answer.strip().lower().startswith(("error", "raise", expected["raises"].lower()))
+        said = answer.strip().lower()
+        correct = guess and said.startswith(("error", "raise", expected["raises"].lower()))
+        if not guess:
+            parse_literal(answer)  # not a value either: ask again
         exp_text = f"raises {expected['raises']}"
     else:
-        try:
-            correct = parse_literal(answer) == normalise(expected)
-        except AnswerError as exc:
-            return {
-                "correct": False,
-                "score": 0.0,
-                "explanation": str(exc),
-                "expected": show(expected)[:280],
-                "judged": False,
-            }
+        correct = not guess and same(parse_literal(answer), normalise(expected))
         exp_text = show(expected)[:280]
     return {
         "correct": correct,

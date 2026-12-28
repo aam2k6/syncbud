@@ -1,7 +1,8 @@
 # ADR-006: Kernel sandbox hardening and the production host setup
 
-- Status: **Proposed — needs Akul's approval before anything is applied on a host.**
-  The local and CI parts (seccomp profile in Docker Compose) are in place.
+- Status: **Accepted (Akul, 2026-12-23): option A.** The AppArmor profile applies to the
+  kernels pod only; it starts in complain mode and moves to enforce once the kernels smoke job
+  shows no denials. The local and CI parts (seccomp profile in Docker Compose) are in place.
 - Date: 2026-12-21
 - Context links: SRS FR-KER-2, NFR-SEC-2; plans/M0.md R3; M0 review point 5.
 
@@ -26,7 +27,7 @@ namespaces for unconfined processes through `kernel.apparmor_restrict_unprivileg
    and differential paths. All 12 pass under the new profile.
 4. Locally (WSL2) there is no AppArmor, so compose keeps `apparmor=unconfined`.
 
-## Proposal for production (NOT applied; Akul approves first)
+## Production (option A accepted; applied by Akul at deploy time)
 
 | Option | What | For | Against |
 |---|---|---|---|
@@ -40,12 +41,12 @@ in production.
 ### Steps for option A (in `docs/demos/M1-deploy-steps.md`, run by Akul)
 
 cloud-init (`infra/cloud-init/user-data.yaml`) is prepared to copy both profiles onto the host
-but **only loads the AppArmor profile when the OpenTofu variable `kernels_apparmor = "enforce"`
-or `"complain"`** (default `"off"`, which means option B is not applied either: the kernels pod
-then fails its smoke test until Akul chooses). The k8s manifests reference both profiles.
+and loads the AppArmor profile according to the OpenTofu variable `kernels_apparmor`
+(`"complain"` by default since the approval; `"enforce"` later; `"off"` loads nothing). Option
+B is never applied. The k8s manifests reference both profiles.
 
-1. Approve this ADR (option A or B) in the PR.
-2. Set `kernels_apparmor = "complain"` in `terraform.tfvars`, deploy, run the kernels smoke job,
+1. Approved: option A (done).
+2. Keep `kernels_apparmor = "complain"` (the default), deploy, run the kernels smoke job,
    and check `journalctl -k | grep apparmor` for denials.
 3. If there are none, switch to `"enforce"`.
 

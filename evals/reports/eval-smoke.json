@@ -47,11 +47,20 @@
     },
     "matcher": {
       "n": 89,
-      "correct": 89,
+      "correct": 88,
       "false_matches": 0,
-      "missed_true": 0,
-      "passed": true,
-      "wrong": [],
+      "missed_true": 1,
+      "pending": 0,
+      "passed": false,
+      "wrong": [
+        {
+          "concept": "Calvin cycle",
+          "label": "Light-Independent Reactions",
+          "same": true,
+          "found": false,
+          "how": "none"
+        }
+      ],
       "close_calls": [
         {
           "concept": "antigen",
@@ -68,28 +77,42 @@
           "how": "judge"
         }
       ],
-      "wall_seconds": 1.3
+      "wall_seconds": 1.9
     },
     "aims": {
       "n": 15,
       "ready": 15,
       "passed": true,
+      "not_run": 0,
+      "run": 15,
       "details_complete": 1.0,
       "details_complete_gate": 1.0,
-      "mean_recall": 0.753,
+      "mean_recall": 0.739,
       "recall_target": 0.9,
       "recall_met": false,
-      "mean_recall_without_source_concepts": 0.753,
-      "median_seconds": 7.4,
+      "mean_recall_without_source_concepts": 0.739,
+      "precision_judge": "precision.v2",
+      "precision_reliable": false,
+      "precision_conflicts": 0,
+      "mean_map_size": 8.9,
+      "max_map_size": 14,
+      "map_cap": 15,
+      "mean_precision": 0.976,
+      "median_seconds": 7.3,
       "cases": [
         {
           "id": "bayes",
           "aim": "Understand Bayes' theorem",
           "status": "ready",
-          "seconds": 7.4,
+          "seconds": 7.0,
           "notes": [
             "consensus kept 7 of 12 clusters"
           ],
+          "calls_by_model": {
+            "replayed": 9
+          },
+          "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 7,
@@ -118,6 +141,7 @@
           "source_concepts": [],
           "recall": 1.0,
           "recall_without_source_concepts": 1.0,
+          "recall_pending": [],
           "missing": [],
           "matched": {
             "conditional probability": [
@@ -168,11 +192,17 @@
                 ]
               ],
               "chose": "Marginal Probability",
-              "reason": "Candidate 1 names marginal probability",
-              "provider": "groq-oss120"
+              "reason": "Marginal Probability matches the required concept",
+              "provider": "groq-oss120",
+              "pending": false
             }
           ],
+          "judged_without_source_concepts": [],
           "optional_found": [],
+          "map_size": 7,
+          "precision": 1.0,
+          "off_aim": [],
+          "precision_conflicts": [],
           "oracles": {
             "kernel": 7
           }
@@ -181,8 +211,13 @@
           "id": "binary-search",
           "aim": "How binary search works",
           "status": "ready",
-          "seconds": 7.8,
+          "seconds": 7.9,
           "notes": [],
+          "calls_by_model": {
+            "replayed": 21
+          },
+          "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 11,
@@ -213,6 +248,7 @@
           "source_concepts": [],
           "recall": 0.4,
           "recall_without_source_concepts": 0.4,
+          "recall_pending": [],
           "missing": [
             "halving the search interval",
             "logarithmic time",
@@ -252,8 +288,9 @@
                 ]
               ],
               "chose": "Ordered List",
-              "reason": "Candidate 1 (Ordered List) is equivalent to sorted input",
-              "provider": "groq-oss120"
+              "reason": "Ordered List is a synonym for sorted input",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "middle element",
@@ -276,8 +313,9 @@
                 ]
               ],
               "chose": "Middle Index",
-              "reason": "Candidate 1 (Middle Index) matches middle element",
-              "provider": "groq-oss120"
+              "reason": "Middle Index names the middle element",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "halving the search interval",
@@ -300,8 +338,9 @@
                 ]
               ],
               "chose": null,
-              "reason": "No candidate directly expresses halving the search interval",
-              "provider": "groq-oss120"
+              "reason": "No candidate directly describes halving the search interval",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "logarithmic time",
@@ -316,8 +355,9 @@
                 ]
               ],
               "chose": null,
-              "reason": "No candidate directly names logarithmic time",
-              "provider": "groq-oss120"
+              "reason": "No candidate names logarithmic time",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "boundary updates",
@@ -340,8 +380,9 @@
                 ]
               ],
               "chose": null,
-              "reason": "No candidate directly names boundary updates",
-              "provider": "groq-oss120"
+              "reason": "Boundary updates are not explicitly named by any candidate",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "loop invariant",
@@ -364,11 +405,17 @@
                 ]
               ],
               "chose": null,
-              "reason": "No candidate directly names loop invariant",
-              "provider": "groq-oss120"
+              "reason": "Loop invariant is not covered by any candidate",
+              "provider": "groq-oss120",
+              "pending": false
             }
           ],
+          "judged_without_source_concepts": [],
           "optional_found": [],
+          "map_size": 11,
+          "precision": 1.0,
+          "off_aim": [],
+          "precision_conflicts": [],
           "oracles": {
             "rubric": 11
           }
@@ -377,11 +424,16 @@
           "id": "recursion",
           "aim": "Recursion in Python",
           "status": "ready",
-          "seconds": 7.8,
+          "seconds": 8.1,
           "notes": [
             "consensus kept 7 of 17 clusters",
             "connected 6 after 5"
           ],
+          "calls_by_model": {
+            "replayed": 20
+          },
+          "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 7,
@@ -410,6 +462,7 @@
           "source_concepts": [],
           "recall": 0.8,
           "recall_without_source_concepts": 0.8,
+          "recall_pending": [],
           "missing": [
             "recursion versus iteration"
           ],
@@ -457,8 +510,9 @@
                 ]
               ],
               "chose": "Stack Overflow",
-              "reason": "Candidate 2 (Stack Overflow) matches the concept",
-              "provider": "groq-oss120"
+              "reason": "Stack Overflow directly matches the required concept",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "recursion versus iteration",
@@ -481,11 +535,24 @@
                 ]
               ],
               "chose": null,
-              "reason": "No candidate directly names recursion versus iteration",
-              "provider": "groq-oss120"
+              "reason": "Recursion versus iteration is not named by any candidate",
+              "provider": "groq-oss120",
+              "pending": false
             }
           ],
+          "judged_without_source_concepts": [],
           "optional_found": [],
+          "map_size": 7,
+          "precision": 0.857,
+          "off_aim": [
+            {
+              "label": "Tail Recursion",
+              "relevant": true,
+              "intro": false,
+              "reason": "Tail recursion is an optimization technique beyond a basic introductory course."
+            }
+          ],
+          "precision_conflicts": [],
           "oracles": {
             "rubric": 7
           }
@@ -494,7 +561,7 @@
           "id": "compound-interest",
           "aim": "How compound interest works",
           "status": "ready",
-          "seconds": 3.9,
+          "seconds": 4.1,
           "notes": [
             "consensus kept 9 of 16 clusters",
             "connected 3 after 2",
@@ -504,6 +571,11 @@
             "connected 7 after 6",
             "connected 8 after 7"
           ],
+          "calls_by_model": {
+            "replayed": 17
+          },
+          "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 9,
@@ -532,11 +604,13 @@
             "Compound interest"
           ],
           "source_concepts": [],
-          "recall": 0.6,
-          "recall_without_source_concepts": 0.6,
+          "recall": 0.4,
+          "recall_without_source_concepts": 0.4,
+          "recall_pending": [],
           "missing": [
             "principal",
-            "interest rate"
+            "interest rate",
+            "simple interest"
           ],
           "matched": {
             "compounding period": [
@@ -548,11 +622,6 @@
               "contains",
               "Interest Definition",
               1.0
-            ],
-            "simple interest": [
-              "judge",
-              "Simple Interest Formula",
-              0.882
             ]
           },
           "judged": [
@@ -577,8 +646,9 @@
                 ]
               ],
               "chose": null,
-              "reason": "No candidate directly names principal",
-              "provider": "groq-oss120"
+              "reason": "Principal is not represented by any candidate label",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "interest rate",
@@ -601,8 +671,9 @@
                 ]
               ],
               "chose": null,
-              "reason": "Candidates refer to interest generally, not the rate itself",
-              "provider": "groq-oss120"
+              "reason": "Interest rate is not directly named by any candidate",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "compounding period",
@@ -625,8 +696,9 @@
                 ]
               ],
               "chose": "Compounding Frequency",
-              "reason": "Compounding Frequency is a synonym for compounding period",
-              "provider": "groq-oss120"
+              "reason": "Compounding Frequency is synonymous with compounding period",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "simple interest",
@@ -648,12 +720,18 @@
                   0.712
                 ]
               ],
-              "chose": "Simple Interest Formula",
-              "reason": "Simple Interest Formula directly represents simple interest",
-              "provider": "groq-oss120"
+              "chose": null,
+              "reason": "Simple Interest Formula is a formula, not the concept itself",
+              "provider": "groq-oss120",
+              "pending": false
             }
           ],
+          "judged_without_source_concepts": [],
           "optional_found": [],
+          "map_size": 9,
+          "precision": 1.0,
+          "off_aim": [],
+          "precision_conflicts": [],
           "oracles": {
             "kernel": 4,
             "rubric": 5
@@ -663,7 +741,7 @@
           "id": "quadratics",
           "aim": "Solving quadratic equations",
           "status": "ready",
-          "seconds": 7.5,
+          "seconds": 7.9,
           "notes": [
             "consensus kept 11 of 16 clusters",
             "connected 3 after 2",
@@ -672,6 +750,11 @@
             "connected 7 after 6",
             "connected 9 after 8"
           ],
+          "calls_by_model": {
+            "replayed": 24
+          },
+          "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 11,
@@ -704,6 +787,7 @@
           "source_concepts": [],
           "recall": 1.0,
           "recall_without_source_concepts": 1.0,
+          "recall_pending": [],
           "missing": [],
           "matched": {
             "quadratic equation": [
@@ -759,8 +843,9 @@
                 ]
               ],
               "chose": "What is a Quadratic Equation",
-              "reason": "What is a Quadratic Equation names the quadratic equation",
-              "provider": "groq-oss120"
+              "reason": "Candidate 1 directly names the quadratic equation.",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "factoring",
@@ -783,8 +868,9 @@
                 ]
               ],
               "chose": "Factoring Method",
-              "reason": "Factoring Method directly names factoring",
-              "provider": "groq-oss120"
+              "reason": "Candidate 1 is the factoring method, same concept.",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "roots",
@@ -807,11 +893,17 @@
                 ]
               ],
               "chose": "Roots of a Quadratic",
-              "reason": "Roots of a Quadratic names the roots concept",
-              "provider": "groq-oss120"
+              "reason": "Candidate 1 names the roots/solutions of a quadratic.",
+              "provider": "groq-oss120",
+              "pending": false
             }
           ],
+          "judged_without_source_concepts": [],
           "optional_found": [],
+          "map_size": 11,
+          "precision": 1.0,
+          "off_aim": [],
+          "precision_conflicts": [],
           "oracles": {
             "kernel": 6,
             "rubric": 5
@@ -821,7 +913,7 @@
           "id": "newton-2",
           "aim": "Newton's second law of motion",
           "status": "ready",
-          "seconds": 9.1,
+          "seconds": 9.6,
           "notes": [
             "consensus kept 9 of 17 clusters",
             "connected 3 after 2",
@@ -830,6 +922,11 @@
             "connected 7 after 6",
             "connected 8 after 7"
           ],
+          "calls_by_model": {
+            "replayed": 15
+          },
+          "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 9,
@@ -860,6 +957,7 @@
           "source_concepts": [],
           "recall": 0.833,
           "recall_without_source_concepts": 0.833,
+          "recall_pending": [],
           "missing": [
             "free-body diagram"
           ],
@@ -912,8 +1010,9 @@
                 ]
               ],
               "chose": "Newton's Second Law",
-              "reason": "Newton's Second Law directly names the required law",
-              "provider": "groq-oss120"
+              "reason": "Candidate 1 states Newton's Second Law (F = ma).",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "acceleration",
@@ -936,8 +1035,9 @@
                 ]
               ],
               "chose": "Acceleration Meaning",
-              "reason": "Acceleration Meaning directly names acceleration",
-              "provider": "groq-oss120"
+              "reason": "Candidate 1 describes acceleration.",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "free-body diagram",
@@ -960,11 +1060,24 @@
                 ]
               ],
               "chose": null,
-              "reason": "No candidate refers to free‑body diagram",
-              "provider": "groq-oss120"
+              "reason": "No candidate names a free‑body diagram.",
+              "provider": "groq-oss120",
+              "pending": false
             }
           ],
+          "judged_without_source_concepts": [],
           "optional_found": [],
+          "map_size": 9,
+          "precision": 0.889,
+          "off_aim": [
+            {
+              "label": "Inverse Proportion",
+              "relevant": false,
+              "intro": false,
+              "reason": "Inverse proportion is not part of Newton's second law."
+            }
+          ],
+          "precision_conflicts": [],
           "oracles": {
             "kernel": 4,
             "rubric": 5
@@ -974,13 +1087,18 @@
           "id": "supply-demand",
           "aim": "Supply and demand",
           "status": "ready",
-          "seconds": 5.9,
+          "seconds": 6.1,
           "notes": [
             "consensus kept 10 of 13 clusters",
             "connected 5 after 4",
             "connected 7 after 6",
             "connected 9 after 8"
           ],
+          "calls_by_model": {
+            "replayed": 20
+          },
+          "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 10,
@@ -1012,6 +1130,7 @@
           "source_concepts": [],
           "recall": 0.6,
           "recall_without_source_concepts": 0.6,
+          "recall_pending": [],
           "missing": [
             "demand curve",
             "supply curve"
@@ -1055,8 +1174,9 @@
                 ]
               ],
               "chose": null,
-              "reason": "Candidates are broader or related concepts, not the demand curve itself",
-              "provider": "groq-oss120"
+              "reason": "All candidates are broader or different concepts than the demand curve.",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "supply curve",
@@ -1079,8 +1199,9 @@
                 ]
               ],
               "chose": null,
-              "reason": "Candidates do not explicitly name the supply curve",
-              "provider": "groq-oss120"
+              "reason": "All candidates are broader or different concepts than the supply curve.",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "shortage and surplus",
@@ -1103,13 +1224,19 @@
                 ]
               ],
               "chose": "Shortage + Surplus",
-              "reason": "Candidates 1 and 2 name the two parts shortage and surplus.",
-              "provider": "groq-oss120"
+              "reason": "Candidates 1 and 2 together cover shortage and surplus.",
+              "provider": "groq-oss120",
+              "pending": false
             }
           ],
+          "judged_without_source_concepts": [],
           "optional_found": [
             "price elasticity"
           ],
+          "map_size": 10,
+          "precision": 1.0,
+          "off_aim": [],
+          "precision_conflicts": [],
           "oracles": {
             "kernel": 3,
             "rubric": 7
@@ -1119,13 +1246,18 @@
           "id": "photosynthesis",
           "aim": "How photosynthesis works",
           "status": "ready",
-          "seconds": 10.2,
+          "seconds": 11.5,
           "notes": [
             "consensus kept 7 of 24 clusters",
             "connected 3 after 2",
             "connected 4 after 3",
             "connected 5 after 4"
           ],
+          "calls_by_model": {
+            "replayed": 22
+          },
+          "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 7,
@@ -1154,6 +1286,7 @@
           "source_concepts": [],
           "recall": 0.667,
           "recall_without_source_concepts": 0.667,
+          "recall_pending": [],
           "missing": [
             "light-dependent reactions",
             "glucose"
@@ -1202,8 +1335,9 @@
                 ]
               ],
               "chose": "Chlorophyll Function",
-              "reason": "Candidate 1 directly names chlorophyll.",
-              "provider": "groq-oss120"
+              "reason": "Candidate 1 refers to chlorophyll (function qualifier acceptable).",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "light-dependent reactions",
@@ -1226,8 +1360,9 @@
                 ]
               ],
               "chose": null,
-              "reason": "No candidate names the light‑dependent reactions concept.",
-              "provider": "groq-oss120"
+              "reason": "No candidate directly names light‑dependent reactions.",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "Calvin cycle",
@@ -1250,8 +1385,9 @@
                 ]
               ],
               "chose": "Calvin Cycle Process",
-              "reason": "Candidate 1 directly names the Calvin cycle.",
-              "provider": "groq-oss120"
+              "reason": "Candidate 1 names the Calvin cycle.",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "carbon dioxide fixation",
@@ -1274,8 +1410,9 @@
                 ]
               ],
               "chose": "Carbon Dioxide Uptake",
-              "reason": "Candidate 1 (Carbon Dioxide Uptake) is synonymous with carbon dioxide fixation.",
-              "provider": "groq-oss120"
+              "reason": "Candidate 1 names the same concept (carbon dioxide fixation).",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "glucose",
@@ -1298,11 +1435,17 @@
                 ]
               ],
               "chose": null,
-              "reason": "No candidate names glucose/sugar.",
-              "provider": "groq-oss120"
+              "reason": "No candidate refers to glucose or its synonyms.",
+              "provider": "groq-oss120",
+              "pending": false
             }
           ],
+          "judged_without_source_concepts": [],
           "optional_found": [],
+          "map_size": 7,
+          "precision": 1.0,
+          "off_aim": [],
+          "precision_conflicts": [],
           "oracles": {
             "rubric": 7
           }
@@ -1311,7 +1454,7 @@
           "id": "le-chatelier",
           "aim": "Chemical equilibrium and Le Chatelier's principle",
           "status": "ready",
-          "seconds": 5.2,
+          "seconds": 5.4,
           "notes": [
             "consensus kept 8 of 13 clusters",
             "connected 1 after 0",
@@ -1321,6 +1464,11 @@
             "connected 6 after 5",
             "connected 7 after 6"
           ],
+          "calls_by_model": {
+            "replayed": 17
+          },
+          "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 8,
@@ -1350,6 +1498,7 @@
           "source_concepts": [],
           "recall": 0.857,
           "recall_without_source_concepts": 0.857,
+          "recall_pending": [],
           "missing": [
             "reversible reaction"
           ],
@@ -1407,8 +1556,9 @@
                 ]
               ],
               "chose": null,
-              "reason": "No candidate directly names a reversible reaction.",
-              "provider": "groq-oss120"
+              "reason": "Candidates describe equilibrium states, not the reversible reaction itself.",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "effect of pressure (gases)",
@@ -1431,11 +1581,17 @@
                 ]
               ],
               "chose": "Pressure Effect",
-              "reason": "Candidate 1 (Pressure Effect) names the effect of pressure on gases.",
-              "provider": "groq-oss120"
+              "reason": "Candidate 1 directly names the pressure effect.",
+              "provider": "groq-oss120",
+              "pending": false
             }
           ],
+          "judged_without_source_concepts": [],
           "optional_found": [],
+          "map_size": 8,
+          "precision": 1.0,
+          "off_aim": [],
+          "precision_conflicts": [],
           "oracles": {
             "kernel": 2,
             "rubric": 6
@@ -1445,13 +1601,18 @@
           "id": "linear-regression",
           "aim": "Linear regression",
           "status": "ready",
-          "seconds": 6.9,
+          "seconds": 7.3,
           "notes": [
             "consensus kept 10 of 20 clusters",
             "connected 5 after 4",
             "connected 8 after 7",
             "connected 9 after 8"
           ],
+          "calls_by_model": {
+            "replayed": 15
+          },
+          "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 10,
@@ -1483,6 +1644,7 @@
           "source_concepts": [],
           "recall": 0.833,
           "recall_without_source_concepts": 0.833,
+          "recall_pending": [],
           "missing": [
             "line of best fit"
           ],
@@ -1535,8 +1697,9 @@
                 ]
               ],
               "chose": null,
-              "reason": "No candidate directly names the line of best fit.",
-              "provider": "groq-oss120"
+              "reason": "No candidate names the line of best fit; method only.",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "least squares",
@@ -1559,8 +1722,9 @@
                 ]
               ],
               "chose": "Least Squares Method",
-              "reason": "Candidate 1 directly names the least squares method.",
-              "provider": "groq-oss120"
+              "reason": "Candidate 1 is the least squares method, the required concept.",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "slope",
@@ -1579,8 +1743,9 @@
                 ]
               ],
               "chose": "How to Calculate Slope",
-              "reason": "Candidate 1 addresses the slope concept.",
-              "provider": "groq-oss120"
+              "reason": "Candidate 1 covers the slope concept (calculation of slope).",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "intercept",
@@ -1595,8 +1760,9 @@
                 ]
               ],
               "chose": "How to Calculate Intercept",
-              "reason": "Candidate 1 addresses the intercept concept.",
-              "provider": "groq-oss120"
+              "reason": "Candidate 1 covers the intercept concept (calculation of intercept).",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "residuals",
@@ -1619,8 +1785,9 @@
                 ]
               ],
               "chose": "What is Residual Error",
-              "reason": "Candidate 1 directly names residuals as Residual Error",
-              "provider": "groq-oss120"
+              "reason": "Candidate 1 defines residual error, i.e., residuals.",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "coefficient of determination",
@@ -1643,11 +1810,17 @@
                 ]
               ],
               "chose": "R-Squared Value",
-              "reason": "Candidate 1 is the R‑Squared Value, the same concept",
-              "provider": "groq-oss120"
+              "reason": "Candidate 1 is the R‑squared value, the coefficient of determination.",
+              "provider": "groq-oss120",
+              "pending": false
             }
           ],
+          "judged_without_source_concepts": [],
           "optional_found": [],
+          "map_size": 10,
+          "precision": 1.0,
+          "off_aim": [],
+          "precision_conflicts": [],
           "oracles": {
             "kernel": 6,
             "rubric": 4
@@ -1657,7 +1830,7 @@
           "id": "big-o",
           "aim": "Big-O notation",
           "status": "ready",
-          "seconds": 8.3,
+          "seconds": 8.8,
           "notes": [
             "consensus kept 14 of 22 clusters",
             "connected 7 after 6",
@@ -1665,6 +1838,11 @@
             "connected 12 after 11",
             "connected 13 after 12"
           ],
+          "calls_by_model": {
+            "replayed": 13
+          },
+          "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 14,
@@ -1700,6 +1878,7 @@
           "source_concepts": [],
           "recall": 1.0,
           "recall_without_source_concepts": 1.0,
+          "recall_pending": [],
           "missing": [],
           "matched": {
             "asymptotic growth": [
@@ -1755,8 +1934,9 @@
                 ]
               ],
               "chose": "Asymptotic Analysis",
-              "reason": "Candidate 1 (Asymptotic Analysis) refers to asymptotic growth",
-              "provider": "groq-oss120"
+              "reason": "Candidate 1 (Asymptotic Analysis) directly addresses asymptotic growth.",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "dropping constant factors",
@@ -1779,8 +1959,9 @@
                 ]
               ],
               "chose": "Ignoring Constants",
-              "reason": "Candidate 1 (Ignoring Constants) describes dropping constant factors",
-              "provider": "groq-oss120"
+              "reason": "Candidate 1 (Ignoring Constants) matches dropping constant factors.",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "linear time",
@@ -1803,8 +1984,9 @@
                 ]
               ],
               "chose": "Linear Time O(n)",
-              "reason": "Candidate 1 is Linear Time O(n), the required concept",
-              "provider": "groq-oss120"
+              "reason": "Exact match of linear time label",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "quadratic time",
@@ -1827,8 +2009,9 @@
                 ]
               ],
               "chose": "Quadratic Time O(n²)",
-              "reason": "Candidate 1 is Quadratic Time O(n²), the required concept",
-              "provider": "groq-oss120"
+              "reason": "Exact match of quadratic time label",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "logarithmic time",
@@ -1851,11 +2034,17 @@
                 ]
               ],
               "chose": "Logarithmic Time O(log n)",
-              "reason": "Candidate 1 is Logarithmic Time O(log n), the required concept",
-              "provider": "groq-oss120"
+              "reason": "Exact match of logarithmic time label",
+              "provider": "groq-oss120",
+              "pending": false
             }
           ],
+          "judged_without_source_concepts": [],
           "optional_found": [],
+          "map_size": 14,
+          "precision": 1.0,
+          "off_aim": [],
+          "precision_conflicts": [],
           "oracles": {
             "kernel": 12,
             "rubric": 2
@@ -1865,12 +2054,17 @@
           "id": "pythagoras",
           "aim": "The Pythagorean theorem",
           "status": "ready",
-          "seconds": 9.9,
+          "seconds": 10.5,
           "notes": [
             "consensus kept 7 of 11 clusters",
             "connected 5 after 4",
             "connected 6 after 5"
           ],
+          "calls_by_model": {
+            "replayed": 15
+          },
+          "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 7,
@@ -1879,7 +2073,6 @@
             "Misapplying the Formula with Wrong Sides",
             "Using Non-Integers Without Justification",
             "Forgetting to Square the Values",
-            "Confusing hypotenuse with other sides",
             "Incorrectly applying the formula",
             "Incorrect Formula Application",
             "Using Non-Right Triangles"
@@ -1899,6 +2092,7 @@
           "source_concepts": [],
           "recall": 0.4,
           "recall_without_source_concepts": 0.4,
+          "recall_pending": [],
           "missing": [
             "right triangle",
             "legs",
@@ -1938,8 +2132,9 @@
                 ]
               ],
               "chose": null,
-              "reason": "No candidate explicitly names a right triangle",
-              "provider": "groq-oss120"
+              "reason": "No candidate names a right triangle",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "legs",
@@ -1962,8 +2157,9 @@
                 ]
               ],
               "chose": null,
-              "reason": "No candidate explicitly names the legs (shorter sides) of a right triangle",
-              "provider": "groq-oss120"
+              "reason": "No candidate isolates the legs concept",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "a squared plus b squared equals c squared",
@@ -1986,8 +2182,9 @@
                 ]
               ],
               "chose": "Pythagorean Theorem Statement",
-              "reason": "Candidate 1 (Pythagorean Theorem Statement) includes the equation a²+b²=c²",
-              "provider": "groq-oss120"
+              "reason": "Statement node includes the Pythagorean equation",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "distance between two points",
@@ -2010,11 +2207,17 @@
                 ]
               ],
               "chose": null,
-              "reason": "No candidate directly names the distance formula or Euclidean distance",
-              "provider": "groq-oss120"
+              "reason": "No candidate directly names distance formula",
+              "provider": "groq-oss120",
+              "pending": false
             }
           ],
+          "judged_without_source_concepts": [],
           "optional_found": [],
+          "map_size": 7,
+          "precision": 1.0,
+          "off_aim": [],
+          "precision_conflicts": [],
           "oracles": {
             "kernel": 3,
             "rubric": 4
@@ -2024,12 +2227,17 @@
           "id": "hash-tables",
           "aim": "How hash tables work",
           "status": "ready",
-          "seconds": 5.5,
+          "seconds": 6.2,
           "notes": [
             "consensus kept 10 of 13 clusters",
             "connected 3 after 2",
             "connected 9 after 8"
           ],
+          "calls_by_model": {
+            "replayed": 24
+          },
+          "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 10,
@@ -2061,6 +2269,7 @@
           "source_concepts": [],
           "recall": 0.667,
           "recall_without_source_concepts": 0.667,
+          "recall_pending": [],
           "missing": [
             "buckets",
             "average constant-time lookup"
@@ -2109,8 +2318,9 @@
                 ]
               ],
               "chose": null,
-              "reason": "No candidate mentions buckets or slots",
-              "provider": "groq-oss120"
+              "reason": "No candidate refers to buckets/slots",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "separate chaining",
@@ -2133,8 +2343,9 @@
                 ]
               ],
               "chose": "Chaining Method",
-              "reason": "Candidate 1 directly names the chaining method used for separate chaining.",
-              "provider": "groq-oss120"
+              "reason": "Chaining Method corresponds to separate chaining",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "average constant-time lookup",
@@ -2157,11 +2368,24 @@
                 ]
               ],
               "chose": null,
-              "reason": "No candidate specifically names average constant-time lookup.",
-              "provider": "groq-oss120"
+              "reason": "No candidate explicitly names average O(1) lookup",
+              "provider": "groq-oss120",
+              "pending": false
             }
           ],
+          "judged_without_source_concepts": [],
           "optional_found": [],
+          "map_size": 10,
+          "precision": 0.9,
+          "off_aim": [
+            {
+              "label": "Hash Table Applications",
+              "relevant": true,
+              "intro": false,
+              "reason": "Typical uses illustrate why hash tables are useful but are not core mechanics"
+            }
+          ],
+          "precision_conflicts": [],
           "oracles": {
             "kernel": 2,
             "rubric": 8
@@ -2171,7 +2395,7 @@
           "id": "modular-arithmetic",
           "aim": "Modular arithmetic",
           "status": "ready",
-          "seconds": 5.9,
+          "seconds": 6.2,
           "notes": [
             "consensus kept 7 of 16 clusters",
             "dropped duplicate or empty concept 2",
@@ -2180,6 +2404,11 @@
             "connected 4 after 3",
             "connected 5 after 4"
           ],
+          "calls_by_model": {
+            "replayed": 8
+          },
+          "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 6,
@@ -2207,6 +2436,7 @@
           "source_concepts": [],
           "recall": 0.8,
           "recall_without_source_concepts": 0.8,
+          "recall_pending": [],
           "missing": [
             "remainder"
           ],
@@ -2254,8 +2484,9 @@
                 ]
               ],
               "chose": null,
-              "reason": "None of the candidates refer to the remainder concept.",
-              "provider": "groq-oss120"
+              "reason": "No candidate denotes remainder concept",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "congruence",
@@ -2278,11 +2509,17 @@
                 ]
               ],
               "chose": "Modular Equivalence",
-              "reason": "Candidate 1 uses the synonym 'Modular Equivalence' for congruence.",
-              "provider": "groq-oss120"
+              "reason": "Modular Equivalence is synonymous with congruence",
+              "provider": "groq-oss120",
+              "pending": false
             }
           ],
+          "judged_without_source_concepts": [],
           "optional_found": [],
+          "map_size": 6,
+          "precision": 1.0,
+          "off_aim": [],
+          "precision_conflicts": [],
           "oracles": {
             "kernel": 6
           }
@@ -2291,12 +2528,17 @@
           "id": "vaccines",
           "aim": "How vaccines train the immune system",
           "status": "ready",
-          "seconds": 6.8,
+          "seconds": 7.2,
           "notes": [
             "consensus kept 8 of 17 clusters",
             "connected 4 after 3",
             "connected 7 after 6"
           ],
+          "calls_by_model": {
+            "replayed": 18
+          },
+          "leakage": [],
+          "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
           "concepts": 8,
@@ -2304,9 +2546,7 @@
             "Misunderstands antigen role",
             "Thinks vaccines cause disease",
             "Ignores role of adjuvants",
-            "Misunderstanding Antigen Role",
             "Confusing Immune Memory with Immunity",
-            "Believing Vaccines Cause Disease",
             "Ignoring the Role of T Cells",
             "Thinking Antibodies Destroy All Pathogens"
           ],
@@ -2326,6 +2566,7 @@
           "source_concepts": [],
           "recall": 0.833,
           "recall_without_source_concepts": 0.833,
+          "recall_pending": [],
           "missing": [
             "herd immunity"
           ],
@@ -2378,8 +2619,9 @@
                 ]
               ],
               "chose": "Antigens and Recognition + Vaccines and Antigen Delivery",
-              "reason": "Candidates 1 and 2 both include the concept of antigen.",
-              "provider": "groq-oss120"
+              "reason": "Candidates 1 and 2 explicitly mention antigen",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "antibody",
@@ -2402,8 +2644,9 @@
                 ]
               ],
               "chose": "B Cells and Antibody Production",
-              "reason": "Candidate 1 mentions antibody production, covering the antibody concept.",
-              "provider": "groq-oss120"
+              "reason": "Candidate 1 includes antibody",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "B cells",
@@ -2426,8 +2669,9 @@
                 ]
               ],
               "chose": "B Cells and Antibody Production",
-              "reason": "Candidate 1 explicitly references B cells.",
-              "provider": "groq-oss120"
+              "reason": "Candidate 1 names B cells",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "T cells",
@@ -2450,8 +2694,9 @@
                 ]
               ],
               "chose": "T Cells and Immune Response",
-              "reason": "Candidate 1 explicitly references T cells.",
-              "provider": "groq-oss120"
+              "reason": "Candidate 1 names T cells",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "memory cells",
@@ -2474,8 +2719,9 @@
                 ]
               ],
               "chose": "Immune Memory Formation",
-              "reason": "Candidate 1 deals with immune memory formation, covering memory cells.",
-              "provider": "groq-oss120"
+              "reason": "Candidate 1 covers immunological memory",
+              "provider": "groq-oss120",
+              "pending": false
             },
             {
               "concept": "herd immunity",
@@ -2498,18 +2744,36 @@
                 ]
               ],
               "chose": null,
-              "reason": "No candidate mentions herd or community immunity.",
-              "provider": "groq-oss120"
+              "reason": "No candidate refers to herd or community immunity",
+              "provider": "groq-oss120",
+              "pending": false
             }
           ],
+          "judged_without_source_concepts": [],
           "optional_found": [],
+          "map_size": 8,
+          "precision": 1.0,
+          "off_aim": [],
+          "precision_conflicts": [],
           "oracles": {
             "rubric": 8
           }
         }
       ],
-      "wall_seconds": 109.8
+      "wall_seconds": 115.7
     }
   },
-  "failures": []
+  "failures": [
+    "matcher"
+  ],
+  "prompts": {
+    "safety_gate": 2,
+    "aim_type": 1,
+    "skeleton": 1,
+    "concept_details": 1,
+    "code_draft": 1,
+    "rubric_items": 1,
+    "coverage": 1
+  },
+  "effort": null
 }

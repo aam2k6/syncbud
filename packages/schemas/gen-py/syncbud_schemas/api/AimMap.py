@@ -32,7 +32,7 @@ class Concept(BaseModel):
             max_length=280, min_length=0, pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$'
         ),
     ]
-    state: Literal['locked', 'available', 'in_progress', 'understood']
+    state: Literal['locked', 'available', 'in_progress', 'understood', 'preparing']
     oracle: Literal['math', 'code', 'rubric']
     score: Annotated[float, Field(ge=0.0, le=1.0)]
 

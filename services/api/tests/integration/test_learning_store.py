@@ -3,12 +3,15 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
 import uuid
 
 import pytest
+from sqlalchemy import text
 from syncbud_api.db import PostgresUserRepository
 from syncbud_core.compiler.pipeline import Deps, canonical_key, compile_aim
+from syncbud_core.learning import Loop
 from syncbud_core.llm import Router
 from syncbud_core.llm.config import Provider, RouterConfig
 from syncbud_core.retrieval.chunking import chunk_document
@@ -50,8 +53,22 @@ async def test_compiled_aim_roundtrip_cache_and_learning_rows() -> None:
         assert (await store.lookup(same)) is not None and await store.lookup(other) is None
         # items, single answer, evidence, state
         c = loaded[4]
-        item = Item(uuid.uuid4(), user.id, c.id, "math", 1, 0, {"x": 1})
-        await store.add_item(item)
+        item = Item(uuid.uuid4(), user.id, c.id, "math", 1, 0, {"params": {"a": 1}})
+        rubric = Item(uuid.uuid4(), user.id, c.id, "rubric", 1, 0, {"mcq": None})
+        assert await store.add_item(rubric)
+        assert not await store.add_item(item)  # D-105: one open question at a time
+        await store.answer_item(rubric.id)
+        assert not await store.add_item(item, had=0)  # made from an old count
+        assert await store.add_item(item, had=1)
+        saved = await store.get_item(item.id)
+        assert saved is not None and (saved.kind, saved.seed, saved.surface) == ("math", 1, 0)
+        same_time = [
+            Item(uuid.uuid4(), user.id, loaded[5].id, "math", k, 0, {"params": {"a": k}})
+            for k in range(8)
+        ]
+        assert sorted(await asyncio.gather(*map(store.add_item, same_time))) == [False] * 7 + [True]
+        assert await store.asked_params(user.id, c.id) == [{"a": 1}]  # D-102
+        assert await store.asked_params(uuid.uuid4(), c.id) == []
         assert (await store.open_item(user.id, c.id)) is not None
         assert await store.answer_item(item.id) and not await store.answer_item(item.id)
         await store.add_evidence(user.id, c.id, item.id, "transfer", 1.0, 3.0, False)
@@ -158,3 +175,117 @@ async def test_ADR_009_seed_rows_provenance_and_system_user() -> None:
     finally:
         await users.dispose()
         await store.dispose()
+
+
+async def test_D_036_partial_map_fill_and_mark_preparing() -> None:
+    assert URL
+    users = PostgresUserRepository.from_url(URL)
+    store = PostgresLearningStore.from_url(URL)
+    try:
+        user = await users.create_guest()
+        aim = await store.create_aim(user.id, "Understand Bayes' theorem", [])
+        router = Router(RouterConfig(local=Provider("local", "m", hosted=False)), FakeLLM())
+        res = await compile_aim(Deps(router, HashEmbedder(), ground, FakeKernels(), None), aim.text)
+        assert res.graph is not None
+        await store.save_compiled(
+            aim.id,
+            {
+                "graph": res.graph,
+                "items": res.items,
+                "aim_type": res.aim_type,
+                "status": "partial",
+                "message": "1 of 6 concepts are still being prepared.",
+                "preparing": ["c2"],
+            },
+            None,
+        )
+        rows = {c.node_id: c for c in await store.concepts(aim.id)}
+        assert [n for n, c in rows.items() if c.preparing] == ["c2"]
+        graph = await store.aim_graph(aim.id)
+        assert graph is not None and graph["canonical_key"] == res.graph["canonical_key"]
+        entry = {
+            **graph["concepts"][2],
+            "relations": [
+                {"id": "c2r1", "subject": "Prior", "relation": "scales", "object": "x", "order": 1}
+            ],
+            "essential_relation_ids": ["c2r1"],
+            "kernel_task": {"kind": "rubric", "rubric": ["Explains the prior"]},
+            "oracle_binding": {"kind": "rubric", "kernel_id": None},
+        }
+        mcq = [{"prompt": "Which?", "choices": ["a", "b"], "correct": 0, "why": "a"}]
+        assert await store.fill_concepts(aim.id, {"c2": entry}, {"c2": mcq}) == (0, 6)
+        got = await store.get_aim(aim.id)
+        assert got is not None and got.status == "ready" and got.message is None
+        c2 = next(c for c in await store.concepts(aim.id) if c.node_id == "c2")
+        assert not c2.preparing and c2.relations[0]["relation"] == "scales" and c2.mcq == mcq
+        g2 = await store.aim_graph(aim.id)
+        assert g2 is not None and g2["concepts"][2]["relations"][0]["relation"] == "scales"
+        await store.mark_preparing(c2.id)
+        got = await store.get_aim(aim.id)
+        assert got is not None and got.status == "partial"
+        assert got.message == "1 of 6 concepts are still being prepared."
+    finally:
+        await store.dispose()
+        await users.dispose()
+
+
+async def test_D_093_stale_compiles_end_as_failed() -> None:
+    assert URL
+    users = PostgresUserRepository.from_url(URL)
+    store = PostgresLearningStore.from_url(URL)
+    try:
+        user = await users.create_guest()
+        old = await store.create_aim(user.id, "stale", [])
+        new = await store.create_aim(user.id, "running", [])
+        for a in (old, new):
+            await store.set_aim_status(a.id, "compiling")
+        async with store._engine.begin() as c:
+            await c.execute(
+                text("UPDATE aims SET updated_at = now() - interval '46 minutes' WHERE id = :id"),
+                {"id": old.id},
+            )
+        await store.fail_stale_compiles(2700, "Please try again.", frozenset({old.id}))
+        kept = await store.get_aim(old.id)  # its job is still running
+        assert kept is not None and kept.status == "compiling"
+        assert await store.fail_stale_compiles(2700, "Please try again.") >= 1
+        got = await store.get_aim(old.id)
+        assert got is not None and (got.status, got.message) == ("failed", "Please try again.")
+        still = await store.get_aim(new.id)
+        assert still is not None and still.status == "compiling"
+        await store.delete_aim(new.id)
+    finally:
+        await users.dispose()
+        await store.dispose()
+
+
+async def test_D_100_a_quiz_topic_is_learned_with_shuffled_options() -> None:
+    """The shuffled order survives the database: reopening shows it, and answers match it."""
+    assert URL
+    users = PostgresUserRepository.from_url(URL)
+    store = PostgresLearningStore.from_url(URL)
+    try:
+        user = await users.create_guest()
+        aim = await store.create_aim(user.id, "Understand Bayes' theorem", [])
+        router = Router(RouterConfig(local=Provider("local", "m", hosted=False)), FakeLLM())
+        res = await compile_aim(Deps(router, HashEmbedder(), ground, FakeKernels(), None), aim.text)
+        assert res.graph is not None and res.key_vector is not None
+        saved = {"graph": res.graph, "items": res.items, "aim_type": res.aim_type}
+        await store.save_compiled(aim.id, saved, res.key_vector)
+        concept = next(c for c in await store.concepts(aim.id) if c.oracle == "rubric" and c.mcq)
+        right = {q["prompt"]: q["choices"][q["correct"]] for q in concept.mcq}
+        loop = Loop(store, FakeKernels())
+        view = await loop.start(user.id, concept)
+        for _ in range(4):
+            card = view["a2ui"][-1]["updateComponents"]["components"][0]
+            again = await loop.start(user.id, concept)
+            assert again["a2ui"][-1]["updateComponents"]["components"][0] == card
+            ids = {o["label"]: o["id"] for o in card["answer"]["options"]}
+            out = await loop.act(
+                user.id, uuid.UUID(card["item_id"]), "submit_answer", ids[right[card["prompt"]]]
+            )
+            assert out["verdict"]["correct"] is True
+            view = out["concept"]
+        assert view["stage"] == "UNDERSTOOD" and view["progress"]["answered"] == 4
+    finally:
+        await store.dispose()
+        await users.dispose()

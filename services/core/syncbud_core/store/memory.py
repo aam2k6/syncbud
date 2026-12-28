@@ -4,17 +4,30 @@ import hashlib
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from ..compiler.cache import InMemoryCompileCache
 from ..retrieval.search import InMemoryChunkStore, StoredChunk
-from .models import Aim, Concept, ConceptState, Evidence, Item, Upload, concepts_from_graph, now
+from .models import (
+    Aim,
+    Concept,
+    ConceptState,
+    Evidence,
+    Item,
+    Upload,
+    concepts_from_graph,
+    filled_fields,
+    now,
+    preparing_message,
+)
 
 
 @dataclass
 class InMemoryLearningStore:
     uploads: dict[uuid.UUID, Upload] = field(default_factory=dict)
     aims: dict[uuid.UUID, Aim] = field(default_factory=dict)
+    compiling_since: dict[uuid.UUID, datetime] = field(default_factory=dict)
     notes_opt_in: set[uuid.UUID] = field(default_factory=set)  # ADR-008, off by default
     seeds: dict[str, dict[str, Any]] = field(default_factory=dict)  # ADR-009 provenance
     concept_rows: dict[uuid.UUID, Concept] = field(default_factory=dict)
@@ -102,13 +115,33 @@ class InMemoryLearningStore:
     ) -> None:
         a = self.aims[aim_id]
         a.status, a.message = status, message
+        self.compiling_since[aim_id] = datetime.now(UTC)
         if aim_type is not None:
             a.aim_type = aim_type
+
+    async def fail_stale_compiles(
+        self, older_than_s: float, message: str, running: frozenset[uuid.UUID] = frozenset()
+    ) -> int:
+        since = self.compiling_since
+        limit = datetime.now(UTC) - timedelta(seconds=older_than_s)
+        stale = [
+            a
+            for a in self.aims.values()
+            if a.status == "compiling" and since[a.id] < limit and a.id not in running
+        ]
+        for a in stale:
+            a.status, a.message = "failed", message
+        return len(stale)
 
     async def save_compiled(
         self, aim_id: uuid.UUID, result: dict[str, Any], key_vector: Sequence[float] | None
     ) -> list[Concept]:
-        concepts = concepts_from_graph(aim_id, result["graph"], result.get("items") or {})
+        concepts = concepts_from_graph(
+            aim_id,
+            result["graph"],
+            result.get("items") or {},
+            frozenset(result.get("preparing") or ()),
+        )
         for c in concepts:
             self.concept_rows[c.id] = c
         a = self.aims[aim_id]
@@ -125,6 +158,41 @@ class InMemoryLearningStore:
 
     async def graph_sources(self, aim_id: uuid.UUID) -> list[dict[str, Any]]:
         return list(self.graphs.get(aim_id, {}).get("sources", []))
+
+    async def aim_graph(self, aim_id: uuid.UUID) -> dict[str, Any] | None:
+        return self.graphs.get(aim_id)
+
+    async def mark_preparing(self, concept_id: uuid.UUID) -> None:
+        c = self.concept_rows[concept_id]
+        c.preparing = True
+        rows = await self.concepts(c.aim_id)
+        a = self.aims[c.aim_id]
+        a.status, a.message = (
+            "partial",
+            preparing_message(sum(x.preparing for x in rows), len(rows)),
+        )
+
+    async def fill_concepts(
+        self,
+        aim_id: uuid.UUID,
+        entries: dict[str, dict[str, Any]],
+        items: dict[str, list[dict[str, Any]]],
+    ) -> tuple[int, int]:
+        rows = await self.concepts(aim_id)
+        for c in rows:
+            if c.preparing and c.node_id in entries:
+                for k, v in filled_fields(entries[c.node_id], items.get(c.node_id, [])).items():
+                    setattr(c, k, v)
+                c.preparing = False
+        g = self.graphs.get(aim_id)
+        if g is not None:
+            g["concepts"] = [entries.get(c["node_id"], c) for c in g["concepts"]]
+        left = sum(c.preparing for c in rows)
+        a = self.aims[aim_id]
+        if a.status == "partial":
+            a.status = "partial" if left else "ready"
+            a.message = preparing_message(left, len(rows))
+        return left, len(rows)
 
     async def record_job(
         self, aim_id: uuid.UUID, status: str, stage: str, error: str | None, notes: list[str]
@@ -157,8 +225,13 @@ class InMemoryLearningStore:
     ) -> None:
         self.state_rows[(user_id, concept_id)] = state
 
-    async def add_item(self, item: Item) -> None:
+    async def add_item(self, item: Item, had: int | None = None) -> bool:
+        if await self.open_item(item.user_id, item.concept_id) is not None:
+            return False
+        if had is not None and had != await self.count_items(item.user_id, item.concept_id):
+            return False
         self.items[item.id] = item
+        return True
 
     async def get_item(self, item_id: uuid.UUID) -> Item | None:
         return self.items.get(item_id)
@@ -175,6 +248,13 @@ class InMemoryLearningStore:
         return sum(
             1 for i in self.items.values() if i.user_id == user_id and i.concept_id == concept_id
         )
+
+    async def asked_params(self, user_id: uuid.UUID, concept_id: uuid.UUID) -> list[dict[str, Any]]:
+        return [
+            i.payload["params"]
+            for i in self.items.values()
+            if i.user_id == user_id and i.concept_id == concept_id and i.payload.get("params")
+        ]
 
     async def answer_item(self, item_id: uuid.UUID) -> bool:
         item = self.items.get(item_id)

@@ -43,7 +43,7 @@ const STATE_STYLE: Record<string, StateStyle> = {
   in_progress: { fill: "var(--color-primary-soft)", stroke: "var(--color-primary)", text: "var(--color-primary-strong)", word: "In progress" },
   available: { fill: "var(--color-surface)", stroke: "var(--color-primary)", text: "var(--color-fg)", word: "Ready to start" },
   locked: LOCKED,
-  pending: { fill: "var(--color-warn-soft)", stroke: "var(--color-warn)", text: "var(--color-warn)", word: "Pending" },
+  pending: { fill: "var(--color-warn-soft)", stroke: "var(--color-warn)", text: "var(--color-warn)", word: "Being prepared" },
 };
 
 /** Layer = longest prerequisite chain before the node; order inside a layer is stable. */

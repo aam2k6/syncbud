@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import asyncio
 import json
+import math
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -20,7 +22,9 @@ from pydantic import BaseModel, ValidationError
 
 from .config import Provider, RouterConfig
 from .transport import ChatRequest, Transport
-from .usage import CUTOFF, MemoryUsageStore, UsageStore, window_key
+from .usage import CUTOFF, MemoryUsageStore, UsageStore, units_key, window_key
+
+REASONING_ALLOWANCE = 2048  # D-041: extra output tokens for gpt-oss reasoning on hosted calls
 
 log = structlog.get_logger()
 
@@ -138,39 +142,76 @@ class Router:
         self._sleep = asyncio.sleep
         self._local_slots = asyncio.Semaphore(config.local_parallel)
 
-    async def _run(self, p: Provider, timeout_s: float, *args: Any) -> Any:
+    async def _run(self, p: Provider, timeout_s: float, *args: Any, repair: bool = True) -> Any:
         """One provider call under its timeout. Local calls first wait for a free slot of the
         runner, so time queued behind another call does not count against the timeout (D-031)."""
         call: Any = self._try  # (p, model, schema_name, json_schema, messages, seed, ...)
         if p.hosted:
-            return await asyncio.wait_for(call(p, *args, timeout_s), timeout=timeout_s)
+            return await asyncio.wait_for(call(p, *args, timeout_s, repair), timeout=timeout_s)
         async with self._local_slots:
-            return await asyncio.wait_for(call(p, *args, timeout_s), timeout=timeout_s)
+            return await asyncio.wait_for(call(p, *args, timeout_s, repair), timeout=timeout_s)
 
     async def _minute_bound(self) -> bool:
         """True when some hosted provider is blocked only by its minute window."""
         now = self._now()
         for p in self.config.hosted:
-            day_ok = True
-            if p.rpd:
-                key, _ = window_key(p.name, "day", now)
-                day_ok = await self.usage.get(key) < int(p.rpd * CUTOFF)
-            if day_ok and p.rpm:
+            if await self._day_ok(p, now) and p.rpm:
                 return True
         return False
 
-    async def under_cutoff(self, p: Provider, now: float | None = None) -> bool:
-        for window, limit in (("minute", p.rpm), ("day", p.rpd)):
-            if limit:
-                key, _ = window_key(p.name, window, now)
-                if await self.usage.get(key) >= int(limit * CUTOFF):
-                    return False
+    async def _day_ok(self, p: Provider, now: float | None = None) -> bool:
+        """Under 80% of the day's requests and of the day's units (tokens or neurons, D-061)."""
+        if p.rpd:
+            key, _ = window_key(p.name, "day", now)
+            if await self.usage.get(key) >= int(p.rpd * CUTOFF):
+                return False
+        if p.units_day:
+            key, _ = units_key(p.name, now)
+            if await self.usage.get(key) >= int(p.units_day * CUTOFF):
+                return False
         return True
+
+    async def under_cutoff(self, p: Provider, now: float | None = None) -> bool:
+        if p.rpm:
+            key, _ = window_key(p.name, "minute", now)
+            if await self.usage.get(key) >= int(p.rpm * CUTOFF):
+                return False
+        return await self._day_ok(p, now)
+
+    async def _count_units(self, p: Provider, reply: Any) -> None:
+        if not p.units_day:
+            return
+        used = math.ceil(reply.prompt_tokens * p.unit_in + reply.completion_tokens * p.unit_out)
+        if used:
+            key, ttl = units_key(p.name, self._now())
+            await self.usage.incrby(key, used, ttl)
+
+    async def _spent_for_today(self, p: Provider) -> None:
+        """The provider refused a call for a daily limit (D-061): mark the day spent, so no
+        call waits on it again until the next UTC day."""
+        now = self._now()
+        for (key, ttl), limit in (
+            (units_key(p.name, now), p.units_day),
+            (window_key(p.name, "day", now), p.rpd),
+        ):
+            if limit:
+                left = limit - await self.usage.get(key)
+                if left > 0:
+                    await self.usage.incrby(key, left, ttl)
+        log.warning("llm.daily_limit", provider=p.name)
 
     async def _count(self, p: Provider) -> None:
         for window in ("minute", "day"):
             key, ttl = window_key(p.name, window, self._now())
             await self.usage.incr(key, ttl)
+
+    async def hosted_ready(self) -> bool:
+        """Whether a hosted provider can serve now, or after its minute window. False means the
+        next calls run on the local model."""
+        for p in self.config.hosted:
+            if await self.under_cutoff(p, self._now()):
+                return True
+        return await self._minute_bound()
 
     async def structured[T: BaseModel](
         self,
@@ -186,10 +227,17 @@ class Router:
         quota_wait_s: float = 0.0,
         hosted_budget_s: float | None = None,
         local_timeout_s: float | None = None,
+        local_fix: Callable[[Any], Any] | None = None,
+        allow_local: bool = True,
+        repair: bool = True,
     ) -> StructuredResult[T]:
         """`quota_wait_s` (background work such as compiles): wait up to this long for a hosted
         provider's minute window, or a short 429 retry-after, instead of falling back to the
-        much slower local model. The learning loop leaves it at 0 (NFR-REL-1)."""
+        much slower local model. The learning loop leaves it at 0 (NFR-REL-1).
+        `local_fix` may tidy a local reply's parsed JSON before validation (D-093); the result
+        still has to pass the full schema. `allow_local=False`: raise LLMError
+        instead of falling back, for a call too large for the local model.
+        `repair=False`: no second try with the reply and its errors, for a call too large for that."""
         attempts: list[str] = []
         hosted: list[Provider] = []
         waited = 0.0
@@ -203,7 +251,7 @@ class Router:
                 hosted = [p for p in self.config.hosted if await self.under_cutoff(p, self._now())]
         budget = self.config.hosted_budget_s if hosted_budget_s is None else hosted_budget_s
         start = time.monotonic()
-        for p in [*hosted, self.config.local]:
+        for p in [*hosted, *([self.config.local] if allow_local else [])]:
             if p.hosted:
                 left = budget - (time.monotonic() - start)
                 if left <= 0.05:
@@ -222,12 +270,37 @@ class Router:
                     seed,
                     temperature,
                     max_tokens,
+                    local_fix,
+                    repair=repair,
                 )
             except TimeoutError:
                 attempts.append(f"{p.name}:timeout")
                 log.warning("llm.timeout", provider=p.name, schema=schema_name)
                 continue
             except Exception as exc:
+                if p.hosted and _daily_limit(exc):
+                    await self._spent_for_today(p)
+                    attempts.append(f"{p.name}:daily_limit")
+                    if waited < quota_wait_s and await self._minute_bound():
+                        # Another provider is only waiting for its minute window: start over
+                        # with this one marked spent instead of falling through to local.
+                        return await self.structured(
+                            model,
+                            schema_name,
+                            json_schema,
+                            messages,
+                            allow_hosted=allow_hosted,
+                            seed=seed,
+                            temperature=temperature,
+                            max_tokens=max_tokens,
+                            quota_wait_s=quota_wait_s - waited,
+                            hosted_budget_s=hosted_budget_s,
+                            local_fix=local_fix,
+                            allow_local=allow_local,
+                            repair=repair,
+                            local_timeout_s=local_timeout_s,
+                        )
+                    continue
                 retry_after = _retry_after(exc) if p.hosted else None
                 if retry_after is not None and waited + retry_after <= quota_wait_s:
                     log.info("llm.rate_limited", provider=p.name, retry_after=retry_after)
@@ -245,6 +318,8 @@ class Router:
                             seed,
                             temperature,
                             max_tokens,
+                            local_fix,
+                            repair=repair,
                         )
                     except Exception as again:
                         exc = again
@@ -274,6 +349,8 @@ class Router:
                             seed,
                             temperature,
                             max_tokens,
+                            local_fix,
+                            repair=repair,
                         )
                     except Exception as again:
                         exc = again
@@ -311,16 +388,22 @@ class Router:
         seed: int | None,
         temperature: float,
         max_tokens: int,
+        local_fix: Callable[[Any], Any] | None,
         timeout_s: float,
+        repair: bool = True,
     ) -> tuple[T, bool] | None:
         first_mode = "object" if not p.hosted and self.config.local_format == "object" else "schema"
         msgs = with_schema(messages, json_schema) if first_mode == "object" else list(messages)
         grammar = grammar_schema(json_schema)
-        for attempt in range(2):  # first try + one repair retry
+        for attempt in range(2 if repair else 1):  # first try + one repair retry
             # The repair retry always uses the grammar: it enforces enums and structure, and
             # the model's first answer is already in context, so key order matters less (D-019).
             json_mode = first_mode if attempt == 0 else "schema"
             limit = max_tokens
+            if p.hosted and "gpt-oss" in p.model:
+                # D-041: reasoning tokens count against max_tokens; without room for them
+                # Cloudflare replies stopped at the cap as truncated JSON.
+                limit = max_tokens + REASONING_ALLOWANCE
             extra: dict[str, Any] = dict(p.params)
             if not p.hosted:
                 limit = local_budget(self.config.local_ctx, msgs, json_schema, max_tokens)
@@ -343,13 +426,17 @@ class Router:
             except Exception as exc:
                 # A request the provider refused for its rate limit was not served: counting it
                 # would cut the provider off for the day after a run of 429s (D-030).
-                if p.hosted and _retry_after(exc) is None:
+                if p.hosted and _retry_after(exc) is None and not _no_network(exc):
                     await self._count(p)
                 raise
-            if p.hosted:
+            if p.hosted and not reply.replayed:  # a cassette replay used no quota
                 await self._count(p)
+                await self._count_units(p, reply)
             try:
-                return model.model_validate(_parse_json(reply.text)), attempt == 1
+                parsed = _parse_json(reply.text)
+                if local_fix is not None and not p.hosted:
+                    parsed = local_fix(parsed)
+                return model.model_validate(parsed), attempt == 1
             except (ValidationError, ValueError) as exc:
                 log.info("llm.invalid", provider=p.name, schema=schema_name, attempt=attempt)
                 if p.hosted or len(reply.text) <= REPAIR_ECHO_MAX:
@@ -381,6 +468,24 @@ def _transient(exc: BaseException) -> bool:
         "ConnectError",
         "RemoteProtocolError",
     }
+
+
+def _no_network(exc: BaseException) -> bool:
+    """A cassette miss in replay never reached the provider, so it used no quota (D-039)."""
+    return type(exc).__name__ == "CassetteMissError"
+
+
+def _daily_limit(exc: BaseException) -> bool:
+    """A 429 for the day's quota, not the minute's: Groq names the window ("tokens per day
+    (TPD)", "requests per day (RPD)"); Cloudflare says the daily free allocation is used (4006).
+    Waiting 20 s and retrying cannot help (D-061)."""
+    if _retry_after(exc) is None:
+        return False
+    # LiteLLM's message is only "Error code: 429": the provider's words are in the body.
+    resp = getattr(exc, "response", None)
+    parts = (str(exc), str(getattr(exc, "body", "") or ""), str(getattr(resp, "text", "") or ""))
+    text = " ".join(parts).lower()
+    return any(m in text for m in ("per day", "(tpd)", "(rpd)", "daily", "4006"))
 
 
 def _retry_after(exc: BaseException) -> float | None:

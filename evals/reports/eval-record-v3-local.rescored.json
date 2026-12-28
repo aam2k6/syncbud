@@ -1,0 +1,1938 @@
+{
+  "report": "evals/reports/eval-record-v3-local.json",
+  "partial": null,
+  "pending": 0,
+  "mean_recall_without_source_concepts_after": 0.656,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "matcher": {
+    "auto_match": 0.95,
+    "judge_floor": 0.6
+  },
+  "n": 15,
+  "ready": 14,
+  "mean_recall_before": null,
+  "mean_recall_after": 0.668,
+  "precision_judge": "precision.v2",
+  "precision_reliable": false,
+  "precision_conflicts": 1,
+  "mean_map_size": 8.8,
+  "max_map_size": 11,
+  "map_cap": 15,
+  "mean_precision": 0.96,
+  "cases": [
+    {
+      "id": "bayes",
+      "status": "ready",
+      "sources": [
+        "Bayes' theorem"
+      ],
+      "before": {
+        "recall": 1.0,
+        "missing": []
+      },
+      "after": {
+        "recall": 1.0,
+        "recall_without_source_concepts": 1.0,
+        "recall_pending": [],
+        "missing": [],
+        "matched": {
+          "conditional probability": [
+            "contains",
+            "Conditional Probability",
+            1.0
+          ],
+          "prior probability": [
+            "contains",
+            "Prior Probability",
+            1.0
+          ],
+          "likelihood": [
+            "contains",
+            "Likelihood",
+            1.0
+          ],
+          "posterior probability": [
+            "contains",
+            "Posterior Probability",
+            1.0
+          ],
+          "marginal probability of the evidence": [
+            "judge",
+            "Marginal Probability",
+            0.897
+          ]
+        },
+        "judged": [
+          {
+            "concept": "marginal probability of the evidence",
+            "candidates": [
+              [
+                "Marginal Probability",
+                0.897
+              ],
+              [
+                "Joint Probability",
+                0.841
+              ],
+              [
+                "Prior Probability",
+                0.809
+              ],
+              [
+                "Posterior Probability",
+                0.804
+              ]
+            ],
+            "chose": "Marginal Probability",
+            "reason": "Candidate 1 directly names marginal probability.",
+            "provider": "cf-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [],
+        "map_size": 7,
+        "precision": 1.0,
+        "off_aim": [],
+        "precision_conflicts": []
+      }
+    },
+    {
+      "id": "binary-search",
+      "status": "ready",
+      "sources": [
+        "Binary search"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 0.4,
+        "recall_without_source_concepts": 0.4,
+        "recall_pending": [],
+        "missing": [
+          "halving the search interval",
+          "logarithmic time",
+          "boundary updates"
+        ],
+        "matched": {
+          "sorted input": [
+            "judge",
+            "Sorted array",
+            0.858
+          ],
+          "middle element": [
+            "judge",
+            "Middle index",
+            0.783
+          ]
+        },
+        "judged": [
+          {
+            "concept": "sorted input",
+            "candidates": [
+              [
+                "Sorted array",
+                0.858
+              ],
+              [
+                "Compare value",
+                0.689
+              ],
+              [
+                "Search range",
+                0.663
+              ],
+              [
+                "Recursive call",
+                0.659
+              ]
+            ],
+            "chose": "Sorted array",
+            "reason": "Sorted array is the same concept as sorted input",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "middle element",
+            "candidates": [
+              [
+                "Middle index",
+                0.783
+              ],
+              [
+                "Left subarray",
+                0.645
+              ],
+              [
+                "Right subarray",
+                0.622
+              ],
+              [
+                "Base case",
+                0.61
+              ]
+            ],
+            "chose": "Middle index",
+            "reason": "Middle index refers to the middle element",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "halving the search interval",
+            "candidates": [
+              [
+                "Search range",
+                0.803
+              ],
+              [
+                "Search target",
+                0.734
+              ],
+              [
+                "Left subarray",
+                0.68
+              ],
+              [
+                "Middle index",
+                0.674
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate directly names halving the search interval",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "logarithmic time",
+            "candidates": [
+              [
+                "Compare value",
+                0.607
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate names logarithmic time",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "boundary updates",
+            "candidates": [
+              [
+                "Middle index",
+                0.755
+              ],
+              [
+                "Search target",
+                0.747
+              ],
+              [
+                "Search range",
+                0.695
+              ],
+              [
+                "Right subarray",
+                0.671
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate directly names boundary updates",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "loop invariant",
+            "candidates": [
+              [
+                "Right subarray",
+                0.689
+              ],
+              [
+                "Left subarray",
+                0.664
+              ],
+              [
+                "Recursive call",
+                0.635
+              ],
+              [
+                "Sorted array",
+                0.616
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate names loop invariant",
+            "provider": "cf-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [],
+        "map_size": 9,
+        "precision": 1.0,
+        "off_aim": [],
+        "precision_conflicts": []
+      }
+    },
+    {
+      "id": "recursion",
+      "status": "ready",
+      "sources": [
+        "Recursion (computer science)"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 0.8,
+        "recall_without_source_concepts": 0.8,
+        "recall_pending": [],
+        "missing": [
+          "recursion versus iteration"
+        ],
+        "matched": {
+          "base case": [
+            "contains",
+            "Base Case",
+            1.0
+          ],
+          "recursive case": [
+            "contains",
+            "Recursive Case",
+            1.0
+          ],
+          "call stack": [
+            "contains",
+            "Call Stack",
+            1.0
+          ],
+          "stack overflow (non-terminating recursion)": [
+            "judge",
+            "Stack Overflow",
+            0.774
+          ]
+        },
+        "judged": [
+          {
+            "concept": "stack overflow (non-terminating recursion)",
+            "candidates": [
+              [
+                "Recursive Function",
+                0.795
+              ],
+              [
+                "Stack Overflow",
+                0.774
+              ],
+              [
+                "Recursive Case",
+                0.759
+              ],
+              [
+                "Call Stack",
+                0.655
+              ]
+            ],
+            "chose": "Stack Overflow",
+            "reason": "Stack Overflow matches the required concept",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "recursion versus iteration",
+            "candidates": [
+              [
+                "Recursive Function",
+                0.781
+              ],
+              [
+                "Recursive Case",
+                0.754
+              ],
+              [
+                "Function Definition",
+                0.607
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate directly names recursion versus iteration",
+            "provider": "cf-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [],
+        "map_size": 10,
+        "precision": 1.0,
+        "off_aim": [],
+        "precision_conflicts": []
+      }
+    },
+    {
+      "id": "compound-interest",
+      "status": "ready",
+      "sources": [
+        "Compound interest"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 0.6,
+        "recall_without_source_concepts": 0.6,
+        "recall_pending": [],
+        "missing": [
+          "exponential growth",
+          "simple interest"
+        ],
+        "matched": {
+          "principal": [
+            "judge",
+            "Principal Amount",
+            0.896
+          ],
+          "interest rate": [
+            "contains",
+            "Interest Rate",
+            1.0
+          ],
+          "compounding period": [
+            "contains",
+            "Compounding Period",
+            1.0
+          ]
+        },
+        "judged": [
+          {
+            "concept": "principal",
+            "candidates": [
+              [
+                "Principal Amount",
+                0.896
+              ],
+              [
+                "Final Amount",
+                0.791
+              ],
+              [
+                "Monthly Compounding",
+                0.682
+              ],
+              [
+                "Compounding Period",
+                0.67
+              ]
+            ],
+            "chose": "Principal Amount",
+            "reason": "Principal Amount matches principal",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "exponential growth",
+            "candidates": [
+              [
+                "Compounding Period",
+                0.847
+              ],
+              [
+                "Annual Compounding",
+                0.789
+              ],
+              [
+                "Compound Interest",
+                0.767
+              ],
+              [
+                "Monthly Compounding",
+                0.753
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate directly names exponential growth",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "simple interest",
+            "candidates": [
+              [
+                "Compound Interest",
+                0.778
+              ],
+              [
+                "Interest Rate",
+                0.735
+              ],
+              [
+                "Monthly Compounding",
+                0.668
+              ],
+              [
+                "Annual Compounding",
+                0.626
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate directly names simple interest",
+            "provider": "cf-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [],
+        "map_size": 8,
+        "precision": 1.0,
+        "off_aim": [],
+        "precision_conflicts": []
+      }
+    },
+    {
+      "id": "quadratics",
+      "status": "ready",
+      "sources": [
+        "Quadratic equation"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 0.833,
+        "recall_without_source_concepts": 0.833,
+        "recall_pending": [],
+        "missing": [
+          "roots"
+        ],
+        "matched": {
+          "quadratic equation": [
+            "contains",
+            "Quadratic Equation",
+            1.0
+          ],
+          "factoring": [
+            "judge",
+            "Factoring by Grouping",
+            0.874
+          ],
+          "quadratic formula": [
+            "contains",
+            "Quadratic Formula",
+            1.0
+          ],
+          "discriminant": [
+            "contains",
+            "Discriminant",
+            1.0
+          ],
+          "completing the square": [
+            "contains",
+            "Completing the square",
+            1.0
+          ]
+        },
+        "judged": [
+          {
+            "concept": "factoring",
+            "candidates": [
+              [
+                "Factoring by Grouping",
+                0.874
+              ],
+              [
+                "Quadratic Equation",
+                0.695
+              ],
+              [
+                "Positive Coefficient",
+                0.679
+              ],
+              [
+                "Quadratic Formula",
+                0.677
+              ]
+            ],
+            "chose": "Factoring by Grouping",
+            "reason": "Factoring by Grouping is a form of factoring",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "roots",
+            "candidates": [
+              [
+                "Negative Coefficient",
+                0.702
+              ],
+              [
+                "Quadratic Formula",
+                0.695
+              ],
+              [
+                "Quadratic Equation",
+                0.693
+              ],
+              [
+                "Factoring by Grouping",
+                0.673
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate names the roots/solutions of a quadratic.",
+            "provider": "cf-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [],
+        "map_size": 11,
+        "precision": 0.545,
+        "off_aim": [
+          {
+            "label": "Factoring by Grouping",
+            "relevant": true,
+            "intro": false,
+            "reason": "Factoring is a method for solving quadratics, but grouping is a specialized technique not usually introduced first."
+          },
+          {
+            "label": "Parabola",
+            "relevant": true,
+            "intro": false,
+            "reason": "Parabola describes the graph of a quadratic but is not essential for solving the equation."
+          },
+          {
+            "label": "Vertex of Parabola",
+            "relevant": true,
+            "intro": false,
+            "reason": "Vertex relates to the graph; useful for understanding but not part of basic solution techniques."
+          },
+          {
+            "label": "Positive Coefficient",
+            "relevant": false,
+            "intro": false,
+            "reason": "Positive coefficient is not a distinct concept needed for solving quadratics."
+          },
+          {
+            "label": "Negative Coefficient",
+            "relevant": false,
+            "intro": false,
+            "reason": "Negative coefficient is similarly unrelated to the core solving process."
+          }
+        ],
+        "precision_conflicts": [
+          {
+            "label": "Factoring by Grouping",
+            "relevant": true,
+            "intro": false,
+            "reason": "Factoring is a method for solving quadratics, but grouping is a specialized technique not usually introduced first.",
+            "essential": "factoring"
+          }
+        ]
+      }
+    },
+    {
+      "id": "newton-2",
+      "status": "ready",
+      "sources": [
+        "Newton's laws of motion"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 0.833,
+        "recall_without_source_concepts": 0.833,
+        "recall_pending": [],
+        "missing": [
+          "free-body diagram"
+        ],
+        "matched": {
+          "Newton's second law (F = ma)": [
+            "judge",
+            "Newton's Second Law",
+            0.906
+          ],
+          "force": [
+            "contains",
+            "Force",
+            1.0
+          ],
+          "mass": [
+            "contains",
+            "Mass",
+            1.0
+          ],
+          "acceleration": [
+            "contains",
+            "Acceleration",
+            1.0
+          ],
+          "net force": [
+            "contains",
+            "Net Force",
+            1.0
+          ]
+        },
+        "judged": [
+          {
+            "concept": "Newton's second law (F = ma)",
+            "candidates": [
+              [
+                "Newton's Second Law",
+                0.906
+              ],
+              [
+                "Net Force",
+                0.82
+              ],
+              [
+                "Acceleration",
+                0.815
+              ],
+              [
+                "Force",
+                0.78
+              ]
+            ],
+            "chose": "Newton's Second Law",
+            "reason": "Candidate 1 directly names Newton's second law (F = ma)",
+            "provider": "cf-oss120,groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "free-body diagram",
+            "candidates": [
+              [
+                "Units in Newtons",
+                0.653
+              ],
+              [
+                "Force",
+                0.649
+              ],
+              [
+                "Net Force",
+                0.63
+              ],
+              [
+                "Newton's Second Law",
+                0.624
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate is a free-body diagram.",
+            "provider": "cf-oss120,groq-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [],
+        "map_size": 7,
+        "precision": 1.0,
+        "off_aim": [],
+        "precision_conflicts": []
+      }
+    },
+    {
+      "id": "supply-demand",
+      "status": "ready",
+      "sources": [
+        "Supply and demand"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 0.4,
+        "recall_without_source_concepts": 0.4,
+        "recall_pending": [],
+        "missing": [
+          "demand curve",
+          "supply curve",
+          "shift of a curve versus movement along it"
+        ],
+        "matched": {
+          "market equilibrium": [
+            "contains",
+            "Market equilibrium",
+            1.0
+          ],
+          "shortage and surplus": [
+            "judge",
+            "Surplus in market + Shortage in market",
+            0.868
+          ]
+        },
+        "judged": [
+          {
+            "concept": "demand curve",
+            "candidates": [
+              [
+                "Shift in demand curve",
+                0.916
+              ],
+              [
+                "Demand in economics",
+                0.838
+              ],
+              [
+                "Law of demand",
+                0.834
+              ],
+              [
+                "Price elasticity of demand",
+                0.815
+              ]
+            ],
+            "chose": null,
+            "reason": "Candidates refer to demand concepts but not the demand curve itself.",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "supply curve",
+            "candidates": [
+              [
+                "Shift in supply curve",
+                0.909
+              ],
+              [
+                "Supply in economics",
+                0.805
+              ],
+              [
+                "Law of supply",
+                0.8
+              ],
+              [
+                "Shift in demand curve",
+                0.799
+              ]
+            ],
+            "chose": null,
+            "reason": "Candidates refer to supply concepts but not the supply curve itself.",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "shift of a curve versus movement along it",
+            "candidates": [
+              [
+                "Shift in demand curve",
+                0.827
+              ],
+              [
+                "Demand in economics",
+                0.825
+              ],
+              [
+                "Law of demand",
+                0.824
+              ],
+              [
+                "Price elasticity of demand",
+                0.79
+              ]
+            ],
+            "chose": null,
+            "reason": "Only a shift is mentioned; movement along the curve is missing.",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "shortage and surplus",
+            "candidates": [
+              [
+                "Surplus in market",
+                0.868
+              ],
+              [
+                "Shortage in market",
+                0.854
+              ],
+              [
+                "Supply in economics",
+                0.754
+              ],
+              [
+                "Demand in economics",
+                0.72
+              ]
+            ],
+            "chose": "Surplus in market + Shortage in market",
+            "reason": "Two separate candidates cover shortage and surplus respectively.",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "price elasticity",
+            "candidates": [
+              [
+                "Price elasticity of demand",
+                0.948
+              ],
+              [
+                "Demand in economics",
+                0.777
+              ],
+              [
+                "Market equilibrium",
+                0.773
+              ],
+              [
+                "Shift in demand curve",
+                0.726
+              ]
+            ],
+            "chose": "Price elasticity of demand",
+            "reason": "Candidate 1 directly names price elasticity.",
+            "provider": "cf-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [
+          "price elasticity"
+        ],
+        "map_size": 10,
+        "precision": 1.0,
+        "off_aim": [],
+        "precision_conflicts": []
+      }
+    },
+    {
+      "id": "photosynthesis",
+      "status": "partial"
+    },
+    {
+      "id": "le-chatelier",
+      "status": "ready",
+      "sources": [
+        "Le Chatelier's principle"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 0.857,
+        "recall_without_source_concepts": 0.857,
+        "recall_pending": [],
+        "missing": [
+          "reversible reaction"
+        ],
+        "matched": {
+          "dynamic equilibrium": [
+            "contains",
+            "Dynamic equilibrium",
+            1.0
+          ],
+          "equilibrium constant": [
+            "contains",
+            "Equilibrium constant",
+            1.0
+          ],
+          "Le Chatelier's principle": [
+            "contains",
+            "Le Chatelier's principle",
+            1.0
+          ],
+          "effect of concentration": [
+            "judge",
+            "Concentration change",
+            0.902
+          ],
+          "effect of temperature": [
+            "judge",
+            "Temperature change",
+            0.853
+          ],
+          "effect of pressure (gases)": [
+            "judge",
+            "Pressure change",
+            0.791
+          ]
+        },
+        "judged": [
+          {
+            "concept": "reversible reaction",
+            "candidates": [
+              [
+                "Reverse reaction rate",
+                0.81
+              ],
+              [
+                "Forward reaction rate",
+                0.738
+              ],
+              [
+                "Dynamic equilibrium",
+                0.698
+              ],
+              [
+                "Equilibrium constant",
+                0.654
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate names a reversible reaction.",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "effect of concentration",
+            "candidates": [
+              [
+                "Concentration change",
+                0.902
+              ],
+              [
+                "Dynamic equilibrium",
+                0.675
+              ],
+              [
+                "Forward reaction rate",
+                0.665
+              ],
+              [
+                "Reverse reaction rate",
+                0.659
+              ]
+            ],
+            "chose": "Concentration change",
+            "reason": "Candidate 1 directly describes the effect of concentration.",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "effect of temperature",
+            "candidates": [
+              [
+                "Temperature change",
+                0.853
+              ],
+              [
+                "Concentration change",
+                0.691
+              ],
+              [
+                "Pressure change",
+                0.681
+              ],
+              [
+                "Forward reaction rate",
+                0.663
+              ]
+            ],
+            "chose": "Temperature change",
+            "reason": "Candidate 1 directly describes the effect of temperature.",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "effect of pressure (gases)",
+            "candidates": [
+              [
+                "Pressure change",
+                0.791
+              ],
+              [
+                "Temperature change",
+                0.664
+              ],
+              [
+                "Dynamic equilibrium",
+                0.649
+              ],
+              [
+                "Concentration change",
+                0.649
+              ]
+            ],
+            "chose": "Pressure change",
+            "reason": "Candidate 1 directly describes the effect of pressure.",
+            "provider": "cf-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [],
+        "map_size": 8,
+        "precision": 1.0,
+        "off_aim": [],
+        "precision_conflicts": []
+      }
+    },
+    {
+      "id": "linear-regression",
+      "status": "ready",
+      "sources": [
+        "Linear regression"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 0.833,
+        "recall_without_source_concepts": 0.833,
+        "recall_pending": [],
+        "missing": [
+          "coefficient of determination"
+        ],
+        "matched": {
+          "line of best fit": [
+            "contains",
+            "Best fit line",
+            1.0
+          ],
+          "least squares": [
+            "judge",
+            "Least squares method",
+            0.924
+          ],
+          "slope": [
+            "judge",
+            "Slope of line",
+            0.909
+          ],
+          "intercept": [
+            "judge",
+            "Y-intercept",
+            0.863
+          ],
+          "residuals": [
+            "contains",
+            "Residual",
+            1.0
+          ]
+        },
+        "judged": [
+          {
+            "concept": "least squares",
+            "candidates": [
+              [
+                "Least squares method",
+                0.924
+              ],
+              [
+                "Y-intercept",
+                0.694
+              ],
+              [
+                "Independent variable",
+                0.679
+              ],
+              [
+                "Linear relationship",
+                0.669
+              ]
+            ],
+            "chose": "Least squares method",
+            "reason": "Candidate 1 directly names least squares.",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "slope",
+            "candidates": [
+              [
+                "Slope of line",
+                0.909
+              ],
+              [
+                "Linear relationship",
+                0.654
+              ],
+              [
+                "Y-intercept",
+                0.652
+              ],
+              [
+                "Dependent variable",
+                0.625
+              ]
+            ],
+            "chose": "Slope of line",
+            "reason": "Candidate 1 directly names the slope.",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "intercept",
+            "candidates": [
+              [
+                "Y-intercept",
+                0.863
+              ],
+              [
+                "Scatter plot",
+                0.658
+              ],
+              [
+                "Residual",
+                0.644
+              ],
+              [
+                "Linear relationship",
+                0.63
+              ]
+            ],
+            "chose": "Y-intercept",
+            "reason": "Candidate 1 is the Y‑intercept, the intercept of the regression line.",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "coefficient of determination",
+            "candidates": [
+              [
+                "Least squares method",
+                0.734
+              ],
+              [
+                "Independent variable",
+                0.715
+              ],
+              [
+                "Residual",
+                0.698
+              ],
+              [
+                "Dependent variable",
+                0.694
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate names the coefficient of determination (R²).",
+            "provider": "cf-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [],
+        "map_size": 10,
+        "precision": 1.0,
+        "off_aim": [],
+        "precision_conflicts": []
+      }
+    },
+    {
+      "id": "big-o",
+      "status": "ready",
+      "sources": [
+        "Big O notation"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 0.167,
+        "recall_without_source_concepts": 0.167,
+        "recall_pending": [],
+        "missing": [
+          "worst case",
+          "dropping constant factors",
+          "linear time",
+          "quadratic time",
+          "logarithmic time"
+        ],
+        "matched": {
+          "asymptotic growth": [
+            "judge",
+            "Asymptotic Behavior",
+            0.807
+          ]
+        },
+        "judged": [
+          {
+            "concept": "asymptotic growth",
+            "candidates": [
+              [
+                "Asymptotic Behavior",
+                0.807
+              ],
+              [
+                "Growth Rate",
+                0.784
+              ],
+              [
+                "Constant Term",
+                0.619
+              ],
+              [
+                "Time Complexity",
+                0.612
+              ]
+            ],
+            "chose": "Asymptotic Behavior",
+            "reason": "Candidate 1 uses the synonymous term asymptotic behavior.",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "worst case",
+            "candidates": [
+              [
+                "Asymptotic Behavior",
+                0.607
+              ]
+            ],
+            "chose": null,
+            "reason": "Asymptotic behavior is not the same as worst‑case analysis.",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "dropping constant factors",
+            "candidates": [
+              [
+                "Constant Term",
+                0.713
+              ],
+              [
+                "Asymptotic Behavior",
+                0.656
+              ],
+              [
+                "Time Complexity",
+                0.624
+              ],
+              [
+                "Input Size",
+                0.613
+              ]
+            ],
+            "chose": null,
+            "reason": "Dropping constant factors is a rule, not the same as any listed concept.",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "linear time",
+            "candidates": [
+              [
+                "Time Complexity",
+                0.761
+              ],
+              [
+                "Big-O Notation",
+                0.733
+              ],
+              [
+                "Asymptotic Behavior",
+                0.677
+              ],
+              [
+                "Constant Term",
+                0.669
+              ]
+            ],
+            "chose": null,
+            "reason": "Linear time (O(n)) is a specific complexity, none of the candidates name it.",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "quadratic time",
+            "candidates": [
+              [
+                "Time Complexity",
+                0.782
+              ],
+              [
+                "Big-O Notation",
+                0.76
+              ],
+              [
+                "Asymptotic Behavior",
+                0.662
+              ],
+              [
+                "Constant Term",
+                0.647
+              ]
+            ],
+            "chose": null,
+            "reason": "Quadratic time (O(n²)) is not named by any candidate.",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "logarithmic time",
+            "candidates": [
+              [
+                "Time Complexity",
+                0.742
+              ],
+              [
+                "Big-O Notation",
+                0.74
+              ],
+              [
+                "Asymptotic Behavior",
+                0.681
+              ],
+              [
+                "Constant Term",
+                0.654
+              ]
+            ],
+            "chose": null,
+            "reason": "Logarithmic time (O(log n)) is not named by any candidate.",
+            "provider": "cf-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [],
+        "map_size": 7,
+        "precision": 1.0,
+        "off_aim": [],
+        "precision_conflicts": []
+      }
+    },
+    {
+      "id": "pythagoras",
+      "status": "ready",
+      "sources": [
+        "Pythagorean theorem"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 0.8,
+        "recall_without_source_concepts": 0.8,
+        "recall_pending": [],
+        "missing": [
+          "distance between two points"
+        ],
+        "matched": {
+          "right triangle": [
+            "contains",
+            "Right triangle",
+            1.0
+          ],
+          "hypotenuse": [
+            "contains",
+            "Hypotenuse",
+            1.0
+          ],
+          "legs": [
+            "judge",
+            "Legs of triangle",
+            0.825
+          ],
+          "a squared plus b squared equals c squared": [
+            "judge",
+            "Pythagorean theorem",
+            0.88
+          ]
+        },
+        "judged": [
+          {
+            "concept": "legs",
+            "candidates": [
+              [
+                "Side lengths",
+                0.84
+              ],
+              [
+                "Legs of triangle",
+                0.825
+              ],
+              [
+                "Right triangle",
+                0.695
+              ],
+              [
+                "Hypotenuse",
+                0.625
+              ]
+            ],
+            "chose": "Legs of triangle",
+            "reason": "Candidate 2 explicitly names the legs of a right triangle.",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "a squared plus b squared equals c squared",
+            "candidates": [
+              [
+                "Pythagorean theorem",
+                0.88
+              ],
+              [
+                "Square of a number",
+                0.753
+              ],
+              [
+                "Hypotenuse",
+                0.677
+              ],
+              [
+                "Legs of triangle",
+                0.649
+              ]
+            ],
+            "chose": "Pythagorean theorem",
+            "reason": "Candidate 1 refers to the Pythagorean theorem, which is the a²+b²=c² equation.",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "distance between two points",
+            "candidates": [
+              [
+                "Side lengths",
+                0.694
+              ],
+              [
+                "Right triangle",
+                0.675
+              ],
+              [
+                "Legs of triangle",
+                0.671
+              ],
+              [
+                "Square of a number",
+                0.664
+              ]
+            ],
+            "chose": null,
+            "reason": "Distance formula is not represented by any candidate.",
+            "provider": "cf-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [],
+        "map_size": 6,
+        "precision": 1.0,
+        "off_aim": [],
+        "precision_conflicts": []
+      }
+    },
+    {
+      "id": "hash-tables",
+      "status": "ready",
+      "sources": [
+        "Hash table"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 0.667,
+        "recall_without_source_concepts": 0.5,
+        "recall_pending": [],
+        "missing": [
+          "buckets",
+          "average constant-time lookup"
+        ],
+        "matched": {
+          "hash function": [
+            "contains",
+            "Hash function",
+            1.0
+          ],
+          "collisions": [
+            "contains",
+            "Collision",
+            1.0
+          ],
+          "separate chaining": [
+            "judge",
+            "Chaining",
+            0.901
+          ],
+          "load factor": [
+            "judge",
+            "Load factor impact",
+            0.883
+          ]
+        },
+        "judged": [
+          {
+            "concept": "buckets",
+            "candidates": [
+              [
+                "Open addressing",
+                0.678
+              ],
+              [
+                "Hash table",
+                0.652
+              ],
+              [
+                "Chaining",
+                0.651
+              ],
+              [
+                "Value",
+                0.645
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate names buckets/slots",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "separate chaining",
+            "candidates": [
+              [
+                "Chaining",
+                0.901
+              ],
+              [
+                "Collision",
+                0.651
+              ],
+              [
+                "Open addressing",
+                0.628
+              ],
+              [
+                "Hash table",
+                0.608
+              ]
+            ],
+            "chose": "Chaining",
+            "reason": "Candidate 1 'Chaining' matches separate chaining",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "load factor",
+            "candidates": [
+              [
+                "Load factor impact",
+                0.883
+              ],
+              [
+                "Value",
+                0.617
+              ],
+              [
+                "Chaining",
+                0.603
+              ]
+            ],
+            "chose": "Load factor impact",
+            "reason": "Candidate 1 includes 'load factor'",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "average constant-time lookup",
+            "candidates": [
+              [
+                "Open addressing",
+                0.666
+              ],
+              [
+                "Value",
+                0.652
+              ],
+              [
+                "Index",
+                0.639
+              ],
+              [
+                "Hash table",
+                0.634
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate names average constant-time lookup",
+            "provider": "cf-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [
+          {
+            "concept": "load factor",
+            "candidates": [
+              [
+                "Value",
+                0.617
+              ],
+              [
+                "Chaining",
+                0.603
+              ]
+            ],
+            "chose": null,
+            "reason": "Neither candidate represents the load factor concept.",
+            "provider": "cf-oss120",
+            "pending": false
+          }
+        ],
+        "optional_found": [],
+        "map_size": 11,
+        "precision": 1.0,
+        "off_aim": [],
+        "precision_conflicts": []
+      }
+    },
+    {
+      "id": "modular-arithmetic",
+      "status": "ready",
+      "sources": [
+        "Modular arithmetic"
+      ],
+      "before": {
+        "recall": 1.0,
+        "missing": []
+      },
+      "after": {
+        "recall": 1.0,
+        "recall_without_source_concepts": 1.0,
+        "recall_pending": [],
+        "missing": [],
+        "matched": {
+          "remainder": [
+            "contains",
+            "Remainder",
+            1.0
+          ],
+          "congruence": [
+            "contains",
+            "Congruence",
+            1.0
+          ],
+          "modular addition": [
+            "contains",
+            "Modular addition",
+            1.0
+          ],
+          "modular multiplication": [
+            "contains",
+            "Modular multiplication",
+            1.0
+          ],
+          "modular inverse": [
+            "contains",
+            "Modular inverse",
+            1.0
+          ]
+        },
+        "judged": [],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [],
+        "map_size": 10,
+        "precision": 0.9,
+        "off_aim": [
+          {
+            "label": "Integer division",
+            "relevant": true,
+            "intro": false,
+            "reason": "Supports understanding of remainders but is not a core modular concept."
+          }
+        ],
+        "precision_conflicts": []
+      }
+    },
+    {
+      "id": "vaccines",
+      "status": "ready",
+      "sources": [
+        "Vaccine"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 0.167,
+        "recall_without_source_concepts": 0.167,
+        "recall_pending": [],
+        "missing": [
+          "antigen",
+          "antibody",
+          "B cells",
+          "T cells",
+          "herd immunity"
+        ],
+        "matched": {
+          "memory cells": [
+            "contains",
+            "Memory Cells",
+            1.0
+          ]
+        },
+        "judged": [
+          {
+            "concept": "antigen",
+            "candidates": [
+              [
+                "Antigen Presentation",
+                0.858
+              ],
+              [
+                "Vaccine Components",
+                0.743
+              ],
+              [
+                "Antibody Production",
+                0.728
+              ],
+              [
+                "T Cell Activation",
+                0.702
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate is the antigen itself",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "antibody",
+            "candidates": [
+              [
+                "Antibody Production",
+                0.819
+              ],
+              [
+                "Antigen Presentation",
+                0.763
+              ],
+              [
+                "Vaccine Components",
+                0.709
+              ],
+              [
+                "B Cell Activation",
+                0.703
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate is the antibody itself",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "B cells",
+            "candidates": [
+              [
+                "B Cell Activation",
+                0.862
+              ],
+              [
+                "Memory Cells",
+                0.756
+              ],
+              [
+                "Immune System Overview",
+                0.719
+              ],
+              [
+                "Antibody Production",
+                0.712
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate is B cells themselves",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "T cells",
+            "candidates": [
+              [
+                "T Cell Activation",
+                0.842
+              ],
+              [
+                "B Cell Activation",
+                0.743
+              ],
+              [
+                "Memory Cells",
+                0.733
+              ],
+              [
+                "Immune Memory",
+                0.731
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate is T cells themselves",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "herd immunity",
+            "candidates": [
+              [
+                "Immune Memory",
+                0.739
+              ],
+              [
+                "Immune System Overview",
+                0.706
+              ],
+              [
+                "Vaccine Components",
+                0.704
+              ],
+              [
+                "Antigen Presentation",
+                0.693
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate is herd immunity",
+            "provider": "cf-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [],
+        "map_size": 9,
+        "precision": 1.0,
+        "off_aim": [],
+        "precision_conflicts": []
+      }
+    }
+  ]
+}
