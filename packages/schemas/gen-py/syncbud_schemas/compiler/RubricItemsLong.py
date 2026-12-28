@@ -44,4 +44,4 @@ class RubricItemsLong(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    items: Annotated[list[Item], Field(max_length=7, min_length=4)]
+    items: Annotated[list[Item], Field(max_length=7, min_length=6)]
