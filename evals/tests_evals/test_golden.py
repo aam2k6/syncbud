@@ -177,7 +177,8 @@ def test_D_035_a_compile_source_that_is_the_aims_reference_is_an_error() -> None
 
 def test_D_035_allowed_compile_sources_come_from_config() -> None:
     hosts = allowed_hosts()
-    assert {"en.wikipedia.org", "simple.wikipedia.org", "openstax.org"} <= hosts
+    assert {"en.wikipedia.org", "simple.wikipedia.org"} <= hosts
+    assert "openstax.org" not in hosts  # D-099: its terms forbid use in generative AI products
     srcs = [{"url": "https://en.wikipedia.org/wiki/X"}, {"url": "https://example.edu/y"}]
     assert unlisted_sources(srcs, hosts) == ["https://example.edu/y"]
 

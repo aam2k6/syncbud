@@ -6,5 +6,5 @@ sources:
     hosts: [en.wikipedia.org]
   - name: Simple English Wikipedia
     hosts: [simple.wikipedia.org]
-  - name: OpenStax
-    hosts: [openstax.org]
+  # OpenStax is left out on purpose (D-099): its books may not be put into generative AI products
+  # without written permission.

@@ -1000,3 +1000,12 @@ special cases (linear/quadratic/logarithmic time).
   slightly), aliases that gave false credit removed, references and gaps corrected, a stronger test. Open: "how the pieces move"
   (chess) is a group, so a map that lists each piece may get no credit; the Salt March has no page of its own among the
   references; a reworded copy of a checkpoint subject is caught only by a person.
+
+## D-099 OpenStax is not a source for the app (2026-12-28)
+- **Finding:** each OpenStax page says the book "may not be used in the training of large language models or otherwise be ingested into
+  large language models or generative AI offerings without OpenStax's prior written permission"; most live books are also
+  non-commercial (CC BY-NC-SA). M1.5's plan (assumption B) had taken CC BY 4.0 for granted.
+- **Decision:** no OpenStax text goes into a compile, a prompt or an eval. It is off the list of compile sources. The app never
+  used it. The pages fetched to check this were deleted; none was sent to a model by the app or the evals.
+- **Rejected:** using only the few CC BY books (thin coverage, the AI clause may apply there too); asking for permission
+  (Akul's call, slow; possible later).
