@@ -1263,6 +1263,17 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **New timing:** same rule as in D-108. One run, same three aims, worst time counts. Not before the recall check.
 - **Not chosen now:** showing the map before its quizzes are written. ADR-007 sets the 22 minutes for the "full map", so counting only the time to a
   partial map would change the target: Akul's decision, with an ADR.
+- **Recorded again after these changes (2026-12-29), all 15 tuning aims, local model:** 15 of 15 ready, none without a quiz, all replays identical.
+  `evals/reports/local-d109-unscored.json`. **Recall and precision are not measured yet:** 6 aims have unscored ideas (5 for recall, Le Chatelier for
+  precision), 26 judge answers in all. Possible recall 0.710 to 0.828, probably about 0.777 (reviewer); even the best case is below 0.90. This is
+  no evidence that ADR-011 C or D holds, and its seconds are no speed evidence (the app was running).
+- **Fewer refused replies (43 to 10) does not mean a better model:** 24 more were tidied, so about 34 faults in 350 calls against 43 in 394.
+  Exercises checked by a kernel fell from 5 to 3, failure modes from 122 to 120.
+- **Quiz quality: no change seen** (30 questions before and after, one reader). Wrong keys remain: 6 numeric ones in modular arithmetic (7 before)
+  and 2 in binary search; 77 of 159 quizzes have fewer than 4 questions.
+- **Found by the reviewer:** `tidy_additions` dropped "Sorted List Requirement" although it is word for word one of the listed topics; the model had
+  written -1 beside it, and the old repair call had corrected that.
+- **Expected CPU time, new estimate:** 21.5 to 23 min for the worst map (Big-O), at best an even chance. The one timing run is not used yet.
 
 ## D-110 A background fill that is stopped does not strand its concepts (2026-12-29)
 
