@@ -984,6 +984,13 @@ special cases (linear/quadratic/logarithmic time).
   both today's map and a same-size control (`recover.v1`'s rules allowed to fill the same number of places); precision falls
   by at most 0.02; no map over 15. Then real compiles, a CPU timing run (ADR-011 D), an amendment of ADR-011 (more than 5
   added ideas, not all drafted) and Akul's explicit yes at the merge. Held-out last, once.
+- **Condition added 2026-12-28, before the hosted run:** no more repeated ideas. Precision counts a reworded repeat ("Tectonic Plates"
+  beside "Tectonic Plates Move") as relevant, so it can't see them. `dups.py` (wording only, sha256 9234b9d20e75...) counts 25
+  repeated pairs in today's 15 hosted maps, 26 with v2; each v3 run may have at most 27.
+- **First look at 10 development aims, local model, not judged (2026-12-28):** v3 takes repeated pairs from 13 to 31, the same-size control
+  stays at 13. By my reading, of 34 added ideas 17 repeat one already there, 6 split one (the chess pieces) and 11 are new; "Pawn
+  Promotion", an essential, was pushed out. The recall bounds are too wide to compare (now 0.23-1.00, control 0.25-1.00, v3
+  0.32-1.00). So v3 must not run on the local model as it is, including when the hosted quota is used up and the app falls back.
 - **Development aims:** the 15 are used up for tuning, so v3 also needs about 10 new development aims before more changes.
 - **Rejected:** v1 (one more call than today, doubtful credits); v2 (tuned on v1's misses, its extra rules did not work);
   showing the judge every label above the floor (a lenient judge could credit one heading for three ideas).
