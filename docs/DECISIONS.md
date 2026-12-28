@@ -1227,5 +1227,7 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   timed maps: 21.5 to 23.3 min against 22 (they took 18.4 to 20.9). Two ways back, to be measured: (1) write the quizzes of later concepts in the
   existing background fill, shown as "being prepared" (about half a day); (2) two concepts in one local call (about half a day, may lower
   quality). Preferred: (1), because the first lesson also gets ready sooner.
+- **Rule for the new CPU timing, fixed before it runs (2026-12-28):** one run of binary search, Big-O and linear regression; the worst time counts; no rerun
+  to get a better number. Over 22 min, or a map that is not ready: D is missed. Fewer than 3 maps with 14 or more concepts: D is not shown.
 - **Also seen (open):** new local quiz questions with wrong keys ("Middle Index": 1 to 5 keyed 4, its own explanation says 3), three versions of one question
   ("Compare Target"), and keys that repeat the question ("Search Range").
