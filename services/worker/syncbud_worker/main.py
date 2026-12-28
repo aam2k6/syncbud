@@ -198,37 +198,83 @@ async def run_fill(
     waiting: bool = False,
 ) -> tuple[int, int] | None:
     """D-036: fill the "preparing" concepts of a partial map; (left, total) or None if not due."""
+    at = {"step": "waiting" if waiting else "filling"}
     try:
-        return await _run_fill(ctx, store, deps_for, aim_id, attempt, waits, waiting)
-    except asyncio.CancelledError:
-        # A job timeout or a worker restart. Jobs run once (max_tries), so without this the
-        # concepts would say "Being prepared" for ever (D-110).
-        log.error("compile.fill_stopped", aim_id=str(aim_id), attempt=attempt)
+        return await _run_fill(ctx, store, deps_for, aim_id, attempt, waits, waiting, at)
+    except (asyncio.CancelledError, Exception) as exc:
+        # A job timeout, a worker restart, or a failed save. Jobs run once (max_tries), so
+        # without this the concepts would say "Being prepared" for ever (D-110).
+        log.error(
+            "compile.fill_stopped",
+            aim_id=str(aim_id),
+            attempt=attempt,
+            step=at["step"],
+            error=type(exc).__name__,
+        )
         try:
-            await _end_stopped_fill(ctx, store, aim_id, attempt, waits)
+            if at["step"] != "decided":  # else what follows is already queued or saved
+                await _end_stopped_fill(ctx, store, aim_id, attempt, waits, at["step"])
         except Exception:
             log.exception("compile.fill_stop_not_saved", aim_id=str(aim_id))
         raise
 
 
 async def _end_stopped_fill(
-    ctx: dict[str, Any], store: LearningStore, aim_id: uuid.UUID, attempt: int, waits: int
+    ctx: dict[str, Any],
+    store: LearningStore,
+    aim_id: uuid.UUID,
+    attempt: int,
+    waits: int,
+    step: str,
 ) -> None:
     """The next attempt, or after the last one the same end as any fill that gives up."""
     aim = await store.get_aim(aim_id)
     if aim is None or aim.status != "partial":
         return  # deleted, or the fill was saved before the job stopped
+    if step == "waiting" and waits < KERNEL_WAITS:  # D-102: waiting uses up no attempt
+        await enqueue_fill(ctx, aim_id, attempt, waits + 1, waiting=True)
+        return
     if attempt < FILL_ATTEMPTS:
         await enqueue_fill(ctx, aim_id, attempt + 1, waits)
         return
     concepts = await store.concepts(aim_id)
     left, total = sum(c.preparing for c in concepts), len(concepts)
+    graph = await store.aim_graph(aim_id)
+    if graph is not None:
+        left, total = await _release_misfits(
+            store, aim_id, graph, {c.node_id for c in concepts if c.preparing}, (left, total)
+        )
+    msg, stage = await _give_up(store, aim_id, left, total)
+    await events.publish(
+        ctx["redis"], aim.user_id, events.compile_progress(aim_id, stage, msg, total)
+    )
+
+
+async def _release_misfits(
+    store: LearningStore,
+    aim_id: uuid.UUID,
+    graph: dict[str, Any],
+    node_ids: set[str],
+    counts: tuple[int, int],
+) -> tuple[int, int]:
+    """D-108: the lesson of these is complete, only their exercise was wrong: a simple question
+    from the map is better than a concept that stays closed. Returns the new (left, total)."""
+    plain = plain_quiz(graph, node_ids)
+    if not plain:
+        return counts
+    log.warning("compile.misfit_without_quiz", aim_id=str(aim_id), concepts=sorted(plain))
+    return await store.fill_concepts(aim_id, plain, {})
+
+
+async def _give_up(
+    store: LearningStore, aim_id: uuid.UUID, left: int, total: int
+) -> tuple[str, str]:
+    if left == 0:
+        return "Your concept map is ready", "ready"
     log.error("compile.fill_gave_up", aim_id=str(aim_id), left=left, total=total)
     msg = f"{left} of {total} concepts could not be prepared yet."
     await store.set_aim_status(aim_id, "partial", msg)
-    await events.publish(
-        ctx["redis"], aim.user_id, events.compile_progress(aim_id, "partial", msg, total)
-    )
+    return msg, "partial"
 
 
 async def _run_fill(
@@ -239,6 +285,7 @@ async def _run_fill(
     attempt: int,
     waits: int,
     waiting: bool,
+    at: dict[str, str],
 ) -> tuple[int, int] | None:
     aim = await store.get_aim(aim_id)
     if aim is None or aim.status != "partial":
@@ -252,7 +299,9 @@ async def _run_fill(
     if waiting and waits < KERNEL_WAITS and await kernels_down(deps.kernels):
         log.warning("compile.fill_waits_for_kernels", aim_id=str(aim.id), waits=waits + 1)
         await enqueue_fill(ctx, aim.id, attempt, waits + 1, waiting=True)
+        at["step"] = "decided"
         return None
+    at["step"] = "filling"
     try:
         filled = await fill_concepts(deps, aim.text, graph, todo, upload_ids=aim.upload_ids)
     except Exception:
@@ -261,11 +310,10 @@ async def _run_fill(
     entries = filled.concepts if filled else {}
     left, total = await store.fill_concepts(aim.id, entries, filled.items if filled else {})
     log.info("compile.fill", aim_id=str(aim.id), attempt=attempt, filled=len(entries), left=left)
-    if left and attempt >= FILL_ATTEMPTS and (plain := plain_quiz(graph, {*todo} - {*entries})):
-        # D-108: the lesson of these is complete, only their exercise was wrong: a simple question
-        # from the map is better than a concept that stays closed
-        left, total = await store.fill_concepts(aim.id, plain, {})
-        log.warning("compile.misfit_without_quiz", aim_id=str(aim.id), concepts=sorted(plain))
+    if left and attempt >= FILL_ATTEMPTS:
+        left, total = await _release_misfits(
+            store, aim.id, graph, {*todo} - {*entries}, (left, total)
+        )
     redis = ctx["redis"]
     if left == 0:
         msg, stage = "Your concept map is ready", "ready"
@@ -287,9 +335,8 @@ async def _run_fill(
         msg, stage = f"{left} of {total} concepts are still being prepared.", "partial"
         await enqueue_fill(ctx, aim.id, attempt + 1, waits)
     else:
-        log.error("compile.fill_gave_up", aim_id=str(aim.id), left=left, total=total)
-        msg, stage = f"{left} of {total} concepts could not be prepared yet.", "partial"
-        await store.set_aim_status(aim.id, "partial", msg)
+        msg, stage = await _give_up(store, aim.id, left, total)
+    at["step"] = "decided"
     await events.publish(redis, aim.user_id, events.compile_progress(aim.id, stage, msg, total))
     return left, total
 

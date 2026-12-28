@@ -479,6 +479,74 @@ async def test_D_110_a_fill_stopped_after_saving_everything_is_not_repeated() ->
     assert now is not None and now.status == "ready" and len(redis.enqueued) == 1
 
 
+async def test_D_110_a_failed_save_queues_the_next_attempt() -> None:
+    redis, store = _ArqLikeRedis(), InMemoryLearningStore()
+    aim = await _partial_aim(redis, store)
+
+    async def database_gone(*a: Any) -> Any:
+        raise ConnectionError
+
+    store.fill_concepts = database_gone  # type: ignore[assignment]
+    with pytest.raises(ConnectionError):
+        await run_fill({"redis": redis}, store, _deps_for(FakeLLM(), store), aim.id, 1)
+    assert redis.enqueued[-1][1] == (str(aim.id), 2)
+    assert redis.enqueued[-1][2] == {"_job_id": f"fill:{aim.id}:2", "_defer_by": 120}
+
+
+async def test_D_110_a_stopped_last_attempt_still_opens_maths_misfits(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    redis, store = _ArqLikeRedis(), InMemoryLearningStore()
+    aim = await _partial_aim(redis, store)
+    graph = await store.aim_graph(aim.id)
+    assert graph is not None
+    todo = {c.node_id for c in await store.concepts(aim.id) if c.preparing}
+    for c in graph["concepts"]:
+        if c["node_id"] in todo:
+            c["kernel_task"] = {"kind": "math", "family": "no.such_family"}
+
+    async def stops(*a: Any, **kw: Any) -> Any:
+        raise asyncio.CancelledError
+
+    monkeypatch.setattr("syncbud_worker.main.fill_concepts", stops)
+    with pytest.raises(asyncio.CancelledError):
+        await run_fill({"redis": redis}, store, _deps_for(FakeLLM(), store), aim.id, 3)
+    now = await store.get_aim(aim.id)
+    assert now is not None and now.status == "ready" and len(redis.enqueued) == 1
+
+
+async def test_D_110_a_stop_while_waiting_for_the_kernels_uses_up_no_attempt(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    redis, store = _ArqLikeRedis(), InMemoryLearningStore()
+    aim = await _partial_aim(redis, store)
+
+    async def stops(*a: Any) -> Any:
+        raise asyncio.CancelledError
+
+    monkeypatch.setattr("syncbud_worker.main.kernels_down", stops)
+    with pytest.raises(asyncio.CancelledError):
+        await run_fill(
+            {"redis": redis}, store, _deps_for(FakeLLM(), store), aim.id, 3, 5, waiting=True
+        )
+    assert redis.enqueued[-1][1] == (str(aim.id), 3, 6, True)
+
+
+async def test_D_110_a_stop_after_the_next_job_is_queued_starts_no_second_chain(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    redis, store = _ArqLikeRedis(), InMemoryLearningStore()
+    aim = await _partial_aim(redis, store)
+
+    async def stops(*a: Any) -> Any:
+        raise asyncio.CancelledError
+
+    monkeypatch.setattr("syncbud_worker.main.events.publish", stops)
+    with pytest.raises(asyncio.CancelledError):
+        await run_fill({"redis": redis}, store, _deps_for(_NoDetailsFor(), store), aim.id, 1)
+    assert [a for _, a, _ in redis.enqueued] == [(str(aim.id), 1), (str(aim.id), 2)]
+
+
 async def test_D_036_fill_job_is_registered_with_a_timeout() -> None:
     names = {getattr(f, "name", getattr(f, "__name__", "")) for f in WorkerSettings.functions}
     assert "fill_aim_job" in names

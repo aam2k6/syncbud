@@ -1268,7 +1268,10 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 
 - **Problem:** a fill job (D-036) ended by its 30-minute timeout or a worker restart left its concepts at "Being prepared" for ever, because jobs run once.
   Compile jobs got the same protection in D-093.
-- **Decision:** a stopped fill queues its next attempt. After the last attempt the map says how many concepts could not be prepared. A fill that was
-  already saved is not repeated.
+- **Decision:** a fill that is stopped, or whose save fails, queues its next attempt. After the last attempt it ends like any fill that gives up: maths
+  misfits open with a simple question (D-108) and the map says how many concepts could not be prepared. A fill that was already saved is not
+  repeated, and a stop while waiting for the exercise runner uses up no attempt (D-102).
 - **Not chosen:** letting ARQ repeat the job by itself (`max_tries` above 1): it would run again beside our own attempts and their waiting times.
-- **Still open:** a worker killed outright (power cut, out of memory) runs no clean-up, so its fill is not queued again.
+- **Still open (reviewer):** a worker killed outright (power cut, out of memory) runs no clean-up. Redis keeps nothing on disk, so `make down` or a Redis
+  restart loses a queued attempt. If the database is still away during the clean-up, nothing is queued either. A sweep that queues forgotten
+  partial maps again would cover all three. A fill saves only at its end, so one that needs more than 30 minutes starts from zero each time.
