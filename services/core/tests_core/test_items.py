@@ -8,7 +8,13 @@ from collections import Counter
 from typing import Any
 
 import pytest
-from syncbud_core.compiler.items import also_right, catch_all, names_a_position, unlabelled
+from syncbud_core.compiler.items import (
+    also_right,
+    catch_all,
+    names_a_position,
+    stands_out,
+    unlabelled,
+)
 from syncbud_core.compiler.pipeline import Deps, compile_aim
 from syncbud_core.learning import Loop, shuffled
 from syncbud_core.llm import Router
@@ -222,3 +228,28 @@ def test_D_100_written_in_labels_are_removed_only_when_they_number_the_list() ->
     assert unlabelled(["1) slow", "2) fast"]) == ["slow", "fast"]
     kept = ["a: b", "c: d", "ratio 1: 2"]
     assert unlabelled(kept) == kept
+
+
+def test_D_105_a_right_choice_that_stands_out() -> None:
+    assert stands_out(["a", "much longer", "b"], 1)
+    assert not stands_out(["a", "much longer", "b"], 0)
+    assert not stands_out(["same", "size", "b"], 0)  # a tie gives nothing away
+
+
+async def test_D_105_questions_that_give_themselves_away_come_last() -> None:
+    def q(p: str, right: str) -> dict[str, Any]:
+        return {"prompt": p, "choices": [right, "bbbb", "cccc"], "correct": 0, "why": ""}
+
+    class Quiz(FakeLLM):
+        async def complete(self, req: Any) -> Any:
+            if req.schema_name != "RubricItems":
+                return await super().complete(req)
+            qs = [q("Q0?", "a long one"), q("Q1?", "aaaa"), q("Q2?", "longest one"), q("Q3?", "a")]
+            return ChatReply(json.dumps({"items": qs}))
+
+    router = Router(RouterConfig(local=Provider("local", "m", hosted=False)), Quiz())
+    deps = Deps(router, HashEmbedder(), ground, FakeKernels(), InMemoryLearningStore())
+    res = await compile_aim(deps, "Understand Bayes' theorem")
+    assert res.items
+    for qs in res.items.values():
+        assert [x["prompt"] for x in qs] == ["Q1?", "Q3?", "Q0?", "Q2?"]

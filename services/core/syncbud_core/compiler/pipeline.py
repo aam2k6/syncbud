@@ -35,7 +35,7 @@ from ..retrieval.search import Passage
 from . import gates, quiz_check, validate
 from .consensus import consensus, dedupe_failure_modes
 from .coverage import MAX_ADDITIONS, cover_topics, recover_drafted
-from .items import also_right, catch_all, names_a_position, unlabelled
+from .items import also_right, catch_all, names_a_position, stands_out, unlabelled
 from .kernels import KernelCallError, KernelClient, KernelUnavailableError
 from .skeleton import MAX_CONCEPTS, Skeleton, clean_text
 
@@ -662,7 +662,8 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
             if checking and len(good) < 4:  # a learner needs 4 (D-101)
                 log.warning("compile.quiz_too_few", concept=i, kept=len(good))
             if good:
-                items[i] = good
+                # asked in this order, 4 to a round: those that give themselves away come last
+                items[i] = sorted(good, key=lambda q: stands_out(q["choices"], q["correct"]))
 
         await asyncio.gather(
             *(one(i) for i, t in tasks.items() if t["kind"] == "rubric" and i not in down)

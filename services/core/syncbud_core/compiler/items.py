@@ -70,6 +70,11 @@ def _whole(pattern: re.Pattern[str], choice: str) -> bool:
     return pattern.fullmatch(" ".join(choice.split()).rstrip(".")) is not None
 
 
+def stands_out(choices: list[str], correct: int) -> bool:
+    """The right choice is the single longest, which test-wise learners pick (D-105)."""
+    return all(len(choices[correct]) > len(c) for k, c in enumerate(choices) if k != correct)
+
+
 def catch_all(choice: str) -> bool:
     """ "All of the above": unfair beside other right choices, and only makes sense when last."""
     return _whole(_CATCH_ALL, choice)

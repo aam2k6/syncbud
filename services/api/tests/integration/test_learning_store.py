@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
 import uuid
 
@@ -53,10 +54,18 @@ async def test_compiled_aim_roundtrip_cache_and_learning_rows() -> None:
         # items, single answer, evidence, state
         c = loaded[4]
         item = Item(uuid.uuid4(), user.id, c.id, "math", 1, 0, {"params": {"a": 1}})
-        await store.add_item(item)
         rubric = Item(uuid.uuid4(), user.id, c.id, "rubric", 1, 0, {"mcq": None})
-        await store.add_item(rubric)
+        assert await store.add_item(rubric)
+        assert not await store.add_item(item)  # D-105: one open question at a time
         await store.answer_item(rubric.id)
+        assert await store.add_item(item)
+        saved = await store.get_item(item.id)
+        assert saved is not None and (saved.kind, saved.seed, saved.surface) == ("math", 1, 0)
+        same_time = [
+            Item(uuid.uuid4(), user.id, loaded[5].id, "math", k, 0, {"params": {"a": k}})
+            for k in range(8)
+        ]
+        assert sorted(await asyncio.gather(*map(store.add_item, same_time))) == [False] * 7 + [True]
         assert await store.asked_params(user.id, c.id) == [{"a": 1}]  # D-102
         assert await store.asked_params(uuid.uuid4(), c.id) == []
         assert (await store.open_item(user.id, c.id)) is not None

@@ -555,12 +555,21 @@ class PostgresLearningStore:
             r.created_at,
         )
 
-    async def add_item(self, item: Item) -> None:
+    async def add_item(self, item: Item) -> bool:
+        """One open question per learner and concept (D-105); False when there already is one.
+        Two requests at once take turns: the lock lasts until this transaction ends."""
         async with self._engine.begin() as c:
             await c.execute(
+                text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
+                {"k": f"item:{item.user_id}:{item.concept_id}"},
+            )
+            r = await c.execute(
                 text(
                     "INSERT INTO items (id, user_id, concept_id, kind, seed, surface, payload) "
-                    "VALUES (:id, :u, :c, :k, :seed, :s, CAST(:p AS jsonb))"
+                    "SELECT CAST(:id AS uuid), CAST(:u AS uuid), CAST(:c AS uuid), CAST(:k AS text), "
+                    "CAST(:seed AS bigint), CAST(:s AS int), CAST(:p AS jsonb) WHERE NOT EXISTS ("
+                    "SELECT 1 FROM items WHERE user_id = CAST(:u AS uuid) AND concept_id = CAST(:c AS uuid) "
+                    "AND answered_at IS NULL) RETURNING id"
                 ),
                 {
                     "id": item.id,
@@ -572,6 +581,7 @@ class PostgresLearningStore:
                     "p": _j(item.payload),
                 },
             )
+            return r.first() is not None
 
     async def get_item(self, item_id: uuid.UUID) -> Item | None:
         async with self._engine.connect() as c:

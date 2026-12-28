@@ -5,6 +5,8 @@ Rules:
 - Exactly 7 items, each on a different point. Each has a prompt (at most 280 characters), 3 to 5 choices (each at most 120
   characters), the index of the one correct choice, and "why": one sentence on why it is correct.
 - Wrong choices are plausible and reflect the listed misconceptions where possible.
+- Make the choices of a question similar in length and detail: the correct one must not be the
+  longest.
 - Test understanding of the essential relations, not wording. Vary the position of the correct
   choice. No links or URLs. No "all of the above" or "none of the above".
 Reply with JSON only, matching the schema.

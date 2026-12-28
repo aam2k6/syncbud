@@ -303,3 +303,20 @@ def test_FR_AIM_1_any_parser_crash_is_a_clear_message(monkeypatch: pytest.Monkey
     assert [(e["event"], e["error"]) for e in logs] == [
         ("upload.pdf_unreadable", "LimitReachedError")
     ]
+
+
+async def test_D_105_two_taps_at_once_leave_one_open_question() -> None:
+    import asyncio
+
+    c = concept("math", {"family": "prob.bayes"})
+    loop, store, kernels = loop_with(c)
+    real = kernels.run
+
+    async def slow(*a: Any) -> Any:
+        await asyncio.sleep(0.01)  # both requests see "no open question" before either saves
+        return await real(*a)
+
+    kernels.run = slow  # type: ignore[assignment,method-assign]
+    user = uuid.uuid4()
+    a, b = await asyncio.gather(loop.start(user, c), loop.start(user, c))
+    assert open_id(a) == open_id(b) and len(store.items) == 1

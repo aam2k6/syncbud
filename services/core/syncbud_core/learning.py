@@ -229,8 +229,10 @@ class Loop:
                 return None
             payload = {"mcq": shuffled(mcq, seed)}
         item = Item(uuid.uuid4(), user_id, concept.id, kind, seed, surface, payload)
-        await self.store.add_item(item)
-        return item
+        if await self.store.add_item(item):
+            return item
+        # D-105: a second tap or tab was faster; show the question it made
+        return await self.store.open_item(user_id, concept.id)
 
     def _render(
         self, item: Item, n: int, feedback: dict[str, Any] | None = None

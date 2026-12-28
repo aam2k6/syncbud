@@ -1084,7 +1084,7 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   5. Home shows a developer link ("A2UI renderer demo"), here and on the M2 branch. "Free tier" wording is already gone on M2.
   6. Quiz correctness (D-101) and concepts with fewer than four quiz questions (D-100).
   7. No limit on creating guest sessions or on starting concepts and answering (kernel runs).
-  8. Two submits at the same moment can leave two open questions (evidence is counted once). Needs a database constraint.
+  8. (Fixed in D-105.)
   9. FR-KER-6 counts cases, not different cases: 8 of 96 recorded code drafts have fewer than 5 different ones. Counting only different
      ones changes which concepts get quizzes, so it goes with the next re-recording of the evals.
   10. Two versions of a program that return `True` and `1` now count as disagreeing, so such a concept becomes a quiz (rare).
@@ -1128,3 +1128,12 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   per concept, so a failed call cannot bring back a rejected question; exactly 7 questions asked for, fewer than 4 left is logged;
   a readable wrong number ("2.5" for a whole number) is marked wrong, "3.0" is accepted; exception names are answers;
   the hint is shown next to the Check button.
+
+## D-105 One open question at a time; questions that give themselves away come last (2026-12-28)
+- **Double submit (D-102 item 8):** two requests at once could leave two open questions. `add_item` now takes a short lock per learner and
+  concept and saves only if none is open; the slower request shows the question of the faster one. Tested with 8 at once on a real
+  database. **Rejected:** a unique index (a migration that would clash with the M2 branch's, and must first clean old rows).
+- **The right choice is the longest (D-100):** 45% of 2,524 recorded questions (chance about 25%). New maps ask those questions last. On the
+  606 recorded sets a round of 4 then has 39% of them instead of 44%: small, because most sets have only 3 to 5 questions. The 7-question
+  prompt (D-104, still off) also asks for choices of similar length; its effect is not measured yet. **Rejected:** dropping
+  them (too few questions left); reordering saved maps (a learner in the middle of a round could get a question twice).

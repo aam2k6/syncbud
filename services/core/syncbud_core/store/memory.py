@@ -225,8 +225,11 @@ class InMemoryLearningStore:
     ) -> None:
         self.state_rows[(user_id, concept_id)] = state
 
-    async def add_item(self, item: Item) -> None:
+    async def add_item(self, item: Item) -> bool:
+        if await self.open_item(item.user_id, item.concept_id) is not None:
+            return False
         self.items[item.id] = item
+        return True
 
     async def get_item(self, item_id: uuid.UUID) -> Item | None:
         return self.items.get(item_id)
