@@ -150,9 +150,7 @@ def shuffled(mcq: dict[str, Any], seed: int) -> dict[str, Any]:
 
 
 NO_QUESTION = "No check question is available for this concept yet."
-NEXT_LATER = (
-    "Your answer is saved. The next question is not ready: open this page again in a moment."
-)
+NEXT_LATER = "The next question is not ready yet. Open this page again in a moment."
 
 
 def _no_question(surface_id: str, message: str = NO_QUESTION) -> list[dict[str, Any]]:

@@ -170,3 +170,13 @@ def test_D_041_effort_ab_changes_both_providers_and_nothing_else() -> None:
     assert low == judge_chain()
     assert medium.count("reasoning_effort=medium") == 2 and "reasoning_effort=low" not in medium
     assert medium.replace("medium", "low") == low
+
+
+def test_D_102_the_target_is_not_met_when_an_aim_failed() -> None:
+    from evals.harness import summarise_aims
+
+    good = {"id": "a", "status": "ready", "seconds": 1.0, "recall": 0.95, "details_complete": 1.0}
+    failed = {"id": "b", "status": "failed", "seconds": 1.0}
+    assert summarise_aims([good])["recall_met"] is True
+    s = summarise_aims([good, failed])
+    assert s["recall_met"] is False and s["not_ready"] == ["b"]

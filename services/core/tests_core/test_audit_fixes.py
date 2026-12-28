@@ -9,6 +9,7 @@ from typing import Any
 
 import httpx
 import pytest
+import structlog
 from syncbud_core.compiler.kernels import (
     HttpKernelClient,
     KernelCallError,
@@ -222,7 +223,9 @@ async def test_an_outage_after_the_answer_still_shows_its_result(name: str) -> N
     kernels.down = True
     out = await loop.act(user, item, name, "1/2")
     shown = json.dumps(out["concept"]["a2ui"])
-    assert "Your answer is saved" in shown and out["verdict"]["explanation"] in shown
+    assert "next question is not ready" in shown and out["verdict"]["explanation"] in shown
+    again = await loop.act(user, item, name, "1/2")  # sent twice: no error either
+    assert "already" in again["verdict"]["explanation"]
     with pytest.raises(KernelUnavailableError):  # opening the page says "try again"
         await loop.start(user, c)
     kernels.down = False
@@ -274,5 +277,11 @@ def test_FR_AIM_1_any_parser_crash_is_a_clear_message(monkeypatch: pytest.Monkey
         raise LimitReachedError("too many")
 
     monkeypatch.setattr("pypdf._page.PageObject.extract_text", bad)
-    with pytest.raises(documents.UploadError, match="could not be read"):
+    with (
+        structlog.testing.capture_logs() as logs,
+        pytest.raises(documents.UploadError, match="could not be read"),
+    ):
         documents.parse_upload("a.pdf", buf.getvalue())
+    assert [(e["event"], e["error"]) for e in logs] == [
+        ("upload.pdf_unreadable", "LimitReachedError")
+    ]

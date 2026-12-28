@@ -14,7 +14,7 @@ from typing import Any, ClassVar
 import structlog
 from arq import cron, func
 from syncbud_core import events
-from syncbud_core.compiler.kernels import HttpKernelClient
+from syncbud_core.compiler.kernels import HttpKernelClient, KernelCallError, KernelUnavailableError
 from syncbud_core.compiler.pipeline import CompileResult, Deps, compile_aim, fill_concepts
 from syncbud_core.llm import Router
 from syncbud_core.llm.config import from_env
@@ -152,7 +152,13 @@ async def _compile_and_save(
     return result
 
 
-async def enqueue_fill(ctx: dict[str, Any], aim_id: uuid.UUID, attempt: int) -> bool:
+KERNEL_WAIT_S = 300
+KERNEL_WAITS = 288  # a day of 5-minute checks (one tiny kernel call each), then the fill runs on
+
+
+async def enqueue_fill(
+    ctx: dict[str, Any], aim_id: uuid.UUID, attempt: int, waits: int = 0
+) -> bool:
     enqueue = getattr(ctx["redis"], "enqueue_job", None)
     if enqueue is None:  # only in tests that pass a plain Redis client
         log.warning("compile.fill_not_enqueued", aim_id=str(aim_id))
@@ -161,15 +167,31 @@ async def enqueue_fill(ctx: dict[str, Any], aim_id: uuid.UUID, attempt: int) -> 
         "fill_aim_job",
         str(aim_id),
         attempt,
-        _job_id=f"fill:{aim_id}:{attempt}",
-        _defer_by=FILL_DELAYS_S[attempt - 1],
+        *([waits] if waits else []),
+        _job_id=f"fill:{aim_id}:{attempt}" + (f":w{waits}" if waits else ""),
+        _defer_by=KERNEL_WAIT_S if waits else FILL_DELAYS_S[attempt - 1],
     )
     log.info("compile.fill_queued", aim_id=str(aim_id), attempt=attempt)
     return True
 
 
+async def kernels_down(kernels: Any) -> bool:
+    try:
+        await kernels.run("math", "generate", {"family": "stats.mean", "seed": 0, "surface": 0})
+    except KernelUnavailableError:
+        return True
+    except KernelCallError:
+        return False  # it answered
+    return False
+
+
 async def run_fill(
-    ctx: dict[str, Any], store: LearningStore, deps_for: Any, aim_id: uuid.UUID, attempt: int
+    ctx: dict[str, Any],
+    store: LearningStore,
+    deps_for: Any,
+    aim_id: uuid.UUID,
+    attempt: int,
+    waits: int = 0,
 ) -> tuple[int, int] | None:
     """D-036: fill the "preparing" concepts of a partial map; (left, total) or None if not due."""
     aim = await store.get_aim(aim_id)
@@ -181,6 +203,11 @@ async def run_fill(
         return None
     deps = deps_for(aim, None)  # quiet: the learner sees one event when the fill ends
     deps.notes_to_hosted = await store.notes_to_hosted(aim.user_id)
+    if waits < KERNEL_WAITS and await kernels_down(deps.kernels):
+        # D-102: an outage uses up no attempt (and no model calls); look again in 5 minutes
+        log.warning("compile.fill_waits_for_kernels", aim_id=str(aim.id), waits=waits + 1)
+        await enqueue_fill(ctx, aim.id, attempt, waits + 1)
+        return None
     try:
         filled = await fill_concepts(deps, aim.text, graph, todo, upload_ids=aim.upload_ids)
     except Exception:
@@ -203,13 +230,13 @@ async def run_fill(
     return left, total
 
 
-async def fill_aim_job(ctx: dict[str, Any], aim_id: str, attempt: int = 1) -> str:
+async def fill_aim_job(ctx: dict[str, Any], aim_id: str, attempt: int = 1, waits: int = 0) -> str:
     make = compile_deps(ctx)
 
     def deps_for(aim: Any, progress: Any) -> Deps:
         return make(ctx["router"], aim, progress)  # type: ignore[no-any-return]
 
-    out = await run_fill(ctx, ctx["store"], deps_for, uuid.UUID(aim_id), attempt)
+    out = await run_fill(ctx, ctx["store"], deps_for, uuid.UUID(aim_id), attempt, waits)
     return "skipped" if out is None else f"{out[0]} of {out[1]} left"
 
 

@@ -1060,12 +1060,13 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Kernel runner down:** connection errors were not recognised (HTTP 500 instead of "The checker is busy"); an answer sent at that
   moment was used up and lost; a question could be saved empty and block the concept for good. Now: 503, an unchecked
   answer stays open, a checked one shows its result even if the next question cannot be made, nothing empty is saved, old empty
-  items are closed. A code concept whose check could not run stays "being prepared" and is filled in later (never cached).
+  items are closed. A code concept whose check could not run stays "being prepared" (never cached); the fill checks
+  every 5 minutes, for up to a day, and uses up no attempt while the runner is down.
 - **Sandbox:** a program that prints without end filled the runner's memory (container killed at 1 GB). Output is now cut at 256 kB
   and the program killed (24 MB peak in the real container).
 - **Repeated questions (FR-LOOP-8):** with 5 inputs, 8 of 10 code rounds asked an input again after showing its answer; 2 of 10
   rounds on combinations gave the same numbers twice. The runner now gets the inputs already asked and takes a new one;
-  maths numbers are redrawn (up to 6 times). A traced run that would pass through the asked input (recursion) is not shown.
+  maths numbers are redrawn (up to 6 times). A traced run that calls the asked input (recursion) is not shown.
 - **Marking:** the hint "3/7 or 0.43" would itself be marked wrong (3 digits are needed), now 0.429; `1` no longer counts as `True`;
   "-0 1/2" is minus a half; "8/11 / 2/5" has brackets; formulas read "4x³ - 2x", not "4*x**3 - 2*x".
 - **Logins:** a clock stepping back a little made a fresh token invalid, and the web app then starts a new guest (progress lost); 60 s
@@ -1086,6 +1087,10 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   8. Two submits at the same moment can leave two open questions (evidence is counted once). Needs a database constraint.
   9. FR-KER-6 counts cases, not different cases: 8 of 96 recorded code drafts have fewer than 5 different ones. Counting only different
      ones changes which concepts get quizzes, so it goes with the next re-recording of the evals.
-  10. A traced loop can still pass through the asked value on its way (only calls are detected).
-- **Review:** 11 findings by an independent reviewer; 9 fixed, item 8 open, repeats partly (items 4 and 9).
+  10. Two versions of a program that return `True` and `1` now count as disagreeing, so such a concept becomes a quiz (rare).
+  11. A traced loop can still pass through the asked value on its way (only calls are detected).
+- **Scoring:** `recall_met` could be true although an aim had failed (the mean covers ready maps only). It now needs every map ready,
+  and reports name the aims left out. Two old reports were affected; the numbers quoted from them (0.583, 0.668) already said so.
+- **Review:** 11 findings by an independent reviewer, then 7 more on the corrections. All fixed except item 8 and, in part, repeats
+  (items 4 and 9) and traces of loops (item 11).
   Not checked: web tests, browser tests and evals on this branch (they need the app's containers; after the v3 run).

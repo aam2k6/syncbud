@@ -401,3 +401,38 @@ async def test_D_036_fill_retries_then_gives_up_loudly() -> None:
 async def test_D_036_fill_job_is_registered_with_a_timeout() -> None:
     names = {getattr(f, "name", getattr(f, "__name__", "")) for f in WorkerSettings.functions}
     assert "fill_aim_job" in names
+
+
+async def test_D_102_a_long_kernel_outage_uses_up_no_fill_attempt() -> None:
+    from syncbud_core.compiler.kernels import KernelUnavailableError
+    from syncbud_worker.main import KERNEL_WAIT_S, KERNEL_WAITS
+
+    class Kernels(FakeKernels):
+        down = True
+
+        async def run(self, kernel: str, op: str, payload: dict[str, Any]) -> dict[str, Any]:
+            if self.down:
+                raise KernelUnavailableError("ConnectError")
+            return await super().run(kernel, op, payload)
+
+    redis, store, kernels = _ArqLikeRedis(), InMemoryLearningStore(), Kernels()
+    aim = await _partial_aim(redis, store)
+    make = _deps_for(FakeLLM(), store)
+
+    def deps(a: Any, progress: Any) -> Any:
+        d = make(a, progress)
+        d.kernels = kernels
+        return d
+
+    for waits in range(6):  # half an hour
+        redis.enqueued.clear()
+        assert await run_fill({"redis": redis}, store, deps, aim.id, 1, waits) is None
+        ((_, args, kw),) = redis.enqueued
+        assert args == (str(aim.id), 1, waits + 1) and kw["_defer_by"] == KERNEL_WAIT_S
+        assert kw["_job_id"].endswith(f":w{waits + 1}")
+    kernels.down = False
+    assert await run_fill({"redis": redis}, store, deps, aim.id, 1, 6) == (0, 6)
+    # it never waits for ever: after a day the normal attempts run out loudly
+    aim = await _partial_aim(redis, store)
+    kernels.down = True
+    assert await run_fill({"redis": redis}, store, deps, aim.id, 3, KERNEL_WAITS) is not None

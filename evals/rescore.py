@@ -97,6 +97,7 @@ async def rescore_report(embedder: Any, judge: LLMJudge, path: pathlib.Path) -> 
         "matcher": {"auto_match": AUTO_MATCH, "judge_floor": JUDGE_FLOOR},
         "n": len(cases),
         "ready": len(ready),
+        "not_ready": [x["id"] for x in cases if x["status"] not in ("ready", "not_run")],
         "mean_recall_before": mean("before"),
         "mean_recall_after": mean("after"),
         **precision_summary([x["after"] for x in ready]),
@@ -232,7 +233,8 @@ async def main(argv: list[str] | None = None) -> int:
                 await asyncio.to_thread(path.with_suffix(".rescored.json").write_text, text)
                 print(
                     f"{out['report']}: before {out['mean_recall_before']} "
-                    f"after {out['mean_recall_after']} ({out['ready']}/{out['n']} ready); "
+                    f"after {out['mean_recall_after']} ({out['ready']}/{out['n']} ready, "
+                    f"left out of the mean: {', '.join(out['not_ready']) or 'none'}); "
                     f"precision {out['mean_precision']}, map size {out['mean_map_size']} "
                     f"(max {out['max_map_size']}, cap {out['map_cap']})",
                     file=sys.stderr,

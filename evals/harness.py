@@ -564,7 +564,11 @@ def summarise_aims(results: list[dict[str, Any]], total: int | None = None) -> d
         "details_complete_gate": DETAILS_COMPLETE_GATE,
         "mean_recall": round(sum(recalls) / len(recalls), 3) if recalls else 0.0,
         "recall_target": RECALL_TARGET,
-        "recall_met": bool(recalls) and sum(recalls) / len(recalls) >= RECALL_TARGET,
+        # D-102: the mean is over ready maps only, so the target is met only if all are ready
+        "recall_met": len(ready) == len(results)
+        and bool(recalls)
+        and sum(recalls) / len(recalls) >= RECALL_TARGET,
+        "not_ready": [x["id"] for x in results_run if x["status"] != "ready"],
         "mean_recall_without_source_concepts": round(sum(base_recalls) / len(base_recalls), 3)
         if base_recalls
         else 0.0,

@@ -215,3 +215,23 @@ def test_D_102_same_looks_inside_dictionaries() -> None:
 
     assert same({"a": [1]}, {"a": [1]}) and not same({"a": 1}, {"a": True})
     assert not same({"a": 1}, {"b": 1})
+
+
+async def test_D_102_a_trace_with_default_arguments_hides_the_answer_too(runner: Any) -> None:
+    code = "def fact(n, memo=None):\n    if n < 2:\n        return 1\n    return n * fact(n - 1)\n"
+    spec = {**SPEC, "function_name": "fact", "reference_impl": code,
+            "cases": [[1], [2], [3], [4], [5]]}  # fmt: skip
+    for seed in range(30):
+        item = await code_kernel.generate(runner, spec, seed, 1, [[5]])
+        assert item["params"]["trace"] is None  # fact(5) runs through every other input
+
+
+async def test_D_102_after_all_inputs_the_oldest_comes_back(runner: Any) -> None:
+    for seed in range(20):
+        item = await code_kernel.generate(runner, SPEC, seed, 0, list(CASES))
+        assert item["params"]["args"] == CASES[0]
+    doubled = {**SPEC, "cases": [CASES[0]] * 4 + [CASES[1]]}
+    got = [
+        (await code_kernel.generate(runner, doubled, s, 0))["params"]["args"] for s in range(200)
+    ]
+    assert 60 < got.count(CASES[1]) < 140  # a repeated input counts once

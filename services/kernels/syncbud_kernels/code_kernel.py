@@ -259,8 +259,10 @@ async def differential(
 def _calls(trace: list[dict[str, Any]], args: list[Any]) -> bool:
     """The traced run itself calls the function with `args` (recursion), so it would show the
     answer: factorial(5) runs through factorial(4)."""
-    want = [_short(a) for a in args]
-    return any(e["event"] == "call" and [v["value"] for v in e["vars"]] == want for e in trace)
+    want = [_short(a) for a in args]  # parameters come first; defaults (memo=None) follow
+    return any(
+        e["event"] == "call" and [v["value"] for v in e["vars"][: len(want)]] == want for e in trace
+    )
 
 
 def _short(value: Any) -> str:
@@ -278,13 +280,19 @@ async def generate(
     """Output-prediction item. Surface 0: read the code. Surface 1: watch a traced run on one
     input, then predict another. Surface 2: predict without help. `asked` are the inputs
     this learner already had, oldest first: a new one is taken while there is one, and the
-    traced run shows one of them (never an input still to come)."""
+    traced run shows one of them (any other input when `asked` is empty)."""
     rng = random.Random(f"code:{spec['function_name']}:{seed}")
     cases: list[list[Any]] = list({json.dumps(c): c for c in spec["cases"]}.values())
     rng.shuffle(cases)
     s = surface % 3
     had = [json.dumps(a) for a in asked]
-    target = min(cases, key=lambda c: had.count(json.dumps(c)))
+    last = {a: k for k, a in enumerate(had)}
+
+    def use(case: list[Any]) -> tuple[int, int]:
+        key = json.dumps(case)
+        return had.count(key), last.get(key, -1)
+
+    target = min(cases, key=use)  # least asked, then longest ago
     trace, shown_case = None, None
     if s == 1:
         before = [c for c in reversed(asked) if c != target] or [c for c in cases if c != target]

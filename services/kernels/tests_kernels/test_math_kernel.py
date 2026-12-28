@@ -117,3 +117,9 @@ def test_D_102_minus_zero_and_a_half() -> None:
 
     assert parse_rational("-0 1/2")[0] == Fraction(-1, 2)
     assert parse_rational("-1 1/2")[0] == Fraction(-3, 2)
+
+
+def test_D_102_one_equation_has_one_set_of_numbers() -> None:
+    for seed in range(60):
+        p = math_kernel.generate("algebra.quadratic_roots", seed, 0).params
+        assert p["r1"] < p["r2"]
