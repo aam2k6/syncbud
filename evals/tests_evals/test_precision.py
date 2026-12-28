@@ -123,9 +123,14 @@ def test_D_042_no_prompt_borrows_examples_from_golden_or_heldout_aims() -> None:
         name: sorted(t for t in terms if re.search(rf"\b{re.escape(t.lower())}\b", text.lower()))
         for name, text in texts.items()
     }
-    # "phase" is a node type of the hobby schema (a stage of play); this prompt reads hobby pages
-    # and never builds an aim map
-    assert {k: v for k, v in hits.items() if v} == {"hobby_extract.v1": ["phase"]}
+    # the hobby prompts name the element kinds of the hobby schema ("phase"); they read hobby
+    # pages and never build an aim map
+    schema = json.loads((ROOT / "packages" / "schemas" / "json" / "HobbySchema.json").read_text())
+    kinds = set(schema["$defs"]["Element"]["properties"]["kind"]["enum"])
+    hits = {
+        k: [t for t in v if not (k.startswith("hobby_") and t in kinds)] for k, v in hits.items()
+    }
+    assert {k: v for k, v in hits.items() if v} == {}
 
 
 async def test_run2_a_label_matched_to_an_essential_rated_off_aim_is_a_conflict() -> None:

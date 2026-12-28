@@ -88,7 +88,6 @@ Plan: [docs/plans/M2.md](docs/plans/M2.md). Local model and cassettes only.
 - Web e2e against the real seed chips (the API test checks the chips the e2e picks).
 - After M1.5 merges: rebase; migration 0007 revises 0006.
 
-## Merged: M1 Aim Compiler, kernels and plain loop (branch `m1-aim-compiler`)
 
 ## M1.5: hosted score on all 15 aims, and the key-terms trial (2026-12-28 morning IST)
 - **Hosted recall, all 15 tuning aims, 0 pending: 0.653** (`eval-hosted-recover15-all`, a1 + a3, code f0a41b9; precision
@@ -270,7 +269,7 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
 ### Next
 - Call cuts (batch RubricItems first), hosted baseline when Groq quota allows, then spikes.
 
-## M1 Aim Compiler, kernels and plain loop (branch `m1-aim-compiler`)
+## Merged: M1 Aim Compiler, kernels and plain loop (branch `m1-aim-compiler`)
 
 Plan: [docs/plans/M1.md](docs/plans/M1.md) · decisions: [docs/DECISIONS.md](docs/DECISIONS.md).
 Akul: autonomous run, no approval stop; deploy prepared only.

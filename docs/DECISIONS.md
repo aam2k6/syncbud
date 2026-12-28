@@ -936,6 +936,7 @@ Akul approved versus and preview with three fixes; the design review is then clo
   1 thin); also reading the parent for full articles (dilutes sources).
 
 ## D-070 Token checks allow 30 s of clock skew (2026-12-24)
+- **Changed at the M1.5 merge:** the allowance is now 60 s, M1.5's value (D-102).
 - Python tests failed about 2 runs in 16 with every request a 401 right after a token was
   issued (a different test each time; order is fixed, so timing). PyJWT refuses a token whose
   `iat` is later than now, and WSL2 can step the clock back when it resyncs. `verify_token` now
