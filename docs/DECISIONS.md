@@ -1175,17 +1175,25 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   same PR (it needs new compiles, CPU timing and its own amendment).
 - **C, before and after on the same 15 recorded hosted drafts:** `eval-hosted-norecover15.json` holds each map just before the recovery step (all 15
   "after" label sets equal the scored report). Judged from recorded answers only: before between 0.434 and 0.727 (26 answers pending on
-  8 aims), after 0.653. On the 7 aims fully judged, recall rose on 6 and stayed at 1.0 on one. **No "before" score may be quoted until the 26 are
+  8 aims), after 0.653. On the 7 aims fully judged, recall rose on 6 and stayed at 1.0 on one, but
+  **those 7 are the aims the step was developed on** (0.552 to 0.829). All 26 pending answers are on the other 8 (before 0.331 to 0.879, after
+  0.499). **So C is not shown yet:** the top of the before range is above "after". **No "before" score may be quoted until the 26 are
   judged** (3 requests). Precision 0.908 to 0.911, but its judge has not passed its own check.
 - **D carries over to `m1.5-fixes` by argument:** timed at d484e81, worst 20.9 of 22 min. Since then no local model call was added while
   `quiz_check` and `quiz_batch` are off (both hosted only). New local calls or v3 need a new timing.
+- **C on the local model:** measured in D-092 (0.702 to 0.777). It carries over by the same argument, and the PR must state it.
 - **The matcher pair check fails (3 of 105 wrong, 8 answers pending), so CI would fail. Diagnosis only, nothing changed yet:**
   1. "Calvin cycle" / "Light-Independent Reactions": the check calls the matcher without the golden aliases that scoring passes. With them
      it is right without asking the judge.
   2. "exponential growth" / "Continuous compounding concept" and "quadratic formula" / "Derivation of quadratic formula": the judge links them, but
      both are `scoring_override` pairs, which scoring always refuses. So no score is affected. The check tests the bare judge instead.
-  - **Option 1:** the check goes through the same path as scoring (aliases and refused links): 37 questions, about 4 requests. Weakness: the 19
-    refused pairs then pass by definition, so the bare judge's answer on them must still be reported beside the gate.
+  - **Option 1, as first written, is rejected (reviewer):** sending all pairs through the scoring path would make the 19 refused pairs pass by
+    definition. They are 30% of the 64 false pairs and the hardest ones, so that loosens the gate. Scoring only blocks the same words on the
+    same aim, so a similar new label could still be credited wrongly.
+  - **Option 1b (proposed):** pass the golden aliases for every pair, as scoring does (37 questions, about 4 requests). Take the 19 refused
+    pairs out of the pass count and gate the bare judge on them separately, with its own fixed limit. Known costs: the main gate covers 94
+    pairs, not 113; 8 pairs are then decided by alias wording alone and no longer test the judge; today's 2 misses are already known, so any
+    limit is set after seeing them, and the PR must say so.
   - **Option 2:** a new judge prompt: every saved answer is asked again, days of quota.
   - **Option 3:** delete or relabel pairs: rejected, the labels are right.
-  - Leaning to option 1; a fresh reviewer decides before it is applied (CLAUDE.md B.5).
+  - Leaning to option 1b; a fresh reviewer decides before it is applied (CLAUDE.md B.5).
