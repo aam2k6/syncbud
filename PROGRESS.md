@@ -23,6 +23,12 @@ Updated after every working step, so work can resume from here.
   amendment and Akul's explicit yes at the merge); CPU timing; precision of v2; same-size control; about 10 new
   development aims (these 15 are used up for tuning); harder story negatives. Next: v3, rule fixed in D-096.
   The reviewer doubts that 0.90 is reachable this way (guess for v3: 0.80 to 0.85).
+- **Running job (armed 2026-12-28, code pinned at 7feb151):** unit `syncbud-m15-v3`, starts Tue 2026-12-29 5:35 AM IST when
+  the quota is back: v3 twice, the same-size control, then the judge. Expected finish 6:30 to 8:00 AM IST; if the judge
+  runs out of quota it fails loudly and the answers so far are kept. Check: `cat ~/.local/state/syncbud/m15-v3.status`.
+  Until it ends: no changes to `services`, `packages`, `evals/*.py` or `evals/golden` in this checkout.
+- v3 on local (simulated, half the questions unjudged): mixed; names antigen, antibody, T cells and reversible reaction,
+  but adds weak ideas ("Fibonacci Sequence", "String hashing").
 - **Still missed in both:** the named Big-O classes, dropping constants, logarithmic time, exponential growth, reversible
   reaction, constant-time lookup, shortage and surplus, modular multiplication. New losses against today: chlorophyll (v1);
   free-body diagram and line of best fit (v2).
