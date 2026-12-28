@@ -1115,3 +1115,8 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Browser tests on the fixes branch (2026-12-28):** 10 of 11 pass, also the sandbox check and 8 database tests. The one failure (D-036) is
   old recordings: they are from 2026-12-23, before the D-092 step, so most of that map stays "being prepared". The e2e replies must
   be recorded again before the PR, once tonight's result decides the final prompts.
+- **The built checker on the local 4B model (2026-12-28, all 60 questions, one run each):** groups of 4: catches 4 of 11 unfair, drops 2 of 46
+  good; groups of 7: 6 of 11 and 4 of 46. The D-101 script had 7 of 11 and 3 of 46 with the same model and groups of 4, but another
+  choice order and prompt layout. So the result moves by several questions with layout alone, and the local model is not good enough
+  (as decided). The hosted bar stays as written above; because of this spread it is run twice, and both runs must pass.
+  Reports: `evals/reports/quiz-check-local-b4.json`, `-b7.json`.
