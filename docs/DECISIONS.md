@@ -1045,4 +1045,9 @@ special cases (linear/quadratic/logarithmic time).
   several right), drops 4 of 46 good ones and 0 of 3 loose ones; about 2 s a question. Kept questions would be 5 in 50 unfair instead of
   11 in 60. Small sample, one labeller, no tuning. Answers: `docs/review/quiz-blind-local-2026-12-28.jsonl`. Next: the same prompt on
   gpt-oss-120b, which must do better than this; then replacement questions, so that a concept keeps at least 4.
+- **Four questions per call (same model and sample):** catches 7 of 11, drops 3 of 46 good and 0 of 3 loose ones, so batching costs nothing
+  visible and needs a quarter of the calls (about 12 for a map of 12 quiz concepts with 4 questions each; bigger batches untested).
+- **Questions per concept:** a learner needs 4. For gpt-oss-120b (292 recorded concepts) 3% have fewer after D-100's filters. If a checker
+  drops 17% of them it would be about 41%, by calculation with independent drops; writing 7 per concept gives about 2%. So the
+  writing step must ask for 7 (schema maxItems 5 today) in the same change. Scripts: `docs/review/scripts/`.
 - **Rejected:** the local 4B model as the checker without validation; hiding all quiz questions (concepts would lose their check).
