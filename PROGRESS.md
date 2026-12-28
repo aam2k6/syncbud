@@ -2,20 +2,28 @@
 
 Updated after every working step, so work can resume from here.
 
-## M1.5: key-terms trial (2026-12-27 night, branch `m1.5-fixes`)
-- **Where ideas are lost** (recorded drafts, local 15 and hosted 13 aims): most are never drafted by name, only folded
-  into a heading ("Common Big-O classes", "Sides of a Triangle"); others are offered, but the recovery
-  picks advanced or implementation ideas instead ("Master Theorem").
-- **Idea on trial:** one call lists a beginner's key terms from the aim alone; those and the dropped draft
-  ideas go to a stricter picker (it replaces `recover.v1`). Not in the compiler yet.
-- **Local trial (simulated on recorded maps, NOT scored: new labels are unjudged):** it now names right triangle,
-  legs, remainder, glucose and reversible reaction; still missing logarithmic time, demand curve and
-  supply curve. It also picks some weak ideas ("Newton", "Virus").
-- **Next, 2026-12-28 after 5:35 AM IST:** finish the last 2 hosted aims; judge a1 + a3 (94+ questions), the 5 old pairs
-  and the 31 story pairs; then the same trial on hosted (about 30 calls) if quota is left; judge; reviewer.
-  Adopt only on D-042's rule. A new local call needs CPU re-timing (ADR-011 D). Scripts:
-  `~/.local/state/syncbud/keyterms/`.
-- Ten unseen aims are frozen (D-095), waiting for Akul's look.
+## M1.5: hosted score on all 15 aims, and the key-terms trial (2026-12-28 morning IST)
+- **Hosted recall, all 15 tuning aims, 0 pending: 0.653** (`eval-hosted-recover15-all`, a1 + a3, code f0a41b9; precision
+  0.911, unreliable; maps 11.7 on average, max 15). The earlier partial 0.829 was the first 7 aims, which are the easier
+  ones: they still average 0.829, the other 8 average 0.499. Local on the same 15: 0.777.
+- **Key-terms trial, SIMULATED on recorded maps (not compiles), tuning aims:**
+  | | recall | precision (unreliable) | mean / max map |
+  |---|---|---|---|
+  | hosted now (recover.v1) | 0.653 | 0.911 | 11.7 / 15 |
+  | hosted v1 (terms + stricter picker) | 0.810 | 0.926 | 14.1 / 15 |
+  | hosted v2 (one picker also for source headings) | 0.786 | not judged yet | 13.5 / 15 |
+  | local now | 0.777 | 0.980 | 10.7 / 15 |
+  | local v2 | 0.804 to 0.815 (1 pending) | not judged yet | 13.8 / 15 |
+  v2 makes no more model calls than today (it replaces the source coverage call). v1 has doubtful credits: "protective
+  immunity" = herd immunity, "Demand Shifts" = shift versus movement, "Antigen Presentation" = antigen.
+- **Still missed in both:** the named Big-O classes, logarithmic time, demand and supply curve (v2), exponential growth,
+  reversible reaction.
+- **Scoring flaw found, not changed:** in v1 the map had "stack overflow" but the judge was never shown it for "stack
+  overflow (non-terminating recursion)": only the 4 nearest labels are offered. Reviewer first.
+- **Judge on stories (31 new pairs): 26 right, 0 false links, 5 true links missed** (too strict, never too generous).
+  The 107 old pairs: 102 of 105 gated right (2 of the 3 wrong are links that scoring overrides anyway).
+- **Quota:** both free limits used up for 2026-12-28 (Groq 100 of 100, Cloudflare at our cut-off of 80). Back at 5:30 AM
+  IST on 2026-12-29. Scripts and traces: `~/.local/state/syncbud/keyterms/`.
 
 ## Current: M1.5 "Recall to 0.90" (branch `m1.5-recall`, rebased onto main after PR #3)
 

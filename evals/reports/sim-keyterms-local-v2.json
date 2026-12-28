@@ -1,0 +1,745 @@
+{
+ "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+ "mode": "simulated",
+ "note": "SIMULATED on recorded maps, not a compile",
+ "suites": {
+  "aims": {
+   "n": 15,
+   "cases": [
+    {
+     "id": "bayes",
+     "aim": "Understand Bayes' theorem",
+     "status": "ready",
+     "labels": [
+      "Conditional Probability",
+      "Joint Probability",
+      "Marginal Probability",
+      "Prior Probability",
+      "Likelihood",
+      "Bayes' Theorem Formula",
+      "Posterior Probability",
+      "Bayes' theorem",
+      "Evidence",
+      "Hypothesis"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Bayes' theorem"
+     ],
+     "picks": [
+      "Bayes' theorem",
+      "Evidence",
+      "Hypothesis"
+     ],
+     "terms": [
+      "Prior probability",
+      "Likelihood",
+      "Posterior probability",
+      "Conditional probability",
+      "Bayes' theorem",
+      "Evidence",
+      "Hypothesis",
+      "Bayes factor"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "binary-search",
+     "aim": "How binary search works",
+     "status": "ready",
+     "labels": [
+      "Array Structure",
+      "Ordered List",
+      "Search Target",
+      "Middle Index",
+      "Compare Value",
+      "Left Subarray",
+      "Right Subarray",
+      "Search Range",
+      "Iterative Process",
+      "Base Case",
+      "Recursive Step",
+      "Binary search",
+      "Sorted list",
+      "Middle element",
+      "Target value"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Binary search"
+     ],
+     "picks": [
+      "Binary search",
+      "Sorted list",
+      "Middle element",
+      "Target value"
+     ],
+     "terms": [
+      "Binary search",
+      "Sorted list",
+      "Search interval",
+      "Middle element",
+      "Target value",
+      "Comparison",
+      "Divide in half",
+      "Left half",
+      "Right half"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "recursion",
+     "aim": "Recursion in Python",
+     "status": "ready",
+     "labels": [
+      "Function Definition",
+      "Base Case",
+      "Recursive Case",
+      "Stack Overflow",
+      "Call Stack",
+      "Parameter Passing",
+      "Tail Recursion",
+      "Recursive function",
+      "Function call",
+      "Stack frame",
+      "Input parameter",
+      "Return value",
+      "Factorial Calculation",
+      "Recursive Depth",
+      "Infinite Recursion"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Recursion (computer science)"
+     ],
+     "picks": [
+      "Recursive function",
+      "Function call",
+      "Stack frame",
+      "Input parameter",
+      "Return value",
+      "Factorial Calculation",
+      "Recursive Depth",
+      "Infinite Recursion"
+     ],
+     "terms": [
+      "Recursive function",
+      "Base case",
+      "Recursive case",
+      "Function call",
+      "Stack frame",
+      "Call stack",
+      "Input parameter",
+      "Return value"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "compound-interest",
+     "aim": "How compound interest works",
+     "status": "ready",
+     "labels": [
+      "Interest Definition",
+      "Simple Interest Formula",
+      "Compound Interest Concept",
+      "Compound Interest Formula",
+      "Compounding Frequency",
+      "Growth Over Time",
+      "Effect of Rate",
+      "Time Impact",
+      "Effect of Frequency",
+      "Principal amount",
+      "Interest rate",
+      "Compounding period",
+      "Time period",
+      "Future value",
+      "Growth factor"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Compound interest"
+     ],
+     "picks": [
+      "Principal amount",
+      "Interest rate",
+      "Compounding period",
+      "Time period",
+      "Future value",
+      "Growth factor"
+     ],
+     "terms": [
+      "Principal amount",
+      "Interest rate",
+      "Compounding period",
+      "Compound interest",
+      "Future value",
+      "Balance",
+      "Time period",
+      "Growth factor"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "quadratics",
+     "aim": "Solving quadratic equations",
+     "status": "ready",
+     "labels": [
+      "What is a Quadratic Equation",
+      "Standard Form of a Quadratic",
+      "Discriminant Concept",
+      "Factoring Method",
+      "Completing the Square",
+      "Quadratic Formula",
+      "Roots of a Quadratic",
+      "Graph of a Quadratic",
+      "Vertex of a Parabola",
+      "Applications of Quadratics",
+      "Axis of Symmetry",
+      "Root",
+      "Standard form",
+      "Factoring",
+      "Zero Product Property"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Quadratic equation"
+     ],
+     "picks": [
+      "Root",
+      "Standard form",
+      "Factoring",
+      "Zero Product Property"
+     ],
+     "terms": [
+      "Quadratic equation",
+      "Coefficient",
+      "Discriminant",
+      "Root",
+      "Standard form",
+      "Perfect square",
+      "Factoring",
+      "Quadratic formula"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "newton-2",
+     "aim": "Newton's second law of motion",
+     "status": "ready",
+     "labels": [
+      "Force Definition",
+      "Mass Definition",
+      "Acceleration Meaning",
+      "Newton's Second Law",
+      "Units of Force",
+      "Net Force Concept",
+      "Direct Proportion",
+      "Inverse Proportion",
+      "Vector Nature",
+      "Relationship between force, mass, and acceleration",
+      "Mass Property",
+      "F = ma Formula",
+      "Units in Newtons",
+      "Direction of Force",
+      "Proportional Relationship"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Newton's laws of motion"
+     ],
+     "picks": [
+      "Relationship between force, mass, and acceleration",
+      "Mass Property",
+      "F = ma Formula",
+      "Units in Newtons",
+      "Direction of Force",
+      "Proportional Relationship"
+     ],
+     "terms": [
+      "Force",
+      "Mass",
+      "Acceleration",
+      "Net force",
+      "Relationship between force, mass, and acceleration",
+      "Newton's second law",
+      "Resultant motion",
+      "Applied force"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "supply-demand",
+     "aim": "Supply and demand",
+     "status": "ready",
+     "labels": [
+      "Supply Definition",
+      "Demand Definition",
+      "Market Equilibrium",
+      "Law of Demand",
+      "Law of Supply",
+      "Shifts in Demand",
+      "Surplus",
+      "Shifts in Supply",
+      "Shortage",
+      "Price Elasticity",
+      "Equilibrium price",
+      "Equilibrium quantity",
+      "Market"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Supply and demand"
+     ],
+     "picks": [
+      "Equilibrium price",
+      "Equilibrium quantity",
+      "Market"
+     ],
+     "terms": [
+      "Supply",
+      "Demand",
+      "Equilibrium price",
+      "Equilibrium quantity",
+      "Market",
+      "Price elasticity",
+      "Shift in demand",
+      "Shift in supply"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "photosynthesis",
+     "aim": "How photosynthesis works",
+     "status": "ready",
+     "labels": [
+      "Light Energy",
+      "Chlorophyll Function",
+      "Carbon Dioxide Uptake",
+      "Electron Transport Chain",
+      "Calvin Cycle Process",
+      "Oxygen Release",
+      "ATP and NADPH Use",
+      "Leaf cell",
+      "Chloroplast",
+      "Chlorophyll",
+      "Sunlight",
+      "Carbon dioxide",
+      "Water",
+      "Oxygen",
+      "Glucose Production"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Photosynthesis"
+     ],
+     "picks": [
+      "Leaf cell",
+      "Chloroplast",
+      "Chlorophyll",
+      "Sunlight",
+      "Carbon dioxide",
+      "Water",
+      "Oxygen",
+      "Glucose Production"
+     ],
+     "terms": [
+      "Leaf cell",
+      "Chloroplast",
+      "Chlorophyll",
+      "Sunlight",
+      "Carbon dioxide",
+      "Water",
+      "Sugar",
+      "Oxygen"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "le-chatelier",
+     "aim": "Chemical equilibrium and Le Chatelier's principle",
+     "status": "ready",
+     "labels": [
+      "Reaction Quotient",
+      "Dynamic Equilibrium",
+      "Equilibrium Constant",
+      "Concentration Effect",
+      "Pressure Effect",
+      "Temperature Effect",
+      "Le Chatelier's Principle",
+      "Catalyst Impact",
+      "Chemical equilibrium",
+      "Concentration",
+      "Pressure",
+      "Temperature",
+      "Forward reaction",
+      "Catalyst Role"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Le Chatelier's principle"
+     ],
+     "picks": [
+      "Chemical equilibrium",
+      "Concentration",
+      "Pressure",
+      "Temperature",
+      "Forward reaction",
+      "Catalyst Role"
+     ],
+     "terms": [
+      "Chemical equilibrium",
+      "Reaction quotient",
+      "Equilibrium constant",
+      "Le Chatelier's principle",
+      "Concentration",
+      "Pressure",
+      "Temperature",
+      "Forward reaction",
+      "Reverse reaction"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "linear-regression",
+     "aim": "Linear regression",
+     "status": "ready",
+     "labels": [
+      "What is a Line",
+      "What is a Scatter Plot",
+      "What is a Trend",
+      "What is a Dependent Variable",
+      "What is an Independent Variable",
+      "How to Calculate Slope",
+      "What is Residual Error",
+      "How to Calculate Intercept",
+      "Least Squares Method",
+      "R-Squared Value",
+      "Regression line",
+      "Best fit line",
+      "Slope",
+      "Residual",
+      "What is Linear Relationship?"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Linear regression"
+     ],
+     "picks": [
+      "Regression line",
+      "Best fit line",
+      "Slope",
+      "Residual",
+      "What is Linear Relationship?"
+     ],
+     "terms": [
+      "Regression line",
+      "Independent variable",
+      "Dependent variable",
+      "Scatter plot",
+      "Best fit line",
+      "Slope",
+      "Residual",
+      "Correlation"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "big-o",
+     "aim": "Big-O notation",
+     "status": "ready",
+     "labels": [
+      "What is Big-O?",
+      "Time Complexity Basics",
+      "Space Complexity Basics",
+      "Constant Time O(1)",
+      "Linear Time O(n)",
+      "Quadratic Time O(n²)",
+      "Logarithmic Time O(log n)",
+      "Worst Case",
+      "Polynomial Time O(n^k)",
+      "Exponential Time O(2^n)",
+      "Comparing Growth Rates",
+      "Asymptotic Analysis",
+      "Ignoring Constants",
+      "Common Patterns",
+      "Function growth rate"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Big O notation"
+     ],
+     "picks": [
+      "Function growth rate"
+     ],
+     "terms": [
+      "Function growth rate",
+      "Input size",
+      "Operation count",
+      "Asymptotic behavior",
+      "Big-O bound",
+      "Constant factor",
+      "Dominant term",
+      "Growth rate"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "pythagoras",
+     "aim": "The Pythagorean theorem",
+     "status": "ready",
+     "labels": [
+      "Right Angle Definition",
+      "Sides of a Triangle",
+      "Hypotenuse Concept",
+      "Pythagorean Theorem Statement",
+      "Formula Application",
+      "Pythagorean Triples",
+      "Geometric Proof Sketch",
+      "Right triangle",
+      "Legs of a triangle",
+      "Pythagorean theorem"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Pythagorean theorem"
+     ],
+     "picks": [
+      "Right triangle",
+      "Legs of a triangle",
+      "Pythagorean theorem"
+     ],
+     "terms": [
+      "Right triangle",
+      "Hypotenuse",
+      "Legs of a triangle",
+      "Pythagorean theorem",
+      "Square of a number",
+      "Mathematical equation",
+      "Input values",
+      "Output value"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "hash-tables",
+     "aim": "How hash tables work",
+     "status": "ready",
+     "labels": [
+      "What is a Hash Table",
+      "Hash Function Basics",
+      "Array Indexing",
+      "Collision Definition",
+      "Collision Resolution Methods",
+      "Chaining Method",
+      "Open Addressing",
+      "Load Factor",
+      "Hash Table Performance",
+      "Hash Table Applications",
+      "Key",
+      "Value",
+      "Index",
+      "Chaining"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Hash table"
+     ],
+     "picks": [
+      "Key",
+      "Value",
+      "Index",
+      "Chaining"
+     ],
+     "terms": [
+      "Hash table",
+      "Key",
+      "Value",
+      "Hash function",
+      "Index",
+      "Collision",
+      "Collision resolution",
+      "Chaining",
+      "Open addressing"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "modular-arithmetic",
+     "aim": "Modular arithmetic",
+     "status": "ready",
+     "labels": [
+      "Modular Addition",
+      "Modular Multiplication",
+      "Modular Inverses",
+      "Modular Exponentiation",
+      "Modular Equivalence",
+      "Coprime Numbers",
+      "Modular arithmetic",
+      "Modulus",
+      "Remainder",
+      "Congruent numbers",
+      "Modulo Operation",
+      "Residue Classes"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Modular arithmetic"
+     ],
+     "picks": [
+      "Modular arithmetic",
+      "Modulus",
+      "Remainder",
+      "Congruent numbers",
+      "Modulo Operation",
+      "Residue Classes"
+     ],
+     "terms": [
+      "Modular arithmetic",
+      "Modulus",
+      "Remainder",
+      "Congruent numbers",
+      "Modular addition",
+      "Modular multiplication",
+      "Clock arithmetic",
+      "Modular inverse"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "vaccines",
+     "aim": "How vaccines train the immune system",
+     "status": "ready",
+     "labels": [
+      "Immune System Overview",
+      "Pathogens and Threats",
+      "Antigens and Recognition",
+      "B Cells and Antibody Production",
+      "T Cells and Immune Response",
+      "Vaccines and Antigen Delivery",
+      "Immune Memory Formation",
+      "Adjuvants in Vaccines",
+      "Vaccine",
+      "Antigen",
+      "B cells",
+      "Antibody",
+      "Memory cells",
+      "Pathogen"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Vaccine"
+     ],
+     "picks": [
+      "Vaccine",
+      "Antigen",
+      "B cells",
+      "Antibody",
+      "Memory cells",
+      "Pathogen"
+     ],
+     "terms": [
+      "Vaccine",
+      "Immune system",
+      "Antigen",
+      "B cells",
+      "Antibody",
+      "Memory cells",
+      "Immune response",
+      "Pathogen"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
