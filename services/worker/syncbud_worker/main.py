@@ -226,6 +226,9 @@ async def run_fill(
         and filled.blocked
         and waits < KERNEL_WAITS
         and (left == len(filled.blocked) or attempt >= FILL_ATTEMPTS)
+        # a runner that answers but fails on one concept is no outage: normal attempts, or each
+        # wait would run a full fill again and spend the model quota
+        and await kernels_down(deps.kernels)
     ):
         # D-102: an outage uses up no attempt, and concepts that need only the model do not wait
         # for it: they get their normal attempts first

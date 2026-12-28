@@ -1,7 +1,6 @@
 "use client";
 
 import type { AimSummaryType } from "@syncbud/schemas";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AimCards } from "@/aims/AimCards";
 import { AimComposer } from "@/aims/AimComposer";

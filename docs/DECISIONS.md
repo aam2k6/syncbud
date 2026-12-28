@@ -1105,7 +1105,7 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Order of work (Akul, 2026-12-28):** only judging and hosted compiles wait for the quota; everything else runs in between.
 
 ## D-104 The quiz checker is built, switched off until the hosted model passes the sample (2026-12-28)
-- **Built:** `compiler/quiz_check.py`: a second, blind look (D-101). With `Deps.quiz_check` on and a hosted model ready, a concept gets 6-7
+- **Built:** `compiler/quiz_check.py`: a second, blind look (D-101). With `Deps.quiz_check` on and a hosted model ready, a concept gets 7
   questions instead of 3-5; a question stays only if exactly its marked choice is called right. A question the reply skips is dropped.
   Hosted only, never the local model. If the check itself fails, the questions are kept as today and it is logged.
 - **Off by default. The bar, fixed on 2026-12-28 before any hosted run:** `uv run python -m evals.quiz_check --hosted strong`, 7 questions a
@@ -1114,7 +1114,8 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   2 minutes) and the quota per map (one check call per quiz concept) are measured before it reaches a learner.
 - **Labels:** a second reader (another Claude agent, so not fully independent) judged all 60 without seeing the marked answers, the first labels
   or any model's answers. It agrees on all 11 unfair questions and 38 of 46 good ones. The other 8 "good" ones and the 3 loose ones are
-  disputed: reported, not counted. The limit went from 3 of 46 to 2 of 38 so that this does not make the bar easier. If every disputed
+  disputed: reported, not counted. The limit went from 3 of 46 to 2 of 38: stricter on the agreed
+  questions, but drops of disputed ones are only reported, no longer limited. If every disputed
   question the second reader rejects is unfair, the unfair share is 20 of 60 (33%), not 11 (18%).
 - **Rejected:** raising `maxItems` of RubricItems (it changes the prompt of every recorded reply; a separate schema does not).
 - **Browser tests on the fixes branch (2026-12-28):** 10 of 11 pass, also the sandbox check and 8 database tests. The one failure (D-036) is
@@ -1123,7 +1124,8 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **The checker on the local 4B model (2026-12-28, all 60 questions, first labels, one run each):** groups of 4: catches 4 of 11 unfair, drops
   2 of 46 good; groups of 7: 6 of 11 and 4 of 46. D-101's second trial had 7 of 11 and 3 of 46 with the same model and groups of 4. The
   reviewer's tests: another choice order alone moves the catch by 2, the prompt text by 1, leaving out the schema text by 3 (one run
-  each, so hints only). The local model does not reach the bar. Reports: `evals/reports/quiz-check-local-b4.json`, `-b7.json`.
+  each, so hints only). With seed 101, one of the two agreed orders, it catches 4 of 11 and drops 9 of 46 good ones (up to 4 of them
+  from one unreadable reply). The local model does not reach the bar. Reports: `evals/reports/quiz-check-local-b4.json`, `-b7.json`.
 - **Review of D-102 to D-104 (12 findings, all handled):** concepts that need only the model no longer wait for the kernel runner; one check call
   per concept, so a failed call cannot bring back a rejected question; exactly 7 questions asked for, fewer than 4 left is logged;
   a readable wrong number ("2.5" for a whole number) is marked wrong, "3.0" is accepted; exception names are answers;

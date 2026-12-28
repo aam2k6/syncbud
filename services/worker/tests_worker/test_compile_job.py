@@ -529,3 +529,32 @@ async def test_D_102_what_needs_only_the_model_does_not_wait_for_the_kernels() -
     assert left and not left & {"c2", "c3"}
     ((_, args, _),) = redis.enqueued
     assert args[1:] == (2, 1, True)  # only the kernels are missing now: wait, same attempt
+
+
+async def test_D_102_one_failing_check_is_not_an_outage() -> None:
+    from syncbud_core.compiler.kernels import KernelUnavailableError
+    from syncbud_worker.main import FILL_ATTEMPTS
+
+    class OneBad(FakeKernels):
+        async def run(self, kernel: str, op: str, payload: dict[str, Any]) -> dict[str, Any]:
+            if op == "differential":
+                raise KernelUnavailableError("ReadTimeout")
+            return await super().run(kernel, op, payload)
+
+    redis, store = _ArqLikeRedis(), InMemoryLearningStore()
+    make = _deps_for(FakeLLM(), store)
+
+    def deps(a: Any, progress: Any) -> Any:
+        d = make(a, progress)
+        d.kernels = OneBad()
+        return d
+
+    aim = await store.create_aim(uuid.uuid4(), "Understand Bayes' theorem", [])
+    await run_compile({"redis": redis}, store, deps, aim.id)
+    jobs = 0
+    while redis.enqueued and jobs < 20:
+        ((_, args, _),) = redis.enqueued
+        redis.enqueued.clear()
+        jobs += 1
+        await run_fill({"redis": redis}, store, deps, aim.id, *args[1:])
+    assert jobs == FILL_ATTEMPTS

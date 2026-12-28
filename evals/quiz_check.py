@@ -41,6 +41,11 @@ def agreed(rows: list[dict[str, Any]], second: list[dict[str, Any]]) -> list[dic
     return out
 
 
+def agreed_run(hosted: str, batch: int, seed: int) -> bool:
+    """D-104: the bar counts only for the strong hosted model, 7 a call, seed 100 or 101."""
+    return hosted == "strong" and batch == quiz_check.BATCH and seed in (100, 101)
+
+
 def score(rows: list[dict[str, Any]], got: list[set[int] | None]) -> dict[str, Any]:
     """An unanswered question is dropped in a compile, and listed here."""
     dropped = [q for q, g in zip(rows, got, strict=True) if g != {q["correct"]}]
@@ -109,6 +114,8 @@ async def run(args: argparse.Namespace, rows: list[dict[str, Any]]) -> dict[str,
         "answered_by": dict(providers),
         "seconds": round(time.monotonic() - t0, 1),
         **score(done, got),
+        "meets_bar": agreed_run(args.hosted, args.batch, args.seed)
+        and score(done, got)["meets_bar"],
         "answers": [
             {"n": q["n"], "gate": q["gate"], "called_right": sorted(g) if g is not None else None}
             for q, g in zip(done, got, strict=True)

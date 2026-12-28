@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 
-from evals.quiz_check import SAMPLE, SECOND, agreed, read, score
+from evals.quiz_check import SAMPLE, SECOND, agreed, agreed_run, read, score
 
 
 def test_D_104_only_questions_both_readers_agree_on_are_gated() -> None:
@@ -34,3 +34,9 @@ def test_D_104_the_bar() -> None:
     gone = changed(good[:1], "none")  # one unanswered question: dropped, listed, not a pass
     assert gone["meets_bar"] is False and gone["unanswered"] == [rows[good[0]]["n"]]
     assert score(rows[:59], perfect[:59])["meets_bar"] is False
+
+
+def test_D_104_only_the_agreed_run_can_meet_the_bar() -> None:
+    assert agreed_run("strong", 7, 100) and agreed_run("strong", 7, 101)
+    assert not agreed_run("", 7, 100)
+    assert not agreed_run("strong", 4, 100) and not agreed_run("strong", 7, 102)
