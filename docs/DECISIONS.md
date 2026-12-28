@@ -1175,7 +1175,7 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   same PR (it needs new compiles, CPU timing and its own amendment).
 - **C, before and after on the same 15 recorded hosted drafts:** `eval-hosted-norecover15.json` holds each map just before the recovery step (all 15
   "after" label sets equal the scored report). Judged from recorded answers only: before between 0.434 and 0.727 (26 answers pending on
-  7 aims), after 0.653. On the 8 aims fully judged, recall rose on 7 and stayed at 1.0 on one. **No "before" score may be quoted until the 26 are
+  8 aims), after 0.653. On the 7 aims fully judged, recall rose on 6 and stayed at 1.0 on one. **No "before" score may be quoted until the 26 are
   judged** (3 requests). Precision 0.908 to 0.911, but its judge has not passed its own check.
 - **D carries over to `m1.5-fixes` by argument:** timed at d484e81, worst 20.9 of 22 min. Since then no local model call was added while
   `quiz_check` and `quiz_batch` are off (both hosted only). New local calls or v3 need a new timing.
