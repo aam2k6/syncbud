@@ -13,7 +13,7 @@ import asyncio
 import contextlib
 import json
 import random
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -246,7 +246,7 @@ async def differential(
     for i, (ra, rb) in enumerate(zip(a["results"], b["results"], strict=True)):
         if "error" in ra or "error" in rb:
             return {"agree": False, "reason": f"case {i} raised an error"}
-        if ra["value"] != rb["value"]:
+        if not same(ra["value"], rb["value"]):
             return {"agree": False, "reason": f"case {i} disagrees"}
         if not all(ra.get("checks", [])):
             return {"agree": False, "reason": f"case {i} fails a property check"}
@@ -256,27 +256,47 @@ async def differential(
 # ---- items (FR-LOOP-8 surfaces) ----------------------------------------------------------
 
 
+def _calls(trace: list[dict[str, Any]], args: list[Any]) -> bool:
+    """The traced run itself calls the function with `args` (recursion), so it would show the
+    answer: factorial(5) runs through factorial(4)."""
+    want = [_short(a) for a in args]
+    return any(e["event"] == "call" and [v["value"] for v in e["vars"]] == want for e in trace)
+
+
+def _short(value: Any) -> str:
+    s = repr(value)  # as `_r` in the harness
+    return s if len(s) <= 120 else s[:117] + "..."
+
+
 async def generate(
-    runner: Runner, spec: dict[str, Any], seed: int, surface: int, turn: int | None = None
+    runner: Runner,
+    spec: dict[str, Any],
+    seed: int,
+    surface: int,
+    asked: Sequence[list[Any]] = (),
 ) -> dict[str, Any]:
     """Output-prediction item. Surface 0: read the code. Surface 1: watch a traced run on one
-    input, then predict another. Surface 2: predict without help. With one seed, turns 0, 1, 2... walk through
-    the inputs without repeating one, and the traced run shows the input of the turn before."""
+    input, then predict another. Surface 2: predict without help. `asked` are the inputs
+    this learner already had, oldest first: a new one is taken while there is one, and the
+    traced run shows one of them (never an input still to come)."""
     rng = random.Random(f"code:{spec['function_name']}:{seed}")
     cases: list[list[Any]] = list({json.dumps(c): c for c in spec["cases"]}.values())
     rng.shuffle(cases)
     s = surface % 3
-    if s == 1 and len(cases) == 1:
-        s = 0  # a trace of the only input would show the answer
-    at = s if turn is None else turn
-    target = cases[at % len(cases)]
-    shown_case = cases[(at - 1) % len(cases)]
-    trace = None
+    had = [json.dumps(a) for a in asked]
+    target = min(cases, key=lambda c: had.count(json.dumps(c)))
+    trace, shown_case = None, None
     if s == 1:
-        traced = await execute(
-            runner, spec["reference_impl"], spec["function_name"], [shown_case], trace=True
-        )
-        trace = traced["trace"]
+        before = [c for c in reversed(asked) if c != target] or [c for c in cases if c != target]
+        for case in before[:2]:
+            traced = await execute(
+                runner, spec["reference_impl"], spec["function_name"], [case], trace=True
+            )
+            if not _calls(traced["trace"], target):
+                trace, shown_case = traced["trace"], case
+                break
+        else:
+            s = 0  # every trace would show the answer: only the code then
     call = f"{spec['function_name']}({', '.join(json.dumps(a) for a in target)})"
     prompts = [
         f"Read the code. What does {call} return?",
@@ -297,7 +317,7 @@ async def generate(
             "function": spec["function_name"],
             "args": target,
             "trace": trace,
-            "trace_args": shown_case if trace else None,
+            "trace_args": shown_case,
         },
     }
 

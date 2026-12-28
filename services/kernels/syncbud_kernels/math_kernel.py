@@ -200,7 +200,7 @@ def _quadratic(p: dict[str, Any]) -> Fraction:
 
 @family("algebra.quadratic_roots", _quadratic)
 def _gen_quadratic(rng: random.Random, surface: int) -> tuple[str, str | None, str, dict[str, Any]]:
-    r1, r2 = rng.sample(range(-9, 10), 2)
+    r1, r2 = sorted(rng.sample(range(-9, 10), 2))  # one form per equation (repeats, D-102)
     poly = sp.expand((X - r1) * (X - r2))
     prompts = [
         f"Find the larger root of {_plain(poly)} = 0.",

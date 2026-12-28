@@ -347,6 +347,24 @@ async def test_D_036_a_partial_map_is_filled_in_the_background() -> None:
     assert await run_fill({"redis": redis}, store, _deps_for(FakeLLM(), store), aim.id, 2) is None
 
 
+async def test_ADR_008_the_fill_job_passes_on_that_the_map_has_notes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from syncbud_worker import main as worker
+
+    redis, store = _ArqLikeRedis(), InMemoryLearningStore()
+    aim = await _partial_aim(redis, store)
+    store.aims[aim.id].upload_ids = ["u1"]
+    seen: list[Any] = []
+
+    async def spy(*args: Any, **kw: Any) -> Any:
+        seen.append((args[0].notes_to_hosted, kw["upload_ids"]))
+
+    monkeypatch.setattr(worker, "fill_concepts", spy)
+    await run_fill({"redis": redis}, store, _deps_for(FakeLLM(), store), aim.id, 1)
+    assert seen == [(False, ["u1"])]
+
+
 async def test_D_093_a_job_stopped_after_saving_a_partial_map_still_queues_its_fill() -> None:
     class StoppedWhileQueueing(_ArqLikeRedis):
         async def enqueue_job(self, name: str, *args: Any, **kw: Any) -> None:

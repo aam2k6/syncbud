@@ -149,14 +149,20 @@ def shuffled(mcq: dict[str, Any], seed: int) -> dict[str, Any]:
     }
 
 
-def _no_question(surface_id: str) -> list[dict[str, Any]]:
+NO_QUESTION = "No check question is available for this concept yet."
+NEXT_LATER = (
+    "Your answer is saved. The next question is not ready: open this page again in a moment."
+)
+
+
+def _no_question(surface_id: str, message: str = NO_QUESTION) -> list[dict[str, Any]]:
     return builders.surface(
         surface_id,
         [
             {
                 "id": "root",
                 "component": "FallbackCard",
-                "message": "No check question is available for this concept yet.",
+                "message": message,
             }
         ],
     )
@@ -195,13 +201,17 @@ class Loop:
             if kind == "math":
                 seed, payload = await self._math(user_id, concept, n, surface)
             elif kind == "code":
-                # one order of the inputs per learner and concept, walked by `turn`: no input
-                # comes back (with its answer shown) before all of them were used
-                seed = _seed(user_id, concept.id, 0)
+                # no input comes back, with its answer already shown, before all were used
+                asked = await self.store.asked_params(user_id, concept.id)
                 payload = await self.kernels.run(
                     "code",
                     "generate",
-                    {"spec": task["spec"], "seed": seed, "surface": surface, "turn": n},
+                    {
+                        "spec": task["spec"],
+                        "seed": seed,
+                        "surface": surface,
+                        "asked": [p["args"] for p in asked if "args" in p],
+                    },
                 )
         except KernelUnavailableError:
             raise
@@ -279,9 +289,15 @@ class Loop:
             if item is not None and item.kind == "rubric" and not item.payload.get("mcq"):
                 await self.store.answer_item(item.id)  # stored empty before D-102: close it
                 item = None
-            item = item or await self._new_item(user_id, concept)
+            message = NO_QUESTION
+            try:
+                item = item or await self._new_item(user_id, concept)
+            except (KernelUnavailableError, OSError):
+                if extra is None:
+                    raise
+                message = NEXT_LATER  # the answer just given is saved: show its result (D-102)
             if item is None:
-                a2ui += _no_question(surface_id)
+                a2ui += _no_question(surface_id, message)
             else:
                 a2ui += self._render(item, await self.store.count_items(user_id, concept.id))
                 surface_id = f"item_{item.id.hex}"
@@ -335,7 +351,7 @@ class Loop:
                     "expected": "",
                     "judged": item.kind == "rubric",
                 },
-                "concept": await self.view(user_id, concept),
+                "concept": await self.view(user_id, concept, extra=[]),
             }
         if checked is None:
             verdict = {

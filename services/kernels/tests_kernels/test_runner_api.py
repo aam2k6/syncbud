@@ -43,3 +43,16 @@ def test_bad_payloads_are_422(runner: Any) -> None:
     assert r.status_code == 422
     r = client.post("/run", json={"kernel": "shell", "op": "generate", "payload": {}})
     assert r.status_code == 422
+
+
+def test_D_102_inputs_already_asked_reach_the_code_kernel(
+    runner: Any, bsearch_spec: dict[str, Any]
+) -> None:
+    client = TestClient(create_app(runner))
+    asked: list[Any] = []
+    for _ in range(4):  # one seed: only `asked` can move it on
+        payload = {"spec": bsearch_spec, "seed": 2, "asked": asked}
+        item = client.post("/run", json={"kernel": "code", "op": "generate", "payload": payload})
+        args = item.json()["params"]["args"]
+        assert args not in asked
+        asked.append(args)

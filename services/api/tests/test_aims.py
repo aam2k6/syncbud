@@ -418,3 +418,41 @@ def test_D_036_test_route_marks_a_concept_preparing_owner_only(
     assert m["aim"]["status"] == "partial"
     assert m["aim"]["message"] == "1 of 6 concepts are still being prepared."
     assert m["concepts"][1]["state"] == "preparing"
+
+
+def test_D_102_a_checker_that_is_down_is_503_not_500(
+    client: TestClient, token: str, store: InMemoryLearningStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from syncbud_core.compiler.kernels import KernelUnavailableError
+
+    aim_id = client.post("/v1/aims", json={"text": "Bayes"}, headers=auth(token)).json()["aim_id"]
+    assert client.portal is not None
+    client.portal.call(compile_now, store, uuid.UUID(aim_id))
+    concepts = client.get(f"/v1/aims/{aim_id}/map", headers=auth(token)).json()["concepts"]
+    maths = next(c for c in store.concept_rows.values() if c.oracle == "math")
+    assert str(maths.id) in [c["concept_id"] for c in concepts]
+
+    async def down(*_: Any, **__: Any) -> dict[str, Any]:
+        raise KernelUnavailableError("ConnectError")
+
+    monkeypatch.setattr(FakeKernels, "run", down)
+    r = client.post(f"/v1/concepts/{maths.id}/start", headers=auth(token))
+    assert r.status_code == 503 and "try again" in r.json()["detail"]
+
+
+def test_D_102_a_small_clock_step_does_not_refuse_a_token() -> None:
+    import time
+
+    import jwt
+    from syncbud_api.auth import issue_token, verify_token
+
+    user, secret = uuid.uuid4(), "s" * 40
+    token = issue_token(user, secret, 30).token
+    claims = jwt.decode(token, options={"verify_signature": False})
+    for ahead, ok in ((30, True), (600, False)):
+        t = jwt.encode({**claims, "iat": int(time.time()) + ahead}, secret, algorithm="HS256")
+        if ok:
+            assert verify_token(t, secret) == user
+        else:
+            with pytest.raises(jwt.InvalidTokenError):
+                verify_token(t, secret)

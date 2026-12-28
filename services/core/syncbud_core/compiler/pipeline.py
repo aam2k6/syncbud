@@ -241,7 +241,6 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
             await deps.progress(stage, message, n)
 
     hosted_after_grounding = {"ok": not local_only}
-    kernels_down = {"seen": False}  # D-102: such a map is not shared through the cache
 
     async def llm(model: Any, schema: str, messages: list[dict[str, str]], **kw: Any) -> Any:
         kw.setdefault("allow_hosted", hosted_after_grounding["ok"])
@@ -483,6 +482,7 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
         sk, det = state["skeleton"], state["details"]
         await progress("kernels", "Checking exercises against the kernels", len(sk.concepts))
         tasks: dict[int, dict[str, Any]] = {}
+        down: set[int] = set()
 
         async def one(i: int) -> None:
             d = det.get(i)
@@ -560,7 +560,7 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                 )
             except (KernelCallError, OSError) as exc:
                 if isinstance(exc, KernelUnavailableError):
-                    kernels_down["seen"] = True
+                    down.add(i)  # D-102: prepared again later, never quietly turned into a quiz
                 log.warning("compile.differential_error", concept=i, error=str(exc)[:200])
                 return None
             if not res.get("agree"):
@@ -576,12 +576,15 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
             }
 
         await asyncio.gather(*(one(i) for i in state.get("only") or range(len(sk.concepts))))
-        return {"tasks": tasks}
+        missing = sorted({*state.get("details_missing", []), *down})
+        return {"tasks": tasks, "details_missing": missing}
 
     async def rubric_items(state: State) -> State:
         sk, det, tasks = state["skeleton"], state["details"], state["tasks"]
         await progress("kernels", "Writing check questions", len(sk.concepts))
         items: dict[int, list[dict[str, Any]]] = {}
+        # details are there but the code check could not run: prepared again later
+        down = {i for i in state.get("details_missing", []) if i in det}
         fm_by_concept: dict[int, list[str]] = {}
         for label, idx in sk.failure_modes:
             for i in idx:
@@ -629,7 +632,9 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
             if good:
                 items[i] = good
 
-        await asyncio.gather(*(one(i) for i, t in tasks.items() if t["kind"] == "rubric"))
+        await asyncio.gather(
+            *(one(i) for i, t in tasks.items() if t["kind"] == "rubric" and i not in down)
+        )
         return {"items": items}
 
     async def assemble(state: State) -> State:
@@ -704,12 +709,7 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
         AimGraph.model_validate(graph)  # the schema is the contract (FR-AIM-2)
         kept = len(graph["concepts"])
         preparing = [f"c{i}" for i in state.get("details_missing", []) if i < kept]
-        cacheable = (
-            not state.get("upload_ids")
-            and not preparing
-            and not kernels_down["seen"]
-            and "aim_vector" in state
-        )
+        cacheable = not state.get("upload_ids") and not preparing and "aim_vector" in state
         n_prep = len(preparing)
         result = CompileResult(
             "partial" if preparing else "ready",
@@ -860,9 +860,10 @@ async def fill_concepts(
         log.warning("compile.fill_llm_failed", error=str(exc)[:300])
         return FillResult({}, {}, [f"c{i}" for i in only])
     det, tasks, items = state["details"], state["tasks"], state["items"]
+    left = set(state["details_missing"])
     entries: dict[str, dict[str, Any]] = {}
     for i in only:
-        if i not in det:
+        if i in left:
             continue
         nid = graph["concepts"][i]["node_id"]
         label, summary = sk.concepts[i]
@@ -874,9 +875,13 @@ async def fill_concepts(
             "oracle_binding": _binding(tasks[i]),
             "kernel_task": tasks[i],
         }
-    missing = [graph["concepts"][i]["node_id"] for i in only if i not in det]
+    missing = [graph["concepts"][i]["node_id"] for i in only if i in left]
     return FillResult(
         entries,
-        {graph["concepts"][i]["node_id"]: v for i, v in items.items() if i in only and i in det},
+        {
+            graph["concepts"][i]["node_id"]: v
+            for i, v in items.items()
+            if i in only and i not in left
+        },
         missing,
     )

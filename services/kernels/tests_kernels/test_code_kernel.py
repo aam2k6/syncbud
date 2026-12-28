@@ -173,3 +173,45 @@ async def test_D_102_noisy_errors_do_not_lose_the_result(monkeypatch: pytest.Mon
     monkeypatch.setattr(code_kernel, "nsjail_argv", lambda *_: [sys.executable, "-c", noisy])
     res = await code_kernel.NsjailRunner().run("", code_kernel.DEFAULT_LIMITS)
     assert res.stdout == "done\n" and res.exit_code == 0 and len(res.stderr) == 4000
+
+
+FACT = "def fact(n):\n    if n < 2:\n        return 1\n    r = fact(n - 1)\n    return n * r\n"
+
+
+async def test_D_102_a_trace_never_runs_through_the_question(runner: Any) -> None:
+    spec = {**SPEC, "function_name": "fact", "reference_impl": FACT,
+            "cases": [[1], [2], [3], [4], [5]]}  # fmt: skip
+    traced = 0
+    for seed in range(40):
+        first = await code_kernel.generate(runner, spec, seed, 0)
+        item = await code_kernel.generate(runner, spec, seed + 100, 1, [first["params"]["args"]])
+        p = item["params"]
+        assert p["args"] != first["params"]["args"]
+        if p["trace"]:
+            traced += 1
+            assert p["trace_args"][0] < p["args"][0]  # a larger one would call the asked one
+        else:
+            assert item["surface"] == 0 and "Read the code" in item["prompt"]
+    assert 0 < traced < 40
+
+
+async def test_D_102_few_or_equal_inputs(runner: Any) -> None:
+    one = {**SPEC, "cases": [CASES[0]] * 5}
+    item = await code_kernel.generate(runner, one, 1, 1, [CASES[0]])
+    assert item["surface"] == 0 and item["params"]["trace"] is None
+    two = {**SPEC, "cases": [CASES[0], CASES[1], CASES[0]]}
+    item = await code_kernel.generate(runner, two, 1, 0, [CASES[0], CASES[1], CASES[0]])
+    assert item["params"]["args"] == CASES[1]  # all used: the one asked least
+
+
+async def test_D_102_versions_that_return_true_and_one_disagree(runner: Any) -> None:
+    a, b = "def f(x):\n    return True\n", "def f(x):\n    return 1\n"
+    res = await code_kernel.differential(runner, a, b, "f", "f(x)", [[i] for i in range(5)], [])
+    assert not res["agree"]
+
+
+def test_D_102_same_looks_inside_dictionaries() -> None:
+    from syncbud_kernels.answers import same
+
+    assert same({"a": [1]}, {"a": [1]}) and not same({"a": 1}, {"a": True})
+    assert not same({"a": 1}, {"b": 1})

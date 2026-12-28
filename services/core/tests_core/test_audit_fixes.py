@@ -15,7 +15,7 @@ from syncbud_core.compiler.kernels import (
     KernelUnavailableError,
 )
 from syncbud_core.compiler.pipeline import Deps, compile_aim, fill_concepts
-from syncbud_core.learning import PLACEHOLDER, Loop
+from syncbud_core.learning import PLACEHOLDER, Loop, LoopError
 from syncbud_core.llm import Router
 from syncbud_core.llm.config import Provider, RouterConfig
 from syncbud_core.retrieval import documents
@@ -159,15 +159,22 @@ async def test_an_empty_item_is_not_created() -> None:
     assert not store.items
 
 
-async def test_a_map_built_while_the_runner_is_down_is_not_shared() -> None:
+async def test_code_concepts_wait_while_the_runner_is_down() -> None:
     kernels = Kernels()
     kernels.down = True
     router = Router(RouterConfig(local=Provider("local", "ollama_chat/t", hosted=False)), FakeLLM())
     res = await compile_aim(Deps(router, HashEmbedder(), ground, kernels), "Understand Bayes")
-    assert res.graph is not None and res.status == "ready"
-    kinds = {c["kernel_task"]["kind"] for c in res.graph["concepts"]}
-    assert "math" in kinds and "code" not in kinds  # the maths check only lost its trial run
-    assert res.key_vector is None
+    assert res.graph is not None and res.status == "partial"  # and so never cached
+    kinds = {c["node_id"]: c["kernel_task"]["kind"] for c in res.graph["concepts"]}
+    assert "math" in kinds.values() and res.key_vector is None  # maths lost only its trial run
+    assert res.preparing and not set(res.items) & set(res.preparing)
+    d = Deps(router, HashEmbedder(), ground, kernels)
+    again = await fill_concepts(d, "x", res.graph, res.preparing, upload_ids=[])
+    assert again.missing == res.preparing and not again.concepts and not again.items
+    kernels.down = False
+    done = await fill_concepts(d, "x", res.graph, res.preparing, upload_ids=[])
+    assert not done.missing
+    assert {c["kernel_task"]["kind"] for c in done.concepts.values()} == {"code"}
 
 
 # ---- FR-LOOP-8: no question comes back with its answer already shown -------------------------
@@ -199,6 +206,39 @@ async def test_FR_LOOP_8_maths_numbers_do_not_repeat_in_a_round() -> None:
         assert len({json.dumps(i.payload["params"]) for i in store.items.values()}) == 4
 
 
+@pytest.mark.parametrize("name", ["submit_answer", "skip"])
+async def test_an_outage_after_the_answer_still_shows_its_result(name: str) -> None:
+    class NoNext(Kernels):
+        async def run(self, kernel: str, op: str, payload: dict[str, Any]) -> dict[str, Any]:
+            if op == "generate" and self.down:
+                raise KernelUnavailableError("ConnectError")
+            return await FakeKernels.run(self, kernel, op, payload)
+
+    c = concept("math", {"family": "prob.bayes"})
+    store, kernels = InMemoryLearningStore(), NoNext()
+    store.concept_rows[c.id] = c
+    loop, user = Loop(store, kernels), uuid.uuid4()
+    item = open_id(await loop.start(user, c))
+    kernels.down = True
+    out = await loop.act(user, item, name, "1/2")
+    shown = json.dumps(out["concept"]["a2ui"])
+    assert "Your answer is saved" in shown and out["verdict"]["explanation"] in shown
+    with pytest.raises(KernelUnavailableError):  # opening the page says "try again"
+        await loop.start(user, c)
+    kernels.down = False
+    assert (await loop.start(user, c))["surface_id"].startswith("item_")
+
+
+async def test_an_old_empty_item_cannot_be_answered() -> None:
+    c = concept("rubric", {"rubric": ["x"]})
+    loop, store, _ = loop_with(c)
+    user = uuid.uuid4()
+    empty = Item(uuid.uuid4(), user, c.id, "rubric", 1, 0, {"mcq": None})
+    await store.add_item(empty)
+    with pytest.raises(LoopError):
+        await loop.act(user, empty.id, "submit_answer", "o0")
+
+
 def test_the_answer_hint_would_itself_be_accepted() -> None:
     from fractions import Fraction
 
@@ -223,6 +263,12 @@ def test_FR_AIM_1_any_parser_crash_is_a_clear_message(monkeypatch: pytest.Monkey
     w.add_blank_page(100, 100)
     buf = io.BytesIO()
     w.write(buf)
+
+    odd = "a\x00b\ud800c"
+    monkeypatch.setattr("pypdf._page.PageObject.extract_text", lambda *_, **__: odd)
+    assert documents.parse_upload("a.pdf", buf.getvalue()).sections[0].text == "abc"
+    item = type("Outline", (), {"title": odd})()
+    assert documents._outline_titles([item]) == ["abc"]
 
     def bad(*_: Any, **__: Any) -> str:
         raise LimitReachedError("too many")

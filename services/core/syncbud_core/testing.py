@@ -181,7 +181,11 @@ class FakeKernels:
         runner = TrustedRunner()
         if op == "generate":
             return await code_kernel.generate(
-                runner, payload["spec"], payload["seed"], payload["surface"], payload.get("turn")
+                runner,
+                payload["spec"],
+                payload["seed"],
+                payload["surface"],
+                payload.get("asked", []),
             )
         if op == "check":
             return await code_kernel.check(runner, payload["item"], payload["answer"])

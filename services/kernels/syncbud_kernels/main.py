@@ -75,9 +75,9 @@ async def _dispatch(r: Runner, req: RunRequest) -> dict[str, Any]:
     # code kernel
     if req.op == "generate":
         spec = CodeSpec.model_validate(p["spec"]).model_dump()
-        turn = int(p["turn"]) if p.get("turn") is not None else None
+        asked = [list(a) for a in p.get("asked", [])]
         item = await code_kernel.generate(
-            r, spec, int(p.get("seed", 0)), int(p.get("surface", 0)), turn
+            r, spec, int(p.get("seed", 0)), int(p.get("surface", 0)), asked
         )
         return KernelItem.model_validate(item).model_dump(mode="json")
     if req.op == "check":

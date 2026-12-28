@@ -605,7 +605,7 @@ class PostgresLearningStore:
             rows = await c.scalars(
                 text(
                     "SELECT payload -> 'params' FROM items WHERE user_id = :u AND concept_id = :c "
-                    "AND jsonb_typeof(payload -> 'params') = 'object'"
+                    "AND jsonb_typeof(payload -> 'params') = 'object' ORDER BY created_at, id"
                 ),
                 {"u": user_id, "c": concept_id},
             )
