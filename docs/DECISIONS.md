@@ -1103,3 +1103,15 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Kept as wrong:** "raises ..." for a program that does not raise: it is a real answer. A decimal with too few digits, too.
 - **Rejected:** a new "unreadable" field in the verdict (a schema change on every client for the same result).
 - **Order of work (Akul, 2026-12-28):** only judging and hosted compiles wait for the quota; everything else runs in between.
+
+## D-104 The quiz checker is built, switched off until the hosted model passes the sample (2026-12-28)
+- **Built:** `compiler/quiz_check.py`: a second, blind look (D-101). With `Deps.quiz_check` on and a hosted model ready, a concept gets 6-7
+  questions instead of 3-5; a question stays only if exactly its marked choice is called right. A question the reply skips is dropped.
+  Hosted only, never the local model. If the check itself fails, the questions are kept as today and it is logged.
+- **Off by default.** To switch it on: `uv run python -m evals.quiz_check --hosted strong` on the 60 labelled questions must do better than the
+  local model's first trial in D-101 (catch more than 7 of 11 unfair, drop at most 3 of 46 good). That sample is not used to tune the
+  prompt. Then the compile time (first lesson under 2 minutes) and the quota per map are measured before it reaches a learner.
+- **Rejected:** raising `maxItems` of RubricItems (it changes the prompt of every recorded reply; a separate schema does not).
+- **Browser tests on the fixes branch (2026-12-28):** 10 of 11 pass, also the sandbox check and 8 database tests. The one failure (D-036) is
+  old recordings: they are from 2026-12-23, before the D-092 step, so most of that map stays "being prepared". The e2e replies must
+  be recorded again before the PR, once tonight's result decides the final prompts.

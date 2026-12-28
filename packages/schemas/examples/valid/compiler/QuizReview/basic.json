@@ -1,0 +1,16 @@
+{
+  "answers": [
+    {
+      "question": 1,
+      "reason": "Only the second choice fits.",
+      "correct": [
+        2
+      ]
+    },
+    {
+      "question": 2,
+      "reason": "No choice fits.",
+      "correct": []
+    }
+  ]
+}

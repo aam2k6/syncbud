@@ -24,13 +24,15 @@ from syncbud_schemas.compiler.CodeDraft import CodeDraft
 from syncbud_schemas.compiler.ConceptDetails import ConceptDetails
 from syncbud_schemas.compiler.CoverageAdditions import CoverageAdditions
 from syncbud_schemas.compiler.GraphSkeleton import GraphSkeleton
+from syncbud_schemas.compiler.QuizReview import QuizReview
 from syncbud_schemas.compiler.RubricItems import RubricItems
+from syncbud_schemas.compiler.RubricItemsLong import RubricItemsLong
 
 from .. import prompts
 from ..llm import LLMError, Router
 from ..retrieval.embed import Embedder, cosine
 from ..retrieval.search import Passage
-from . import gates, validate
+from . import gates, quiz_check, validate
 from .consensus import consensus, dedupe_failure_modes
 from .coverage import MAX_ADDITIONS, cover_topics, recover_drafted
 from .items import also_right, catch_all, names_a_position, unlabelled
@@ -100,6 +102,9 @@ class Deps:
     # fall back to the much slower local model, and allow long generations (ADR-009).
     quota_wait_s: float = 90.0
     hosted_budget_s: float = 45.0
+    # D-104: ask for spare check questions and drop those a second, blind look disagrees with.
+    # Hosted only; off until gpt-oss-120b passes the labelled sample (evals/quiz_check.py).
+    quiz_check: bool = False
 
 
 @dataclass(slots=True)
@@ -590,6 +595,13 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
             for i in idx:
                 fm_by_concept.setdefault(i, []).append(label)
 
+        checking = (
+            deps.quiz_check and hosted_after_grounding["ok"] and await deps.router.hosted_ready()
+        )
+
+        async def ask_again(messages: list[dict[str, str]]) -> Any:
+            return await llm(QuizReview, "compiler/QuizReview.json", messages, allow_local=False)
+
         async def one(i: int) -> None:
             label, summary = sk.concepts[i]
             d = det.get(i)
@@ -598,17 +610,30 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                 if d
                 else []
             )
-            msgs = prompts.render(
-                "rubric_items",
-                data={
-                    "label": label,
-                    "summary": summary,
-                    "relations": "\n".join(rels) or summary,
-                    "failure_modes": "\n".join(fm_by_concept.get(i, [])) or "(none listed)",
-                },
-            )
+            data = {
+                "label": label,
+                "summary": summary,
+                "relations": "\n".join(rels) or summary,
+                "failure_modes": "\n".join(fm_by_concept.get(i, [])) or "(none listed)",
+            }
+            m: RubricItems | RubricItemsLong | None = None
+            if checking:
+                try:
+                    m = await llm(
+                        RubricItemsLong,
+                        "compiler/RubricItemsLong.json",
+                        prompts.render("rubric_items_long", data=data),
+                        allow_local=False,
+                    )
+                except LLMError as exc:
+                    log.warning("compile.quiz_spares_failed", concept=i, error=str(exc)[:200])
             try:
-                m: RubricItems = await llm(RubricItems, "compiler/RubricItems.json", msgs)
+                if m is None:
+                    m = await llm(
+                        RubricItems,
+                        "compiler/RubricItems.json",
+                        prompts.render("rubric_items", data=data),
+                    )
             except LLMError:
                 return
             good: list[dict[str, Any]] = [
@@ -629,6 +654,11 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                 if other := also_right(q["prompt"], q["choices"], q["correct"], facts):
                     log.info("compile.unfair_item", concept=i, also_right=other)
                     good.remove(q)
+            if checking and good:
+                try:
+                    good = await quiz_check.fair(good, ask_again)
+                except LLMError as exc:  # as before the check existed: kept, and logged
+                    log.warning("compile.quiz_unchecked", concept=i, error=str(exc)[:200])
             if good:
                 items[i] = good
 

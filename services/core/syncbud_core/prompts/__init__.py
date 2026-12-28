@@ -20,6 +20,8 @@ VERSIONS: dict[str, int] = {
     "concept_details": 1,
     "code_draft": 1,
     "rubric_items": 1,
+    "rubric_items_long": 1,
+    "quiz_review": 1,
     "coverage": 1,
     "recover": 1,
 }
