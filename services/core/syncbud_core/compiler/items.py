@@ -49,12 +49,46 @@ _STOP = frozenset(
         "into",
     ]
 )
-_CATCH_ALL = re.compile(r"\b(all|none|both|neither) of (the above|these)\b", re.IGNORECASE)
+_CATCH_ALL = re.compile(
+    r"(all|none|both|neither|any) (of )?(the |these |those )?(above|options|choices|answers)"
+    r"( (are|is)\b.*)?"
+    r"|(all|none|both|neither|any) of (these|those|them)( (are|is)\b.*)?"
+    r"|(all|none|both|neither) (are|is) (correct|true|right|false|wrong|valid)",
+    re.IGNORECASE,
+)
+_ORDINAL = r"(first|second|third|fourth|fifth|last)"
+_POSITION = re.compile(
+    rf"\b{_ORDINAL} (choice|option|answer)\b|\b(choice|option) \(?([1-5]|[A-E])\b",
+    re.IGNORECASE,
+)
+# a whole choice that points at others: "Both A and C", "B and D are correct"
+_LETTERS = re.compile(r"((both|neither|only) )?[A-E] (and|or|nor|&) [A-E]( (are|is)\b.*)?", re.I)
+_LABEL = re.compile(r"\(?([A-Ea-e]|[1-5])[).:] +")
+
+
+def _whole(pattern: re.Pattern[str], choice: str) -> bool:
+    return pattern.fullmatch(" ".join(choice.split()).rstrip(".")) is not None
 
 
 def catch_all(choice: str) -> bool:
     """ "All of the above": unfair beside other right choices, and only makes sense when last."""
-    return _CATCH_ALL.search(choice) is not None
+    return _whole(_CATCH_ALL, choice)
+
+
+def names_a_position(prompt: str, choices: Sequence[str], why: str) -> bool:
+    """The question or its explanation points at a place in the list ("the second choice",
+    "Both A and C"), so it is only right in the order it was written (D-100)."""
+    texts = [prompt, why, *choices]
+    return any(_POSITION.search(t) for t in texts) or any(_whole(_LETTERS, c) for c in choices)
+
+
+def unlabelled(choices: Sequence[str]) -> list[str]:
+    """Choices without written-in labels ("A: ...", "2) ..."), which give the old order away."""
+    found = [_LABEL.match(c) for c in choices]
+    labels = [m[1].lower() if m else "" for m in found]
+    if labels not in (list("abcde")[: len(labels)], list("12345")[: len(labels)]):
+        return list(choices)
+    return [c[m.end() :] if m else c for c, m in zip(choices, found, strict=True)]
 
 
 # "Which is NOT ...": there the other choices are meant to fit the relation

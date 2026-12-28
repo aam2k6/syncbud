@@ -8,7 +8,7 @@ from collections import Counter
 from typing import Any
 
 import pytest
-from syncbud_core.compiler.items import also_right
+from syncbud_core.compiler.items import also_right, catch_all, names_a_position, unlabelled
 from syncbud_core.compiler.pipeline import Deps, compile_aim
 from syncbud_core.learning import Loop, shuffled
 from syncbud_core.llm import Router
@@ -85,6 +85,7 @@ async def test_D_094_an_unfair_question_never_reaches_the_map() -> None:
                     {**fair, "correct": 1, "why": "He does."},
                     {**unfair, **third, "correct": 0, "why": "He is."},
                     {**fair, "prompt": "Who takes Sita away?", "correct": 1, "why": "He does."},
+                    {**fair, "prompt": "Who?", "correct": 1, "why": "It is the second choice."},
                     {  # D-100: the prompt forbids catch-all choices, but models write them
                         "prompt": "Who helps Rama?",
                         "choices": ["Hanuman", "Sugriva", "All of the above"],
@@ -130,14 +131,94 @@ def test_D_100_a_catch_all_choice_in_an_older_map_stays_last(right: int) -> None
         assert out["choices"][out["correct"]] == choices[right]
 
 
-async def test_D_100_the_learner_gets_the_shuffled_order_and_is_checked_against_it() -> None:
-    store = InMemoryLearningStore()
-    user, places = uuid.uuid4(), Counter[int]()
-    for _ in range(40):
-        mcq = [{**MCQ, "correct": 0, "why": "He does."}]
-        c = Concept(uuid.uuid4(), uuid.uuid4(), "c0", 0, "Sita", "", "rubric", {}, [], [], mcq)
-        item = await Loop(store, FakeKernels())._new_item(user, c)
-        q = item.payload["mcq"]
-        assert q["choices"][q["correct"]] == "Ravana"
-        places[q["correct"]] += 1
+def rubric_concept(mcq: list[dict[str, Any]], aim: uuid.UUID, *facts: str) -> Concept:
+    rel = [
+        {"id": f, "subject": f, "relation": "is", "object": "true", "order": k, "essential": True}
+        for k, f in enumerate(facts)
+    ]
+    return Concept(uuid.uuid4(), aim, "c0", 0, "Sita", "", "rubric", {}, rel, [], mcq)
+
+
+def open_card(view: dict[str, Any]) -> dict[str, Any]:
+    card: dict[str, Any] = view["a2ui"][-1]["updateComponents"]["components"][0]
+    return card
+
+
+async def test_D_100_the_learner_is_checked_against_the_order_they_saw() -> None:
+    store, user, places = InMemoryLearningStore(), uuid.uuid4(), Counter[str]()
+    loop = Loop(store, FakeKernels())
+    for k in range(40):
+        c = rubric_concept([{**MCQ, "correct": 0, "why": "He does."}], uuid.uuid4())
+        store.concept_rows[c.id] = c
+        view = await loop.start(user, c)
+        assert open_card(await loop.start(user, c)) == open_card(view)  # reopening: same order
+        shown = {o["label"]: o["id"] for o in open_card(view)["answer"]["options"]}
+        places[shown["Ravana"]] += 1
+        item = uuid.UUID(open_card(view)["item_id"])
+        pick = "Ravana" if k % 2 else "Rama"
+        verdict = (await loop.act(user, item, "submit_answer", shown[pick]))["verdict"]
+        assert verdict["correct"] is (pick == "Ravana") and verdict["expected"] == "Ravana"
     assert len(places) == 4
+
+
+@pytest.mark.parametrize("right", [4, -1, "1", None])
+async def test_D_100_a_broken_stored_question_does_not_lock_the_concept(right: Any) -> None:
+    store, user = InMemoryLearningStore(), uuid.uuid4()
+    good = {"prompt": "Who is brave?", "choices": ["Hanuman", "x"], "correct": 0, "why": ""}
+    c = rubric_concept([{**MCQ, "correct": right, "why": ""}, good], uuid.uuid4())
+    assert open_card(await Loop(store, FakeKernels()).start(user, c))["prompt"] == "Who is brave?"
+
+
+async def test_D_100_the_answer_to_a_graph_question_is_not_listed_above_it() -> None:
+    store, user, aim = InMemoryLearningStore(), uuid.uuid4(), uuid.uuid4()
+    mine = rubric_concept([], aim, "Gravity", "Mass")
+    for c in (mine, rubric_concept([], aim, "Iron", "Gold", "Tin")):
+        store.concept_rows[c.id] = c
+    view = await Loop(store, FakeKernels()).start(user, mine)
+    labels = {o["label"] for o in open_card(view)["answer"]["options"]}
+    assert labels & {"Gravity is true", "Mass is true"}
+    assert view["relations"] and not labels & set(view["relations"])
+
+
+@pytest.mark.parametrize(
+    ("choice", "yes"),
+    [
+        ("All of the  above.", True),
+        ("All the above", True),
+        ("None of these", True),
+        ("None are correct", True),
+        ("Any of the options", True),
+        ("None", False),  # a Python value
+        ("None of these reactions need light", False),
+        ("Both of these curves shift right", False),
+        ("All living things need water", False),
+    ],
+)
+def test_D_100_catch_all_wording(choice: str, yes: bool) -> None:
+    assert catch_all(choice) is yes
+
+
+@pytest.mark.parametrize(
+    ("choices", "why", "yes"),
+    [
+        (["x", "y"], "This matches the second choice.", True),
+        (["x", "y"], "The answer is choice 1.", True),
+        (["x", "y", "z", "Both A and C"], "", True),
+        (["That either A or B occurs", "That A occurs"], "P(A or B) adds both.", False),
+        (["x", "y"], "The first law is about inertia.", False),
+    ],
+)
+def test_D_100_a_question_that_names_a_position_keeps_its_order(
+    choices: list[str], why: str, yes: bool
+) -> None:
+    assert names_a_position("p", choices, why) is yes
+    if yes:
+        mcq = {"prompt": "p", "choices": choices, "correct": 1, "why": why}
+        assert all(shuffled(mcq, s) == mcq for s in range(20))
+
+
+def test_D_100_written_in_labels_are_removed_only_when_they_number_the_list() -> None:
+    assert unlabelled(["A: slow", "B: fast", "C: even"]) == ["slow", "fast", "even"]
+    assert unlabelled(["1) slow", "2) fast"]) == ["slow", "fast"]
+    kept = ["a: b", "c: d", "ratio 1: 2"]
+    assert unlabelled(kept) == kept

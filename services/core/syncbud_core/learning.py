@@ -18,7 +18,7 @@ from typing import Any
 import structlog
 
 from .a2ui import builders
-from .compiler.items import catch_all
+from .compiler.items import catch_all, names_a_position, unlabelled
 from .compiler.kernels import KernelCallError, KernelClient
 from .store import Concept, ConceptState, Item, LearningStore
 
@@ -84,17 +84,22 @@ def _seed(user_id: uuid.UUID, concept_id: uuid.UUID, n: int) -> int:
     )
 
 
+def _statement(r: dict[str, Any]) -> str:
+    return f"{r['subject']} {r['relation']} {r['object']}"[:120]
+
+
 def _fallback_mcq(concept: Concept, others: Sequence[Concept], n: int) -> dict[str, Any] | None:
     """A check question built only from the graph: which statement belongs to this concept?"""
 
-    def stmt(r: dict[str, Any]) -> str:
-        return f"{r['subject']} {r['relation']} {r['object']}"[:120]
-
-    mine = [stmt(r) for r in concept.relations if r.get("essential")] or [
-        stmt(r) for r in concept.relations
+    mine = [_statement(r) for r in concept.relations if r.get("essential")] or [
+        _statement(r) for r in concept.relations
     ]
     pool = [
-        stmt(r) for o in others if o.id != concept.id for r in o.relations if r.get("essential")
+        _statement(r)
+        for o in others
+        if o.id != concept.id
+        for r in o.relations
+        if r.get("essential")
     ]
     pool = [p for p in dict.fromkeys(pool) if p not in mine]
     if not mine or len(pool) < 2:
@@ -110,14 +115,29 @@ def _fallback_mcq(concept: Concept, others: Sequence[Concept], n: int) -> dict[s
         "choices": choices,
         "correct": pos,
         "why": f"It is one of the essential relations of {concept.label}.",
+        "asks_for": right,  # hidden from "Key ideas" while this question is open
     }
+
+
+def usable(mcq: dict[str, Any]) -> bool:
+    """A stored question that can be shown and checked (a bad one must not lock the concept)."""
+    choices, right = mcq.get("choices"), mcq.get("correct")
+    return (
+        isinstance(choices, list)
+        and len(choices) > 1
+        and type(right) is int
+        and 0 <= right < len(choices)
+    )
 
 
 def shuffled(mcq: dict[str, Any], seed: int) -> dict[str, Any]:
     """D-100: the options in an order fixed by the item's seed. Models put the right choice first
     or second about 4 times in 5, so their own order gives answers away. A catch-all choice
-    ("all of the above") in an older map stays last."""
-    choices = mcq["choices"]
+    ("all of the above") in an older map stays last, and a question that points at positions
+    ("the second choice") keeps its order."""
+    if names_a_position(mcq["prompt"], mcq["choices"], mcq.get("why") or ""):
+        return mcq
+    choices = unlabelled(mcq["choices"])
     order = [k for k in range(len(choices)) if not catch_all(choices[k])]
     random.Random(seed).shuffle(order)  # layout only, not security
     order += [k for k in range(len(choices)) if catch_all(choices[k])]
@@ -155,7 +175,8 @@ class Loop:
             payload = None
         if payload is None:
             kind = "rubric"
-            mcq = concept.mcq[n % len(concept.mcq)] if concept.mcq else None
+            good = [q for q in concept.mcq if usable(q)]
+            mcq = good[n % len(good)] if good else None
             if mcq is None:
                 others = await self.store.concepts(concept.aim_id)
                 mcq = _fallback_mcq(concept, others, n)
@@ -224,12 +245,14 @@ class Loop:
         state = (await self.store.states(user_id, [concept.id])).get(concept.id) or ConceptState()
         a2ui = list(extra or [])
         surface_id = f"concept_{concept.id.hex}"
+        asked = None
         if state.stage != "UNDERSTOOD":
             item = await self.store.open_item(user_id, concept.id) or await self._new_item(
                 user_id, concept
             )
             a2ui += self._render(item, await self.store.count_items(user_id, concept.id))
             surface_id = f"item_{item.id.hex}"
+            asked = (item.payload.get("mcq") or {}).get("asks_for")
         return {
             "concept_id": str(concept.id),
             "aim_id": str(concept.aim_id),
@@ -239,7 +262,7 @@ class Loop:
             "relations": [
                 builders.plain(f"{r['subject']} {r['relation']} {r['object']}", 280)
                 for r in sorted(concept.relations, key=lambda r: r["order"])
-                if r.get("essential")
+                if r.get("essential") and _statement(r) != asked
             ][:6],
             "stage": state.stage,
             "progress": {"answered": state.answered, "correct": state.correct, "total": ROUND},

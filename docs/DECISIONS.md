@@ -422,7 +422,7 @@ NFR-PRIV-2 were updated accordingly.
   fields. (2) The harness (`leakage_problems`) marks an eval compile as an error if any source
   is not a public `https://` Wikipedia page or names the repo or a golden file; eval compiles
   get no uploads. (3) No golden aim's text names all its own reference concepts. Any new
-  source kind (M1.5 idea 3: OpenStax, Simple English Wikipedia) must be added to
+  source kind (M1.5 idea 3: Simple English Wikipedia; OpenStax ruled out by D-099) must be added to
   `EVAL_SOURCE_KINDS` explicitly, with its own check that it is a public page.
 - **Why:** M1.5 tunes for recall against the golden references; if they reached the compiler
   (as a source, a seed or a prompt example), recall would rise without the product improving.
@@ -483,7 +483,7 @@ NFR-PRIV-2 were updated accordingly.
   `reference_gaps` for concepts that reference does not clearly cover. An eval compile is an
   error only if one of its sources matches that aim's reference (normalised URL prefix, or
   the same title). The allowed compile sources (English Wikipedia, Simple English Wikipedia,
-  OpenStax) are listed by host in `data/config/compile_sources.yaml`; a source outside it is
+  and until D-099 OpenStax) are listed by host in `data/config/compile_sources.yaml`; a source outside it is
   reported per case (`unlisted_sources`), never an error. The other two checks stay (runtime
   code never reads golden files; no aim names all its own references). A test also keeps
   every reference off the allowed hosts, so a reference never blocks an allowed source.
@@ -1005,7 +1005,7 @@ special cases (linear/quadratic/logarithmic time).
 - **Finding:** each OpenStax page says the book "may not be used in the training of large language models or otherwise be ingested into
   large language models or generative AI offerings without OpenStax's prior written permission"; most live books are also
   non-commercial (CC BY-NC-SA). M1.5's plan (assumption B) had taken CC BY 4.0 for granted.
-- **Decision:** no OpenStax text goes into a compile, a prompt or an eval. It is off the list of compile sources. The app never
+- **Decision:** nothing is fetched from OpenStax for a compile, a prompt or an eval (Wikipedia pages that reuse its CC BY text stay). It is off the list of compile sources. The app never
   used it. The pages fetched to check this were deleted; none was sent to a model by the app or the evals.
 - **Rejected:** using only the few CC BY books (thin coverage, the AI clause may apply there too); asking for permission
   (Akul's call, slow; possible later).
@@ -1019,18 +1019,22 @@ special cases (linear/quadratic/logarithmic time).
 
 ## D-100 Quiz options are shuffled by the app (2026-12-28)
 - **Finding:** AI-written check questions were shown in the order the model wrote them. In the 1,797 recorded hosted questions
-  the right choice is first or second 78% of the time and fourth 3%, though the prompt asks to vary it. Picking the top options
-  could pass a concept. 'All of the above' also appears, though the prompt forbids it, often beside other right choices.
+  (1,788 on this branch; about 1 in 7 written by the local model in hosted runs) the right choice is first or second 78% of the time and fourth 3%, though the prompt asks to vary it. Picking the top options
+  could pass a concept. 'All of the above' also appears (10 questions), though the prompt forbids it.
 - **Decision:** the order is shuffled when a question is made for a learner, fixed by the item's seed, so already saved maps
-  are covered and an item always looks the same. New maps drop questions with a catch-all choice; in older maps it stays last.
+  are covered and an item always looks the same (a question already open keeps its old order until answered). New maps drop questions with a catch-all choice; in older maps it stays last.
 - **Rejected:** a stronger prompt (already asked, ignored; changes every recording); shuffling in the compiler (misses saved maps).
 - **Open:** the right choice is also the single longest in 46% of the questions (chance 25%), and over 1.3 times the next longest in
-  17%. Needs a prompt or a filter with replacement questions, so it is tested with the next prompt change, not now.
+  18%. Needs a prompt or a filter with replacement questions, so it is tested with the next prompt change, not now.
+- **After review (9 findings):** a question that points at a position ("the second choice", "Both A and C") is dropped from new maps
+  and keeps its order in saved ones; written-in labels ("A: ...") are removed; a broken stored question is skipped instead of
+  locking the concept; catch-all wording is matched on the whole choice; the answer to a question built from the graph is no
+  longer listed under "Key ideas" above it. Open: a concept with fewer than 4 questions repeats one after showing its answer.
 
 ## D-101 Some AI-written quiz questions are wrong: finding, not yet fixed (2026-12-28)
 - **Finding:** one reader (Claude) checked 60 random questions out of the 1,797 recorded hosted ones: 4 mark a wrong answer as right,
   7 have more than one right choice, 3 are loose. So about 11 in 60 (18%, 95% range 11% to 30%) could mark a learner unfairly. The
-  recordings mix prompt versions and trials, so this is not the rate of one shipped map. D-094's check is by wording only and
+  recordings mix models, prompt versions and trials: for gpt-oss-120b alone, the main hosted model, it is 6 in 39 (15%). D-094's check is by wording only and
   misses these. Sample and labels: `docs/review/quiz-audit-2026-12-28.jsonl` (needs a second reader).
 - **Not affected:** maths and code questions made and checked by the kernels.
 - **Next (proposal):** a blind check. A strong model answers each question without seeing the marked answer, and may say "several are
