@@ -315,6 +315,19 @@ async def test_D_092_a_full_failure_mode_makes_room_without_taking_a_last_one() 
     # 2 has another mode, so 2 makes room; 3 and 4 keep the only one they have
     out = await _recover_into([full, ("Other", [2])], ["Counting outcomes"])
     assert out.failure_modes[0][1] == [0, 1, n, 3, 4]
+    # nobody in the first full mode can spare theirs, but 9 in the second one can
+    sk = Skeleton(
+        [(f"idea {k}", "s") for k in range(10)],
+        [full, ("Mixing up units", [5, 6, 7, 8, 9]), ("Other", [9])],
+        [],
+    )
+    d = Skeleton([("Tides", "s")], [("Counting a case twice", [0]), ("Mixing up units", [0])])
+
+    async def ask(concepts: list[str], dropped: list[str]) -> Any:
+        return reply((0, "x"))
+
+    two = await recover_drafted(sk, [d], HashEmbedder(), ask)
+    assert [idx for _, idx in two.failure_modes[:2]] == [[0, 1, 2, 3, 4], [5, 6, 7, 8, 10]]
     # nobody can spare theirs: the mode stays as voted
     assert (await _recover_into([full], ["Counting outcomes"])).failure_modes == [full]
     # two recovered concepts: the second never pushes out the first

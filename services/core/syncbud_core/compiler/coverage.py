@@ -235,19 +235,20 @@ def _drafted_failure_modes(
         mode = next((m for m in lost if j in m[1] and m not in out), None)
         if mode is not None:
             out.append(mode)
-        elif at_limit := next((idx for idx, left in full if j in left), None):
-            # Its only drafted mode already lists 5 concepts. One of them makes room only if it
+        elif at_limit := [idx for idx, left in full if j in left]:
+            # Its drafted modes already list 5 concepts each. One of those makes room only if it
             # was not recovered itself and has another mode, so nobody loses their last one.
-            spare = next(
+            swap = next(
                 (
-                    i
-                    for i in reversed(at_limit)
-                    if i not in new and sum(i in idx for _, idx in out) > 1
+                    (idx, i)
+                    for idx in at_limit
+                    for i in reversed(idx)
+                    if i not in new and sum(i in other for _, other in out) > 1
                 ),
                 None,
             )
-            if spare is None:
+            if swap is None:
                 log.info("compile.failure_mode_full", concept=j)
             else:
-                at_limit[at_limit.index(spare)] = j
+                swap[0][swap[0].index(swap[1])] = j
     return out[: MAX_FAILURE_MODES + len(new)]

@@ -228,6 +228,9 @@ async def test_D_093_stale_compiles_end_as_failed() -> None:
                 text("UPDATE aims SET updated_at = now() - interval '46 minutes' WHERE id = :id"),
                 {"id": old.id},
             )
+        await store.fail_stale_compiles(2700, "Please try again.", frozenset({old.id}))
+        kept = await store.get_aim(old.id)  # its job is still running
+        assert kept is not None and kept.status == "compiling"
         assert await store.fail_stale_compiles(2700, "Please try again.") >= 1
         got = await store.get_aim(old.id)
         assert got is not None and (got.status, got.message) == ("failed", "Please try again.")

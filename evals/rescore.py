@@ -104,16 +104,15 @@ async def rescore_report(embedder: Any, judge: LLMJudge, path: pathlib.Path) -> 
     }
 
 
-async def check_pairs(embedder: Any, judge: LLMJudge) -> dict[str, Any]:
+async def check_pairs(
+    embedder: Any, judge: LLMJudge, name: str = "matcher_pairs.jsonl"
+) -> dict[str, Any]:
     """The labelled pairs, each with its aim (the judge always sees the aim, as in scoring).
     The matcher must accept every true pair and reject every false one; pairs marked
     `"same": null` are close calls, reported but not gated."""
-    rows = [
-        json.loads(x)
-        for x in (ROOT / "golden" / "matcher_pairs.jsonl").read_text().splitlines()
-        if x.strip()
-    ]
+    rows = [json.loads(x) for x in (ROOT / "golden" / name).read_text().splitlines() if x.strip()]
     aims = {k: v["aim"] for k, v in golden_aims().items()}
+    aims |= {r["aim"]: r["aim_text"] for r in rows if "aim_text" in r}  # D-095: not golden aims
     got: dict[int, Match] = {}
     unknown: set[int] = set()  # a decision still pending is neither a match nor a reject
     pending: dict[str, list[tuple[int, JudgeItem]]] = {}
@@ -199,6 +198,9 @@ async def main(argv: list[str] | None = None) -> int:
     ap.add_argument("reports", nargs="*")
     ap.add_argument("--mode", choices=["replay", "record"], default="replay")
     ap.add_argument("--env-file", default="")
+    ap.add_argument(
+        "--pairs-file", default="matcher_pairs.jsonl", help="labelled pairs in evals/golden"
+    )
     ap.add_argument("--pairs", action="store_true", help="also check the true/false pairs")
     a = ap.parse_args(argv)
     if a.env_file:
@@ -218,7 +220,7 @@ async def main(argv: list[str] | None = None) -> int:
     async def run(final: bool) -> bool:
         ok = True
         if a.pairs:
-            pairs = await check_pairs(embedder, judge)
+            pairs = await check_pairs(embedder, judge, a.pairs_file)
             ok &= pairs["passed"]
             if final:
                 print(json.dumps({"pairs": pairs}, indent=1))

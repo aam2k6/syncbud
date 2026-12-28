@@ -119,10 +119,16 @@ class InMemoryLearningStore:
         if aim_type is not None:
             a.aim_type = aim_type
 
-    async def fail_stale_compiles(self, older_than_s: float, message: str) -> int:
+    async def fail_stale_compiles(
+        self, older_than_s: float, message: str, running: frozenset[uuid.UUID] = frozenset()
+    ) -> int:
         since = self.compiling_since
         limit = datetime.now(UTC) - timedelta(seconds=older_than_s)
-        stale = [a for a in self.aims.values() if a.status == "compiling" and since[a.id] < limit]
+        stale = [
+            a
+            for a in self.aims.values()
+            if a.status == "compiling" and since[a.id] < limit and a.id not in running
+        ]
         for a in stale:
             a.status, a.message = "failed", message
         return len(stale)

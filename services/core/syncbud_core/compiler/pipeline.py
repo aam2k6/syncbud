@@ -33,6 +33,7 @@ from ..retrieval.search import Passage
 from . import gates, validate
 from .consensus import consensus, dedupe_failure_modes
 from .coverage import MAX_ADDITIONS, cover_topics, recover_drafted
+from .items import also_right
 from .kernels import KernelCallError, KernelClient
 from .skeleton import MAX_CONCEPTS, Skeleton, clean_text
 
@@ -599,7 +600,7 @@ def build(deps: Deps, fill: bool = False) -> Any:
                 m: RubricItems = await llm(RubricItems, "compiler/RubricItems.json", msgs)
             except LLMError:
                 return
-            good = [
+            good: list[dict[str, Any]] = [
                 {
                     "prompt": it.prompt,
                     "choices": [c.root for c in it.choices],
@@ -610,6 +611,11 @@ def build(deps: Deps, fill: bool = False) -> Any:
                 if it.correct < len(it.choices)
                 and len({c.root.strip().lower() for c in it.choices}) == len(it.choices)
             ]
+            facts = [(r.subject, r.relation, r.object) for r in d.relations] if d else []
+            for q in list(good):  # D-094: one right choice per question
+                if other := also_right(q["prompt"], q["choices"], q["correct"], facts):
+                    log.info("compile.unfair_item", concept=i, also_right=other)
+                    good.remove(q)
             if good:
                 items[i] = good
 

@@ -100,7 +100,7 @@ def test_D_042_summary_reports_size_and_precision_with_recall() -> None:
 
 def _golden_terms() -> set[str]:
     terms: set[str] = set()
-    for name in ("aims.jsonl", "heldout_aims.jsonl"):
+    for name in ("aims.jsonl", "heldout_aims.jsonl", "unseen_aims.jsonl"):
         for line in (ROOT / "evals" / "golden" / name).read_text().splitlines():
             if not line.strip():
                 continue

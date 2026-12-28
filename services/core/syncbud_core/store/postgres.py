@@ -229,15 +229,19 @@ class PostgresLearningStore:
                 },
             )
 
-    async def fail_stale_compiles(self, older_than_s: float, message: str) -> int:
-        """End aims whose job is gone: "compiling" for longer than a job may run (D-093)."""
+    async def fail_stale_compiles(
+        self, older_than_s: float, message: str, running: frozenset[uuid.UUID] = frozenset()
+    ) -> int:
+        """End aims whose job is gone: "compiling" for longer than a job may run (D-093).
+        `running`: jobs this worker is still on (the wall clock also counts sleep)."""
         async with self._engine.begin() as c:
             res = await c.execute(
                 text(
                     "UPDATE aims SET status = 'failed', message = :m, updated_at = now() "
-                    "WHERE status = 'compiling' AND updated_at < now() - make_interval(secs => :s)"
+                    "WHERE status = 'compiling' AND updated_at < now() - make_interval(secs => :s) "
+                    "AND NOT (id = ANY(CAST(:r AS uuid[])))"
                 ),
-                {"m": message, "s": older_than_s},
+                {"m": message, "s": older_than_s, "r": list(running)},
             )
         return res.rowcount
 

@@ -470,3 +470,21 @@ async def test_D_091_questions_that_never_settle_fail_loudly() -> None:
     with pytest.raises(RuntimeError, match="open questions"):
         await answer_all(collect, judge)
     assert rounds == MAX_ROUNDS + 1
+
+
+async def test_D_095_story_pairs_reach_the_judge_with_their_own_aim_text() -> None:
+    from evals.rescore import check_pairs
+
+    class Emb:
+        async def embed(self, texts: list[str]) -> list[list[float]]:
+            return [[1.0, 0.0] if i % 2 else [0.8, 0.6] for i, _ in enumerate(texts)]
+
+    seen: set[str] = set()
+
+    async def judge(aim: str, items: list[JudgeItem]) -> Any:
+        seen.add(aim)
+        return [(None, "no") for _ in items], "fake"
+
+    out = await check_pairs(Emb(), judge, "matcher_pairs_stories.jsonl")  # type: ignore[arg-type]
+    assert "Tell me the story of Macbeth" in seen
+    assert out["missed_true"] > 0 and out["false_matches"] == 0 and out["passed"] is False
