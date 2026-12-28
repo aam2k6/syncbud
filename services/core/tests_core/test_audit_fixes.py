@@ -14,6 +14,7 @@ from syncbud_core.compiler.kernels import (
     HttpKernelClient,
     KernelCallError,
     KernelUnavailableError,
+    UnreadableAnswerError,
 )
 from syncbud_core.compiler.pipeline import Deps, compile_aim, fill_concepts
 from syncbud_core.learning import PLACEHOLDER, Loop, LoopError
@@ -109,6 +110,10 @@ async def test_a_runner_that_is_down_is_a_kernel_error() -> None:
     with pytest.raises(KernelCallError) as exc:
         await client.run("math", "generate", {})
     assert not isinstance(exc.value, KernelUnavailableError)
+    reply = httpx.Response(400, json={"detail": "Type a whole number."})
+    client = HttpKernelClient("http://kernels", httpx.MockTransport(lambda _: reply))
+    with pytest.raises(UnreadableAnswerError, match="Type a whole number"):
+        await client.run("math", "check", {})
 
 
 async def test_an_outage_never_uses_up_the_answer() -> None:
@@ -230,6 +235,19 @@ async def test_an_outage_after_the_answer_still_shows_its_result(name: str) -> N
         await loop.start(user, c)
     kernels.down = False
     assert (await loop.start(user, c))["surface_id"].startswith("item_")
+
+
+@pytest.mark.parametrize("text", ["abc", "three", "1/0", ""])
+async def test_D_103_an_unreadable_answer_is_asked_again(text: str) -> None:
+    c = concept("math", {"family": "prob.bayes"})
+    loop, store, _ = loop_with(c)
+    user = uuid.uuid4()
+    item = open_id(await loop.start(user, c))
+    with pytest.raises(UnreadableAnswerError):
+        await loop.act(user, item, "submit_answer", text)
+    assert store.items[item].answered_at is None and len(store.items) == 1
+    out = await loop.act(user, item, "submit_answer", "1/2")
+    assert out["concept"]["progress"]["answered"] == 1
 
 
 async def test_an_old_empty_item_cannot_be_answered() -> None:

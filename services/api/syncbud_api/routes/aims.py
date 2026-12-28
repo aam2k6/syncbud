@@ -14,7 +14,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 from syncbud_core.a2ui import builders
-from syncbud_core.compiler.kernels import KernelCallError
+from syncbud_core.compiler.kernels import KernelCallError, UnreadableAnswerError
 from syncbud_core.learning import Loop, LoopError, node_states, start_concept
 from syncbud_core.retrieval.documents import MAX_UPLOAD_BYTES, UploadError, parse_upload, sniff
 from syncbud_core.store import Aim, Concept, LearningStore
@@ -259,6 +259,8 @@ async def act(body: ActionRequest, request: Request, user: CurrentUser) -> Actio
         result = await _loop(request).act(user.id, item_id, body.name, body.answer)
     except LoopError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, NOT_FOUND) from exc
+    except UnreadableAnswerError as exc:  # D-103: the question stays open
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
     except (KernelCallError, OSError) as exc:
         raise _kernel_unavailable(exc) from exc
     return ActionResult.model_validate(result)

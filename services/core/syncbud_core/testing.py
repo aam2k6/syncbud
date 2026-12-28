@@ -161,6 +161,16 @@ class FakeKernels:
         self.ops: list[str] = []
 
     async def run(self, kernel: str, op: str, payload: dict[str, Any]) -> dict[str, Any]:
+        from syncbud_kernels.answers import AnswerError
+
+        from .compiler.kernels import UnreadableAnswerError
+
+        try:
+            return await self._run(kernel, op, payload)
+        except AnswerError as exc:  # as the runner's HTTP 400
+            raise UnreadableAnswerError(str(exc)) from exc
+
+    async def _run(self, kernel: str, op: str, payload: dict[str, Any]) -> dict[str, Any]:
         from syncbud_kernels import code_kernel, math_kernel
 
         self.ops.append(f"{kernel}.{op}")

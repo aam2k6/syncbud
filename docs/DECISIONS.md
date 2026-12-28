@@ -1079,7 +1079,7 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   1. A guest token ends after exactly 30 days, even for an active learner (SRS: 30 days without activity). Belongs with M2 accounts.
   2. Behind k3s's load balancer the API may see one address for all visitors, so the per-IP limits would hit everyone together.
      Check at the first deploy (`externalTrafficPolicy: Local`).
-  3. An answer that cannot be read ("abc" for a number) counts as wrong instead of asking again.
+  3. (Fixed in D-103.)
   4. Four questions but three question styles, so the fourth repeats a style (numbers can still repeat by rare chance, inputs only when all were used).
   5. Home shows a developer link ("A2UI renderer demo"), here and on the M2 branch. "Free tier" wording is already gone on M2.
   6. Quiz correctness (D-101) and concepts with fewer than four quiz questions (D-100).
@@ -1096,3 +1096,10 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Review:** 11 findings by an independent reviewer, then 7 and 5 smaller ones on the corrections. All fixed except item 8 and, in part, repeats
   (items 4 and 9) and traces of loops (item 11).
   Not checked: web tests, browser tests and evals on this branch (they need the app's containers; after the v3 run).
+
+## D-103 An answer that cannot be read is asked again (2026-12-28)
+- **Decision:** text that is not a number or value ("abc", "1/0") is no longer marked wrong. The kernel runner answers HTTP 400 with the
+  hint, the API 422, the web page shows the hint, and the question stays open with no evidence stored.
+- **Kept as wrong:** "raises ..." for a program that does not raise: it is a real answer. A decimal with too few digits, too.
+- **Rejected:** a new "unreadable" field in the verdict (a schema change on every client for the same result).
+- **Order of work (Akul, 2026-12-28):** only judging and hosted compiles wait for the quota; everything else runs in between.

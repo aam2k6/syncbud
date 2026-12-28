@@ -456,3 +456,25 @@ def test_D_102_a_small_clock_step_does_not_refuse_a_token() -> None:
         else:
             with pytest.raises(jwt.InvalidTokenError):
                 verify_token(t, secret)
+
+
+def test_D_103_an_unreadable_answer_gets_a_hint_not_a_mark(
+    client: TestClient, token: str, store: InMemoryLearningStore
+) -> None:
+    aim_id = client.post("/v1/aims", json={"text": "Bayes"}, headers=auth(token)).json()["aim_id"]
+    assert client.portal is not None
+    client.portal.call(compile_now, store, uuid.UUID(aim_id))
+    maths = next(c for c in store.concept_rows.values() if c.oracle == "math")
+    view = client.post(f"/v1/concepts/{maths.id}/start", headers=auth(token)).json()
+    card = item_card(view)
+    body = {
+        "surface_id": view["surface_id"],
+        "component_id": "root",
+        "name": "submit_answer",
+        "item_id": card["item_id"],
+        "answer": "abc",
+    }
+    r = client.post("/v1/actions", json=body, headers=auth(token))
+    assert r.status_code == 422 and r.json()["detail"].startswith("Type a")
+    after = client.get(f"/v1/concepts/{maths.id}", headers=auth(token)).json()
+    assert after["surface_id"] == view["surface_id"] and after["progress"]["answered"] == 0

@@ -17,7 +17,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from .answers import AnswerError, normalise, parse_literal, same, show
+from .answers import normalise, parse_literal, same, show
 from .sandbox import Limits, nsjail_argv
 
 MARKER = "__SYNCBUD_RESULT__"
@@ -344,16 +344,9 @@ async def check(runner: Runner, item: dict[str, Any], answer: str) -> dict[str, 
         correct = answer.strip().lower().startswith(("error", "raise", expected["raises"].lower()))
         exp_text = f"raises {expected['raises']}"
     else:
-        try:
-            correct = same(parse_literal(answer), normalise(expected))
-        except AnswerError as exc:
-            return {
-                "correct": False,
-                "score": 0.0,
-                "explanation": str(exc),
-                "expected": show(expected)[:280],
-                "judged": False,
-            }
+        # "raises ..." is a real (wrong) answer here; asking again would tell it is wrong for free
+        guess = answer.strip().lower().startswith(("error", "raise"))
+        correct = not guess and same(parse_literal(answer), normalise(expected))
         exp_text = show(expected)[:280]
     return {
         "correct": correct,

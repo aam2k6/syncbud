@@ -30,9 +30,18 @@ def test_FR_KER_1_code_over_http(runner: Any, bsearch_spec: dict[str, Any]) -> N
     ).json()
     assert "expected" not in item and item["kernel"] == "code"
     verdict = client.post(
-        "/run", json={"kernel": "code", "op": "check", "payload": {"item": item, "answer": "nope"}}
+        "/run", json={"kernel": "code", "op": "check", "payload": {"item": item, "answer": "[99]"}}
     ).json()
     assert verdict["correct"] is False
+    unread = client.post(  # D-103: not a value, so not a wrong answer
+        "/run", json={"kernel": "code", "op": "check", "payload": {"item": item, "answer": "nope"}}
+    )
+    assert unread.status_code == 400 and "Type a value" in unread.json()["detail"]
+    raises = client.post(
+        "/run",
+        json={"kernel": "code", "op": "check", "payload": {"item": item, "answer": "raises X"}},
+    )
+    assert raises.json()["correct"] is False
 
 
 def test_bad_payloads_are_422(runner: Any) -> None:

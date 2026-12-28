@@ -15,6 +15,7 @@ from syncbud_schemas.kernels.KernelItem import KernelItem
 from syncbud_schemas.kernels.KernelVerdict import KernelVerdict
 
 from . import code_kernel, math_kernel
+from .answers import AnswerError
 from .code_kernel import KernelError, NsjailRunner, Runner
 
 
@@ -42,6 +43,8 @@ def create_app(runner: Runner | None = None) -> FastAPI:
         r: Runner = request.app.state.runner
         try:
             return await _dispatch(r, req)
+        except AnswerError as exc:  # not a wrong answer: the learner is asked again (D-103)
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)[:280]) from exc
         except (KeyError, ValueError, TypeError) as exc:
             raise HTTPException(
                 status.HTTP_422_UNPROCESSABLE_CONTENT, f"bad payload: {type(exc).__name__}"

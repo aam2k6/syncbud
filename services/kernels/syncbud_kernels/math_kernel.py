@@ -16,7 +16,7 @@ from typing import Any
 
 import sympy as sp
 
-from .answers import AnswerError, parse_int, rational_matches, show
+from .answers import parse_int, rational_matches, show
 
 SURFACES = 3
 
@@ -373,13 +373,10 @@ def solve(item: dict[str, Any]) -> Fraction:
 
 def check(item: dict[str, Any], answer: str) -> dict[str, Any]:
     expected = solve(item)
-    try:
-        if item["answer_kind"] == "integer":
-            correct = parse_int(answer) == expected
-        else:
-            correct = rational_matches(expected, answer)
-    except AnswerError as exc:
-        return _verdict(False, str(exc), expected)
+    if item["answer_kind"] == "integer":
+        correct = parse_int(answer) == expected
+    else:
+        correct = rational_matches(expected, answer)
     msg = "Correct." if correct else "Not quite. Compare your steps with the exact answer."
     return _verdict(correct, msg, expected)
 
