@@ -1211,9 +1211,10 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Saved maps:** a misfit exercise is never asked again: an open one is closed, an answer sent from an old page does not count, and only quiz answers count
   towards "Understood" (`learning.oracle_of`). What a learner already understood stays.
   - **Maps served from the cache** (someone types a topic made before) show these concepts as "being prepared" while the background fill writes their
-    quizzes. If the fill gives up, they open with a simple question built from the map instead of staying closed.
+    quizzes. If the fill gives up, or cannot write a quiz, they open with a simple question built from the map instead of staying closed.
   - **Maps learners already have:** 105 of 105 such concepts on the dev machine have no quiz, so they ask that simple question, mostly the same one each
-    time. Typing the topic again gives a repaired copy. An automatic repair job was built, reviewed and **removed**: it could strand working maps and
+    time: a learner can reach "Understood" on one fact whose answer is shown after the first try (79 of the 105 have one essential relation).
+    **To settle before public learners arrive**, with the seed job run once before any release (14 of 30 seed maps are affected until then). Typing the topic again gives a repaired copy. An automatic repair job was built, reviewed and **removed**: it could strand working maps and
     slow down new ones, and there are no public learners yet.
 - **Seed maps are all made again** (`RULES` in their provenance): 30 seeds, about 20 min each on CPU, so about 10 hours or three nights.
 - **Known limits of the name rule:** a bare "Derivatives", "Differentiation" or "Determinants" is taken as maths in any subject; "Mean of a Function" gets the

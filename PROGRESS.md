@@ -25,7 +25,7 @@ Updated after every working step, so work can resume from here.
   The reviewer doubts that 0.90 is reachable this way (guess for v3: 0.80 to 0.85).
 - **Order of work after that run (written 2026-12-28 evening):** (1) judge v3 by D-096's rule; (2) on `m1.5-fixes`, the quiz checker's bar
   (D-104 there): `evals.quiz_check --hosted strong` with `--seed 100` and `--seed 101` (about 18 requests); (3) merge `m1.5-fixes`
-  (D-102 to D-106; only `docs/DECISIONS.md` conflicts, tried 12-28) once the unit has ended; (4) record the e2e replies again and run the browser tests: 10 of 11 passed on
+  (D-102 to D-108; only `docs/DECISIONS.md` conflicts, tried 12-28) once the unit has ended; (4) record the e2e replies again and run the browser tests: 10 of 11 passed on
   12-28, D-036 fails on recordings from 12-23. The new D-103 browser step has not run yet. Stopping Akul's app needs a yes each time.
 - **Running job (armed 2026-12-28, code pinned at 7feb151):** unit `syncbud-m15-v3`, starts Tue 2026-12-29 5:35 AM IST when
   the quota is back: v3 twice, the same-size control, then the judge. Expected finish 6:30 to 8:00 AM IST; if the judge
