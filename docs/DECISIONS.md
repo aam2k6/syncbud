@@ -1009,3 +1009,10 @@ special cases (linear/quadratic/logarithmic time).
   used it. The pages fetched to check this were deleted; none was sent to a model by the app or the evals.
 - **Rejected:** using only the few CC BY books (thin coverage, the AI clause may apply there too); asking for permission
   (Akul's call, slow; possible later).
+- **Wikipedia's own terms instead (measured 2026-12-28, no model, no judge):** the linked and bold terms of the aim's English and
+  Simple English pages name 12 of the 29 essentials that today's hosted maps miss (strict word match), 10 of them in the top 40 by
+  how often the page uses them: demand and supply curve, glucose, hypotenuse, remainder, congruence, antigen, antibody, reversible
+  reaction, logarithmic time (binary search). Not there: slope, intercept, residuals, the named Big-O classes, buckets, exponential growth.
+  So it can add to a glossary, not replace one: against v2's remaining misses it brings about 4 more. Kept as the next idea if v3
+  falls short: offer the top terms to the picker as one more source, no extra call. Script: `wiki_links.py` in
+  `~/.local/state/syncbud/keyterms/`. In-sample: measured on the tuning aims.
