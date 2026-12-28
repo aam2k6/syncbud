@@ -1231,3 +1231,18 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   to get a better number. Over 22 min, or a map that is not ready: D is missed. Fewer than 3 maps with 14 or more concepts: D is not shown.
 - **Also seen (open):** new local quiz questions with wrong keys ("Middle Index": 1 to 5 keyed 4, its own explanation says 3), three versions of one question
   ("Compare Target"), and keys that repeat the question ("Search Range").
+
+## D-109 Local compile over the limit after D-108: less wasted model time first (2026-12-28)
+
+- **Measured (rule fixed before the run, D-108):** CPU only, 15 concepts each: binary search 25.8 min, Big-O 25.5, linear regression 25.8; the limit
+  is 22. **ADR-011 D is missed.** `evals/reports/cpu-timing-d108.json`. The estimate in D-108 (21.5 to 23.3) was too low.
+- **Where time was wasted:** repair calls after rejected replies took about 261, 194 and 174 s per map (from the gaps between log lines, so approximate).
+  Code drafts took 205 and 213 s on two maps and gave no exercise.
+- **Change 1:** `tidy_quiz`, `tidy_additions` and `tidy_skeleton` keep the right content of a local reply that is wrapped as a schema or has a single bad
+  entry. The normal schema check still decides. On the saved local replies: 39 of 52 rejected ones are saved, 0 of 962 valid ones change. A quiz keeps
+  at least 4 questions, else the repair call is made as before.
+- **Change 2:** the first code draft runs against its own cases before the second is written. If it fails there, the pair could never be accepted.
+- **Not shown yet:** that this is enough. Without any repair call the three maps would have taken about 21.5, 22.3 and 22.9 min, so change 2 or a further
+  saving is needed too. New timing under the same rule: one run, same three aims, worst time counts.
+- **Not chosen now:** showing the map before its quizzes are written. ADR-007 sets the 22 minutes for the "full map", so counting only the time to a
+  partial map would change the target: Akul's decision, with an ADR.

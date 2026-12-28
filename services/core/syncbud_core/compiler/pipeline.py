@@ -14,7 +14,7 @@ import hashlib
 import re
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Protocol, TypedDict
+from typing import Any, Protocol, TypedDict, get_args
 
 import structlog
 from pydantic import ValidationError
@@ -210,6 +210,53 @@ def tidy_details(reply: Any, drop: bool) -> Any:
     return {**reply, "concepts": kept if drop and kept else tidy}
 
 
+def _valid_only(model: Any, reply: Any, field: str, least: int, fix: Any = None) -> Any:
+    """D-109: a local reply with the right content in the wrong wrapping, without a repair call.
+
+    The small model copies the schema it was shown, so the list sits under "properties", next to
+    "type" and "required". Entries that fail the schema are left out while `least` remain; every
+    other fault stays in the reply, and it gets its repair call as before."""
+    if not isinstance(reply, dict):
+        return reply
+    inner = reply.get("properties")
+    if field not in reply and isinstance(inner, dict) and isinstance(inner.get(field), list):
+        reply = {k: inner[k] for k in model.model_fields if k in inner}
+    entries = reply.get(field)
+    if not isinstance(entries, list):
+        return reply
+    (entry,) = get_args(model.model_fields[field].annotation)
+    good = []
+    for e in entries:
+        e = fix(e) if fix else e
+        try:
+            entry.model_validate(e)
+        except ValidationError:
+            continue
+        good.append(e)
+    return {**reply, field: good} if len(good) >= least else reply
+
+
+def tidy_quiz(reply: Any) -> Any:
+    return _valid_only(RubricItems, reply, "items", least=4)  # a learner needs 4
+
+
+def tidy_additions(reply: Any) -> Any:
+    """ "topic: -1" is the model's way to say that no topic fits."""
+    return _valid_only(CoverageAdditions, reply, "additions", least=0)
+
+
+def tidy_skeleton(reply: Any) -> Any:
+    """A failure mode may point to concept -1, "none of these": that pointer goes."""
+
+    def fix(mode: Any) -> Any:
+        if isinstance(mode, dict) and isinstance(mode.get("concepts"), list):
+            real = [i for i in mode["concepts"] if not (isinstance(i, int) and i < 0)]
+            return {**mode, "concepts": real}
+        return mode
+
+    return _valid_only(GraphSkeleton, reply, "failure_modes", least=1, fix=fix)
+
+
 def _relations(
     nid: str, label: str, summary: str, d: Any | None
 ) -> tuple[list[dict[str, Any]], list[str]]:
@@ -360,6 +407,7 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                     seed=seed,
                     temperature=0.7,
                     max_tokens=2048,
+                    local_fix=tidy_skeleton,
                 )
             except LLMError as exc:
                 log.warning("compile.candidate_failed", seed=seed, error=str(exc)[:200])
@@ -412,6 +460,7 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                 ),
                 temperature=0.0,
                 max_tokens=768,
+                local_fix=tidy_additions,
             )
 
         try:  # ADR-002 option 3 (D-023): best effort; the map stands without it
@@ -434,6 +483,7 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                 ),
                 temperature=0.0,
                 max_tokens=1200,
+                local_fix=tidy_additions,
             )
 
         try:  # D-092: ideas the drafts named but consensus dropped; best effort, like above
@@ -556,6 +606,39 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                     ),
                     seed=11,
                 )
+            except LLMError:
+                return None
+            code_a = code_text(a.code)
+            cases = [list(c.root) for c in a.cases]
+            checks = [str(p.root) for p in a.property_checks]
+
+            async def agree(code_b: str) -> bool:
+                try:
+                    res = await deps.kernels.run(
+                        "code",
+                        "differential",
+                        {
+                            "code_a": code_a,
+                            "code_b": code_b,
+                            "function": a.function_name,
+                            "signature": a.signature,
+                            "cases": cases,
+                            "checks": checks,
+                        },
+                    )
+                except (KernelCallError, OSError) as exc:
+                    if isinstance(exc, KernelUnavailableError):
+                        down.add(i)  # D-102: prepared again later, never quietly made a quiz
+                    log.warning("compile.differential_error", concept=i, error=str(exc)[:200])
+                    return False
+                if not res.get("agree"):
+                    log.info("compile.differential_blocked", concept=i, reason=res.get("reason"))
+                return bool(res.get("agree"))
+
+            # D-109: a first draft that fails its own cases can never pass: no second model call
+            if not await agree(code_a):
+                return None
+            try:
                 b: CodeDraft = await llm(
                     CodeDraft,
                     "compiler/CodeDraft.json",
@@ -571,29 +654,7 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                 )
             except LLMError:
                 return None
-            code_a, code_b = code_text(a.code), code_text(b.code)
-            cases = [list(c.root) for c in a.cases]
-            checks = [str(p.root) for p in a.property_checks]
-            try:
-                res = await deps.kernels.run(
-                    "code",
-                    "differential",
-                    {
-                        "code_a": code_a,
-                        "code_b": code_b,
-                        "function": a.function_name,
-                        "signature": a.signature,
-                        "cases": cases,
-                        "checks": checks,
-                    },
-                )
-            except (KernelCallError, OSError) as exc:
-                if isinstance(exc, KernelUnavailableError):
-                    down.add(i)  # D-102: prepared again later, never quietly turned into a quiz
-                log.warning("compile.differential_error", concept=i, error=str(exc)[:200])
-                return None
-            if not res.get("agree"):
-                log.info("compile.differential_blocked", concept=i, reason=res.get("reason"))
+            if not await agree(code_text(b.code)):
                 return None
             return {
                 "function_name": a.function_name,
@@ -702,6 +763,7 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                         RubricItems,
                         "compiler/RubricItems.json",
                         prompts.render("rubric_items", data=data),
+                        local_fix=tidy_quiz,
                     )
             except LLMError as exc:
                 log.warning("compile.quiz_missing", concept=i, error=str(exc)[:200])

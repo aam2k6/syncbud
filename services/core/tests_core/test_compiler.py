@@ -18,7 +18,10 @@ from syncbud_core.compiler.pipeline import (
     compile_aim,
     fill_concepts,
     skeleton_of,
+    tidy_additions,
     tidy_details,
+    tidy_quiz,
+    tidy_skeleton,
 )
 from syncbud_core.compiler.skeleton import Skeleton
 from syncbud_core.llm import Router
@@ -713,3 +716,30 @@ async def test_D_086_the_built_map_merges_reworded_failure_modes(monkeypatch: An
     assert [n["label"] for n in fms] == ["Ignoring the base rate"]
     targets = sorted(e["target"] for e in res.graph["edges"] if e["source"] == fms[0]["id"])
     assert targets == ["c3", "c4", "c5"]
+
+
+def _quiz(n: int) -> dict[str, Any]:
+    return {"prompt": f"Q{n}?", "choices": ["a", "b", "c"], "correct": n % 3, "why": "Because."}
+
+
+def test_D_109_a_wrapped_quiz_is_unwrapped_and_bad_questions_are_left_out() -> None:
+    items = [_quiz(n) for n in range(4)]
+    wrapped = {"type": "object", "properties": {"items": items, "required": ["items"]}}
+    assert tidy_quiz(wrapped) == {"items": items}
+    long = {**_quiz(4), "why": "x" * 2000}
+    assert tidy_quiz({"items": [long, *items]}) == {"items": items}
+    few = {"items": [long, *items[:3]]}
+    assert tidy_quiz(few) == few  # fewer than 4 usable: the repair call is still made
+    assert tidy_quiz({"properties": {"items": {"type": "array"}}}) == {
+        "properties": {"items": {"type": "array"}}
+    }
+    assert tidy_quiz([1]) == [1]
+
+
+def test_D_109_minus_one_means_none_of_these() -> None:
+    assert tidy_additions({"additions": [{"topic": -1, "label": "x", "summary": "y"}]}) == {
+        "additions": []
+    }
+    mode = {"label": "Mixes up a and b", "concepts": [-1, 2]}
+    out = tidy_skeleton({"concepts": [], "failure_modes": [mode, {"concepts": [1]}], "prereqs": []})
+    assert out["failure_modes"] == [{**mode, "concepts": [2]}]
