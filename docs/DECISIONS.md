@@ -1051,3 +1051,31 @@ special cases (linear/quadratic/logarithmic time).
   drops 17% of them it would be about 41%, by calculation with independent drops; writing 7 per concept gives about 2%. So the
   writing step must ask for 7 (schema maxItems 5 today) in the same change. Scripts: `docs/review/scripts/`.
 - **Rejected:** the local 4B model as the checker without validation; hiding all quiz questions (concepts would lose their check).
+
+## D-102 Whole-project audit: defects found and fixed (2026-12-28)
+Claude read the API, compiler, kernels, worker, web app, deployment files and CI against the SRS. Each fix below was reproduced first;
+tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `test_learning_store.py`.
+- **Privacy (ADR-008):** the background fill of a partial map sent labels and summaries made from uploaded notes to the hosted model
+  even without the learner's consent. It now follows the consent like the compile. The local database never had an aim with notes.
+- **Kernel runner down:** connection errors were not recognised (HTTP 500 instead of "The checker is busy"); an answer sent at that
+  moment was used up and lost; a question could be saved empty and block the concept for good. Now: 503, the answer stays open,
+  nothing empty is saved, old empty items are closed. A map whose code checks could not run is not put in the shared cache.
+- **Sandbox:** a program that prints without end filled the runner's memory (container killed at 1 GB). Output is now cut at 256 kB
+  and the program killed (24 MB peak in the real container).
+- **Repeated questions (FR-LOOP-8):** with 5 inputs, 8 of 10 code rounds asked an input again after showing its answer; 2 of 10
+  rounds on combinations gave the same numbers twice. Code inputs are now walked in order, maths numbers redrawn (up to 6 times).
+- **Marking:** the hint "3/7 or 0.43" would itself be marked wrong (3 digits are needed), now 0.429; `1` no longer counts as `True`;
+  "-0 1/2" is minus a half; "8/11 / 2/5" has brackets; formulas read "4x³ - 2x", not "4*x**3 - 2*x".
+- **Uploads:** a NUL character failed the whole compile; some damaged PDFs gave HTTP 500 instead of a clear message.
+- **Deployment (not deployed yet):** the API answered on plain HTTP too, so login tokens could travel unencrypted; now HTTPS only.
+- **Rejected:** a rubric question instead of 503 while the runner is down (it would replace an exact check by a judged one).
+- **Open:**
+  1. A guest token ends after exactly 30 days, even for an active learner (SRS: 30 days without activity). Belongs with M2 accounts.
+  2. Behind k3s's load balancer the API may see one address for all visitors, so the per-IP limits would hit everyone together.
+     Check at the first deploy (`externalTrafficPolicy: Local`).
+  3. An answer that cannot be read ("abc" for a number) counts as wrong instead of asking again.
+  4. Four questions but three question styles, so the fourth repeats a style (never the same numbers or input).
+  5. Home shows a developer link ("A2UI renderer demo"), here and on the M2 branch. "Free tier" wording is already gone on M2.
+  6. Quiz correctness (D-101) and concepts with fewer than four quiz questions (D-100).
+  7. No limit on creating guest sessions or on starting concepts and answering (kernel runs).
+  Not checked: web tests, browser tests and evals on this branch (they need the app's containers; after the v3 run).

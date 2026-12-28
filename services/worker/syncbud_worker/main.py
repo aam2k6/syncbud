@@ -182,7 +182,7 @@ async def run_fill(
     deps = deps_for(aim, None)  # quiet: the learner sees one event when the fill ends
     deps.notes_to_hosted = await store.notes_to_hosted(aim.user_id)
     try:
-        filled = await fill_concepts(deps, aim.text, graph, todo)
+        filled = await fill_concepts(deps, aim.text, graph, todo, upload_ids=aim.upload_ids)
     except Exception:
         log.exception("compile.fill_crashed", aim_id=str(aim.id), attempt=attempt)
         filled = None

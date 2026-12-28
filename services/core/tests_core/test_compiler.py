@@ -473,7 +473,7 @@ async def test_D_036_fill_rebuilds_only_the_preparing_concepts() -> None:
     ]
     # the model has recovered: the fill call is small and returns real details
     llm = _SlowBigBatches()
-    filled = await fill_concepts(deps(llm), "Understand Bayes", graph, res.preparing)
+    filled = await fill_concepts(deps(llm), "Understand Bayes", graph, res.preparing, upload_ids=[])
     assert filled.missing == [] and set(filled.concepts) == {"c2", "c3"}
     assert all(n <= 2 for n in llm.detail_sizes)  # starts with the small calls
     for nid, entry in filled.concepts.items():
@@ -494,10 +494,12 @@ async def test_D_036_fill_that_still_fails_reports_the_missing_concepts() -> Non
     res = await compile_aim(deps(_NoDetails({LABELS[2], LABELS[3]})), "Understand Bayes")
     assert res.graph is not None
     filled = await fill_concepts(
-        deps(_NoDetails({LABELS[2]})), "Understand Bayes", res.graph, res.preparing
+        deps(_NoDetails({LABELS[2]})), "Understand Bayes", res.graph, res.preparing, upload_ids=[]
     )
     assert filled.missing == ["c2"] and set(filled.concepts) == {"c3"}
-    assert await fill_concepts(deps(FakeLLM()), "x", res.graph, ["zz"]) == FillResult({}, {}, [])
+    assert await fill_concepts(
+        deps(FakeLLM()), "x", res.graph, ["zz"], upload_ids=[]
+    ) == FillResult({}, {}, [])
 
 
 async def test_D_037_exact_phrasing_cache_hit_calls_no_model() -> None:

@@ -599,6 +599,18 @@ class PostgresLearningStore:
             )
         return int(n or 0)
 
+    async def asked_params(self, user_id: uuid.UUID, concept_id: uuid.UUID) -> list[dict[str, Any]]:
+        """The numbers or inputs of the kernel questions this learner already had here."""
+        async with self._engine.connect() as c:
+            rows = await c.scalars(
+                text(
+                    "SELECT payload -> 'params' FROM items WHERE user_id = :u AND concept_id = :c "
+                    "AND jsonb_typeof(payload -> 'params') = 'object'"
+                ),
+                {"u": user_id, "c": concept_id},
+            )
+            return [dict(r) for r in rows.all()]
+
     async def answer_item(self, item_id: uuid.UUID) -> bool:
         """Mark answered once; False if it already was (a double submit)."""
         async with self._engine.begin() as c:

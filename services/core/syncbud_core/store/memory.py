@@ -244,6 +244,13 @@ class InMemoryLearningStore:
             1 for i in self.items.values() if i.user_id == user_id and i.concept_id == concept_id
         )
 
+    async def asked_params(self, user_id: uuid.UUID, concept_id: uuid.UUID) -> list[dict[str, Any]]:
+        return [
+            i.payload["params"]
+            for i in self.items.values()
+            if i.user_id == user_id and i.concept_id == concept_id and i.payload.get("params")
+        ]
+
     async def answer_item(self, item_id: uuid.UUID) -> bool:
         item = self.items.get(item_id)
         if item is None or item.answered_at is not None:

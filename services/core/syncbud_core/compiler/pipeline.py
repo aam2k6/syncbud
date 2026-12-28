@@ -34,7 +34,7 @@ from . import gates, validate
 from .consensus import consensus, dedupe_failure_modes
 from .coverage import MAX_ADDITIONS, cover_topics, recover_drafted
 from .items import also_right, catch_all, names_a_position, unlabelled
-from .kernels import KernelCallError, KernelClient
+from .kernels import KernelCallError, KernelClient, KernelUnavailableError
 from .skeleton import MAX_CONCEPTS, Skeleton, clean_text
 
 log = structlog.get_logger()
@@ -230,7 +230,7 @@ def _binding(task: dict[str, Any]) -> dict[str, Any]:
     return {"kind": "kernel", "kernel_id": task["kind"]}
 
 
-def build(deps: Deps, fill: bool = False) -> Any:
+def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
     """Return the compiled LangGraph app. Imported lazily (compile role only)."""
     from langgraph.graph import END, START, StateGraph
 
@@ -240,7 +240,8 @@ def build(deps: Deps, fill: bool = False) -> Any:
         if deps.progress is not None:
             await deps.progress(stage, message, n)
 
-    hosted_after_grounding = {"ok": True}
+    hosted_after_grounding = {"ok": not local_only}
+    kernels_down = {"seen": False}  # D-102: such a map is not shared through the cache
 
     async def llm(model: Any, schema: str, messages: list[dict[str, str]], **kw: Any) -> Any:
         kw.setdefault("allow_hosted", hosted_after_grounding["ok"])
@@ -494,6 +495,11 @@ def build(deps: Deps, fill: bool = False) -> Any:
                     )
                     tasks[i] = {"kind": "math", "family": family}
                     return
+                except KernelUnavailableError as exc:
+                    # the family is one the schema allows; only this trial run is missing
+                    log.warning("compile.math_kernel_down", concept=i, error=str(exc)[:200])
+                    tasks[i] = {"kind": "math", "family": family}
+                    return
                 except (KernelCallError, OSError) as exc:
                     log.warning("compile.math_kernel_failed", concept=i, error=str(exc)[:200])
             if d is not None and d.oracle == "code":
@@ -553,6 +559,8 @@ def build(deps: Deps, fill: bool = False) -> Any:
                     },
                 )
             except (KernelCallError, OSError) as exc:
+                if isinstance(exc, KernelUnavailableError):
+                    kernels_down["seen"] = True
                 log.warning("compile.differential_error", concept=i, error=str(exc)[:200])
                 return None
             if not res.get("agree"):
@@ -628,7 +636,7 @@ def build(deps: Deps, fill: bool = False) -> Any:
         sk, det, tasks, items = state["skeleton"], state["details"], state["tasks"], state["items"]
         g = state["grounding"]
         # A rubric concept without valid check questions keeps its rubric oracle (FR-AIM-2 needs
-        # one per concept); the loop then shows its criteria as a self-check.
+        # one per concept); the loop then builds one from the graph or says there is none.
         nodes: list[dict[str, Any]] = []
         edges: list[dict[str, Any]] = []
         concepts: list[dict[str, Any]] = []
@@ -696,7 +704,12 @@ def build(deps: Deps, fill: bool = False) -> Any:
         AimGraph.model_validate(graph)  # the schema is the contract (FR-AIM-2)
         kept = len(graph["concepts"])
         preparing = [f"c{i}" for i in state.get("details_missing", []) if i < kept]
-        cacheable = not state.get("upload_ids") and not preparing and "aim_vector" in state
+        cacheable = (
+            not state.get("upload_ids")
+            and not preparing
+            and not kernels_down["seen"]
+            and "aim_vector" in state
+        )
         n_prep = len(preparing)
         result = CompileResult(
             "partial" if preparing else "ready",
@@ -819,12 +832,20 @@ def skeleton_of(graph: dict[str, Any]) -> Skeleton:
 
 
 async def fill_concepts(
-    deps: Deps, aim: str, graph: dict[str, Any], node_ids: Sequence[str]
+    deps: Deps,
+    aim: str,
+    graph: dict[str, Any],
+    node_ids: Sequence[str],
+    *,
+    upload_ids: Sequence[str],
 ) -> FillResult:
     """Rebuild the details, task and check questions of the given concepts (D-036).
 
     Starts with the small calls (2 concepts, then 1), so a CPU model that timed out on the
     full batch gets the best chance. Never raises for a model outage: the concepts stay missing.
+
+    ADR-008: a map built with uploads has labels and summaries that come from the notes, so
+    without the learner's consent the fill stays on the local model, as the compile did.
     """
     sk = skeleton_of(graph)
     pos = {c["node_id"]: i for i, c in enumerate(graph["concepts"])}
@@ -832,7 +853,9 @@ async def fill_concepts(
     if not only:
         return FillResult({}, {}, [])
     try:
-        state = await build(deps, fill=True).ainvoke({"aim": aim, "skeleton": sk, "only": only})
+        state = await build(
+            deps, fill=True, local_only=bool(upload_ids) and not deps.notes_to_hosted
+        ).ainvoke({"aim": aim, "skeleton": sk, "only": only})
     except LLMError as exc:
         log.warning("compile.fill_llm_failed", error=str(exc)[:300])
         return FillResult({}, {}, [f"c{i}" for i in only])

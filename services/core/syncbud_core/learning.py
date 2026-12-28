@@ -19,18 +19,19 @@ import structlog
 
 from .a2ui import builders
 from .compiler.items import catch_all, names_a_position, unlabelled
-from .compiler.kernels import KernelCallError, KernelClient
+from .compiler.kernels import KernelCallError, KernelClient, KernelUnavailableError
 from .store import Concept, ConceptState, Item, LearningStore
 
 log = structlog.get_logger()
 
 ROUND = 4
 WINDOW = 6
+FRESH_TRIES = 6  # small number ranges give the same maths question twice now and then
 UNDERSTOOD_AT = 0.8
 WEIGHT_KERNEL = 3.0
 WEIGHT_RUBRIC = 1.5
 PLACEHOLDER = {
-    "rational": "for example 3/7 or 0.43",
+    "rational": "for example 3/7 or 0.429",
     "integer": "a whole number",
     "json": "a Python value, for example [1, 2] or 3",
 }
@@ -148,12 +149,43 @@ def shuffled(mcq: dict[str, Any], seed: int) -> dict[str, Any]:
     }
 
 
+def _no_question(surface_id: str) -> list[dict[str, Any]]:
+    return builders.surface(
+        surface_id,
+        [
+            {
+                "id": "root",
+                "component": "FallbackCard",
+                "message": "No check question is available for this concept yet.",
+            }
+        ],
+    )
+
+
 @dataclass
 class Loop:
     store: LearningStore
     kernels: KernelClient
 
-    async def _new_item(self, user_id: uuid.UUID, concept: Concept) -> Item:
+    async def _math(
+        self, user_id: uuid.UUID, concept: Concept, n: int, surface: int
+    ) -> tuple[int, dict[str, Any]]:
+        """A maths question with numbers this learner has not had here (its answer was shown)."""
+        asked = await self.store.asked_params(user_id, concept.id)
+        for k in range(FRESH_TRIES):
+            seed = _seed(user_id, concept.id, n + 10_000 * k)
+            payload = await self.kernels.run(
+                "math",
+                "generate",
+                {"family": concept.kernel_task["family"], "seed": seed, "surface": surface},
+            )
+            if payload.get("params") not in asked:
+                break
+        return seed, payload
+
+    async def _new_item(self, user_id: uuid.UUID, concept: Concept) -> Item | None:
+        """The next question, or None when there is none. D-102: nothing is stored then, and
+        a kernel that is down raises instead, so the learner can simply try again."""
         n = await self.store.count_items(user_id, concept.id)
         seed, surface = _seed(user_id, concept.id, n), n % 3
         task = concept.kernel_task
@@ -161,13 +193,18 @@ class Loop:
         kind = concept.oracle
         try:
             if kind == "math":
-                payload = await self.kernels.run(
-                    "math", "generate", {"family": task["family"], "seed": seed, "surface": surface}
-                )
+                seed, payload = await self._math(user_id, concept, n, surface)
             elif kind == "code":
+                # one order of the inputs per learner and concept, walked by `turn`: no input
+                # comes back (with its answer shown) before all of them were used
+                seed = _seed(user_id, concept.id, 0)
                 payload = await self.kernels.run(
-                    "code", "generate", {"spec": task["spec"], "seed": seed, "surface": surface}
+                    "code",
+                    "generate",
+                    {"spec": task["spec"], "seed": seed, "surface": surface, "turn": n},
                 )
+        except KernelUnavailableError:
+            raise
         except (KernelCallError, OSError) as exc:
             log.warning(
                 "loop.kernel_generate_failed", concept=str(concept.id), error=str(exc)[:200]
@@ -180,7 +217,9 @@ class Loop:
             if mcq is None:
                 others = await self.store.concepts(concept.aim_id)
                 mcq = _fallback_mcq(concept, others, n)
-            payload = {"mcq": shuffled(mcq, seed) if mcq is not None else None}
+            if mcq is None:
+                return None
+            payload = {"mcq": shuffled(mcq, seed)}
         item = Item(uuid.uuid4(), user_id, concept.id, kind, seed, surface, payload)
         await self.store.add_item(item)
         return item
@@ -192,18 +231,7 @@ class Loop:
         title = f"Question {n}"
         p = item.payload
         if item.kind == "rubric":
-            mcq = p.get("mcq")
-            if mcq is None:
-                return builders.surface(
-                    sid,
-                    [
-                        {
-                            "id": "root",
-                            "component": "FallbackCard",
-                            "message": "No check question is available for this concept yet.",
-                        }
-                    ],
-                )
+            mcq = p["mcq"]
             options = [
                 {"id": f"o{k}", "label": builders.plain(c, 120) or "-"}
                 for k, c in enumerate(mcq["choices"])
@@ -247,12 +275,17 @@ class Loop:
         surface_id = f"concept_{concept.id.hex}"
         asked = None
         if state.stage != "UNDERSTOOD":
-            item = await self.store.open_item(user_id, concept.id) or await self._new_item(
-                user_id, concept
-            )
-            a2ui += self._render(item, await self.store.count_items(user_id, concept.id))
-            surface_id = f"item_{item.id.hex}"
-            asked = (item.payload.get("mcq") or {}).get("asks_for")
+            item = await self.store.open_item(user_id, concept.id)
+            if item is not None and item.kind == "rubric" and not item.payload.get("mcq"):
+                await self.store.answer_item(item.id)  # stored empty before D-102: close it
+                item = None
+            item = item or await self._new_item(user_id, concept)
+            if item is None:
+                a2ui += _no_question(surface_id)
+            else:
+                a2ui += self._render(item, await self.store.count_items(user_id, concept.id))
+                surface_id = f"item_{item.id.hex}"
+                asked = (item.payload.get("mcq") or {}).get("asks_for")
         return {
             "concept_id": str(concept.id),
             "aim_id": str(concept.aim_id),
@@ -287,6 +320,12 @@ class Loop:
         if concept is None:
             raise LoopError("concept")
         n = await self.store.count_items(user_id, concept.id)
+        if item.kind == "rubric" and not item.payload.get("mcq"):
+            raise LoopError("item")  # an empty item from before D-102 has nothing to answer
+        # D-102: check first, so a kernel that is down never uses up the learner's answer
+        checked = None
+        if name != "skip" and item.answered_at is None:
+            checked = await self._check(item, answer)
         if not await self.store.answer_item(item.id):  # double submit: show the current state
             return {
                 "verdict": {
@@ -298,7 +337,7 @@ class Loop:
                 },
                 "concept": await self.view(user_id, concept),
             }
-        if name == "skip":
+        if checked is None:
             verdict = {
                 "correct": False,
                 "score": 0.0,
@@ -307,7 +346,7 @@ class Loop:
                 "judged": item.kind == "rubric",
             }
         else:
-            verdict = await self._check(item, answer)
+            verdict = checked
             weight = WEIGHT_RUBRIC if verdict["judged"] else WEIGHT_KERNEL
             await self.store.add_evidence(
                 user_id,
@@ -332,15 +371,7 @@ class Loop:
 
     async def _check(self, item: Item, answer: str) -> dict[str, Any]:
         if item.kind == "rubric":
-            mcq = item.payload.get("mcq")
-            if mcq is None:
-                return {
-                    "correct": False,
-                    "score": 0.0,
-                    "explanation": "No question.",
-                    "expected": "",
-                    "judged": True,
-                }
+            mcq = item.payload["mcq"]
             right = f"o{mcq['correct']}"
             ok = answer.strip() == right
             msg = "Correct." if ok else "Not quite."

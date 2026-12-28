@@ -54,7 +54,8 @@ def parse_upload(filename: str, data: bytes) -> Document:
     title = re.sub(r"\.[A-Za-z0-9]{1,5}$", "", filename.rsplit("/", 1)[-1])[:120] or "Upload"
     if kind == "pdf":
         return _parse_pdf(title, data)
-    text = data.decode("utf-8", "replace")[:MAX_TEXT_CHARS]
+    # NUL cannot be stored in Postgres text: one in the file would fail the whole compile
+    text = data.decode("utf-8", "replace")[:MAX_TEXT_CHARS].replace("\x00", "")
     if filename.lower().endswith((".md", ".markdown")) or re.search(r"^#{1,6} \S", text, re.M):
         return _parse_markdown(title, text)
     return Document(title, "text", [Section(title, text)], headings=[])
@@ -84,7 +85,6 @@ def _parse_markdown(title: str, text: str) -> Document:
 
 def _parse_pdf(title: str, data: bytes) -> Document:
     from pypdf import PdfReader
-    from pypdf.errors import PdfReadError
 
     try:
         reader = PdfReader(io.BytesIO(data), strict=False)
@@ -96,7 +96,7 @@ def _parse_pdf(title: str, data: bytes) -> Document:
         sections: list[Section] = []
         total = 0
         for i, page in enumerate(reader.pages):
-            text = (page.extract_text() or "").strip()
+            text = (page.extract_text() or "").replace("\x00", "").strip()
             total += len(text)
             if text:
                 sections.append(Section(f"{title}, page {i + 1}", text))
@@ -104,7 +104,7 @@ def _parse_pdf(title: str, data: bytes) -> Document:
                 break
     except UploadError:
         raise
-    except (PdfReadError, ValueError, KeyError, TypeError, RecursionError) as exc:
+    except Exception as exc:  # a damaged file can break the parser anywhere
         raise UploadError("This PDF could not be read.") from exc
     if not sections:
         raise UploadError("No text found in this PDF (scanned PDFs are not supported yet).")
@@ -121,5 +121,5 @@ def _outline_titles(outline: object, depth: int = 0) -> list[str]:
         else:
             title = getattr(item, "title", None)
             if isinstance(title, str) and title.strip():
-                out.append(title.strip()[:200])
+                out.append(title.replace("\x00", "").strip()[:200])
     return out[:200]

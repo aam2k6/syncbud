@@ -12,7 +12,11 @@ class KernelClient(Protocol):
 
 
 class KernelCallError(RuntimeError):
-    pass
+    """The kernel refused the request (bad payload, code that does not run)."""
+
+
+class KernelUnavailableError(KernelCallError):
+    """The kernel runner could not be reached or broke: worth trying again (D-102)."""
 
 
 class HttpKernelClient:
@@ -22,10 +26,13 @@ class HttpKernelClient:
         )
 
     async def run(self, kernel: str, op: str, payload: dict[str, Any]) -> dict[str, Any]:
-        r = await self._http.post("/run", json={"kernel": kernel, "op": op, "payload": payload})
-        if r.status_code == 422:
-            raise KernelCallError(str(r.json().get("detail", "rejected"))[:300])
-        r.raise_for_status()
+        try:
+            r = await self._http.post("/run", json={"kernel": kernel, "op": op, "payload": payload})
+            if r.status_code == 422:
+                raise KernelCallError(str(r.json().get("detail", "rejected"))[:300])
+            r.raise_for_status()
+        except httpx.HTTPError as exc:  # not an OSError: callers would answer HTTP 500
+            raise KernelUnavailableError(type(exc).__name__) from exc
         out: dict[str, Any] = r.json()
         return out
 

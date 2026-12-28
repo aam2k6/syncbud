@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 import pytest
 from syncbud_kernels import code_kernel
 from syncbud_kernels.code_kernel import KernelError
+from syncbud_kernels.sandbox import Limits
 from syncbud_schemas.kernels.KernelItem import KernelItem
 
 BSEARCH = """def binary_search(xs, target):
@@ -122,3 +124,52 @@ async def test_FR_KER_1_exceptions_are_answers(runner: Any) -> None:
 def test_param_names() -> None:
     assert code_kernel.param_names("f(xs: list[tuple[int, int]], k: int = 3) -> int") == ["xs", "k"]
     assert code_kernel.param_names("g()") == []
+
+
+@pytest.mark.parametrize(
+    ("body", "answer", "ok"),
+    [
+        ("return True", "1", False),
+        ("return True", "True", True),
+        ("return True", "true", True),
+        ("return 1", "True", False),
+        ("return [0, 1]", "[False, True]", False),
+        ("return 2.0", "2", True),
+    ],
+)
+async def test_D_102_true_is_not_one(runner: Any, body: str, answer: str, ok: bool) -> None:
+    item = {"code": f"def f():\n    {body}\n", "params": {"function": "f", "args": []}}
+    assert (await code_kernel.check(runner, item, answer))["correct"] is ok
+
+
+async def test_D_102_endless_output_is_cut_and_stopped(monkeypatch: pytest.MonkeyPatch) -> None:
+    import sys
+
+    flood = "import sys\nwhile True: sys.stdout.write('x' * 65536)"
+    monkeypatch.setattr(code_kernel, "nsjail_argv", lambda *_: [sys.executable, "-c", flood])
+    for _ in range(5):  # a pipe left full made the wait hang now and then
+        res = await asyncio.wait_for(
+            code_kernel.NsjailRunner().run("", code_kernel.DEFAULT_LIMITS), timeout=4
+        )
+        assert res.stderr == "output limit" and res.exit_code == 137 and res.stdout == ""
+
+
+async def test_D_102_a_silent_program_is_stopped_at_the_time_limit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import sys
+
+    argv = [sys.executable, "-c", "import time; time.sleep(60)"]
+    monkeypatch.setattr(code_kernel, "nsjail_argv", lambda *_: argv)
+    limits = Limits(wall_seconds=-2)  # the runner waits wall + 3 seconds
+    res = await asyncio.wait_for(code_kernel.NsjailRunner().run("", limits), timeout=5)
+    assert res.stderr == "timeout" and res.exit_code == 137
+
+
+async def test_D_102_noisy_errors_do_not_lose_the_result(monkeypatch: pytest.MonkeyPatch) -> None:
+    import sys
+
+    noisy = "import sys\nsys.stderr.write('e' * 900000)\nprint('done')"
+    monkeypatch.setattr(code_kernel, "nsjail_argv", lambda *_: [sys.executable, "-c", noisy])
+    res = await code_kernel.NsjailRunner().run("", code_kernel.DEFAULT_LIMITS)
+    assert res.stdout == "done\n" and res.exit_code == 0 and len(res.stderr) == 4000

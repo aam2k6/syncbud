@@ -94,3 +94,26 @@ def test_answers_literals_are_data_only() -> None:
     assert parse_literal("true") is True
     with pytest.raises(AnswerError):
         parse_literal("__import__('os').getcwd()")
+
+
+def test_D_102_formulas_read_as_a_learner_writes_them() -> None:
+    for name in math_kernel.FAMILIES:
+        for seed in range(40):
+            for surface in range(3):
+                prompt = math_kernel.generate(name, seed, surface).prompt
+                assert "*x" not in prompt and "**" not in prompt and "*t" not in prompt, prompt
+    divisions = [
+        i.prompt
+        for i in (math_kernel.generate("arith.fraction_ops", s, 0) for s in range(80))
+        if i.params["op"] == "/"
+    ]
+    assert divisions and all(p.count("/") == 1 or "(" in p for p in divisions)
+
+
+def test_D_102_minus_zero_and_a_half() -> None:
+    from fractions import Fraction
+
+    from syncbud_kernels.answers import parse_rational
+
+    assert parse_rational("-0 1/2")[0] == Fraction(-1, 2)
+    assert parse_rational("-1 1/2")[0] == Fraction(-3, 2)

@@ -10,12 +10,14 @@ compared with that result; the LLM never decides correctness.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import random
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from .answers import AnswerError, normalise, parse_literal, show
+from .answers import AnswerError, normalise, parse_literal, same, show
 from .sandbox import Limits, nsjail_argv
 
 MARKER = "__SYNCBUD_RESULT__"
@@ -35,6 +37,20 @@ class Runner(Protocol):
     async def run(self, script: str, limits: Limits) -> RunResult: ...
 
 
+async def _drain(
+    stream: asyncio.StreamReader | None, keep: int, on_limit: Callable[[], None] | None = None
+) -> bytes:
+    """The first `keep` bytes. `communicate()` would buffer an endless print loop in the
+    runner's own memory and take the whole runner down (D-102). Reading always goes on to the
+    end: a pipe left full keeps `proc.wait()` from returning, even after a kill."""
+    buf = bytearray()
+    while stream is not None and (part := await stream.read(65_536)):
+        if len(buf) + len(part) > keep and on_limit is not None:
+            on_limit()
+        buf += part[: keep - len(buf)]
+    return bytes(buf)
+
+
 class NsjailRunner:
     """Runs a script in nsjail. At most `concurrency` jails at once."""
 
@@ -49,17 +65,33 @@ class NsjailRunner:
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
             )
-            try:
-                out, err = await asyncio.wait_for(
-                    proc.communicate(), timeout=limits.wall_seconds + 3
+            flooded = False
+
+            def stop() -> None:
+                nonlocal flooded
+                flooded = True
+                if proc.returncode is None:
+                    proc.kill()
+
+            async def finish() -> tuple[bytes, bytes]:
+                out, err, _ = await asyncio.gather(
+                    _drain(proc.stdout, MAX_OUTPUT, stop), _drain(proc.stderr, 4000), proc.wait()
                 )
+                return out, err
+
+            try:
+                out, err = await asyncio.wait_for(finish(), timeout=limits.wall_seconds + 3)
             except TimeoutError:
-                proc.kill()
-                await proc.wait()
+                if proc.returncode is None:
+                    proc.kill()
+                with contextlib.suppress(TimeoutError):
+                    await asyncio.wait_for(finish(), timeout=2)
                 return RunResult("", "timeout", 137)
+            if flooded:  # the result line comes last, so it is lost
+                return RunResult("", "output limit", 137)
             return RunResult(
-                out[:MAX_OUTPUT].decode("utf-8", "replace"),
-                err[:4000].decode("utf-8", "replace"),
+                out.decode("utf-8", "replace"),
+                err.decode("utf-8", "replace"),
                 proc.returncode if proc.returncode is not None else 1,
             )
 
@@ -224,23 +256,27 @@ async def differential(
 # ---- items (FR-LOOP-8 surfaces) ----------------------------------------------------------
 
 
-async def generate(runner: Runner, spec: dict[str, Any], seed: int, surface: int) -> dict[str, Any]:
+async def generate(
+    runner: Runner, spec: dict[str, Any], seed: int, surface: int, turn: int | None = None
+) -> dict[str, Any]:
     """Output-prediction item. Surface 0: read the code. Surface 1: watch a traced run on one
-    input, then predict another. Surface 2: predict for an input built from two cases."""
+    input, then predict another. Surface 2: predict without help. With one seed, turns 0, 1, 2... walk through
+    the inputs without repeating one, and the traced run shows the input of the turn before."""
     rng = random.Random(f"code:{spec['function_name']}:{seed}")
-    cases: list[list[Any]] = list(spec["cases"])
+    cases: list[list[Any]] = list({json.dumps(c): c for c in spec["cases"]}.values())
     rng.shuffle(cases)
     s = surface % 3
-    target = cases[0]
-    shown_case = cases[1] if len(cases) > 1 else cases[0]
+    if s == 1 and len(cases) == 1:
+        s = 0  # a trace of the only input would show the answer
+    at = s if turn is None else turn
+    target = cases[at % len(cases)]
+    shown_case = cases[(at - 1) % len(cases)]
     trace = None
     if s == 1:
         traced = await execute(
             runner, spec["reference_impl"], spec["function_name"], [shown_case], trace=True
         )
         trace = traced["trace"]
-    if s == 2 and len(cases) > 2:
-        target = cases[2]
     call = f"{spec['function_name']}({', '.join(json.dumps(a) for a in target)})"
     prompts = [
         f"Read the code. What does {call} return?",
@@ -281,7 +317,7 @@ async def check(runner: Runner, item: dict[str, Any], answer: str) -> dict[str, 
         exp_text = f"raises {expected['raises']}"
     else:
         try:
-            correct = parse_literal(answer) == normalise(expected)
+            correct = same(parse_literal(answer), normalise(expected))
         except AnswerError as exc:
             return {
                 "correct": False,

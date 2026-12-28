@@ -52,8 +52,13 @@ async def test_compiled_aim_roundtrip_cache_and_learning_rows() -> None:
         assert (await store.lookup(same)) is not None and await store.lookup(other) is None
         # items, single answer, evidence, state
         c = loaded[4]
-        item = Item(uuid.uuid4(), user.id, c.id, "math", 1, 0, {"x": 1})
+        item = Item(uuid.uuid4(), user.id, c.id, "math", 1, 0, {"params": {"a": 1}})
         await store.add_item(item)
+        rubric = Item(uuid.uuid4(), user.id, c.id, "rubric", 1, 0, {"mcq": None})
+        await store.add_item(rubric)
+        await store.answer_item(rubric.id)
+        assert await store.asked_params(user.id, c.id) == [{"a": 1}]  # D-102
+        assert await store.asked_params(uuid.uuid4(), c.id) == []
         assert (await store.open_item(user.id, c.id)) is not None
         assert await store.answer_item(item.id) and not await store.answer_item(item.id)
         await store.add_evidence(user.id, c.id, item.id, "transfer", 1.0, 3.0, False)

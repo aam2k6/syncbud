@@ -8,6 +8,7 @@ Transfer items vary (FR-LOOP-8). Prompts stay under 280 characters (FR-UI-7).
 from __future__ import annotations
 
 import random
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from fractions import Fraction
@@ -202,12 +203,21 @@ def _gen_quadratic(rng: random.Random, surface: int) -> tuple[str, str | None, s
     r1, r2 = rng.sample(range(-9, 10), 2)
     poly = sp.expand((X - r1) * (X - r2))
     prompts = [
-        f"Find the larger root of {sp.sstr(poly)} = 0.",
-        f"A ball's height is zero when {sp.sstr(poly)} = 0. What is the larger value of x?",
+        f"Find the larger root of {_plain(poly)} = 0.",
+        f"A ball's height is zero when {_plain(poly)} = 0. What is the larger value of x?",
         "What is the larger solution of the equation below?",
     ]
     tex = sp.latex(poly) + " = 0" if surface == 2 else None
     return prompts[surface], tex, "integer", {"r1": r1, "r2": r2}
+
+
+_SUPER = str.maketrans("0123456789", "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079")
+
+
+def _plain(e: sp.Expr) -> str:
+    """A polynomial as a learner writes it: 4x\u00b3 - 2x, not 4*x**3 - 2*x."""
+    s = re.sub(r"\*\*(\d+)", lambda m: m.group(1).translate(_SUPER), sp.sstr(e))
+    return s.replace("*", "")
 
 
 def _poly(coeffs: list[int]) -> sp.Expr:
@@ -228,8 +238,8 @@ def _gen_derivative(
     x0 = rng.randint(-3, 3)
     f = _poly(coeffs)
     prompts = [
-        f"Let f(x) = {sp.sstr(f)}. Find f'({x0}).",
-        f"A position is s(t) = {sp.sstr(f.subs(X, sp.Symbol('t')))}. What is the velocity at t = {x0}?",
+        f"Let f(x) = {_plain(f)}. Find f'({x0}).",
+        f"A position is s(t) = {_plain(f.subs(X, sp.Symbol('t')))}. What is the velocity at t = {x0}?",
         f"Find the slope of the tangent to the curve below at x = {x0}.",
     ]
     tex = "f(x) = " + sp.latex(f) if surface == 2 else None
@@ -249,8 +259,8 @@ def _gen_integral(rng: random.Random, surface: int) -> tuple[str, str | None, st
     b = a + rng.randint(1, 3)
     f = _poly(coeffs)
     prompts = [
-        f"Compute the integral of {sp.sstr(f)} from x = {a} to x = {b}.",
-        f"A rate of flow is r(t) = {sp.sstr(f.subs(X, sp.Symbol('t')))}. How much flows between t = {a} and t = {b}?",
+        f"Compute the integral of {_plain(f)} from x = {a} to x = {b}.",
+        f"A rate of flow is r(t) = {_plain(f.subs(X, sp.Symbol('t')))}. How much flows between t = {a} and t = {b}?",
         "Evaluate the definite integral below.",
     ]
     tex = rf"\int_{{{a}}}^{{{b}}} \left({sp.latex(f)}\right)\,dx" if surface == 2 else None
@@ -324,9 +334,11 @@ def _gen_fraction_ops(
     a = Fraction(rng.randint(1, 9), rng.randint(2, 12))
     b = Fraction(rng.randint(1, 9), rng.randint(2, 12))
     op = rng.choice(["+", "-", "*", "/"])
+    # "8/11 / 2/5" can be read in two ways
+    left, right = (f"({q})" if op == "/" and q.denominator > 1 else str(q) for q in (a, b))
     word = {"+": "plus", "-": "minus", "*": "times", "/": "divided by"}[op]
     prompts = [
-        f"Compute {a} {op} {b} as a fraction in lowest terms.",
+        f"Compute {left} {op} {right} as a fraction in lowest terms.",
         f"What is {a} {word} {b}?",
         "Simplify the expression below.",
     ]
