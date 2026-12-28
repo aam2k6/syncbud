@@ -445,6 +445,8 @@ class Loop:
         total_w = sum(e.weight for e in recent)
         score = sum(e.outcome * e.weight for e in recent) / total_w if total_w else 0.0
         answered, n_correct = state.answered + 1, state.correct + (1 if correct else 0)
+        if oracle_of(concept) != concept.oracle:  # D-108: answers to the wrong exercise
+            answered, n_correct = len(recent), sum(e.outcome > 0 for e in recent)
         stage = "UNDERSTOOD" if answered >= ROUND and score >= UNDERSTOOD_AT else "TRANSFER"
         if state.stage == "UNDERSTOOD":
             stage = "UNDERSTOOD"  # M1 has no forgetting model yet (RETAINED arrives with spacing)

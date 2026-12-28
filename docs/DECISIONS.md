@@ -1208,11 +1208,13 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Decision:** `compiler/families.py`: a family counts only when the concept's **whole** name is its topic. The rest get quiz questions or, if none could be
   written, a simple question built from the map; their rubric comes from the essential relations (FR-KER-5). Strict on purpose: a wrong exercise is
   worse than a quiz. The first version searched for one word in the name; the reviewer showed it accepted "Plant Roots" and "Cell Differentiation".
-- **Saved maps:** a misfit exercise is never asked again: an open one is closed, and an answer sent from an old page does not count (`learning.oracle_of`).
-  These concepts have no quiz (105 of 105 on the dev machine), and the simple question built from the map would repeat, so they go back to the
-  background fill: maps served from the cache at once, maps learners already have one at a time by the worker (`repair_misfits`, every 10 minutes,
-  within half of the free quota). Meanwhile they show "being prepared". **What a learner already understood stays**; a concept in progress starts its
-  count again, and only quiz answers count for it.
+- **Saved maps:** a misfit exercise is never asked again: an open one is closed, an answer sent from an old page does not count, and only quiz answers count
+  towards "Understood" (`learning.oracle_of`). What a learner already understood stays.
+  - **Maps served from the cache** (someone types a topic made before) show these concepts as "being prepared" while the background fill writes their
+    quizzes. If the fill gives up, they open with a simple question built from the map instead of staying closed.
+  - **Maps learners already have:** 105 of 105 such concepts on the dev machine have no quiz, so they ask that simple question, mostly the same one each
+    time. Typing the topic again gives a repaired copy. An automatic repair job was built, reviewed and **removed**: it could strand working maps and
+    slow down new ones, and there are no public learners yet.
 - **Seed maps are all made again** (`RULES` in their provenance): 30 seeds, about 20 min each on CPU, so about 10 hours or three nights.
 - **Known limits of the name rule:** a bare "Derivatives", "Differentiation" or "Determinants" is taken as maths in any subject; "Mean of a Function" gets the
   average of a list. The reviewer tried 299 new labels: none that clearly names another subject was accepted. Some that fit are refused ("Bayes' Law",

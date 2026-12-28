@@ -14,14 +14,13 @@ from syncbud_core.llm import Router
 from syncbud_core.llm.config import Provider, RouterConfig
 from syncbud_core.retrieval import wikipedia
 from syncbud_core.retrieval.embed import HashEmbedder, OverlapReranker
-from syncbud_core.store import ConceptState, InMemoryLearningStore
+from syncbud_core.store import InMemoryLearningStore
 from syncbud_core.testing import LABELS, FakeKernels, FakeLLM, ground
 from syncbud_worker import queues
 from syncbud_worker.main import (
     STALE_COMPILE_S,
     WorkerSettings,
     compile_aim_job,
-    repair_misfits,
     run_compile,
     run_fill,
     sweep_stale_compiles,
@@ -149,30 +148,6 @@ class FakeQueue:
         self.jobs.append(args)
 
 
-async def test_D_108_saved_misfits_go_back_to_the_fill() -> None:
-    store, queue, user = InMemoryLearningStore(), FakeQueue(), uuid.uuid4()
-    deps_for = _deps_for(FakeLLM(), store)
-    aim = await store.create_aim(user, "Understand Bayes' theorem", [])
-    await run_compile({"redis": fakeredis.FakeAsyncRedis()}, store, deps_for, aim.id)
-    router = Router(
-        RouterConfig(local=Provider("local", "ollama_chat/test", hosted=False)), FakeLLM()
-    )
-    ctx: dict[str, Any] = {"store": store, "router": router, "redis": queue}
-    assert await repair_misfits(ctx) == 0 and queue.jobs == []  # its maths concept fits
-    (maths,) = [c for c in await store.concepts(aim.id) if c.oracle == "math"]
-    maths.label = "Mantle Convection"
-    assert await repair_misfits({**ctx, "compiling": {uuid.uuid4()}}) == 0  # learners first
-    await store.put_state(user, maths.id, ConceptState("UNDERSTOOD", 0.9, 4, 4))
-    assert await repair_misfits(ctx) == 0  # what was understood is left alone
-    await store.put_state(user, maths.id, ConceptState("TRANSFER", 0.8, 3, 3))
-    assert await repair_misfits(ctx) == 1
-    assert queue.jobs == [("fill_aim_job", str(aim.id), 1)]
-    now = await store.get_aim(aim.id)
-    assert now is not None and now.status == "partial"
-    assert (await store.states(user, [maths.id]))[maths.id].answered == 0
-    assert await repair_misfits(ctx) == 0  # not twice
-
-
 async def test_D_108_a_cached_map_with_a_misfit_is_filled() -> None:
     store, queue, user = InMemoryLearningStore(), FakeQueue(), uuid.uuid4()
     redis = fakeredis.FakeAsyncRedis()
@@ -189,6 +164,18 @@ async def test_D_108_a_cached_map_with_a_misfit_is_filled() -> None:
     out = await run_compile({"redis": redis}, store, deps_for, again.id)
     assert out is not None and out.cached and out.status == "partial" and out.preparing == ["c4"]
     assert queue.jobs == [("fill_aim_job", str(again.id), 1)]
+
+    class Down(FakeLLM):
+        async def complete(self, req: Any) -> Any:
+            raise ConnectionError("model down")
+
+    down = _deps_for(Down(), store)
+    for attempt in (1, 2, 3):  # the model never answers: the map must not stay closed
+        left = await run_fill({"redis": redis}, store, down, again.id, attempt)
+    now = await store.get_aim(again.id)
+    assert left == (0, 6) and now is not None and now.status == "ready"
+    c4 = next(c for c in await store.concepts(again.id) if c.node_id == "c4")
+    assert c4.oracle == "rubric" and not c4.preparing
 
 
 async def test_D_093_the_sweep_ends_only_stale_compiles() -> None:

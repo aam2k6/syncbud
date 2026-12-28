@@ -10,6 +10,7 @@ import pytest
 from syncbud_core.compiler.families import _FITS, family_fits
 from syncbud_core.compiler.pipeline import compile_aim
 from syncbud_core.learning import oracle_of
+from syncbud_core.store import ConceptState
 from syncbud_core.testing import FakeLLM
 from syncbud_schemas._schema_files import load_schema
 
@@ -126,3 +127,20 @@ async def test_D_108_only_quiz_answers_count_after_a_repair() -> None:
     right = store.items[item].payload["mcq"]["correct"]
     out = await loop.act(user, item, "submit_answer", f"o{1 - right}")
     assert out["concept"]["score"] == 0.0
+
+
+async def test_D_108_answers_to_the_wrong_exercise_do_not_count_towards_four() -> None:
+    mcq = [{"prompt": "What moves?", "choices": ["Rock", "Air"], "correct": 0, "why": "Hot rock."}]
+    old = dataclasses.replace(
+        concept("math", {"family": "prob.bayes"}, mcq), label="Mantle Convection"
+    )
+    loop, store, _ = loop_with(old)
+    user = uuid.uuid4()
+    for outcome in (1.0, 0.0, 1.0):
+        await store.add_evidence(user, old.id, None, "transfer", outcome, 3.0, False)
+    await store.put_state(user, old.id, ConceptState("TRANSFER", 0.67, 3, 2))
+    item = open_id(await loop.start(user, old))
+    right = store.items[item].payload["mcq"]["correct"]
+    out = await loop.act(user, item, "submit_answer", f"o{right}")
+    assert out["concept"]["stage"] == "TRANSFER"
+    assert out["concept"]["progress"] == {"answered": 1, "correct": 1, "total": 4}

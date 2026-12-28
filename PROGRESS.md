@@ -124,6 +124,7 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
   Check: `tail -5 ~/.local/state/syncbud/e2e/run.log`. App not back: `~/.local/share/syncbud-night/e2e-restore.sh`.
 - **CPU timing (ADR-011 D), run 1: FAILED** (20.8 min at 13 concepts, 22.3 at 15, Big-O timed out; D-093).
 - **CPU timing, run 2 (after D-093): PASSED narrowly**, worst 20.9 min at 15 concepts, limit 22 (ADR-011 D).
+- **CPU timing must be repeated after D-108** (more quiz calls; estimate 21.5 to 23.3 min). All 30 seed maps are also made again: about 10 h on CPU.
 - **NOW (1:55 PM IST 2026-12-27):** attempts 1-2 done: 13 of 15 aims complete in report a1 (a2 found no quota). The unit
   is re-armed with `m15-adr011-last2.sh` for **modular-arithmetic and vaccines only**: 5:35 AM IST 12-28 (expected
   5-20 min), again 1:45 PM; report a3. Reason: Cloudflare-recorded replies miss when Groq is tried first, so a full
