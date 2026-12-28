@@ -142,14 +142,14 @@ class Router:
         self._sleep = asyncio.sleep
         self._local_slots = asyncio.Semaphore(config.local_parallel)
 
-    async def _run(self, p: Provider, timeout_s: float, *args: Any) -> Any:
+    async def _run(self, p: Provider, timeout_s: float, *args: Any, repair: bool = True) -> Any:
         """One provider call under its timeout. Local calls first wait for a free slot of the
         runner, so time queued behind another call does not count against the timeout (D-031)."""
         call: Any = self._try  # (p, model, schema_name, json_schema, messages, seed, ...)
         if p.hosted:
-            return await asyncio.wait_for(call(p, *args, timeout_s), timeout=timeout_s)
+            return await asyncio.wait_for(call(p, *args, timeout_s, repair), timeout=timeout_s)
         async with self._local_slots:
-            return await asyncio.wait_for(call(p, *args, timeout_s), timeout=timeout_s)
+            return await asyncio.wait_for(call(p, *args, timeout_s, repair), timeout=timeout_s)
 
     async def _minute_bound(self) -> bool:
         """True when some hosted provider is blocked only by its minute window."""
@@ -228,13 +228,15 @@ class Router:
         hosted_budget_s: float | None = None,
         local_fix: Callable[[Any], Any] | None = None,
         allow_local: bool = True,
+        repair: bool = True,
     ) -> StructuredResult[T]:
         """`quota_wait_s` (background work such as compiles): wait up to this long for a hosted
         provider's minute window, or a short 429 retry-after, instead of falling back to the
         much slower local model. The learning loop leaves it at 0 (NFR-REL-1).
         `local_fix` may tidy a local reply's parsed JSON before validation (D-093); the result
         still has to pass the full schema. `allow_local=False`: raise LLMError
-        instead of falling back, for a call too large for the local model."""
+        instead of falling back, for a call too large for the local model.
+        `repair=False`: no second try with the reply and its errors, for a call too large for that."""
         attempts: list[str] = []
         hosted: list[Provider] = []
         waited = 0.0
@@ -268,6 +270,7 @@ class Router:
                     temperature,
                     max_tokens,
                     local_fix,
+                    repair=repair,
                 )
             except TimeoutError:
                 attempts.append(f"{p.name}:timeout")
@@ -293,6 +296,7 @@ class Router:
                             hosted_budget_s=hosted_budget_s,
                             local_fix=local_fix,
                             allow_local=allow_local,
+                            repair=repair,
                         )
                     continue
                 retry_after = _retry_after(exc) if p.hosted else None
@@ -313,6 +317,7 @@ class Router:
                             temperature,
                             max_tokens,
                             local_fix,
+                            repair=repair,
                         )
                     except Exception as again:
                         exc = again
@@ -343,6 +348,7 @@ class Router:
                             temperature,
                             max_tokens,
                             local_fix,
+                            repair=repair,
                         )
                     except Exception as again:
                         exc = again
@@ -382,11 +388,12 @@ class Router:
         max_tokens: int,
         local_fix: Callable[[Any], Any] | None,
         timeout_s: float,
+        repair: bool = True,
     ) -> tuple[T, bool] | None:
         first_mode = "object" if not p.hosted and self.config.local_format == "object" else "schema"
         msgs = with_schema(messages, json_schema) if first_mode == "object" else list(messages)
         grammar = grammar_schema(json_schema)
-        for attempt in range(2):  # first try + one repair retry
+        for attempt in range(2 if repair else 1):  # first try + one repair retry
             # The repair retry always uses the grammar: it enforces enums and structure, and
             # the model's first answer is already in context, so key order matters less (D-019).
             json_mode = first_mode if attempt == 0 else "schema"

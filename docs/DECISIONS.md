@@ -1144,10 +1144,12 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 ## D-106 Fewer AI requests per map: check questions for three concepts in one call, off until measured (2026-12-28)
 - **Finding:** on the 15 recorded hosted maps an average map needs 22.9 requests, and 11.4 of them (half) each write the check questions of one
   concept. The quiz checker (D-104) adds one request per quiz concept: about 34. Our daily cut-offs are 80 requests on Groq and
-  80 on Cloudflare, so that is the difference between about 7 and about 4 to 5 new maps a day (by requests; Groq's token limit can bind earlier).
-- **Built, off by default:** `Deps.quiz_batch` (up to 3 concepts a call, hosted only). A concept the reply leaves out, or a failed call, is
-  written on its own as today. By calculation: about 16 requests a map without the checker, 27 with it.
+  80 on Cloudflare, so by requests alone that is at most about 7 new maps a day against 4 to 5. Groq's daily tokens and Cloudflare's daily units
+  (neurons) can bind earlier: at the 175 a call of D-061, Cloudflare stops after about 45 calls, which gives about 5.5 and 3.6 maps.
+- **Built, off by default:** `Deps.quiz_batch` (up to 3 concepts a call, hosted only). A concept the reply leaves out or gives too few questions, or a failed
+  call, is written on its own as today; a failed batch is not repaired (the repair would not fit Groq's 8,000 tokens a minute). By calculation: about 16 requests a map without the checker, 27 with it.
 - **Before switching on:** on development aims, compared with single calls: the checker keeps at least as many questions per concept, no
-  question belongs to a neighbouring concept, and no more concepts end with fewer than 4 questions. Needs quota, after D-104's test.
+  question belongs to a neighbouring concept, and no more concepts end with fewer than 4 questions; and tokens, neurons, seconds and failed
+  batches per map are measured (batching saves requests, but few output tokens). Needs quota, after D-104's test.
 - **Rejected:** checking several concepts per call (the D-104 bar is fixed at 7 questions a call); 4 or more concepts a call (over 3,000 tokens
   of output, and one failure costs more).

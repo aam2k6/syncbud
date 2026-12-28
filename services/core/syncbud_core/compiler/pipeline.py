@@ -609,14 +609,15 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
         async def ask_again(messages: list[dict[str, str]]) -> Any:
             return await llm(QuizReview, "compiler/QuizReview.json", messages, allow_local=False)
 
+        def rels_of(i: int) -> list[str]:
+            d = det.get(i)
+            if not d:
+                return []
+            return [f"{r.subject} {r.relation} {r.object}" for r in d.relations if r.essential]
+
         def data_of(i: int) -> dict[str, str]:
             label, summary = sk.concepts[i]
-            d = det.get(i)
-            rels = (
-                [f"{r.subject} {r.relation} {r.object}" for r in d.relations if r.essential]
-                if d
-                else []
-            )
+            rels = rels_of(i)
             return {
                 "label": label,
                 "summary": summary,
@@ -632,9 +633,14 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
             blocks = []
             for n, i in enumerate(group, 1):
                 x = data_of(i)
+                # one line each, so text from the graph cannot look like one of our headings
+                rel, bad = (
+                    "\n".join(f"- {' '.join(v.split())}" for v in vs)
+                    for vs in (rels_of(i) or [x["summary"]], fm_by_concept.get(i, []))
+                )
                 blocks.append(
                     f"## Concept {n}: {x['label']}\nSummary: {x['summary']}\n"
-                    f"Essential relations:\n{x['relations']}\nMisconceptions:\n{x['failure_modes']}"
+                    f"Essential relations:\n{rel}\nMisconceptions:\n{bad or '(none listed)'}"
                 )
             try:
                 reply: RubricItemsBatch = await llm(
@@ -647,9 +653,11 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                     ),
                     allow_local=False,
                     max_tokens=4096,
+                    repair=False,  # it would not fit Groq's tokens a minute; single calls instead
                 )
                 for c in reply.concepts:
-                    if c.concept <= len(group):
+                    # too few: written again on its own (a learner needs 4, the check drops some)
+                    if c.concept <= len(group) and len(c.items) >= (6 if checking else 4):
                         written.setdefault(group[c.concept - 1], c)
             except LLMError as exc:
                 log.warning("compile.quiz_batch_failed", concepts=group, error=str(exc)[:200])
