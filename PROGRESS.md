@@ -120,13 +120,11 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
   Code only after the `syncbud-m15-adr011` job. Never a golden or held-out aim (Akul saw its output).
 
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
-- **Browser-test re-recording** (unit `syncbud-e2e`, local model only, Akul's app is off meanwhile): started 2026-12-28 evening IST, expected 1-3 h, hard stop before 4:30 AM IST 29 Dec.
-  Check: `tail -5 ~/.local/state/syncbud/e2e/run.log`. App not back: `~/.local/share/syncbud-night/e2e-restore.sh`.
 - **CPU timing (ADR-011 D), run 1: FAILED** (20.8 min at 13 concepts, 22.3 at 15, Big-O timed out; D-093).
 - **CPU timing, run 2 (after D-093): PASSED narrowly**, worst 20.9 min at 15 concepts, limit 22 (ADR-011 D).
 - **CPU timing after D-108: MISSED**, worst 25.8 min, limit 22 (28 Dec, 9:32-10:49 PM IST). Speed-up D-109 is built; new timing needs the app off.
 - **Browser recordings made again after D-108:** 11 of 11 browser tests pass (28 Dec, 10:52 PM IST).
-- Earlier note: **CPU timing must be repeated after D-108** (more quiz calls; estimate 21.5 to 23.3 min). All 30 seed maps are also made again: about 10 h on CPU.
+- **To do:** "Recursion" and "Bayes' theorem" have old browser recordings and end incomplete; the tests do not check them. All 30 seed maps are also made again: about 10 h on CPU.
 - **NOW (1:55 PM IST 2026-12-27):** attempts 1-2 done: 13 of 15 aims complete in report a1 (a2 found no quota). The unit
   is re-armed with `m15-adr011-last2.sh` for **modular-arithmetic and vaccines only**: 5:35 AM IST 12-28 (expected
   5-20 min), again 1:45 PM; report a3. Reason: Cloudflare-recorded replies miss when Groq is tried first, so a full

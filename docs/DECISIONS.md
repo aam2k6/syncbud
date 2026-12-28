@@ -1224,9 +1224,9 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   forbidden words (cannot keep up); a similarity threshold (not explainable, needs tuning); fixing only the missing `math_family` key (3 of 4 cases).
 - **A replay now fails when a quiz is missing** (`no_quiz`), and the compile logs `quiz_missing`. Before, a missing recording passed unseen.
 - **CPU time: ADR-011 D is not shown any more, and will probably be missed.** Each refused exercise is one more local quiz call, about 21 to 31 s. Estimate for the three
-  timed maps: 21.5 to 23.3 min against 22 (they took 18.4 to 20.9). Two ways back, to be measured: (1) write the quizzes of later concepts in the
+  timed maps: 21.5 to 23.3 min against 22 (they took 18.4 to 20.9). Two ways to speed up, to be measured: (1) write the quizzes of later concepts in the
   existing background fill, shown as "being prepared" (about half a day); (2) two concepts in one local call (about half a day, may lower
-  quality). Preferred: (1), because the first lesson also gets ready sooner.
+  quality). **Corrected in D-109:** (1) helps the learner, but cannot meet D, whose limit is for the full map.
 - **Rule for the new CPU timing, fixed before it runs (2026-12-28):** one run of binary search, Big-O and linear regression; the worst time counts; no rerun
   to get a better number. Over 22 min, or a map that is not ready: D is missed. Fewer than 3 maps with 14 or more concepts: D is not shown.
 - **Also seen (open):** new local quiz questions with wrong keys ("Middle Index": 1 to 5 keyed 4, its own explanation says 3), three versions of one question
@@ -1236,6 +1236,11 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 
 - **Measured (rule fixed before the run, D-108):** CPU only, 15 concepts each: binary search 25.8 min, Big-O 25.5, linear regression 25.8; the limit
   is 22. **ADR-011 D is missed.** `evals/reports/cpu-timing-d108.json`. The estimate in D-108 (21.5 to 23.3) was too low.
+- **Consequence:** ADR-011 says the recovery step (D-092) may be merged only if A to E all hold. While D is missed, that step blocks the pull request.
+- **Not all of the rise since D-093 comes from D-108 (reviewer):** refused maths exercises explain about 70 of 295, 245 of 350 and 315 of 445 s. The rest is
+  not explained (other replies, more repairs, other commits, machine speed); the D-093 worker log was not kept. This laptop has 8 cores; a
+  4-core machine, which ADR-007 names, would probably be slower.
+- **The timing tool stopped at "partial"**; it now goes on until the map is ready and reports both times.
 - **Where time was wasted:** repair calls after rejected replies took about 261, 194 and 174 s per map (from the gaps between log lines, so approximate).
   Code drafts took 205 and 213 s on two maps and gave no exercise.
 - **Change 1:** `tidy_quiz`, `tidy_additions` and `tidy_skeleton` keep the right content of a local reply that is wrapped as a schema or has a single bad
