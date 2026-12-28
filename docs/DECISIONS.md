@@ -1045,8 +1045,8 @@ special cases (linear/quadratic/logarithmic time).
   several right), drops 4 of 46 good ones and 0 of 3 loose ones; about 2 s a question. Kept questions would be 5 in 50 unfair instead of
   11 in 60. Small sample, one labeller, no tuning. Answers: `docs/review/quiz-blind-local-2026-12-28.jsonl`. Next: the same prompt on
   gpt-oss-120b, which must do better than this; then replacement questions, so that a concept keeps at least 4.
-- **Four questions per call (same model and sample):** catches 7 of 11, drops 3 of 46 good and 0 of 3 loose ones, so batching costs nothing
-  visible and needs a quarter of the calls (about 12 for a map of 12 quiz concepts with 4 questions each; bigger batches untested).
+- **Four questions per call (same model and sample):** catches 7 of 11, drops 3 of 46 good and 0 of 3 loose ones, so batching showed no
+  cost in this one run (not confirmed later, D-104) and needs a quarter of the calls (about 12 for a map of 12 quiz concepts with 4 questions each; bigger batches untested).
 - **Questions per concept:** a learner needs 4. For gpt-oss-120b (292 recorded concepts) 3% have fewer after D-100's filters. If a checker
   drops 17% of them it would be about 41%, by calculation with independent drops; writing 7 per concept gives about 2%. So the
   writing step must ask for 7 (schema maxItems 5 today) in the same change. Scripts: `docs/review/scripts/`.
@@ -1108,15 +1108,23 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Built:** `compiler/quiz_check.py`: a second, blind look (D-101). With `Deps.quiz_check` on and a hosted model ready, a concept gets 6-7
   questions instead of 3-5; a question stays only if exactly its marked choice is called right. A question the reply skips is dropped.
   Hosted only, never the local model. If the check itself fails, the questions are kept as today and it is logged.
-- **Off by default.** To switch it on: `uv run python -m evals.quiz_check --hosted strong` on the 60 labelled questions must do better than the
-  local model's first trial in D-101 (catch more than 7 of 11 unfair, drop at most 3 of 46 good). That sample is not used to tune the
-  prompt. Then the compile time (first lesson under 2 minutes) and the quota per map are measured before it reaches a learner.
+- **Off by default. The bar, fixed on 2026-12-28 before any hosted run:** `uv run python -m evals.quiz_check --hosted strong`, 7 questions a
+  call, twice, with `--seed 100` and `--seed 101` (another choice order). Each run must answer all 60 questions, catch at least 8 of
+  the 11 unfair ones and drop at most 2 of the 38 good ones; the report says `meets_bar`. Then the compile time (first lesson under
+  2 minutes) and the quota per map (one check call per quiz concept) are measured before it reaches a learner.
+- **Labels:** a second reader (another Claude agent, so not fully independent) judged all 60 without seeing the marked answers, the first labels
+  or any model's answers. It agrees on all 11 unfair questions and 38 of 46 good ones. The other 8 "good" ones and the 3 loose ones are
+  disputed: reported, not counted. The limit went from 3 of 46 to 2 of 38 so that this does not make the bar easier. If every disputed
+  question the second reader rejects is unfair, the unfair share is 20 of 60 (33%), not 11 (18%).
 - **Rejected:** raising `maxItems` of RubricItems (it changes the prompt of every recorded reply; a separate schema does not).
 - **Browser tests on the fixes branch (2026-12-28):** 10 of 11 pass, also the sandbox check and 8 database tests. The one failure (D-036) is
   old recordings: they are from 2026-12-23, before the D-092 step, so most of that map stays "being prepared". The e2e replies must
   be recorded again before the PR, once tonight's result decides the final prompts.
-- **The built checker on the local 4B model (2026-12-28, all 60 questions, one run each):** groups of 4: catches 4 of 11 unfair, drops 2 of 46
-  good; groups of 7: 6 of 11 and 4 of 46. The D-101 script had 7 of 11 and 3 of 46 with the same model and groups of 4, but another
-  choice order and prompt layout. So the result moves by several questions with layout alone, and the local model is not good enough
-  (as decided). The hosted bar stays as written above; because of this spread it is run twice, and both runs must pass.
-  Reports: `evals/reports/quiz-check-local-b4.json`, `-b7.json`.
+- **The checker on the local 4B model (2026-12-28, all 60 questions, first labels, one run each):** groups of 4: catches 4 of 11 unfair, drops
+  2 of 46 good; groups of 7: 6 of 11 and 4 of 46. D-101's second trial had 7 of 11 and 3 of 46 with the same model and groups of 4. The
+  reviewer's tests: another choice order alone moves the catch by 2, the prompt text by 1, leaving out the schema text by 3 (one run
+  each, so hints only). The local model does not reach the bar. Reports: `evals/reports/quiz-check-local-b4.json`, `-b7.json`.
+- **Review of D-102 to D-104 (12 findings, all handled):** concepts that need only the model no longer wait for the kernel runner; one check call
+  per concept, so a failed call cannot bring back a rejected question; exactly 7 questions asked for, fewer than 4 left is logged;
+  a readable wrong number ("2.5" for a whole number) is marked wrong, "3.0" is accepted; exception names are answers;
+  the hint is shown next to the Check button.

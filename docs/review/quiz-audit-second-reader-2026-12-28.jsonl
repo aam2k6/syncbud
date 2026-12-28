@@ -1,0 +1,60 @@
+{"n": 1, "right": [1], "confidence": "high", "note": ""}
+{"n": 2, "right": [2], "confidence": "high", "note": ""}
+{"n": 3, "right": [2], "confidence": "high", "note": ""}
+{"n": 4, "right": [1], "confidence": "high", "note": ""}
+{"n": 5, "right": [1], "confidence": "high", "note": ""}
+{"n": 6, "right": [0, 1], "confidence": "low", "note": "Pythagorean theorem is intended, but the law of cosines is the general polar distance rule and still holds at 90 degrees."}
+{"n": 7, "right": [0], "confidence": "high", "note": ""}
+{"n": 8, "right": [0], "confidence": "high", "note": ""}
+{"n": 9, "right": [1, 3], "confidence": "high", "note": "Heating an exothermic equilibrium both raises reactant concentration and lowers K."}
+{"n": 10, "right": [0], "confidence": "high", "note": ""}
+{"n": 11, "right": [1], "confidence": "high", "note": ""}
+{"n": 12, "right": [1, 2], "confidence": "low", "note": "The compound exponent is the main error, but a principal that changes each year is the same error in concept."}
+{"n": 13, "right": [2], "confidence": "high", "note": ""}
+{"n": 14, "right": [0], "confidence": "high", "note": ""}
+{"n": 15, "right": [0, 1], "confidence": "low", "note": "Either condition terminates with its matching bounds convention, and the question states none."}
+{"n": 16, "right": [0], "confidence": "high", "note": ""}
+{"n": 17, "right": [0], "confidence": "high", "note": ""}
+{"n": 18, "right": [1, 3], "confidence": "high", "note": "y = mx + b and y = mx + c are the same form with a different letter."}
+{"n": 19, "right": [0], "confidence": "high", "note": ""}
+{"n": 20, "right": [1], "confidence": "high", "note": ""}
+{"n": 21, "right": [1], "confidence": "high", "note": ""}
+{"n": 22, "right": [3], "confidence": "high", "note": ""}
+{"n": 23, "right": [1], "confidence": "high", "note": ""}
+{"n": 24, "right": [1, 2], "confidence": "low", "note": "low < high is standard, but low != high also terminates with half-open bounds since low never passes high."}
+{"n": 25, "right": [0, 1], "confidence": "low", "note": "(low + high) / 2 is correct in languages with integer division, and no language is named."}
+{"n": 26, "right": [0, 1], "confidence": "high", "note": "F = ma and F = dp/dt are both correct for constant mass."}
+{"n": 27, "right": [1], "confidence": "high", "note": ""}
+{"n": 28, "right": [0], "confidence": "low", "note": "B cells bind free antigen directly; the presenting-cell choice is likely intended but APCs present to T cells."}
+{"n": 29, "right": [1], "confidence": "high", "note": ""}
+{"n": 30, "right": [1, 3], "confidence": "high", "note": "high - (high - low) // 2 also avoids overflow and gives a valid (upper) middle."}
+{"n": 31, "right": [1], "confidence": "high", "note": ""}
+{"n": 32, "right": [0], "confidence": "high", "note": ""}
+{"n": 33, "right": [2], "confidence": "high", "note": ""}
+{"n": 34, "right": [1], "confidence": "high", "note": ""}
+{"n": 35, "right": [0], "confidence": "high", "note": ""}
+{"n": 36, "right": [], "confidence": "high", "note": "All four statements are true."}
+{"n": 37, "right": [], "confidence": "high", "note": "The student's claim is correct, so no misconception is shown."}
+{"n": 38, "right": [0, 2], "confidence": "low", "note": "At exactly the modulus the remainder is zero, so both reset to zero and wrap around are defensible."}
+{"n": 39, "right": [2], "confidence": "high", "note": ""}
+{"n": 40, "right": [0, 2], "confidence": "low", "note": "Plastoquinone is the first carrier, but plastocyanin also receives the electrons before Photosystem I."}
+{"n": 41, "right": [1], "confidence": "high", "note": ""}
+{"n": 42, "right": [0, 1, 2, 3], "confidence": "low", "note": "Every scenario has a nonzero acceleration vector; the change-of-direction one is probably intended."}
+{"n": 43, "right": [0], "confidence": "high", "note": ""}
+{"n": 44, "right": [1], "confidence": "high", "note": ""}
+{"n": 45, "right": [0, 1, 3], "confidence": "low", "note": "0 to n-1 is standard, but half-open 0 to n and one-based 1 to n are also valid conventions."}
+{"n": 46, "right": [1], "confidence": "high", "note": ""}
+{"n": 47, "right": [1], "confidence": "high", "note": ""}
+{"n": 48, "right": [1], "confidence": "high", "note": ""}
+{"n": 49, "right": [2], "confidence": "low", "note": "Closest answer, though firms with market power really can price above marginal cost."}
+{"n": 50, "right": [0, 1], "confidence": "low", "note": "The bucket holds the chain and the linked list is the chain, so both are defensible."}
+{"n": 51, "right": [], "confidence": "low", "note": "No choice swaps consumer and producer surplus; the last is false but confuses consumer surplus with total welfare."}
+{"n": 52, "right": [0], "confidence": "high", "note": ""}
+{"n": 53, "right": [1, 2], "confidence": "high", "note": "Linear momentum and ignoring the Lorentz factor are the same Newtonian misconception."}
+{"n": 54, "right": [0], "confidence": "low", "note": "Thinking lower-order terms dominate could arguably also lead to this mistake."}
+{"n": 55, "right": [1], "confidence": "high", "note": ""}
+{"n": 56, "right": [1], "confidence": "high", "note": ""}
+{"n": 57, "right": [1], "confidence": "high", "note": ""}
+{"n": 58, "right": [0], "confidence": "high", "note": ""}
+{"n": 59, "right": [2], "confidence": "high", "note": ""}
+{"n": 60, "right": [1], "confidence": "low", "note": "Best choice, but loosely worded: the theorem gives a posterior, which can serve as the next prior."}

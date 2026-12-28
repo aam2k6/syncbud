@@ -5,6 +5,7 @@ from typing import Any
 
 import pytest
 from syncbud_kernels import code_kernel
+from syncbud_kernels.answers import AnswerError
 from syncbud_kernels.code_kernel import KernelError
 from syncbud_kernels.sandbox import Limits
 from syncbud_schemas.kernels.KernelItem import KernelItem
@@ -119,6 +120,14 @@ async def test_FR_KER_1_exceptions_are_answers(runner: Any) -> None:
     item = {"code": code, "params": {"function": "head", "args": [[]]}}
     assert (await code_kernel.check(runner, item, "raises IndexError"))["correct"]
     assert not (await code_kernel.check(runner, item, "0"))["correct"]
+    assert not (await code_kernel.check(runner, item, "KeyError"))["correct"]
+    with pytest.raises(AnswerError):  # D-103: asked again, whether or not the code raises
+        await code_kernel.check(runner, item, "abc")
+    fine = {"code": code, "params": {"function": "head", "args": [[5]]}}
+    for said in ("raises IndexError", "IndexError", "StopIteration", "error"):
+        assert not (await code_kernel.check(runner, fine, said))["correct"]
+    with pytest.raises(AnswerError):
+        await code_kernel.check(runner, fine, "abc")
 
 
 def test_param_names() -> None:

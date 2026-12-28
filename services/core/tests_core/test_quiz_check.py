@@ -17,9 +17,20 @@ from syncbud_core.store import InMemoryLearningStore
 from syncbud_core.testing import FakeKernels, FakeLLM, ground
 from syncbud_schemas.compiler.QuizReview import QuizReview
 
-RIGHT = {"Q0?": ["b"], "Q1?": ["b"], "Q2?": ["a", "b"], "Q3?": [], "Q4?": ["b"]}
+RIGHT = {
+    "Q0?": ["b"],
+    "Q1?": ["b"],
+    "Q2?": ["a", "b"],
+    "Q3?": [],
+    "Q4?": ["b"],
+    "Q5?": ["b"],
+    "Q6?": ["b"],
+}
 QS = [{"prompt": p, "choices": ["a", "b", "c"], "correct": 1, "why": "SECRET"} for p in RIGHT]
 QS[4]["correct"] = 0  # marked wrong
+
+
+FAIR = ["Q0?", "Q1?", "Q5?", "Q6?"]
 
 
 def judged(messages: list[dict[str, str]], skip: int = 0) -> dict[str, Any]:
@@ -39,7 +50,7 @@ async def test_D_104_only_questions_with_one_right_marked_choice_stay(batch: int
     async def ask(messages: list[dict[str, str]]) -> Any:
         return QuizReview.model_validate(judged(messages))
 
-    assert [q["prompt"] for q in await quiz_check.fair(QS, ask, batch)] == ["Q0?", "Q1?"]
+    assert [q["prompt"] for q in await quiz_check.fair(QS, ask, batch)] == FAIR
 
 
 async def test_D_104_a_question_the_reviewer_skipped_was_not_checked() -> None:
@@ -80,7 +91,10 @@ async def compiled(model: Model, *, on: bool = True, hosted: bool = True) -> lis
 
 async def test_D_104_the_compile_keeps_only_checked_questions() -> None:
     model = Model()
-    assert all(qs == ["Q0?", "Q1?"] for qs in await compiled(model))
+    maps = await compiled(model)
+    assert all(qs == FAIR for qs in maps)
+    # one check per concept: with several, a failed one would let rejected questions through
+    assert sum(s.startswith("QuizReview") for s in model.seen) == len(maps)
     assert not any(s.startswith("RubricItems:") for s in model.seen)
 
 
@@ -93,7 +107,7 @@ async def test_D_104_off_or_without_a_hosted_model_nothing_changes(on: bool, hos
 
 async def test_D_104_a_failed_check_keeps_the_questions_and_never_uses_the_local_model() -> None:
     model = Model(fail="QuizReview")
-    assert all(len(qs) == 5 for qs in await compiled(model))
+    assert all(len(qs) == 7 for qs in await compiled(model))
     assert not any(s == "QuizReview:ollama_chat/test" for s in model.seen)
     model = Model(fail="RubricItemsLong")
     # the short list is written instead, and still checked (its Q0 and Q2 are marked wrong)

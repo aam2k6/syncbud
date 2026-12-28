@@ -659,6 +659,8 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                     good = await quiz_check.fair(good, ask_again)
                 except LLMError as exc:  # as before the check existed: kept, and logged
                     log.warning("compile.quiz_unchecked", concept=i, error=str(exc)[:200])
+            if checking and len(good) < 4:  # a learner needs 4 (D-101)
+                log.warning("compile.quiz_too_few", concept=i, kept=len(good))
             if good:
                 items[i] = good
 
@@ -835,6 +837,7 @@ class FillResult:
     concepts: dict[str, dict[str, Any]]  # node_id -> concept entry (relations, task, binding)
     items: dict[str, list[dict[str, Any]]]  # node_id -> rubric check questions
     missing: list[str]  # node ids still without details
+    blocked: list[str] = field(default_factory=list)  # of these: only the kernel runner is missing
 
 
 def skeleton_of(graph: dict[str, Any]) -> Skeleton:
@@ -914,4 +917,5 @@ async def fill_concepts(
             if i in only and i not in left
         },
         missing,
+        [graph["concepts"][i]["node_id"] for i in only if i in left and i in det],
     )

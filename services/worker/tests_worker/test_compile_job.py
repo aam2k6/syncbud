@@ -457,13 +457,13 @@ async def test_D_102_a_long_kernel_outage_uses_up_no_fill_attempt() -> None:
 
     for waits in range(1, 7):  # half an hour
         ((_, args, kw),) = redis.enqueued
-        assert args == (str(aim.id), 1, waits) and kw["_defer_by"] == KERNEL_WAIT_S
+        assert args == (str(aim.id), 1, waits, True) and kw["_defer_by"] == KERNEL_WAIT_S
         assert kw["_job_id"].endswith(f":w{waits}")
         redis.enqueued.clear()
-        assert await run_fill({"redis": redis}, store, no_model, aim.id, 1, waits) is None
+        assert await run_fill({"redis": redis}, store, no_model, aim.id, *args[1:]) is None
     assert calls == 0
     kernels.down = False
-    assert await run_fill({"redis": redis}, store, deps, aim.id, 1, 7) == (0, 6)
+    assert await run_fill({"redis": redis}, store, deps, aim.id, 1, 7, True) == (0, 6)
 
 
 async def test_D_102_the_wait_for_the_kernels_ends_after_a_day() -> None:
@@ -495,3 +495,37 @@ async def test_D_102_the_wait_for_the_kernels_ends_after_a_day() -> None:
     assert jobs == len(ids) <= KERNEL_WAITS + 4 and 23 <= seconds / 3600 <= 25
     saved = await store.get_aim(aim.id)
     assert saved is not None and "could not be prepared" in (saved.message or "")
+
+
+async def test_D_102_what_needs_only_the_model_does_not_wait_for_the_kernels() -> None:
+    from syncbud_core.compiler.kernels import KernelUnavailableError
+    from syncbud_worker.main import FILL_DELAYS_S
+
+    class Down(FakeKernels):
+        async def run(self, kernel: str, op: str, payload: dict[str, Any]) -> dict[str, Any]:
+            raise KernelUnavailableError("ConnectError")
+
+    redis, store = _ArqLikeRedis(), InMemoryLearningStore()
+
+    def with_model(llm: Any) -> Any:
+        make = _deps_for(llm, store)
+
+        def deps(a: Any, progress: Any) -> Any:
+            d = make(a, progress)
+            d.kernels = Down()
+            return d
+
+        return deps
+
+    aim = await store.create_aim(uuid.uuid4(), "Understand Bayes' theorem", [])
+    await run_compile({"redis": redis}, store, with_model(_NoDetailsFor()), aim.id)
+    # the model fails again in the first fill, then comes back; the kernels stay down
+    for attempt, llm in ((1, _NoDetailsFor()), (2, FakeLLM())):
+        ((_, args, kw),) = redis.enqueued
+        assert args[1] == attempt and kw["_defer_by"] == FILL_DELAYS_S[attempt - 1]
+        redis.enqueued.clear()
+        await run_fill({"redis": redis}, store, with_model(llm), aim.id, *args[1:])
+    left = {c.node_id for c in await store.concepts(aim.id) if c.preparing}
+    assert left and not left & {"c2", "c3"}
+    ((_, args, _),) = redis.enqueued
+    assert args[1:] == (2, 1, True)  # only the kernels are missing now: wait, same attempt

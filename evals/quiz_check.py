@@ -1,7 +1,7 @@
 """Validate the blind quiz checker (D-104) on the labelled sample of D-101. Partial runs say so.
 
     uv run python -m evals.quiz_check --out evals/reports/quiz-check-local.json
-    uv run python -m evals.quiz_check --hosted strong --env-file .env --batch 7 --out ...
+    uv run python -m evals.quiz_check --hosted strong --env-file .env --seed 101 --out ...
 
 A question is dropped unless exactly the marked choice is called right. No tuning on this sample.
 """
@@ -16,30 +16,54 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from syncbud_core.compiler import quiz_check
+
 SAMPLE = Path("docs/review/quiz-audit-2026-12-28.jsonl")
+SECOND = Path("docs/review/quiz-audit-second-reader-2026-12-28.jsonl")
+SAMPLE_SIZE, MIN_CAUGHT, MAX_GOOD_DROPPED = 60, 8, 2  # of 11 unfair and 38 good
 UNFAIR = ("wrong", "several_right")
 
 
+def read(path: Path) -> list[dict[str, Any]]:
+    return [json.loads(line) for line in path.read_text().splitlines()]
+
+
+def agreed(rows: list[dict[str, Any]], second: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Adds "gate": "unfair" or "good" where both readers agree, else "disputed" (not gated)."""
+    right = {r["n"]: r["right"] for r in second}
+    out = []
+    for q in rows:
+        fair = right[q["n"]] == [q["correct"]]
+        gate = "good" if q["label"] == "ok" and fair else "disputed"
+        if q["label"] in UNFAIR and not fair:
+            gate = "unfair"
+        out.append({**q, "gate": gate})
+    return out
+
+
 def score(rows: list[dict[str, Any]], got: list[set[int] | None]) -> dict[str, Any]:
-    """Counts per label. An unanswered question is dropped in a compile, and listed here."""
+    """An unanswered question is dropped in a compile, and listed here."""
     dropped = [q for q, g in zip(rows, got, strict=True) if g != {q["correct"]}]
-    n, d = Counter(q["label"] for q in rows), Counter(q["label"] for q in dropped)
-    unfair, caught = sum(n[k] for k in UNFAIR), sum(d[k] for k in UNFAIR)
+    n, d = Counter(q["gate"] for q in rows), Counter(q["gate"] for q in dropped)
+    unanswered = [q["n"] for q, g in zip(rows, got, strict=True) if g is None]
     return {
         "questions": len(rows),
-        "dropped": {k: f"{d[k]}/{n[k]}" for k in sorted(n)},
-        "unfair_caught": caught,
-        "unfair": unfair,
-        "good_dropped": d["ok"],
-        "good": n["ok"],
-        "unfair_left": unfair - caught,
+        "unfair_caught": d["unfair"],
+        "unfair": n["unfair"],
+        "good_dropped": d["good"],
+        "good": n["good"],
+        "disputed_dropped": f"{d['disputed']}/{n['disputed']}",
         "kept": len(rows) - len(dropped),
-        "unanswered": [q["n"] for q, g in zip(rows, got, strict=True) if g is None],
+        "unanswered": unanswered,
+        # D-104, fixed before the hosted run; both seeds (100 and 101) must meet it
+        "meets_bar": len(rows) == SAMPLE_SIZE
+        and not unanswered
+        and d["unfair"] >= MIN_CAUGHT
+        and d["good"] <= MAX_GOOD_DROPPED,
     }
 
 
 async def run(args: argparse.Namespace, rows: list[dict[str, Any]]) -> dict[str, Any]:
-    from syncbud_core.compiler import quiz_check
     from syncbud_core.llm import LLMError
     from syncbud_schemas._schema_files import load_schema
     from syncbud_schemas.compiler.QuizReview import QuizReview
@@ -68,7 +92,9 @@ async def run(args: argparse.Namespace, rows: list[dict[str, Any]]) -> dict[str,
     error = None
     for at in range(0, len(rows), args.batch):
         try:
-            got += await quiz_check.called_right(rows[at : at + args.batch], ask, args.batch)
+            got += await quiz_check.called_right(
+                rows[at : at + args.batch], ask, args.batch, args.seed
+            )
         except LLMError as exc:
             error = str(exc)[:200]
             break
@@ -77,13 +103,14 @@ async def run(args: argparse.Namespace, rows: list[dict[str, Any]]) -> dict[str,
     return {
         "model": args.hosted or args.model,
         "batch": args.batch,
+        "seed": args.seed,
         "partial": len(done) < len(rows),
         "error": error,
         "answered_by": dict(providers),
         "seconds": round(time.monotonic() - t0, 1),
         **score(done, got),
         "answers": [
-            {"n": q["n"], "label": q["label"], "called_right": sorted(g) if g is not None else None}
+            {"n": q["n"], "gate": q["gate"], "called_right": sorted(g) if g is not None else None}
             for q, g in zip(done, got, strict=True)
         ],
     }
@@ -94,14 +121,15 @@ def main() -> None:
     ap.add_argument("--model", default="ollama_chat/qwen3:4b-instruct-2507-q4_K_M")
     ap.add_argument("--hosted", default="", choices=["", "strong"])
     ap.add_argument("--env-file")
-    ap.add_argument("--batch", type=int, default=4)
+    ap.add_argument("--batch", type=int, default=quiz_check.BATCH)
+    ap.add_argument("--seed", type=int, default=100, help="the order the choices are shown in")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
     if args.env_file:
         from evals.harness import load_env_file
 
         load_env_file(args.env_file)
-    rows = [json.loads(line) for line in SAMPLE.read_text().splitlines()]
+    rows = agreed(read(SAMPLE), read(SECOND))
     report = asyncio.run(run(args, rows))
     args.out.write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps({k: v for k, v in report.items() if k != "answers"}, indent=2))

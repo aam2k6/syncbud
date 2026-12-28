@@ -60,6 +60,7 @@ test("M1: aim to concept map to UNDERSTOOD with checked Transfer items", async (
   await expect.poll(() => view !== null).toBe(true);
   await expectNoAxeViolations(page);
 
+  let askedAgain = false;
   for (let i = 0; i < 12; i++) {
     if (await page.getByTestId("understood").isVisible()) break;
     const card = openCard(view!);
@@ -71,7 +72,18 @@ test("M1: aim to concept map to UNDERSTOOD with checked Transfer items", async (
     const { answer } = (await res.json()) as { answer: string };
     const active = page.getByTestId("scenario-card").last();
     if (card!.answer.kind === "choice") await active.locator(`input[type=radio][value="${answer}"]`).check();
-    else await active.getByRole("textbox").fill(answer);
+    else {
+      if (!askedAgain) {
+        // D-103: text that is not an answer gets a hint in view, and the question stays open
+        await active.getByRole("textbox").fill("not an answer");
+        await active.getByRole("button", { name: "Check" }).click();
+        await expect(page.getByTestId("answer-error")).toContainText("Type a");
+        await expect(page.getByTestId("answer-error")).toBeInViewport();
+        await expectNoAxeViolations(page);
+        askedAgain = true;
+      }
+      await active.getByRole("textbox").fill(answer);
+    }
     const before = view;
     await active.getByRole("button", { name: "Check" }).click();
     await expect.poll(() => view !== before).toBe(true);

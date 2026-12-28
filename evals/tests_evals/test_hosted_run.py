@@ -180,3 +180,34 @@ def test_D_102_the_target_is_not_met_when_an_aim_failed() -> None:
     assert summarise_aims([good])["recall_met"] is True
     s = summarise_aims([good, failed])
     assert s["recall_met"] is False and s["not_ready"] == ["b"]
+
+
+def test_D_102_aims_not_run_are_named_in_every_summary(capsys: Any, tmp_path: pathlib.Path) -> None:
+    import json
+
+    from evals.harness import summarise_aims
+    from evals.summarize import main
+
+    good = {"id": "a", "status": "ready", "seconds": 1.0, "recall": 0.95, "details_complete": 1.0}
+    aims = summarise_aims([good, {"id": "b", "status": "not_run"}])
+    assert aims["not_ready"] == ["b"]
+    report = {"model": "m", "suites": {"aims": {**aims, "cases": [good, {"id": "b"}]}}}
+    (tmp_path / "r.json").write_text(json.dumps(report))
+    main([str(tmp_path / "r.json")])
+    assert "m: left out of recall: b" in capsys.readouterr().out
+
+
+async def test_D_102_rescore_names_aims_not_run(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import json
+
+    from evals import rescore
+
+    monkeypatch.setattr(rescore, "ROOT", tmp_path / "evals")
+    monkeypatch.setattr(rescore, "golden_aims", dict)
+    path = tmp_path / "r.json"
+    cases = [{"id": "x", "status": "not_run"}, {"id": "y", "status": "failed"}]
+    path.write_text(json.dumps({"model": "m", "suites": {"aims": {"cases": cases}}}))
+    out = await rescore.rescore_report(None, None, path)  # type: ignore[arg-type]
+    assert out["not_ready"] == ["x", "y"]

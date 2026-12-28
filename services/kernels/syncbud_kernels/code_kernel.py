@@ -10,9 +10,11 @@ compared with that result; the LLM never decides correctness.
 from __future__ import annotations
 
 import asyncio
+import builtins
 import contextlib
 import json
 import random
+import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol
@@ -338,14 +340,26 @@ async def solve(runner: Runner, item: dict[str, Any]) -> Any:
     return rec["value"]
 
 
+def _says_it_raises(answer: str) -> bool:
+    """ "error", "raises ..." or the name of a built-in exception."""
+    word = (re.match(r"\w*", answer.strip()) or [""])[0].lower()
+    return word in {"error", "errors", "raise", "raises", "raised"} | {
+        n.lower()
+        for n, t in vars(builtins).items()
+        if isinstance(t, type) and issubclass(t, BaseException)
+    }
+
+
 async def check(runner: Runner, item: dict[str, Any], answer: str) -> dict[str, Any]:
     expected = await solve(runner, item)
+    guess = _says_it_raises(answer)  # a real answer in both cases, never asked again
     if isinstance(expected, dict) and "raises" in expected:
-        correct = answer.strip().lower().startswith(("error", "raise", expected["raises"].lower()))
+        said = answer.strip().lower()
+        correct = guess and said.startswith(("error", "raise", expected["raises"].lower()))
+        if not guess:
+            parse_literal(answer)  # not a value either: ask again
         exp_text = f"raises {expected['raises']}"
     else:
-        # "raises ..." is a real (wrong) answer here; asking again would tell it is wrong for free
-        guess = answer.strip().lower().startswith(("error", "raise"))
         correct = not guess and same(parse_literal(answer), normalise(expected))
         exp_text = show(expected)[:280]
     return {

@@ -123,3 +123,20 @@ def test_D_102_one_equation_has_one_set_of_numbers() -> None:
     for seed in range(60):
         p = math_kernel.generate("algebra.quadratic_roots", seed, 0).params
         assert p["r1"] < p["r2"]
+
+
+@pytest.mark.parametrize(
+    ("text", "correct"),
+    [("{n}", True), ("{n}.0", True), ("{n}.5", False), ("{n}/7", False), ("50%", False)],
+)
+def test_D_103_a_readable_number_is_marked_not_asked_again(text: str, correct: bool) -> None:
+    item = next(
+        i
+        for name in math_kernel.FAMILIES
+        for seed in range(5)
+        if (i := math_kernel.generate(name, seed, 0).as_dict())["answer_kind"] == "integer"
+    )
+    n = int(math_kernel.solve(item))
+    assert math_kernel.check(item, text.format(n=n))["correct"] is correct
+    with pytest.raises(AnswerError, match="whole number"):
+        math_kernel.check(item, "abc")

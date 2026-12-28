@@ -319,6 +319,9 @@ describe("Concept page runs the learning loop (FR-LOOP)", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Skip" }));
     expect(await screen.findByText("Checking is unavailable right now.")).toBeTruthy();
+    // D-103: the message comes after the question, next to the Check button
+    const card = screen.getAllByTestId("scenario-card").at(-1)!;
+    expect(card.compareDocumentPosition(screen.getByTestId("answer-error"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     fireEvent.click(screen.getByRole("button", { name: "Skip" }));
     expect(await screen.findByTestId("understood")).toBeTruthy();
     expect(screen.getByTestId("concept-score").textContent).toBe("90%");

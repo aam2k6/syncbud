@@ -157,8 +157,10 @@ KERNEL_WAITS = 288  # per map, over all its attempts: a day of 5-minute checks, 
 
 
 async def enqueue_fill(
-    ctx: dict[str, Any], aim_id: uuid.UUID, attempt: int, waits: int = 0
+    ctx: dict[str, Any], aim_id: uuid.UUID, attempt: int, waits: int = 0, waiting: bool = False
 ) -> bool:
+    """`waiting`: the kernel runner is all that is missing, so only look whether it is back.
+    `waits`: how often that was done for this map, over all attempts."""
     enqueue = getattr(ctx["redis"], "enqueue_job", None)
     if enqueue is None:  # only in tests that pass a plain Redis client
         log.warning("compile.fill_not_enqueued", aim_id=str(aim_id))
@@ -167,9 +169,9 @@ async def enqueue_fill(
         "fill_aim_job",
         str(aim_id),
         attempt,
-        *([waits] if waits else []),
+        *([waits, waiting] if waits else []),
         _job_id=f"fill:{aim_id}:{attempt}" + (f":w{waits}" if waits else ""),
-        _defer_by=KERNEL_WAIT_S if waits else FILL_DELAYS_S[attempt - 1],
+        _defer_by=KERNEL_WAIT_S if waiting else FILL_DELAYS_S[attempt - 1],
     )
     log.info("compile.fill_queued", aim_id=str(aim_id), attempt=attempt)
     return True
@@ -192,6 +194,7 @@ async def run_fill(
     aim_id: uuid.UUID,
     attempt: int,
     waits: int = 0,
+    waiting: bool = False,
 ) -> tuple[int, int] | None:
     """D-036: fill the "preparing" concepts of a partial map; (left, total) or None if not due."""
     aim = await store.get_aim(aim_id)
@@ -203,10 +206,9 @@ async def run_fill(
         return None
     deps = deps_for(aim, None)  # quiet: the learner sees one event when the fill ends
     deps.notes_to_hosted = await store.notes_to_hosted(aim.user_id)
-    if 0 < waits < KERNEL_WAITS and await kernels_down(deps.kernels):
-        # D-102: what needs only the model was filled before the first wait; look again later
+    if waiting and waits < KERNEL_WAITS and await kernels_down(deps.kernels):
         log.warning("compile.fill_waits_for_kernels", aim_id=str(aim.id), waits=waits + 1)
-        await enqueue_fill(ctx, aim.id, attempt, waits + 1)
+        await enqueue_fill(ctx, aim.id, attempt, waits + 1, waiting=True)
         return None
     try:
         filled = await fill_concepts(deps, aim.text, graph, todo, upload_ids=aim.upload_ids)
@@ -219,11 +221,17 @@ async def run_fill(
     redis = ctx["redis"]
     if left == 0:
         msg, stage = "Your concept map is ready", "ready"
-    elif waits < KERNEL_WAITS and await kernels_down(deps.kernels):
-        # D-102: an outage uses up no attempt
+    elif (
+        filled is not None
+        and filled.blocked
+        and waits < KERNEL_WAITS
+        and (left == len(filled.blocked) or attempt >= FILL_ATTEMPTS)
+    ):
+        # D-102: an outage uses up no attempt, and concepts that need only the model do not wait
+        # for it: they get their normal attempts first
         msg, stage = f"{left} of {total} concepts are still being prepared.", "partial"
         log.warning("compile.fill_waits_for_kernels", aim_id=str(aim.id), waits=waits + 1)
-        await enqueue_fill(ctx, aim.id, attempt, waits + 1)
+        await enqueue_fill(ctx, aim.id, attempt, waits + 1, waiting=True)
     elif attempt < FILL_ATTEMPTS:
         msg, stage = f"{left} of {total} concepts are still being prepared.", "partial"
         await enqueue_fill(ctx, aim.id, attempt + 1, waits)
@@ -235,13 +243,15 @@ async def run_fill(
     return left, total
 
 
-async def fill_aim_job(ctx: dict[str, Any], aim_id: str, attempt: int = 1, waits: int = 0) -> str:
+async def fill_aim_job(
+    ctx: dict[str, Any], aim_id: str, attempt: int = 1, waits: int = 0, waiting: bool = False
+) -> str:
     make = compile_deps(ctx)
 
     def deps_for(aim: Any, progress: Any) -> Deps:
         return make(ctx["router"], aim, progress)  # type: ignore[no-any-return]
 
-    out = await run_fill(ctx, ctx["store"], deps_for, uuid.UUID(aim_id), attempt, waits)
+    out = await run_fill(ctx, ctx["store"], deps_for, uuid.UUID(aim_id), attempt, waits, waiting)
     return "skipped" if out is None else f"{out[0]} of {out[1]} left"
 
 

@@ -2,7 +2,7 @@
 
 The model answers each question without seeing the marked answer, and may call several choices
 right, or none. A question stays only when exactly the marked choice is called right. It judges
-in batches; a question the reply leaves out was not checked and is dropped too.
+a concept's questions in one call; a question the reply leaves out was not checked and is dropped too.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from .. import prompts
 
 log = structlog.get_logger()
 
-BATCH = 4  # validated size; schema allows 12
+BATCH = 7  # a concept's whole set in one call, so a failed call never hides a rejection
 
 Ask = Callable[[list[dict[str, str]]], Awaitable[Any]]  # messages -> QuizReview
 
@@ -37,13 +37,13 @@ def review_messages(
 
 
 async def called_right(
-    questions: Sequence[dict[str, Any]], ask: Ask, batch: int = BATCH
+    questions: Sequence[dict[str, Any]], ask: Ask, batch: int = BATCH, seed: int = 100
 ) -> list[set[int] | None]:
     """Per question the choices the model calls right; None when it gave no answer."""
     out: list[set[int] | None] = [None] * len(questions)
     for at in range(0, len(questions), batch):
         part = questions[at : at + batch]
-        messages, orders = review_messages(part)
+        messages, orders = review_messages(part, seed)
         for a in (await ask(messages)).answers:
             j = a.question - 1
             if j < len(part) and out[at + j] is None:
