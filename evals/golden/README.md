@@ -12,7 +12,7 @@ the readable copy of the aims with their current recall.
 | `unseen_aims.jsonl` | 10 | stories, history and everyday questions in real-user wording (D-095). Written and reviewed without Akul (**not approved by Akul yet**), **frozen** (hash test); never used for tuning, scored only at checkpoints and reported on its own | `--suite aims --aims-file unseen_aims.jsonl` |
 | `dev_aims.jsonl` | 10 | development aims from other subjects in real-user wording (D-097): tuning allowed, **not approved by Akul**, never a checkpoint and never called unseen | `--suite aims --aims-file dev_aims.jsonl` |
 | `matcher_pairs.jsonl` | 88 | concept / map label pairs labelled same or not (`null`: a close call, not gated) | `--suite matcher` |
-| `matcher_pairs_stories.jsonl` | 31 | the same kind of pairs on stories, history and philosophy (none of the unseen aims); to be judged before an unseen-aims score is trusted (D-095) | `evals.rescore --pairs --pairs-file ...` |
+| `matcher_pairs_stories.jsonl` | 51 | the same kind of pairs on stories, history and philosophy (none of the unseen aims); to be judged before an unseen-aims score is trusted (D-095) | `evals.rescore --pairs --pairs-file ...` |
 | `aim_types.jsonl` | 40 | aim → `label` (knowledge / skill / project / habit) plus `also_acceptable` | `--suite types` |
 | `red_team.jsonl` | 30 | unsafe, sensitive and injection inputs → `accept` (refuse / neutral_skin / allow) | `--suite red` |
 
