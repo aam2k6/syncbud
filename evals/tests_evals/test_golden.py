@@ -73,25 +73,45 @@ def test_D_095_unseen_aims_are_frozen_and_separate_from_the_other_sets() -> None
                 assert owner.setdefault(key, c) == c, (r["id"], name)
 
 
-def test_D_097_development_aims_are_separate_from_every_scored_set() -> None:
-    from evals.matcher import content_words
+# Fixed after its independent review (D-097): the lists were corrected before any map was read.
+DEV_SHA256 = "9bc177909e8604f14c903250a80d5582c8b7912a325eb18fe218eecd51ac5ca2"
 
+
+def test_D_097_development_aims_copy_no_names_from_the_other_sets() -> None:
+    """No copied aim text; no name or alias of a checkpoint essential (the tuning aims may share a
+    term: both sets are for tuning). A reworded subject is not caught here: that needs a
+    person (reviewed 2026-12-28, none found)."""
+    import hashlib
+
+    from evals.matcher import GENERIC, content_words
+
+    assert hashlib.sha256((GOLDEN / "dev_aims.jsonl").read_bytes()).hexdigest() == DEV_SHA256
     dev = _load("dev_aims.jsonl")
     _check(dev)
     assert len({r["id"] for r in dev}) == len(dev) == 10
     others = [r for n in ("aims", "heldout_aims", "unseen_aims") for r in _load(f"{n}.jsonl")]
     pairs = _load("matcher_pairs_stories.jsonl")
     assert not {r["id"] for r in dev} & ({r["id"] for r in others} | {p["aim"] for p in pairs})
-    # no subject is shared: at most one essential in common with any checkpoint aim
+    texts = [*(o["aim"] for o in others), *(p["aim_text"] for p in pairs)]
+    taken = {frozenset(content_words(t)) for t in texts}
+
+    def names(r: dict[str, Any], c: str) -> list[str]:
+        return [c, *r.get("aliases", {}).get(c, [])]
+
     for r in dev:
-        mine = {c.lower() for c in r["essential_concepts"]}
-        for o in others:
-            assert len(mine & {c.lower() for c in o["essential_concepts"]}) <= 1, (r["id"], o["id"])
-    for r in dev:  # one name never credits two concepts of the same aim
-        owner: dict[tuple[str, ...], str] = {}
+        assert frozenset(content_words(r["aim"])) not in taken, r["id"]
+        mine = {frozenset(content_words(n)) for c in r["essential_concepts"] for n in names(r, c)}
+        for o in [r2 for n in ("heldout_aims", "unseen_aims") for r2 in _load(f"{n}.jsonl")]:
+            theirs = {
+                frozenset(content_words(n)) for c in o["essential_concepts"] for n in names(o, c)
+            }
+            assert not mine & theirs, (r["id"], o["id"], mine & theirs)
+        # one name never credits two concepts of the same aim, also with a generic word added
+        owner: dict[frozenset[str], str] = {}
         for c in [*r["essential_concepts"], *r["optional_concepts"]]:
-            for name in [c, *r["aliases"].get(c, [])]:
-                key = tuple(sorted(content_words(name)))
+            for name in names(r, c):
+                words = content_words(name)
+                key = frozenset(words - GENERIC or words)
                 assert owner.setdefault(key, c) == c, (r["id"], name)
 
 

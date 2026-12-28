@@ -10,6 +10,7 @@ the readable copy of the aims with their current recall.
 | `aims.jsonl` | 15 | one aim per domain: `essential_concepts` (scored), `aliases` per concept, `optional_concepts` (reported, not scored), `failure_modes`, `reference_sources` (+ `reference_gaps`), D-035 | `--suite aims` |
 | `heldout_aims.jsonl` | 10 | M1.5 held-out aims, same format, subjects not in `aims.jsonl`. approved by Akul and **frozen** (2026-12-23, hash test); never used in spikes or tuning, scored only at checkpoints | `--suite aims --aims-file heldout_aims.jsonl` |
 | `unseen_aims.jsonl` | 10 | stories, history and everyday questions in real-user wording (D-095). Written and reviewed without Akul (**not approved by Akul yet**), **frozen** (hash test); never used for tuning, scored only at checkpoints and reported on its own | `--suite aims --aims-file unseen_aims.jsonl` |
+| `dev_aims.jsonl` | 10 | development aims from other subjects in real-user wording (D-097): tuning allowed, **not approved by Akul**, never a checkpoint and never called unseen | `--suite aims --aims-file dev_aims.jsonl` |
 | `matcher_pairs.jsonl` | 88 | concept / map label pairs labelled same or not (`null`: a close call, not gated) | `--suite matcher` |
 | `matcher_pairs_stories.jsonl` | 31 | the same kind of pairs on stories, history and philosophy (none of the unseen aims); to be judged before an unseen-aims score is trusted (D-095) | `evals.rescore --pairs --pairs-file ...` |
 | `aim_types.jsonl` | 40 | aim → `label` (knowledge / skill / project / habit) plus `also_acceptable` | `--suite types` |

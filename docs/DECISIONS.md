@@ -987,3 +987,16 @@ special cases (linear/quadratic/logarithmic time).
 - **Development aims:** the 15 are used up for tuning, so v3 also needs about 10 new development aims before more changes.
 - **Rejected:** v1 (one more call than today, doubtful credits); v2 (tuned on v1's misses, its extra rules did not work);
   showing the judge every label above the floor (a lenient judge could credit one heading for three ideas).
+
+## D-097 Ten development aims from other subjects (2026-12-28)
+- **Why:** the 15 tuning aims are used up (hosted scores 0.829 on the 7 aims a fix was developed on, 0.499 on the rest).
+- **Decision:** `evals/golden/dev_aims.jsonl`: 10 aims in real-user wording, tuning allowed, hash pinned. The gate stays on the
+  15 tuning and 10 held-out aims; nothing here replaces them.
+- **How to report it:** only before / after with a same-size control, never beside the other sets' absolute scores. The set was
+  written after key-terms v3 and may suit it; it has more aliases per essential than the other sets, so matching is easier.
+- **Not unseen:** inflation, plate tectonics, the heart and public-key cryptography were compiled before (ADR-007), circuits is
+  close to a seed aim. The judge's prompt uses "lithospheric plate = tectonic plate", an earthquakes essential, as an example.
+- **Independent review: 14 findings**, applied before any of the new maps was read: 9 of 10 lists changed (three aims only
+  slightly), aliases that gave false credit removed, references and gaps corrected, a stronger test. Open: "how the pieces move"
+  (chess) is a group, so a map that lists each piece may get no credit; the Salt March has no page of its own among the
+  references; a reworded copy of a checkpoint subject is caught only by a person.
