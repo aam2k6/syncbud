@@ -502,7 +502,7 @@ async def suite_aims(
         beat.cancel()
         await http.aclose()
         await kernels.aclose()
-    return summarise_aims(results, total=len(load(aims_file)))
+    return summarise_aims(results, total=len(load(aims_file)), replay=mode == "replay")
 
 
 def judge_usage(router: Any, hosted: Any) -> Any:
@@ -542,7 +542,9 @@ def precision_summary(ready: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def summarise_aims(results: list[dict[str, Any]], total: int | None = None) -> dict[str, Any]:
+def summarise_aims(
+    results: list[dict[str, Any]], total: int | None = None, replay: bool = False
+) -> dict[str, Any]:
     """`total`: aims in the file; a run over fewer (--aims, --limit) is partial too."""
     not_run = [x for x in results if x["status"] == "not_run"]
     results_run = [x for x in results if x["status"] != "not_run"]
@@ -562,7 +564,10 @@ def summarise_aims(results: list[dict[str, Any]], total: int | None = None) -> d
         "ready": len(ready),
         # A "partial" map is not "ready", so it fails the suite; completeness is reported (and
         # gated at 100% for the recorded aims) separately so the cause is visible (D-032).
-        "passed": len(ready) == len(results) and completeness == DETAILS_COMPLETE_GATE,
+        "passed": len(ready) == len(results)
+        and completeness == DETAILS_COMPLETE_GATE
+        # D-108: in a replay, a quiz that is missing means a recording that is missing
+        and not (replay and any(x.get("no_quiz") for x in compiled)),
         "not_run": len(not_run),  # hosted runs stop when the day's quota is spent (D-039)
         "run": len(results_run),
         "details_complete": completeness,
@@ -726,6 +731,7 @@ async def main(argv: list[str] | None = None) -> int:
                 "not_ready",
                 "mean_recall",
                 "details_complete",
+                "no_quiz",
                 "recall_met",
                 "passed",
                 "wall_seconds",

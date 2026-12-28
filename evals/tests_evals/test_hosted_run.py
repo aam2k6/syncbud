@@ -211,3 +211,15 @@ async def test_D_102_rescore_names_aims_not_run(
     path.write_text(json.dumps({"model": "m", "suites": {"aims": {"cases": cases}}}))
     out = await rescore.rescore_report(None, None, path)  # type: ignore[arg-type]
     assert out["not_ready"] == ["x", "y"]
+
+
+def test_D_108_a_replay_with_a_missing_quiz_fails() -> None:
+    from evals.harness import summarise_aims
+
+    row = {"id": "a", "status": "ready", "recall": 1.0, "map_size": 5, "precision": 1.0}
+    row |= {"details_complete": 1.0, "seconds": 1.0}
+    ok, lost = summarise_aims([{**row, "no_quiz": 0}], replay=True), [{**row, "no_quiz": 2}]
+    assert ok["passed"] is True and ok["no_quiz"] == 0
+    out = summarise_aims(lost, replay=True)
+    assert out["passed"] is False and out["no_quiz"] == 2
+    assert summarise_aims(lost)["passed"] is True  # reported, not gated, in a live run

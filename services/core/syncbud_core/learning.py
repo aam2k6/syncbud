@@ -18,6 +18,7 @@ from typing import Any
 import structlog
 
 from .a2ui import builders
+from .compiler.families import family_fits
 from .compiler.items import catch_all, names_a_position, unlabelled
 from .compiler.kernels import KernelCallError, KernelClient, KernelUnavailableError
 from .store import Concept, ConceptState, Item, LearningStore
@@ -120,6 +121,16 @@ def _fallback_mcq(concept: Concept, others: Sequence[Concept], n: int) -> dict[s
     }
 
 
+def oracle_of(concept: Concept) -> str:
+    """How this concept is checked. Maps made before D-108 may hold a maths exercise that is not
+    about the concept: those are asked as a quiz."""
+    if concept.oracle == "math" and not family_fits(
+        str(concept.kernel_task.get("family")), concept.label
+    ):
+        return "rubric"
+    return concept.oracle
+
+
 def usable(mcq: dict[str, Any]) -> bool:
     """A stored question that can be shown and checked (a bad one must not lock the concept)."""
     choices, right = mcq.get("choices"), mcq.get("correct")
@@ -194,7 +205,7 @@ class Loop:
         seed, surface = _seed(user_id, concept.id, n), n % 3
         task = concept.kernel_task
         payload: dict[str, Any] | None = None
-        kind = concept.oracle
+        kind = oracle_of(concept)
         try:
             if kind == "math":
                 seed, payload = await self._math(user_id, concept, n, surface)
@@ -293,6 +304,9 @@ class Loop:
             if item is not None and item.kind == "rubric" and not item.payload.get("mcq"):
                 await self.store.answer_item(item.id)  # stored empty before D-102: close it
                 item = None
+            if item is not None and item.kind == "math" and oracle_of(concept) != "math":
+                await self.store.answer_item(item.id)  # D-108: an exercise about something else
+                item = None
             message = NO_QUESTION
             try:
                 item = item or await self._new_item(user_id, concept)
@@ -311,7 +325,7 @@ class Loop:
             "aim_id": str(concept.aim_id),
             "label": builders.plain(concept.label, 120) or "Concept",
             "summary": builders.plain(concept.summary, 280),
-            "oracle": concept.oracle,
+            "oracle": oracle_of(concept),
             "relations": [
                 builders.plain(f"{r['subject']} {r['relation']} {r['object']}", 280)
                 for r in sorted(concept.relations, key=lambda r: r["order"])

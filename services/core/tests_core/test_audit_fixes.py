@@ -45,9 +45,14 @@ class Kernels(FakeKernels):
         return await super().run(kernel, op, payload)
 
 
+# D-108: a maths exercise is asked only when the concept's name is its topic
+NAMES = {"prob.combinations": "Combinations", "prob.bayes": "Bayes' Theorem"}
+
+
 def concept(oracle: str, task: dict[str, Any], mcq: list[dict[str, Any]] | None = None) -> Concept:
+    label = NAMES.get(str(task.get("family")), "Idea")
     return Concept(
-        uuid.uuid4(), uuid.uuid4(), "c0", 0, "Idea", "", oracle, {"kind": oracle, **task}, [], [], mcq or []
+        uuid.uuid4(), uuid.uuid4(), "c0", 0, label, "", oracle, {"kind": oracle, **task}, [], [], mcq or []
     )  # fmt: skip
 
 

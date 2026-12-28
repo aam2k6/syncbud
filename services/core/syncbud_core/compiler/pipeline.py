@@ -520,6 +520,12 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                     tasks[i] = {"kind": "code", "spec": spec}
                     return
             rubric = [str(r.root) for r in d.rubric] if d is not None and d.rubric else []
+            if not rubric and d is not None:  # FR-KER-5: from the graph (a refused math family)
+                rubric = [
+                    clean_text(f"Explains that {r.subject} {r.relation} {r.object}", 200)
+                    for r in d.relations
+                    if r.essential
+                ]
             tasks[i] = {"kind": "rubric", "rubric": (rubric or [f"Explains {label} correctly"])[:6]}
 
         async def _code_spec(i: int, label: str, summary: str) -> dict[str, Any] | None:
@@ -686,7 +692,8 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                         "compiler/RubricItems.json",
                         prompts.render("rubric_items", data=data),
                     )
-            except LLMError:
+            except LLMError as exc:
+                log.warning("compile.quiz_missing", concept=i, error=str(exc)[:200])
                 return
             good: list[dict[str, Any]] = [
                 {
@@ -716,6 +723,8 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
             if good:
                 # asked in this order, 4 to a round: those that give themselves away come last
                 items[i] = sorted(good, key=lambda q: stands_out(q["choices"], q["correct"]))
+            else:
+                log.warning("compile.quiz_missing", concept=i, error="no usable question")
 
         todo = [i for i, t in sorted(tasks.items()) if t["kind"] == "rubric" and i not in down]
         size = min(deps.quiz_batch, 3) if hosted else 1

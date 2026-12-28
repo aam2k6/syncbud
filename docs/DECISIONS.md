@@ -1179,7 +1179,7 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   **those 7 are the aims the step was developed on** (0.552 to 0.829). All 26 pending answers are on the other 8 (before 0.331 to 0.879, after
   0.499). **So C is not shown yet:** the top of the before range is above "after". **No "before" score may be quoted until the 26 are
   judged** (3 requests). Precision 0.908 to 0.911, but its judge has not passed its own check.
-- **D carries over to `m1.5-fixes` by argument:** timed at d484e81, worst 20.9 of 22 min. Since then no local model call was added while
+- **D: no longer valid since D-108, the timing must be repeated.** The argument was: carries over to `m1.5-fixes`: timed at d484e81, worst 20.9 of 22 min. Since then no local model call was added while
   `quiz_check` and `quiz_batch` are off (both hosted only). New local calls or v3 need a new timing.
 - **C on the local model:** measured in D-092 (0.702 to 0.777). It carries over by the same argument, and the PR must state it.
 - **The matcher pair check fails (3 of 105 wrong, 8 answers pending), so CI would fail. Diagnosis only, nothing changed yet:**
@@ -1200,14 +1200,21 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 
 ## D-108 A maths exercise only for an idea it is about (2026-12-28, found by the review of the browser recordings)
 - **Defect:** the model picks a math family for a concept, and the compile only checked that the family's exercise can be generated. The local model picks
-  one far too often: of the 59 different family and concept pairs in the maps saved on the dev machine, 3 fit. "Mantle Convection" was tested with a
-  linear equation, "Exponential Growth Pattern" with a derivative. The kernel then proves the answer, so a learner could reach "Understood" without
-  one question about the idea. Hosted maps: 4 kernel concepts in 176.
-- **Decision:** `compiler/families.py`: a family counts only when the concept's own name says it (closed word lists, tested against the schema's families).
-  Everything else gets quiz questions. Strict on purpose: a wrong exercise is worse than a quiz.
-- **Rejected:** asking the model again (it made the mistake, and costs a call per concept); matching on the summary too (a passing mention is enough to
-  fool it); a similarity threshold (not explainable, needs tuning); fixing only the missing `math_family` key (stops 3 of the 4 cases found).
-- **Costs:** more quiz calls on the local model, so ADR-011 D's argument in D-107 no longer holds by itself: **the CPU timing must be repeated.** Maps
-  already saved keep their old exercises until they are made again. Quiz quality on the local model matters more now (D-100, D-101).
+  one far too often. In the maps saved on the dev machine there are 59 different family and concept pairs, and the new rule keeps 3 (one of them from a
+  test fixture). "Mantle Convection" was tested with a linear equation, "Exponential Growth Pattern" with a derivative. The kernel then proves the
+  answer, so a learner could reach "Understood" without one question about the idea. Hosted maps: 4 of 175 concepts use a kernel, maths and code
+  together (`eval-hosted-recover15-all.json`).
+- **Decision:** `compiler/families.py`: a family counts only when the concept's **whole** name is its topic. The rest get quiz questions or, if none could be
+  written, a simple question built from the map; their rubric comes from the essential relations (FR-KER-5). Strict on purpose: a wrong exercise is
+  worse than a quiz. The first version searched for one word in the name; the reviewer showed it accepted "Plant Roots" and "Cell Differentiation".
+- **Saved maps are repaired when read** (`learning.oracle_of`): the misfit exercise is not asked, and one already open is closed. Seed maps are made again
+  (`RULES` in their provenance). **Evidence already earned on wrong exercises is kept.**
+- **Rejected:** asking the model again (it made the mistake, and costs a call per concept); matching the summary too (a passing mention fools it); a list of
+  forbidden words (cannot keep up); a similarity threshold (not explainable, needs tuning); fixing only the missing `math_family` key (3 of 4 cases).
+- **A replay now fails when a quiz is missing** (`no_quiz`), and the compile logs `quiz_missing`. Before, a missing recording passed unseen.
+- **CPU time: ADR-011 D is not shown any more, and will probably be missed.** Each refused exercise is one more local quiz call, about 21 to 31 s. Estimate for the three
+  timed maps: 21.5 to 23.3 min against 22 (they took 18.4 to 20.9). Two ways back, to be measured: (1) write the quizzes of later concepts in the
+  existing background fill, shown as "being prepared" (about half a day); (2) two concepts in one local call (about half a day, may lower
+  quality). Preferred: (1), because the first lesson also gets ready sooner.
 - **Also seen (open):** new local quiz questions with wrong keys ("Middle Index": 1 to 5 keyed 4, its own explanation says 3), three versions of one question
-  ("Compare Target"), and keys that repeat the question ("Search Range"). The harness now reports `no_quiz`, concepts whose quiz could not be written.
+  ("Compare Target"), and keys that repeat the question ("Search Range").
