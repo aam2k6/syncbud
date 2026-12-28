@@ -1263,3 +1263,12 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **New timing:** same rule as in D-108. One run, same three aims, worst time counts. Not before the recall check.
 - **Not chosen now:** showing the map before its quizzes are written. ADR-007 sets the 22 minutes for the "full map", so counting only the time to a
   partial map would change the target: Akul's decision, with an ADR.
+
+## D-110 A background fill that is stopped does not strand its concepts (2026-12-29)
+
+- **Problem:** a fill job (D-036) ended by its 30-minute timeout or a worker restart left its concepts at "Being prepared" for ever, because jobs run once.
+  Compile jobs got the same protection in D-093.
+- **Decision:** a stopped fill queues its next attempt. After the last attempt the map says how many concepts could not be prepared. A fill that was
+  already saved is not repeated.
+- **Not chosen:** letting ARQ repeat the job by itself (`max_tries` above 1): it would run again beside our own attempts and their waiting times.
+- **Still open:** a worker killed outright (power cut, out of memory) runs no clean-up, so its fill is not queued again.

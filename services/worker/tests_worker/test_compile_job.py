@@ -436,6 +436,49 @@ async def test_D_036_fill_retries_then_gives_up_loudly() -> None:
     assert saved.message == "1 of 6 concepts could not be prepared yet."
 
 
+async def test_D_110_a_stopped_fill_queues_the_next_attempt_then_gives_up_loudly() -> None:
+    redis, store = _ArqLikeRedis(), InMemoryLearningStore()
+    aim = await _partial_aim(redis, store)
+    pubsub = await _listen(redis, aim.user_id)
+    ctx: dict[str, Any] = {"redis": redis}
+
+    class Hangs(FakeLLM):
+        async def complete(self, req: Any) -> Any:
+            await asyncio.sleep(60)
+
+    async def stopped(attempt: int) -> None:
+        with pytest.raises(TimeoutError):  # how arq ends a job that ran out of time
+            await asyncio.wait_for(
+                run_fill(ctx, store, _deps_for(Hangs(), store), aim.id, attempt), 0.2
+            )
+
+    await stopped(1)
+    await stopped(2)
+    assert [a for _, a, _ in redis.enqueued] == [(str(aim.id), n) for n in (1, 2, 3)]
+    await stopped(3)
+    assert len(redis.enqueued) == 3  # no attempt after the last
+    now = await store.get_aim(aim.id)
+    assert now is not None and now.status == "partial"
+    assert now.message == "2 of 6 concepts could not be prepared yet."
+    assert (await _drain(pubsub))[-1]["value"]["stage"] == "partial"
+
+
+async def test_D_110_a_fill_stopped_after_saving_everything_is_not_repeated() -> None:
+    redis, store = _ArqLikeRedis(), InMemoryLearningStore()
+    aim = await _partial_aim(redis, store)
+    save = store.fill_concepts
+
+    async def saves_then_stops(*a: Any) -> Any:
+        await save(*a)
+        raise asyncio.CancelledError
+
+    store.fill_concepts = saves_then_stops  # type: ignore[assignment]
+    with pytest.raises(asyncio.CancelledError):
+        await run_fill({"redis": redis}, store, _deps_for(FakeLLM(), store), aim.id, 1)
+    now = await store.get_aim(aim.id)
+    assert now is not None and now.status == "ready" and len(redis.enqueued) == 1
+
+
 async def test_D_036_fill_job_is_registered_with_a_timeout() -> None:
     names = {getattr(f, "name", getattr(f, "__name__", "")) for f in WorkerSettings.functions}
     assert "fill_aim_job" in names

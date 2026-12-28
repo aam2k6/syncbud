@@ -198,6 +198,48 @@ async def run_fill(
     waiting: bool = False,
 ) -> tuple[int, int] | None:
     """D-036: fill the "preparing" concepts of a partial map; (left, total) or None if not due."""
+    try:
+        return await _run_fill(ctx, store, deps_for, aim_id, attempt, waits, waiting)
+    except asyncio.CancelledError:
+        # A job timeout or a worker restart. Jobs run once (max_tries), so without this the
+        # concepts would say "Being prepared" for ever (D-110).
+        log.error("compile.fill_stopped", aim_id=str(aim_id), attempt=attempt)
+        try:
+            await _end_stopped_fill(ctx, store, aim_id, attempt, waits)
+        except Exception:
+            log.exception("compile.fill_stop_not_saved", aim_id=str(aim_id))
+        raise
+
+
+async def _end_stopped_fill(
+    ctx: dict[str, Any], store: LearningStore, aim_id: uuid.UUID, attempt: int, waits: int
+) -> None:
+    """The next attempt, or after the last one the same end as any fill that gives up."""
+    aim = await store.get_aim(aim_id)
+    if aim is None or aim.status != "partial":
+        return  # deleted, or the fill was saved before the job stopped
+    if attempt < FILL_ATTEMPTS:
+        await enqueue_fill(ctx, aim_id, attempt + 1, waits)
+        return
+    concepts = await store.concepts(aim_id)
+    left, total = sum(c.preparing for c in concepts), len(concepts)
+    log.error("compile.fill_gave_up", aim_id=str(aim_id), left=left, total=total)
+    msg = f"{left} of {total} concepts could not be prepared yet."
+    await store.set_aim_status(aim_id, "partial", msg)
+    await events.publish(
+        ctx["redis"], aim.user_id, events.compile_progress(aim_id, "partial", msg, total)
+    )
+
+
+async def _run_fill(
+    ctx: dict[str, Any],
+    store: LearningStore,
+    deps_for: Any,
+    aim_id: uuid.UUID,
+    attempt: int,
+    waits: int,
+    waiting: bool,
+) -> tuple[int, int] | None:
     aim = await store.get_aim(aim_id)
     if aim is None or aim.status != "partial":
         return None  # deleted, recompiled or already complete
