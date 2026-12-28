@@ -187,7 +187,7 @@ class Loop:
                 break
         return seed, payload
 
-    async def _new_item(self, user_id: uuid.UUID, concept: Concept) -> Item | None:
+    async def _new_item(self, user_id: uuid.UUID, concept: Concept, tries: int = 3) -> Item | None:
         """The next question, or None when there is none. D-102: nothing is stored then, and
         a kernel that is down raises instead, so the learner can simply try again."""
         n = await self.store.count_items(user_id, concept.id)
@@ -229,10 +229,14 @@ class Loop:
                 return None
             payload = {"mcq": shuffled(mcq, seed)}
         item = Item(uuid.uuid4(), user_id, concept.id, kind, seed, surface, payload)
-        if await self.store.add_item(item):
+        if await self.store.add_item(item, had=n):
             return item
-        # D-105: a second tap or tab was faster; show the question it made
-        return await self.store.open_item(user_id, concept.id)
+        # D-105: a second tap or tab was faster. Show the question it made; if that one is
+        # answered already, make the next one from the new count
+        faster = await self.store.open_item(user_id, concept.id)
+        if faster is None and tries > 1:
+            return await self._new_item(user_id, concept, tries - 1)
+        return faster
 
     def _render(
         self, item: Item, n: int, feedback: dict[str, Any] | None = None

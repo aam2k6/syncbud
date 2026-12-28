@@ -58,7 +58,8 @@ async def test_compiled_aim_roundtrip_cache_and_learning_rows() -> None:
         assert await store.add_item(rubric)
         assert not await store.add_item(item)  # D-105: one open question at a time
         await store.answer_item(rubric.id)
-        assert await store.add_item(item)
+        assert not await store.add_item(item, had=0)  # made from an old count
+        assert await store.add_item(item, had=1)
         saved = await store.get_item(item.id)
         assert saved is not None and (saved.kind, saved.seed, saved.surface) == ("math", 1, 0)
         same_time = [

@@ -1133,9 +1133,10 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 
 ## D-105 One open question at a time; questions that give themselves away come last (2026-12-28)
 - **Double submit (D-102 item 8):** two requests at once could leave two open questions. `add_item` now takes a short lock per learner and
-  concept and saves only if none is open; the slower request shows the question of the faster one. Tested with 8 at once on a real
+  concept and saves only if none is open and the learner's question count is unchanged; the slower request shows the question of the faster one, or
+  makes the next one. Tested with 8 at once on a real
   database. **Rejected:** a unique index (a migration that would clash with the M2 branch's, and must first clean old rows).
-- **The right choice is the longest (D-100):** 45% of 2,524 recorded questions (chance about 25%). New maps ask those questions last. On the
-  606 recorded sets a round of 4 then has 39% of them instead of 44%: small, because most sets have only 3 to 5 questions. The 7-question
-  prompt (D-104, still off) also asks for choices of similar length; its effect is not measured yet. **Rejected:** dropping
+- **The right choice is the longest (D-100):** 45% of 2,524 recorded questions with different texts, in all `evals/cassettes` (chance about 25%). New maps ask those questions last. On the
+  606 recorded sets that start with a different question (the reviewer's count, without exact copies: 667 sets, 2,705 questions, same percentages) a round of 4 then has 39% of them instead of 44%: small, because most sets have only 3 to 5 questions. The 7-question
+  prompt (D-104, still off) also asks for choices of similar length; its effect is not measured yet: the share should come near 25%, not 0%, or the longest choice becomes a clue that it is wrong. **Rejected:** dropping
   them (too few questions left); reordering saved maps (a learner in the middle of a round could get a question twice).

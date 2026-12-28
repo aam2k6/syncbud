@@ -320,3 +320,26 @@ async def test_D_105_two_taps_at_once_leave_one_open_question() -> None:
     user = uuid.uuid4()
     a, b = await asyncio.gather(loop.start(user, c), loop.start(user, c))
     assert open_id(a) == open_id(b) and len(store.items) == 1
+
+
+async def test_D_105_a_slow_tap_never_brings_back_an_answered_question() -> None:
+    c = concept("math", {"family": "prob.bayes"})
+    loop, store, kernels = loop_with(c)
+    user = uuid.uuid4()
+    real, other = kernels.run, Loop(store, FakeKernels())
+    first: list[uuid.UUID] = []
+
+    async def slow(*a: Any) -> Any:
+        payload = await real(*a)
+        if not first:  # meanwhile, in another tab: the same question is made and answered
+            made = await other._new_item(user, c)
+            assert made is not None
+            first.append(made.id)
+            await store.answer_item(made.id)
+        return payload
+
+    kernels.run = slow  # type: ignore[assignment,method-assign]
+    view = await loop.start(user, c)
+    assert open_id(view) != first[0] and len(store.items) == 2
+    a, b = store.items.values()
+    assert a.payload["params"] != b.payload["params"] and a.seed != b.seed

@@ -555,7 +555,7 @@ class PostgresLearningStore:
             r.created_at,
         )
 
-    async def add_item(self, item: Item) -> bool:
+    async def add_item(self, item: Item, had: int | None = None) -> bool:
         """One open question per learner and concept (D-105); False when there already is one.
         Two requests at once take turns: the lock lasts until this transaction ends."""
         async with self._engine.begin() as c:
@@ -569,7 +569,9 @@ class PostgresLearningStore:
                     "SELECT CAST(:id AS uuid), CAST(:u AS uuid), CAST(:c AS uuid), CAST(:k AS text), "
                     "CAST(:seed AS bigint), CAST(:s AS int), CAST(:p AS jsonb) WHERE NOT EXISTS ("
                     "SELECT 1 FROM items WHERE user_id = CAST(:u AS uuid) AND concept_id = CAST(:c AS uuid) "
-                    "AND answered_at IS NULL) RETURNING id"
+                    "AND answered_at IS NULL) AND (CAST(:had AS bigint) IS NULL OR CAST(:had AS bigint) = "
+                    "(SELECT count(*) FROM items WHERE user_id = CAST(:u AS uuid) "
+                    "AND concept_id = CAST(:c AS uuid))) RETURNING id"
                 ),
                 {
                     "id": item.id,
@@ -579,6 +581,7 @@ class PostgresLearningStore:
                     "seed": item.seed,
                     "s": item.surface,
                     "p": _j(item.payload),
+                    "had": had,
                 },
             )
             return r.first() is not None
