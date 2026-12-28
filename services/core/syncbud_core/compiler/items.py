@@ -49,6 +49,14 @@ _STOP = frozenset(
         "into",
     ]
 )
+_CATCH_ALL = re.compile(r"\b(all|none|both|neither) of (the above|these)\b", re.IGNORECASE)
+
+
+def catch_all(choice: str) -> bool:
+    """ "All of the above": unfair beside other right choices, and only makes sense when last."""
+    return _CATCH_ALL.search(choice) is not None
+
+
 # "Which is NOT ...": there the other choices are meant to fit the relation
 _NEGATED = re.compile(
     r"\b(not|never|except|incorrect|false|wrong|misconception|mistake|confus\w*)\b", re.IGNORECASE

@@ -33,7 +33,7 @@ from ..retrieval.search import Passage
 from . import gates, validate
 from .consensus import consensus, dedupe_failure_modes
 from .coverage import MAX_ADDITIONS, cover_topics, recover_drafted
-from .items import also_right
+from .items import also_right, catch_all
 from .kernels import KernelCallError, KernelClient
 from .skeleton import MAX_CONCEPTS, Skeleton, clean_text
 
@@ -610,6 +610,7 @@ def build(deps: Deps, fill: bool = False) -> Any:
                 for it in m.items
                 if it.correct < len(it.choices)
                 and len({c.root.strip().lower() for c in it.choices}) == len(it.choices)
+                and not any(catch_all(c.root) for c in it.choices)  # D-100
             ]
             facts = [(r.subject, r.relation, r.object) for r in d.relations] if d else []
             for q in list(good):  # D-094: one right choice per question

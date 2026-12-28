@@ -9,6 +9,7 @@ last 6 outcomes -> UNDERSTOOD at >= 0.8 once at least 4 items were answered.
 from __future__ import annotations
 
 import hashlib
+import random
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -17,6 +18,7 @@ from typing import Any
 import structlog
 
 from .a2ui import builders
+from .compiler.items import catch_all
 from .compiler.kernels import KernelCallError, KernelClient
 from .store import Concept, ConceptState, Item, LearningStore
 
@@ -111,6 +113,21 @@ def _fallback_mcq(concept: Concept, others: Sequence[Concept], n: int) -> dict[s
     }
 
 
+def shuffled(mcq: dict[str, Any], seed: int) -> dict[str, Any]:
+    """D-100: the options in an order fixed by the item's seed. Models put the right choice first
+    or second about 4 times in 5, so their own order gives answers away. A catch-all choice
+    ("all of the above") in an older map stays last."""
+    choices = mcq["choices"]
+    order = [k for k in range(len(choices)) if not catch_all(choices[k])]
+    random.Random(seed).shuffle(order)  # layout only, not security
+    order += [k for k in range(len(choices)) if catch_all(choices[k])]
+    return {
+        **mcq,
+        "choices": [choices[k] for k in order],
+        "correct": order.index(mcq["correct"]),
+    }
+
+
 @dataclass
 class Loop:
     store: LearningStore
@@ -142,7 +159,7 @@ class Loop:
             if mcq is None:
                 others = await self.store.concepts(concept.aim_id)
                 mcq = _fallback_mcq(concept, others, n)
-            payload = {"mcq": mcq} if mcq is not None else {"mcq": None}
+            payload = {"mcq": shuffled(mcq, seed) if mcq is not None else None}
         item = Item(uuid.uuid4(), user_id, concept.id, kind, seed, surface, payload)
         await self.store.add_item(item)
         return item

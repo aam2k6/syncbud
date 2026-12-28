@@ -1016,3 +1016,13 @@ special cases (linear/quadratic/logarithmic time).
   So it can add to a glossary, not replace one: against v2's remaining misses it brings about 4 more. Kept as the next idea if v3
   falls short: offer the top terms to the picker as one more source, no extra call. Script: `wiki_links.py` in
   `~/.local/state/syncbud/keyterms/`. In-sample: measured on the tuning aims.
+
+## D-100 Quiz options are shuffled by the app (2026-12-28)
+- **Finding:** AI-written check questions were shown in the order the model wrote them. In the 1,797 recorded hosted questions
+  the right choice is first or second 78% of the time and fourth 3%, though the prompt asks to vary it. Picking the top options
+  could pass a concept. 'All of the above' also appears, though the prompt forbids it, often beside other right choices.
+- **Decision:** the order is shuffled when a question is made for a learner, fixed by the item's seed, so already saved maps
+  are covered and an item always looks the same. New maps drop questions with a catch-all choice; in older maps it stays last.
+- **Rejected:** a stronger prompt (already asked, ignored; changes every recording); shuffling in the compiler (misses saved maps).
+- **Open:** the right choice is also the single longest in 46% of the questions (chance 25%), and over 1.3 times the next longest in
+  17%. Needs a prompt or a filter with replacement questions, so it is tested with the next prompt change, not now.

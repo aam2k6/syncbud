@@ -3,16 +3,19 @@
 from __future__ import annotations
 
 import json
+import uuid
+from collections import Counter
 from typing import Any
 
 import pytest
 from syncbud_core.compiler.items import also_right
 from syncbud_core.compiler.pipeline import Deps, compile_aim
+from syncbud_core.learning import Loop, shuffled
 from syncbud_core.llm import Router
 from syncbud_core.llm.config import Provider, RouterConfig
 from syncbud_core.llm.transport import ChatReply
 from syncbud_core.retrieval.embed import HashEmbedder
-from syncbud_core.store import InMemoryLearningStore
+from syncbud_core.store import Concept, InMemoryLearningStore
 from syncbud_core.testing import FakeKernels, FakeLLM, ground
 
 CAST = [
@@ -82,6 +85,12 @@ async def test_D_094_an_unfair_question_never_reaches_the_map() -> None:
                     {**fair, "correct": 1, "why": "He does."},
                     {**unfair, **third, "correct": 0, "why": "He is."},
                     {**fair, "prompt": "Who takes Sita away?", "correct": 1, "why": "He does."},
+                    {  # D-100: the prompt forbids catch-all choices, but models write them
+                        "prompt": "Who helps Rama?",
+                        "choices": ["Hanuman", "Sugriva", "All of the above"],
+                        "correct": 0,
+                        "why": "They do.",
+                    },
                 ]
             return ChatReply(json.dumps(out))
 
@@ -93,3 +102,42 @@ async def test_D_094_an_unfair_question_never_reaches_the_map() -> None:
     assert res.items
     for qs in res.items.values():
         assert [q["prompt"] for q in qs] == ["Who kidnaps Sita?", "Who takes Sita away?"]
+
+
+MCQ = {"prompt": "Who kidnaps Sita?", "choices": ["Ravana", "Rama", "Hanuman", "Lakshmana"]}
+
+
+def test_D_100_the_right_answer_moves_around_and_stays_right() -> None:
+    mcq = {**MCQ, "correct": 0, "why": "He does."}
+    places = Counter[int]()
+    for seed in range(400):
+        out = shuffled(mcq, seed)
+        assert out["choices"][out["correct"]] == "Ravana"
+        assert sorted(out["choices"]) == sorted(MCQ["choices"])
+        assert out == shuffled(mcq, seed)  # the same item always looks the same
+        places[out["correct"]] += 1
+    assert mcq["choices"] == MCQ["choices"]  # the saved map is not changed
+    assert set(places) == {0, 1, 2, 3} and min(places.values()) > 60  # 100 each if even
+
+
+@pytest.mark.parametrize("right", [0, 2])
+def test_D_100_a_catch_all_choice_in_an_older_map_stays_last(right: int) -> None:
+    choices = ["x", "y", "All of the above"]
+    mcq = {"prompt": "p", "choices": choices, "correct": right, "why": ""}
+    for seed in range(30):
+        out = shuffled(mcq, seed)
+        assert out["choices"][-1] == "All of the above"
+        assert out["choices"][out["correct"]] == choices[right]
+
+
+async def test_D_100_the_learner_gets_the_shuffled_order_and_is_checked_against_it() -> None:
+    store = InMemoryLearningStore()
+    user, places = uuid.uuid4(), Counter[int]()
+    for _ in range(40):
+        mcq = [{**MCQ, "correct": 0, "why": "He does."}]
+        c = Concept(uuid.uuid4(), uuid.uuid4(), "c0", 0, "Sita", "", "rubric", {}, [], [], mcq)
+        item = await Loop(store, FakeKernels())._new_item(user, c)
+        q = item.payload["mcq"]
+        assert q["choices"][q["correct"]] == "Ravana"
+        places[q["correct"]] += 1
+    assert len(places) == 4
