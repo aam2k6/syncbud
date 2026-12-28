@@ -105,3 +105,11 @@
 {"aim": "photosynthesis", "concept": "carbon dioxide fixation", "label": "Calvin Cycle Process", "same": false, "review": "D-090 (one label, one idea; reverses D-089 step 2b)", "scoring_override": true}
 {"aim": "newton-2", "concept": "force", "label": "Newton's second law statement", "same": false, "review": "D-089 (decided 2026-12-25; Akul delegated)", "scoring_override": true}
 {"aim": "newton-2", "concept": "net force", "label": "Newton's second law statement", "same": false, "review": "D-090 (same reason as D-089 step 4)", "scoring_override": true}
+{"aim": "photosynthesis", "concept": "oxygen release", "label": "Water splitting (photolysis)", "same": false, "review": "D-096 (independent review 2026-12-28; Akul delegated): a process that releases oxygen, credited in one report and refused in two", "scoring_override": true}
+{"aim": "vaccines", "concept": "antigen", "label": "Antigen Presentation", "same": false, "review": "D-096 (independent review 2026-12-28; Akul delegated): a related process, credited in one report and refused in another", "scoring_override": true}
+{"aim": "vaccines", "concept": "herd immunity", "label": "protective immunity", "same": false, "review": "D-096 (independent review 2026-12-28; Akul delegated): one person's immunity, not a population's", "scoring_override": true}
+{"aim": "recursion", "concept": "stack overflow (non-terminating recursion)", "label": "stack overflow", "same": true, "review": "D-096: bracketed names"}
+{"aim": "recursion", "concept": "stack overflow (non-terminating recursion)", "label": "Call Stack Mechanics", "same": false, "review": "D-096: bracketed names"}
+{"aim": "le-chatelier", "concept": "effect of pressure (gases)", "label": "Pressure Effect", "same": true, "review": "D-096: bracketed names"}
+{"aim": "le-chatelier", "concept": "effect of pressure (gases)", "label": "Effect of temperature", "same": false, "review": "D-096: bracketed names"}
+{"aim": "le-chatelier", "concept": "effect of pressure (gases)", "label": "Effect of a catalyst", "same": false, "review": "D-096: bracketed names"}

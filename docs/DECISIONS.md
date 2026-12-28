@@ -967,3 +967,23 @@ special cases (linear/quadratic/logarithmic time).
   *other* such topics are needed, or every decision checked by hand, before a score is trusted; (2) the precision
   judge calls history "not relevant", so precision is not reported on this set; (3) the set is a
   little harder (6.5 essentials an aim against 5.6 and 5.3), so its mean is not like for like.
+
+## D-096 Key-terms trial: two scoring fixes, and the rule for v3 written before its run (2026-12-28)
+- **Finding:** hosted recall on all 15 tuning aims is 0.653 (0.642 under the reviewer's strict reading). Most missed ideas
+  are never drafted by name, only folded into a heading.
+- **Scoring fixes (independent review), applied to every compared set at once:** (1) a rejected link is also rejected in
+  another word order or number ("Shift in Demand" / "Demand Shifts"); 3 more links are rejected ("Water splitting
+  (photolysis)" = oxygen release, "Antigen Presentation" = antigen, "protective immunity" = herd immunity); (2) for a
+  concept with a bracketed note, one label holding all the words outside the brackets is also shown to the judge, which
+  still decides. (1) can only lower scores, (2) can only raise them. Known sets: hosted now 0.653, local now 0.777 and hosted
+  v2 0.786 do not change; hosted v1 falls from 0.810 to 0.764-0.824 (questions open).
+- **v3 (trial, not in the compiler), 2 calls as today:** the key-terms call also sees the voted map and names the
+  members of its group headings; a term that at least one draft also names goes in first (glossary as a fourth voter); the
+  picker adds at most 5 more from terms, drafts and source headings, core terms first.
+- **Adoption rule, fixed before any hosted v3 run:** on the 15 tuning aims, hosted, two runs, 0 pending: the lower run's recall beats
+  both today's map and a same-size control (`recover.v1`'s rules allowed to fill the same number of places); precision falls
+  by at most 0.02; no map over 15. Then real compiles, a CPU timing run (ADR-011 D), an amendment of ADR-011 (more than 5
+  added ideas, not all drafted) and Akul's explicit yes at the merge. Held-out last, once.
+- **Development aims:** the 15 are used up for tuning, so v3 also needs about 10 new development aims before more changes.
+- **Rejected:** v1 (one more call than today, doubtful credits); v2 (tuned on v1's misses, its extra rules did not work);
+  showing the judge every label above the floor (a lenient judge could credit one heading for three ideas).

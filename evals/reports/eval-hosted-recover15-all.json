@@ -10,18 +10,10 @@
       "run": 15,
       "details_complete": 1.0,
       "details_complete_gate": 1.0,
-      "mean_recall": null,
       "recall_target": 0.9,
-      "recall_met": null,
-      "mean_recall_without_source_concepts": null,
-      "precision_judge": "precision.v2",
-      "precision_reliable": false,
-      "precision_conflicts": 0,
       "mean_map_size": 11.7,
       "max_map_size": 15,
       "map_cap": 15,
-      "mean_precision": null,
-      "median_seconds": 118.0,
       "cases": [
         {
           "id": "bayes",
@@ -2979,19 +2971,7 @@
           "from_report": "a3"
         }
       ],
-      "recall_pending_aims": [
-        "photosynthesis",
-        "le-chatelier",
-        "linear-regression",
-        "big-o",
-        "pythagoras",
-        "hash-tables"
-      ],
-      "partial": "partial (13/15 aims)",
-      "partial_mean_recall": null,
-      "partial_mean_recall_without_source_concepts": null,
-      "wall_seconds": 909.6,
-      "judge_pending": 94
+      "scores": "see eval-hosted-recover15-all.rescored.json"
     }
   },
   "failures": [],

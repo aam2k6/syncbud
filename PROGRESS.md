@@ -4,21 +4,29 @@ Updated after every working step, so work can resume from here.
 
 ## M1.5: hosted score on all 15 aims, and the key-terms trial (2026-12-28 morning IST)
 - **Hosted recall, all 15 tuning aims, 0 pending: 0.653** (`eval-hosted-recover15-all`, a1 + a3, code f0a41b9; precision
-  0.911, unreliable; maps 11.7 on average, max 15). The earlier partial 0.829 was the first 7 aims, which are the easier
-  ones: they still average 0.829, the other 8 average 0.499. Local on the same 15: 0.777.
+  0.911, unreliable; maps 11.7 on average, max 15). The recovery step was developed on the first 7 aims: they score 0.829 (the same maps
+  as before, not a second confirmation), the other 8 score 0.499. Overfitting to those 7 is a likely reason: the local model
+  scores the two groups the same (0.776 and 0.778). Local on all 15: 0.777.
 - **Key-terms trial, SIMULATED on recorded maps (not compiles), tuning aims:**
   | | recall | precision (unreliable) | mean / max map |
   |---|---|---|---|
   | hosted now (recover.v1) | 0.653 | 0.911 | 11.7 / 15 |
   | hosted v1 (terms + stricter picker) | 0.810 | 0.926 | 14.1 / 15 |
-  | hosted v2 (one picker also for source headings) | 0.786 | not judged yet | 13.5 / 15 |
+  | hosted v2 (one picker also for source headings) | 0.786 | not judged yet | 13.3 / 15 |
   | local now | 0.777 | 0.980 | 10.7 / 15 |
   | local v2 | 0.804 to 0.815 (1 pending) | not judged yet | 13.8 / 15 |
   v2 makes no more model calls than today (it replaces the source coverage call). v1 has doubtful credits: "protective
   immunity" = herd immunity, "Demand Shifts" = shift versus movement, "Antigen Presentation" = antigen.
-- **Still missed in both:** the named Big-O classes, logarithmic time, demand and supply curve (v2), exponential growth,
-  reversible reaction.
-- **Scoring flaw found, not changed:** in v1 the map had "stack overflow" but the judge was never shown it for "stack
+- **Independent review (2026-12-28), 10 findings; strict readings: now 0.642, v1 0.766, v2 0.750.** v1 and v2 cannot be
+  told apart. Neither is adopted. Fixed: the "easier aims" claim, two scoring flaws (D-096), the summary fields of the
+  combined report, the map size. Open: ADR-011 allows 5 drafted ideas, the trials add up to 8 from a glossary (needs an
+  amendment and Akul's explicit yes at the merge); CPU timing; precision of v2; same-size control; about 10 new
+  development aims (these 15 are used up for tuning); harder story negatives. Next: v3, rule fixed in D-096.
+  The reviewer doubts that 0.90 is reachable this way (guess for v3: 0.80 to 0.85).
+- **Still missed in both:** the named Big-O classes, dropping constants, logarithmic time, exponential growth, reversible
+  reaction, constant-time lookup, shortage and surplus, modular multiplication. New losses against today: chlorophyll (v1);
+  free-body diagram and line of best fit (v2).
+- **Scoring flaw found (fixed in D-096):** in v1 the map had "stack overflow" but the judge was never shown it for "stack
   overflow (non-terminating recursion)": only the 4 nearest labels are offered. Reviewer first.
 - **Judge on stories (31 new pairs): 26 right, 0 false links, 5 true links missed** (too strict, never too generous).
   The 107 old pairs: 102 of 105 gated right (2 of the 3 wrong are links that scoring overrides anyway).

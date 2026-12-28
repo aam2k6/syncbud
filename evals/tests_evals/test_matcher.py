@@ -311,6 +311,34 @@ async def test_2A_a_link_labelled_not_the_same_is_never_a_match() -> None:
     assert out["matched"]["worst case"][1] == "Worst-Case Input"
 
 
+async def test_D_096_a_rejected_link_in_another_word_order_is_rejected_too() -> None:
+    from evals.matcher import score_case
+
+    c = "shift of a curve versus movement along it"  # "Shift in Demand" is the blocked pair
+    emb = TableEmbedder({"Demand Shifts": 0.8, "Shifts vs. Movements": 0.75})
+    row = {"id": "supply-demand", "aim": "Supply and demand", "essential_concepts": [c]}
+    out = await score_case(emb, RecordingJudge({c: "Demand Shifts"}), row, ["Demand Shifts"])
+    assert out["missing"] == [c]
+    judge = RecordingJudge({c: "Shifts vs. Movements"})  # different words: not blocked
+    out = await score_case(emb, judge, row, ["Demand Shifts", "Shifts vs. Movements"])
+    assert out["matched"][c][1] == "Shifts vs. Movements"
+
+
+async def test_D_096_a_label_with_the_words_outside_the_brackets_is_shown_to_the_judge() -> None:
+    from evals.matcher import core_words, match_concepts
+
+    c = "stack overflow (non-terminating recursion)"
+    near = {f"Recursion {k}": 0.9 - k / 100 for k in range(4)}
+    emb = TableEmbedder({**near, "Stack Overflow": 0.77, "Unrelated": 0.7})
+    judge = OfferedJudge({c: ["Stack Overflow"]})
+    (m,) = await match_concepts(
+        emb, "Recursion", [c], [*near, "Unrelated", "Stack Overflow"], {}, judge
+    )
+    assert m.label == "Stack Overflow"
+    assert [x for x, _ in judge.seen[0].candidates] == [*near, "Stack Overflow"]  # one extra only
+    assert core_words("O(n)") == set() and core_words("base case") == set()
+
+
 def test_2A_precision_splits_are_by_row_not_by_aim() -> None:
     from evals.precision_check import load
 
@@ -331,8 +359,8 @@ def test_2A_D_089_only_marked_links_override_scoring() -> None:
         if x.strip()
     ]
     assert (
-        sum(1 for r in rows if r.get("scoring_override")) == 16
-    )  # 2A (10) + D-089 (4) + D-090 (2)
+        sum(1 for r in rows if r.get("scoring_override")) == 19
+    )  # 2A (10) + D-089 (4) + D-090 (2) + D-096 (3)
     # a hand-written validation pair is never an override
     assert ("separate chaining", "Open Addressing") not in rejected_links("hash-tables")
 

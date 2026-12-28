@@ -60,6 +60,14 @@ def contains(name: str, label: str) -> bool:
     return bool(c) and c <= lw and not (lw - c - GENERIC)
 
 
+def core_words(name: str) -> set[str]:
+    """The words of a name without its bracketed note, when that leaves at least 2: "stack overflow
+    (non-terminating recursion)" -> stack, overflow. Else empty ("O(n)" is not "O")."""
+    core = re.sub(r"\([^)]*\)", " ", name)
+    words = content_words(core) if core != name else set()
+    return words if len(words) >= 2 else set()
+
+
 @dataclass
 class Match:
     concept: str
@@ -124,7 +132,12 @@ async def match_concepts(
             ((labels[i], round(scores[i], 3)) for i in range(len(labels))),
             key=lambda x: -x[1],
         )
-        cands = [x for x in cands if x[1] >= JUDGE_FLOOR][:JUDGE_TOP]
+        cands = [x for x in cands if x[1] >= JUDGE_FLOOR]
+        # D-096: a bracketed note pulls the embedding away from the label that names the concept,
+        # so the best label holding all its other words is shown too. The judge still decides.
+        core = core_words(c)
+        named = [x for x in cands[JUDGE_TOP:] if core and core <= content_words(x[0])][:1]
+        cands = cands[:JUDGE_TOP] + named
         out[c] = Match(c, False, "none", None, round(scores[best], 3))
         if cands and judge is not None:
             pending.append(JudgeItem(c, aliases.get(c, []), cands))
@@ -613,7 +626,9 @@ async def score_case(
     ms = await match_concepts(embedder, row["aim"], [*want, *optional], labels, aliases, judge)
     # Akul (2A): a link labelled "not the same" in the matcher pairs is never a match, whatever
     # the judge said; the concept is matched again without that label
-    no = rejected_links(row.get("id", ""))
+    # D-096: also in another word order or number ("Shift in Demand" / "Demand Shifts")
+    blocked = {(c, frozenset(content_words(lbl))) for c, lbl in rejected_links(row.get("id", ""))}
+    no = {(c, x) for c, w in blocked for x in labels if content_words(x) == w}
     for k, m in enumerate(ms):
         bad = {lbl for c, lbl in no if c == m.concept}
         if m.found and m.label and bad & set(m.label.split(" + ")):
