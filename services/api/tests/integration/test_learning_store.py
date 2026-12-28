@@ -10,6 +10,7 @@ import pytest
 from sqlalchemy import text
 from syncbud_api.db import PostgresUserRepository
 from syncbud_core.compiler.pipeline import Deps, canonical_key, compile_aim
+from syncbud_core.learning import Loop
 from syncbud_core.llm import Router
 from syncbud_core.llm.config import Provider, RouterConfig
 from syncbud_core.retrieval.chunking import chunk_document
@@ -240,3 +241,36 @@ async def test_D_093_stale_compiles_end_as_failed() -> None:
     finally:
         await users.dispose()
         await store.dispose()
+
+
+async def test_D_100_a_quiz_topic_is_learned_with_shuffled_options() -> None:
+    """The shuffled order survives the database: reopening shows it, and answers match it."""
+    assert URL
+    users = PostgresUserRepository.from_url(URL)
+    store = PostgresLearningStore.from_url(URL)
+    try:
+        user = await users.create_guest()
+        aim = await store.create_aim(user.id, "Understand Bayes' theorem", [])
+        router = Router(RouterConfig(local=Provider("local", "m", hosted=False)), FakeLLM())
+        res = await compile_aim(Deps(router, HashEmbedder(), ground, FakeKernels(), None), aim.text)
+        assert res.graph is not None and res.key_vector is not None
+        saved = {"graph": res.graph, "items": res.items, "aim_type": res.aim_type}
+        await store.save_compiled(aim.id, saved, res.key_vector)
+        concept = next(c for c in await store.concepts(aim.id) if c.oracle == "rubric" and c.mcq)
+        right = {q["prompt"]: q["choices"][q["correct"]] for q in concept.mcq}
+        loop = Loop(store, FakeKernels())
+        view = await loop.start(user.id, concept)
+        for _ in range(4):
+            card = view["a2ui"][-1]["updateComponents"]["components"][0]
+            again = await loop.start(user.id, concept)
+            assert again["a2ui"][-1]["updateComponents"]["components"][0] == card
+            ids = {o["label"]: o["id"] for o in card["answer"]["options"]}
+            out = await loop.act(
+                user.id, uuid.UUID(card["item_id"]), "submit_answer", ids[right[card["prompt"]]]
+            )
+            assert out["verdict"]["correct"] is True
+            view = out["concept"]
+        assert view["stage"] == "UNDERSTOOD" and view["progress"]["answered"] == 4
+    finally:
+        await store.dispose()
+        await users.dispose()
