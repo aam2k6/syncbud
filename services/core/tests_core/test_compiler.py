@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from collections.abc import Sequence
 from typing import Any
 
@@ -748,6 +749,7 @@ def test_D_109_minus_one_means_none_of_these_and_nothing_else_is_lost() -> None:
     assert out["failure_modes"] == [{**mode, "concepts": [2]}, ok]
     bad = [{"concepts": [k]} for k in range(7)]  # seven without a label: ask again, lose none
     assert len(tidy_skeleton({"failure_modes": [ok, *bad]})["failure_modes"]) == 8
+    assert tidy_skeleton({"failure_modes": [bad[0]]})["failure_modes"] == [bad[0]]
 
 
 def test_D_109_a_local_concept_without_a_real_family_becomes_a_quiz() -> None:
@@ -786,3 +788,21 @@ async def test_D_109_only_the_local_details_call_leaves_out_the_rubric() -> None
     assert "criteria" not in msgs[0]["content"]
     whole = load_schema("compiler/ConceptDetails.json")["properties"]["concepts"]["items"]
     assert "rubric" in whole["properties"]
+
+
+async def test_D_109_a_local_map_without_rubric_criteria_builds_them_from_its_relations() -> None:
+    class Short(FakeLLM):
+        async def complete(self, req: Any) -> Any:
+            reply = await super().complete(req)
+            if req.schema_name != "ConceptDetails":
+                return reply
+            body = json.loads(reply.text)
+            for c in body["concepts"]:
+                c.pop("rubric")
+            return ChatReply(json.dumps(body))
+
+    res = await compile_aim(deps(Short()), "Bayes")
+    assert res.status == "ready" and res.graph is not None
+    rubrics = [c["kernel_task"] for c in res.graph["concepts"]]
+    rubrics = [t["rubric"] for t in rubrics if t["kind"] == "rubric"]
+    assert rubrics and all(r[0].startswith("Explains that ") for r in rubrics)

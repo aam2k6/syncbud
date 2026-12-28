@@ -56,7 +56,9 @@ def _why(exc: ValidationError | ValueError) -> str:
     if not isinstance(exc, ValidationError):
         return "not json"
     e = exc.errors()[0]
-    return f"{e['type']} at {'.'.join('*' if isinstance(x, int) else x for x in e['loc'])}"[:120]
+    # an unexpected field is named by the model, maybe with words from a learner's notes
+    loc = (*e["loc"][:-1], "?") if e["type"] == "extra_forbidden" else e["loc"]
+    return f"{e['type']} at {'.'.join('*' if isinstance(x, int) else x for x in loc)}"[:120]
 
 
 def _errors(exc: ValidationError | ValueError) -> str:
@@ -450,9 +452,7 @@ class Router:
             try:
                 parsed = _parse_json(reply.text)
                 if local_fix is not None and not p.hosted:
-                    raw, parsed = parsed, local_fix(parsed)
-                    if parsed != raw:  # a fault of the model stays visible (D-109)
-                        log.info("llm.tidied", provider=p.name, schema=schema_name)
+                    parsed = local_fix(parsed)
                 return model.model_validate(parsed), attempt == 1
             except (ValidationError, ValueError) as exc:
                 log.info(

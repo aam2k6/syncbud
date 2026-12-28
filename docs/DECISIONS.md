@@ -1244,17 +1244,19 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Where time was wasted:** repair calls after rejected replies took about 261, 194 and 174 s per map (from the gaps between log lines, so approximate).
   Code drafts took 205 and 213 s on two maps and gave no exercise.
 - **Change 1:** `tidy_quiz`, `tidy_additions` and `tidy_skeleton` keep the right content of a local reply that is wrapped as a schema or points to
-  "-1" for "none". The normal schema check still decides, and `llm.tidied` / `llm.invalid why=` are logged. All saved replies, hosted ones included:
+  "-1" for "none". The normal schema check still decides, and `compile.tidied` / `llm.invalid why=` are logged. All saved replies, hosted ones included:
   39 of 52 rejected but readable ones are saved, no valid one changes. Only local replies are tidied: 37 of 45 (reviewer's count).
   A quiz drops bad questions only while 4 remain; failure modes lose at most one entry besides empty ones, else the model is asked again.
 - **Change 2:** the first code draft runs against its own cases before the second is written. If it fails there, the pair could never be accepted
   (48 of 52 valid local drafts fail there, reviewer).
 - **Changes 1 and 2 are not enough (reviewer):** best case 22.7, 22.2 and 22.2 min. So three more, for the local model only:
 - **Change 3:** the local details call no longer asks for rubric criteria (about 14% of its text; no learner sees them; `kernel_tasks` builds them
-  from the essential relations). Own prompt `concept_details_local`; the hosted request is unchanged, so its recordings stay valid.
-- **Change 4:** no repair call for a local code draft; the concept becomes a quiz.
+  from the essential relations). Own prompt `concept_details_local`; the hosted request is unchanged, so strong hosted recordings stay valid
+  (28 local details replies inside older mixed recordings do not).
+- **Change 4:** no repair call for a local code draft; the concept becomes a quiz. All 12 repaired first drafts in the recordings would fail their own
+  cases (reviewer, by reading), so nothing recorded is lost. Later: 32 of 73 local drafts copy "(...)" as their signature from our own prompt.
 - **Change 5:** a maths family that does not exist makes the concept a quiz instead of failing the whole details reply.
-- **Expected now:** roughly 20 to 22 min (reviewer's estimate, not measured), Big-O the tightest. Still not safe.
+- **Expected now:** 20 to 22.5 min (reviewer's estimate, not measured): likely 21.4, 22.1 (Big-O) and 21.3. The worst map decides, so about an even chance.
 - **These changes can alter which ideas a local map holds** (a tidied draft replaces a repaired one), so "C on the local model" in D-107 must be shown
   again: recall and precision on the 15 aims, compared with 0.777 and 0.98.
 - **Known, not new:** about half of the valid local quizzes have only 3 questions while a round needs 4, so one repeats.

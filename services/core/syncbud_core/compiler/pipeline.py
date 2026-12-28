@@ -230,6 +230,18 @@ def tidy_quiz(reply: Any) -> Any:
     return {**reply, "items": good} if len(good) >= 4 else reply
 
 
+def _tidied(fix: Callable[[Any], Any], schema: str) -> Callable[[Any], Any]:
+    """`fix`, with a log line when it changed a reply: the model's fault stays visible (D-109)."""
+
+    def run(reply: Any) -> Any:
+        out = fix(reply)
+        if out != reply:
+            log.info("compile.tidied", schema=schema)
+        return out
+
+    return run
+
+
 def _valid(model: Any, value: Any) -> bool:
     try:
         model.model_validate(value)
@@ -266,7 +278,7 @@ def tidy_skeleton(reply: Any) -> Any:
         if m != {}
     ]
     good = [m for m in tidy if _valid(FailureMode, m)]
-    return {**reply, "failure_modes": good if len(good) >= len(tidy) - 1 else tidy}
+    return {**reply, "failure_modes": good if len(good) >= max(1, len(tidy) - 1) else tidy}
 
 
 def details_ask(aim: str, listing: str) -> tuple[dict[str, Any], list[dict[str, str]]]:
@@ -447,7 +459,7 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                     seed=seed,
                     temperature=0.7,
                     max_tokens=2048,
-                    local_fix=tidy_skeleton,
+                    local_fix=_tidied(tidy_skeleton, "GraphSkeleton"),
                 )
             except LLMError as exc:
                 log.warning("compile.candidate_failed", seed=seed, error=str(exc)[:200])
@@ -500,7 +512,7 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                 ),
                 temperature=0.0,
                 max_tokens=768,
-                local_fix=tidy_additions,
+                local_fix=_tidied(tidy_additions, "CoverageAdditions"),
             )
 
         try:  # ADR-002 option 3 (D-023): best effort; the map stands without it
@@ -523,7 +535,7 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                 ),
                 temperature=0.0,
                 max_tokens=1200,
-                local_fix=tidy_additions,
+                local_fix=_tidied(tidy_additions, "CoverageAdditions"),
             )
 
         try:  # D-092: ideas the drafts named but consensus dropped; best effort, like above
@@ -806,7 +818,7 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                         RubricItems,
                         "compiler/RubricItems.json",
                         prompts.render("rubric_items", data=data),
-                        local_fix=tidy_quiz,
+                        local_fix=_tidied(tidy_quiz, "RubricItems"),
                     )
             except LLMError as exc:
                 log.warning("compile.quiz_missing", concept=i, error=str(exc)[:200])

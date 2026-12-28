@@ -8,6 +8,7 @@ from typing import Any
 
 import httpx
 import pytest
+from pydantic import ValidationError
 from syncbud_core.llm import LLMError, Router
 from syncbud_core.llm.cassette import (
     Cassette,
@@ -16,7 +17,7 @@ from syncbud_core.llm.cassette import (
     CassetteTransport,
 )
 from syncbud_core.llm.config import Provider, RouterConfig, from_env, parse_hosted
-from syncbud_core.llm.router import grammar_schema
+from syncbud_core.llm.router import _why, grammar_schema
 from syncbud_core.llm.transport import ChatReply, ChatRequest
 from syncbud_core.llm.usage import MemoryUsageStore, units_key, window_key
 from syncbud_schemas._schema_files import load_schema
@@ -627,3 +628,10 @@ async def test_D_109_a_tidied_local_reply_needs_no_second_call() -> None:
     assert len(t.calls) == 1 and not local.repaired
     hosted = await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS, local_fix=fix)
     assert hosted.provider == "hosted" and hosted.repaired  # hosted replies are never tidied
+
+
+def test_D_109_the_log_never_holds_words_from_the_reply() -> None:
+    reply = {"verdict": "allow", "category": "none", "My notes: patient Anna": 1}
+    with pytest.raises(ValidationError) as exc:
+        SafetyVerdict.model_validate(reply)
+    assert _why(exc.value) == "extra_forbidden at ?"
