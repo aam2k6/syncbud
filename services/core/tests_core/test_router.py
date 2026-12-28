@@ -599,3 +599,31 @@ async def test_D_061_cloudflare_daily_limit_is_read_from_the_body_and_waits_for_
     res = await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS, quota_wait_s=120)
     assert res.provider == "g"
     assert not await r.under_cutoff(cf, clock[0])  # Cloudflare is spent for the day
+
+
+async def test_D_109_a_shorter_question_and_no_repair_for_the_local_model_only() -> None:
+    short = ({"type": "object", "title": "short"}, [{"role": "user", "content": "short"}])
+    bad = json.dumps({"verdict": "maybe", "category": "none"})
+    r, t = router({"groq/test": [bad, "{}"], "ollama_chat/test": [bad]})
+    with pytest.raises(LLMError):
+        await r.structured(
+            SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS, local_repair=False, local_ask=short
+        )
+    assert [c.model for c in t.calls] == ["groq/test", "groq/test", "ollama_chat/test"]
+    assert t.calls[0].messages[-1]["content"] == "x"  # the hosted request is unchanged
+    assert t.calls[2].messages[-1]["content"] == "short"
+
+
+async def test_D_109_a_tidied_local_reply_needs_no_second_call() -> None:
+    wrapped = json.dumps({"properties": json.loads(OK)})
+
+    def fix(d: Any) -> Any:
+        return d.get("properties", d)
+
+    r, t = router({"groq/test": [wrapped, OK], "ollama_chat/test": [wrapped]})
+    local = await r.structured(
+        SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS, allow_hosted=False, local_fix=fix
+    )
+    assert len(t.calls) == 1 and not local.repaired
+    hosted = await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS, local_fix=fix)
+    assert hosted.provider == "hosted" and hosted.repaired  # hosted replies are never tidied

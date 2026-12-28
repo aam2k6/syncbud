@@ -1181,8 +1181,8 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   judged** (3 requests). Precision 0.908 to 0.911, but its judge has not passed its own check.
 - **D: no longer valid since D-108, the timing must be repeated.** The argument was: carries over to `m1.5-fixes`: timed at d484e81, worst 20.9 of 22 min. Since then no local model call was added while
   `quiz_check` and `quiz_batch` are off (both hosted only). New local calls or v3 need a new timing.
-- **C on the local model:** measured in D-092 (0.702 to 0.777). It still holds: later changes, D-108 included, alter exercises, not which concepts are in
-  the map. The PR must state it.
+- **C on the local model:** measured in D-092 (0.702 to 0.777). D-108 changed only exercises, but **D-109 can change
+  which concepts are in a local map, so this must be measured again** before the PR.
 - **The matcher pair check fails (3 of 105 wrong, 8 answers pending), so CI would fail. Diagnosis only, nothing changed yet:**
   1. "Calvin cycle" / "Light-Independent Reactions": the check calls the matcher without the golden aliases that scoring passes. With them
      it is right without asking the judge.
@@ -1243,11 +1243,21 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **The timing tool stopped at "partial"**; it now goes on until the map is ready and reports both times.
 - **Where time was wasted:** repair calls after rejected replies took about 261, 194 and 174 s per map (from the gaps between log lines, so approximate).
   Code drafts took 205 and 213 s on two maps and gave no exercise.
-- **Change 1:** `tidy_quiz`, `tidy_additions` and `tidy_skeleton` keep the right content of a local reply that is wrapped as a schema or has a single bad
-  entry. The normal schema check still decides. On the saved local replies: 39 of 52 rejected ones are saved, 0 of 962 valid ones change. A quiz keeps
-  at least 4 questions, else the repair call is made as before.
-- **Change 2:** the first code draft runs against its own cases before the second is written. If it fails there, the pair could never be accepted.
-- **Not shown yet:** that this is enough. Without any repair call the three maps would have taken about 21.5, 22.3 and 22.9 min, so change 2 or a further
-  saving is needed too. New timing under the same rule: one run, same three aims, worst time counts.
+- **Change 1:** `tidy_quiz`, `tidy_additions` and `tidy_skeleton` keep the right content of a local reply that is wrapped as a schema or points to
+  "-1" for "none". The normal schema check still decides, and `llm.tidied` / `llm.invalid why=` are logged. All saved replies, hosted ones included:
+  39 of 52 rejected but readable ones are saved, no valid one changes. Only local replies are tidied: 37 of 45 (reviewer's count).
+  A quiz drops bad questions only while 4 remain; failure modes lose at most one entry besides empty ones, else the model is asked again.
+- **Change 2:** the first code draft runs against its own cases before the second is written. If it fails there, the pair could never be accepted
+  (48 of 52 valid local drafts fail there, reviewer).
+- **Changes 1 and 2 are not enough (reviewer):** best case 22.7, 22.2 and 22.2 min. So three more, for the local model only:
+- **Change 3:** the local details call no longer asks for rubric criteria (about 14% of its text; no learner sees them; `kernel_tasks` builds them
+  from the essential relations). Own prompt `concept_details_local`; the hosted request is unchanged, so its recordings stay valid.
+- **Change 4:** no repair call for a local code draft; the concept becomes a quiz.
+- **Change 5:** a maths family that does not exist makes the concept a quiz instead of failing the whole details reply.
+- **Expected now:** roughly 20 to 22 min (reviewer's estimate, not measured), Big-O the tightest. Still not safe.
+- **These changes can alter which ideas a local map holds** (a tidied draft replaces a repaired one), so "C on the local model" in D-107 must be shown
+  again: recall and precision on the 15 aims, compared with 0.777 and 0.98.
+- **Known, not new:** about half of the valid local quizzes have only 3 questions while a round needs 4, so one repeats.
+- **New timing:** same rule as in D-108. One run, same three aims, worst time counts. Not before the recall check.
 - **Not chosen now:** showing the map before its quizzes are written. ADR-007 sets the 22 minutes for the "full map", so counting only the time to a
   partial map would change the target: Akul's decision, with an ADR.

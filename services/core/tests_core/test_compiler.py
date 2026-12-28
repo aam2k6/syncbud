@@ -10,12 +10,14 @@ from referencing import Registry, Resource
 from syncbud_core.compiler import validate
 from syncbud_core.compiler.cache import InMemoryCompileCache
 from syncbud_core.compiler.consensus import consensus
+from syncbud_core.compiler.kernels import KernelUnavailableError
 from syncbud_core.compiler.pipeline import (
     CompileResult,
     Deps,
     FillResult,
     canonical_key,
     compile_aim,
+    details_ask,
     fill_concepts,
     skeleton_of,
     tidy_additions,
@@ -736,10 +738,51 @@ def test_D_109_a_wrapped_quiz_is_unwrapped_and_bad_questions_are_left_out() -> N
     assert tidy_quiz([1]) == [1]
 
 
-def test_D_109_minus_one_means_none_of_these() -> None:
-    assert tidy_additions({"additions": [{"topic": -1, "label": "x", "summary": "y"}]}) == {
-        "additions": []
-    }
+def test_D_109_minus_one_means_none_of_these_and_nothing_else_is_lost() -> None:
+    real = {"topic": 1, "label": "Kept", "summary": "x" * 900}  # too long: still a repair call
+    out = tidy_additions({"additions": [{"topic": -1, "label": "x", "summary": "y"}, real]})
+    assert out == {"additions": [real]}
     mode = {"label": "Mixes up a and b", "concepts": [-1, 2]}
-    out = tidy_skeleton({"concepts": [], "failure_modes": [mode, {"concepts": [1]}], "prereqs": []})
-    assert out["failure_modes"] == [{**mode, "concepts": [2]}]
+    ok = {"label": "Another", "concepts": [1]}
+    out = tidy_skeleton({"concepts": [], "failure_modes": [mode, {}, ok], "prereqs": []})
+    assert out["failure_modes"] == [{**mode, "concepts": [2]}, ok]
+    bad = [{"concepts": [k]} for k in range(7)]  # seven without a label: ask again, lose none
+    assert len(tidy_skeleton({"failure_modes": [ok, *bad]})["failure_modes"]) == 8
+
+
+def test_D_109_a_local_concept_without_a_real_family_becomes_a_quiz() -> None:
+    c = _detail(0, True) | {"oracle": "math", "math_family": "prob.convergence"}
+    del c["rubric"]
+    out = tidy_details({"concepts": [c]}, drop=True)["concepts"][0]
+    assert (out["oracle"], out["math_family"], out["rubric"]) == ("rubric", None, [])
+    good = _detail(0, True) | {"oracle": "math", "math_family": "prob.bayes"}
+    assert tidy_details({"concepts": [good]}, drop=True)["concepts"][0] == good
+
+
+@pytest.mark.parametrize("down", [False, True])
+async def test_D_109_a_first_code_draft_that_fails_its_own_cases_is_the_last(down: bool) -> None:
+    class Failing(FakeKernels):
+        async def _run(self, kernel: str, op: str, payload: dict[str, Any]) -> dict[str, Any]:
+            if op == "differential":
+                if down:
+                    raise KernelUnavailableError("down")
+                return {"agree": False, "reason": "case 0 raised an error"}
+            return await super()._run(kernel, op, payload)
+
+    normal, llm = FakeLLM(), FakeLLM()
+    await compile_aim(deps(normal), "Bayes")
+    d = deps(llm)
+    d.kernels = Failing()
+    res = await compile_aim(d, "Bayes")
+    drafts = normal.calls.count("CodeDraft")
+    assert drafts >= 2 and llm.calls.count("CodeDraft") == drafts // 2
+    assert res.status == ("partial" if down else "ready")
+
+
+async def test_D_109_only_the_local_details_call_leaves_out_the_rubric() -> None:
+    schema, msgs = details_ask("Bayes", "0: Prior - belief")
+    item = schema["properties"]["concepts"]["items"]
+    assert "rubric" not in item["properties"] and "rubric" not in item["required"]
+    assert "criteria" not in msgs[0]["content"]
+    whole = load_schema("compiler/ConceptDetails.json")["properties"]["concepts"]["items"]
+    assert "rubric" in whole["properties"]

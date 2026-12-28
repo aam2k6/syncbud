@@ -10,11 +10,12 @@ disagree falls back to a rubric oracle.
 from __future__ import annotations
 
 import asyncio
+import copy
 import hashlib
 import re
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Protocol, TypedDict, get_args
+from typing import Any, Protocol, TypedDict
 
 import structlog
 from pydantic import ValidationError
@@ -23,8 +24,9 @@ from syncbud_schemas.AimGraph import AimGraph
 from syncbud_schemas.compiler.CodeDraft import CodeDraft
 from syncbud_schemas.compiler.ConceptDetails import ConceptDetails
 from syncbud_schemas.compiler.CoverageAdditions import CoverageAdditions
-from syncbud_schemas.compiler.GraphSkeleton import GraphSkeleton
+from syncbud_schemas.compiler.GraphSkeleton import FailureMode, GraphSkeleton
 from syncbud_schemas.compiler.QuizReview import QuizReview
+from syncbud_schemas.compiler.RubricItems import Item as QuizItem
 from syncbud_schemas.compiler.RubricItems import RubricItems
 from syncbud_schemas.compiler.RubricItemsBatch import RubricItemsBatch
 from syncbud_schemas.compiler.RubricItemsLong import RubricItemsLong
@@ -194,7 +196,7 @@ def tidy_details(reply: Any, drop: bool) -> Any:
     if not isinstance(concepts, list):
         return reply
     kept, tidy = [], []
-    for c in concepts:
+    for c in map(_with_exercise, concepts):
         rels = c.get("relations") if isinstance(c, dict) else None
         if isinstance(rels, list) and any(
             isinstance(r, dict) and r.get("essential") is True for r in rels
@@ -210,51 +212,89 @@ def tidy_details(reply: Any, drop: bool) -> Any:
     return {**reply, "concepts": kept if drop and kept else tidy}
 
 
-def _valid_only(model: Any, reply: Any, field: str, least: int, fix: Any = None) -> Any:
-    """D-109: a local reply with the right content in the wrong wrapping, without a repair call.
+def tidy_quiz(reply: Any) -> Any:
+    """D-109: a local quiz with the right content in the wrong wrapping, without a repair call.
 
-    The small model copies the schema it was shown, so the list sits under "properties", next to
-    "type" and "required". Entries that fail the schema are left out while `least` remain; every
-    other fault stays in the reply, and it gets its repair call as before."""
+    The small model copies the schema it was shown, so the questions sit under "properties", next
+    to "type" and "required". Invalid questions are left out while 4 remain (a learner needs 4);
+    every other fault stays in the reply, and it gets its repair call as before."""
     if not isinstance(reply, dict):
         return reply
     inner = reply.get("properties")
-    if field not in reply and isinstance(inner, dict) and isinstance(inner.get(field), list):
-        reply = {k: inner[k] for k in model.model_fields if k in inner}
-    entries = reply.get(field)
-    if not isinstance(entries, list):
+    if "items" not in reply and isinstance(inner, dict) and isinstance(inner.get("items"), list):
+        reply = {"items": inner["items"]}
+    items = reply.get("items")
+    if not isinstance(items, list):
         return reply
-    (entry,) = get_args(model.model_fields[field].annotation)
-    good = []
-    for e in entries:
-        e = fix(e) if fix else e
-        try:
-            entry.model_validate(e)
-        except ValidationError:
-            continue
-        good.append(e)
-    return {**reply, field: good} if len(good) >= least else reply
+    good = [q for q in items if _valid(QuizItem, q)]
+    return {**reply, "items": good} if len(good) >= 4 else reply
 
 
-def tidy_quiz(reply: Any) -> Any:
-    return _valid_only(RubricItems, reply, "items", least=4)  # a learner needs 4
+def _valid(model: Any, value: Any) -> bool:
+    try:
+        model.model_validate(value)
+    except ValidationError:
+        return False
+    return True
+
+
+def _negative(value: Any) -> bool:
+    return isinstance(value, int) and value < 0
 
 
 def tidy_additions(reply: Any) -> Any:
-    """ "topic: -1" is the model's way to say that no topic fits."""
-    return _valid_only(CoverageAdditions, reply, "additions", least=0)
+    """ "topic: -1" is the model's way to say that no topic fits; nothing else is dropped (D-109)."""
+    found = reply.get("additions") if isinstance(reply, dict) else None
+    if not isinstance(found, list):
+        return reply
+    keep = [a for a in found if not (isinstance(a, dict) and _negative(a.get("topic")))]
+    return {**reply, "additions": keep}
 
 
 def tidy_skeleton(reply: Any) -> Any:
-    """A failure mode may point to concept -1, "none of these": that pointer goes."""
+    """A failure mode may point to concept -1, "none of these": that pointer goes, and so does an
+    empty entry. At most one other entry may be lost; more, and the model is asked again, because
+    failure modes must not vanish unseen (ADR-011 B, D-109)."""
+    modes = reply.get("failure_modes") if isinstance(reply, dict) else None
+    if not isinstance(modes, list):
+        return reply
+    tidy = [
+        {**m, "concepts": [i for i in m["concepts"] if not _negative(i)]}
+        if isinstance(m, dict) and isinstance(m.get("concepts"), list)
+        else m
+        for m in modes
+        if m != {}
+    ]
+    good = [m for m in tidy if _valid(FailureMode, m)]
+    return {**reply, "failure_modes": good if len(good) >= len(tidy) - 1 else tidy}
 
-    def fix(mode: Any) -> Any:
-        if isinstance(mode, dict) and isinstance(mode.get("concepts"), list):
-            real = [i for i in mode["concepts"] if not (isinstance(i, int) and i < 0)]
-            return {**mode, "concepts": real}
-        return mode
 
-    return _valid_only(GraphSkeleton, reply, "failure_modes", least=1, fix=fix)
+def details_ask(aim: str, listing: str) -> tuple[dict[str, Any], list[dict[str, str]]]:
+    """The details call for the local model, without rubric criteria: writing them took about 14%
+    of the reply, no learner sees them, and `kernel_tasks` builds them from the essential
+    relations (D-109)."""
+    schema = copy.deepcopy(_schema("compiler/ConceptDetails.json"))
+    item = schema["properties"]["concepts"]["items"]
+    del item["properties"]["rubric"]
+    item["required"].remove("rubric")
+    return schema, prompts.render(
+        "concept_details_local",
+        math_families=", ".join(MATH_FAMILIES),
+        data={"aim": aim, "concepts": listing},
+    )
+
+
+def _with_exercise(c: Any) -> Any:
+    """A local concept without rubric criteria (not asked for), or with a maths family that does
+    not exist: it becomes a quiz concept instead of a failed reply (D-109)."""
+    if not isinstance(c, dict):
+        return c
+    c = {"rubric": [], **c}
+    if c.get("math_family") not in (None, *MATH_FAMILIES) or "math_family" not in c:
+        c["math_family"] = None
+    if c.get("oracle") == "math" and c["math_family"] is None:
+        c["oracle"] = "rubric"
+    return c
 
 
 def _relations(
@@ -528,6 +568,7 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                     # hosted is down: ask again in small calls, not this one on the CPU
                     allow_local=len(idx) <= DETAIL_LOCAL_BATCH,
                     local_fix=lambda reply: tidy_details(reply, drop=not last),
+                    local_ask=details_ask(state["aim"], listing),
                 )
             except LLMError:
                 return
@@ -605,6 +646,7 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                         data={"concept": concept},
                     ),
                     seed=11,
+                    local_repair=False,  # it cost 25-60 s and hardly ever gave an exercise (D-109)
                 )
             except LLMError:
                 return None
@@ -650,6 +692,7 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                         data={"concept": concept},
                     ),
                     seed=29,
+                    local_repair=False,  # it cost 25-60 s and hardly ever gave an exercise (D-109)
                     temperature=0.5,
                 )
             except LLMError:
