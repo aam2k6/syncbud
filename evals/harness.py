@@ -476,6 +476,11 @@ async def suite_aims(
                     if n_concepts
                     else 0.0,
                     "preparing": preparing,
+                    # D-108: quiz concepts with no written question (the loop builds a simple one)
+                    "no_quiz": sum(
+                        c["kernel_task"]["kind"] == "rubric" and not res.items.get(c["node_id"])
+                        for c in graph["concepts"]
+                    ),
                     "concepts": len(labels),
                     "failure_modes": failure_modes,
                     "labels": labels,
@@ -561,6 +566,7 @@ def summarise_aims(results: list[dict[str, Any]], total: int | None = None) -> d
         "not_run": len(not_run),  # hosted runs stop when the day's quota is spent (D-039)
         "run": len(results_run),
         "details_complete": completeness,
+        "no_quiz": sum(x.get("no_quiz", 0) for x in compiled),
         "details_complete_gate": DETAILS_COMPLETE_GATE,
         "mean_recall": round(sum(recalls) / len(recalls), 3) if recalls else 0.0,
         "recall_target": RECALL_TARGET,

@@ -1197,3 +1197,17 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   - **Option 2:** a new judge prompt: every saved answer is asked again, days of quota.
   - **Option 3:** delete or relabel pairs: rejected, the labels are right.
   - Leaning to option 1b; a fresh reviewer decides before it is applied (CLAUDE.md B.5).
+
+## D-108 A maths exercise only for an idea it is about (2026-12-28, found by the review of the browser recordings)
+- **Defect:** the model picks a math family for a concept, and the compile only checked that the family's exercise can be generated. The local model picks
+  one far too often: of the 59 different family and concept pairs in the maps saved on the dev machine, 3 fit. "Mantle Convection" was tested with a
+  linear equation, "Exponential Growth Pattern" with a derivative. The kernel then proves the answer, so a learner could reach "Understood" without
+  one question about the idea. Hosted maps: 4 kernel concepts in 176.
+- **Decision:** `compiler/families.py`: a family counts only when the concept's own name says it (closed word lists, tested against the schema's families).
+  Everything else gets quiz questions. Strict on purpose: a wrong exercise is worse than a quiz.
+- **Rejected:** asking the model again (it made the mistake, and costs a call per concept); matching on the summary too (a passing mention is enough to
+  fool it); a similarity threshold (not explainable, needs tuning); fixing only the missing `math_family` key (stops 3 of the 4 cases found).
+- **Costs:** more quiz calls on the local model, so ADR-011 D's argument in D-107 no longer holds by itself: **the CPU timing must be repeated.** Maps
+  already saved keep their old exercises until they are made again. Quiz quality on the local model matters more now (D-100, D-101).
+- **Also seen (open):** new local quiz questions with wrong keys ("Middle Index": 1 to 5 keyed 4, its own explanation says 3), three versions of one question
+  ("Compare Target"), and keys that repeat the question ("Search Range"). The harness now reports `no_quiz`, concepts whose quiz could not be written.

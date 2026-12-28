@@ -36,6 +36,7 @@ from ..retrieval.search import Passage
 from . import gates, quiz_check, validate
 from .consensus import consensus, dedupe_failure_modes
 from .coverage import MAX_ADDITIONS, cover_topics, recover_drafted
+from .families import family_fits
 from .items import also_right, catch_all, names_a_position, stands_out, unlabelled
 from .kernels import KernelCallError, KernelClient, KernelUnavailableError
 from .skeleton import MAX_CONCEPTS, Skeleton, clean_text
@@ -496,8 +497,10 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
         async def one(i: int) -> None:
             d = det.get(i)
             label, summary = sk.concepts[i]
-            if d is not None and d.oracle == "math" and d.math_family is not None:
-                family = str(d.math_family)
+            family = str(d.math_family) if d is not None and d.oracle == "math" else ""
+            if family and not family_fits(family, label):  # D-108: quiz questions instead
+                log.info("compile.math_family_misfit", concept=i, family=family)
+            elif family:
                 try:
                     await deps.kernels.run(
                         "math", "generate", {"family": family, "seed": 0, "surface": 0}
