@@ -71,6 +71,8 @@ export { QuizReview } from "./compiler/QuizReview";
 export type { QuizReview as QuizReviewType } from "./compiler/QuizReview";
 export { RubricItems } from "./compiler/RubricItems";
 export type { RubricItems as RubricItemsType } from "./compiler/RubricItems";
+export { RubricItemsBatch } from "./compiler/RubricItemsBatch";
+export type { RubricItemsBatch as RubricItemsBatchType } from "./compiler/RubricItemsBatch";
 export { RubricItemsLong } from "./compiler/RubricItemsLong";
 export type { RubricItemsLong as RubricItemsLongType } from "./compiler/RubricItemsLong";
 export { SafetyVerdict } from "./compiler/SafetyVerdict";

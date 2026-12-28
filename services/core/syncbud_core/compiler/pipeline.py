@@ -26,6 +26,7 @@ from syncbud_schemas.compiler.CoverageAdditions import CoverageAdditions
 from syncbud_schemas.compiler.GraphSkeleton import GraphSkeleton
 from syncbud_schemas.compiler.QuizReview import QuizReview
 from syncbud_schemas.compiler.RubricItems import RubricItems
+from syncbud_schemas.compiler.RubricItemsBatch import RubricItemsBatch
 from syncbud_schemas.compiler.RubricItemsLong import RubricItemsLong
 
 from .. import prompts
@@ -105,6 +106,9 @@ class Deps:
     # D-104: ask for spare check questions and drop those a second, blind look disagrees with.
     # Hosted only; off until gpt-oss-120b passes the labelled sample (evals/quiz_check.py).
     quiz_check: bool = False
+    # D-106: write the check questions of up to 3 concepts in one hosted call instead of one call
+    # each (half of a map's calls). Off (1) until its questions are compared with single calls.
+    quiz_batch: int = 1
 
 
 @dataclass(slots=True)
@@ -595,14 +599,17 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
             for i in idx:
                 fm_by_concept.setdefault(i, []).append(label)
 
-        checking = (
-            deps.quiz_check and hosted_after_grounding["ok"] and await deps.router.hosted_ready()
+        hosted = (
+            (deps.quiz_check or deps.quiz_batch > 1)
+            and hosted_after_grounding["ok"]
+            and await deps.router.hosted_ready()
         )
+        checking = deps.quiz_check and hosted
 
         async def ask_again(messages: list[dict[str, str]]) -> Any:
             return await llm(QuizReview, "compiler/QuizReview.json", messages, allow_local=False)
 
-        async def one(i: int) -> None:
+        def data_of(i: int) -> dict[str, str]:
             label, summary = sk.concepts[i]
             d = det.get(i)
             rels = (
@@ -610,14 +617,48 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                 if d
                 else []
             )
-            data = {
+            return {
                 "label": label,
                 "summary": summary,
                 "relations": "\n".join(rels) or summary,
                 "failure_modes": "\n".join(fm_by_concept.get(i, [])) or "(none listed)",
             }
-            m: RubricItems | RubricItemsLong | None = None
-            if checking:
+
+        async def together(group: list[int]) -> None:
+            """One call for the group; a concept it leaves out is written on its own (D-106)."""
+            if len(group) == 1:
+                return await one(group[0])
+            written: dict[int, Any] = {}
+            blocks = []
+            for n, i in enumerate(group, 1):
+                x = data_of(i)
+                blocks.append(
+                    f"## Concept {n}: {x['label']}\nSummary: {x['summary']}\n"
+                    f"Essential relations:\n{x['relations']}\nMisconceptions:\n{x['failure_modes']}"
+                )
+            try:
+                reply: RubricItemsBatch = await llm(
+                    RubricItemsBatch,
+                    "compiler/RubricItemsBatch.json",
+                    prompts.render(
+                        "rubric_items_batch",
+                        data={"concepts": "\n\n".join(blocks)},
+                        count=7 if checking else 5,
+                    ),
+                    allow_local=False,
+                    max_tokens=4096,
+                )
+                for c in reply.concepts:
+                    if c.concept <= len(group):
+                        written.setdefault(group[c.concept - 1], c)
+            except LLMError as exc:
+                log.warning("compile.quiz_batch_failed", concepts=group, error=str(exc)[:200])
+            await asyncio.gather(*(one(i, written.get(i)) for i in group))
+
+        async def one(i: int, m: Any = None) -> None:
+            d = det.get(i)
+            data = data_of(i)
+            if m is None and checking:
                 try:
                     m = await llm(
                         RubricItemsLong,
@@ -665,9 +706,12 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                 # asked in this order, 4 to a round: those that give themselves away come last
                 items[i] = sorted(good, key=lambda q: stands_out(q["choices"], q["correct"]))
 
-        await asyncio.gather(
-            *(one(i) for i, t in tasks.items() if t["kind"] == "rubric" and i not in down)
-        )
+        todo = [i for i, t in sorted(tasks.items()) if t["kind"] == "rubric" and i not in down]
+        size = min(deps.quiz_batch, 3) if hosted else 1
+        if size > 1:
+            await asyncio.gather(*(together(todo[k : k + size]) for k in range(0, len(todo), size)))
+        else:
+            await asyncio.gather(*(one(i) for i in todo))
         return {"items": items}
 
     async def assemble(state: State) -> State:

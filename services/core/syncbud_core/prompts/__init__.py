@@ -21,6 +21,7 @@ VERSIONS: dict[str, int] = {
     "code_draft": 1,
     "rubric_items": 1,
     "rubric_items_long": 1,
+    "rubric_items_batch": 1,
     "quiz_review": 1,
     "coverage": 1,
     "recover": 1,

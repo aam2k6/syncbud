@@ -1140,3 +1140,14 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   606 recorded sets that start with a different question (the reviewer's count, without exact copies: 667 sets, 2,705 questions, same percentages) a round of 4 then has 39% of them instead of 44%: small, because most sets have only 3 to 5 questions. The 7-question
   prompt (D-104, still off) also asks for choices of similar length; its effect is not measured yet: the share should come near 25%, not 0%, or the longest choice becomes a clue that it is wrong. **Rejected:** dropping
   them (too few questions left); reordering saved maps (a learner in the middle of a round could get a question twice).
+
+## D-106 Fewer AI requests per map: check questions for three concepts in one call, off until measured (2026-12-28)
+- **Finding:** on the 15 recorded hosted maps an average map needs 22.9 requests, and 11.4 of them (half) each write the check questions of one
+  concept. The quiz checker (D-104) adds one request per quiz concept: about 34. Our daily cut-offs are 80 requests on Groq and
+  80 on Cloudflare, so that is the difference between about 7 and about 4 to 5 new maps a day (by requests; Groq's token limit can bind earlier).
+- **Built, off by default:** `Deps.quiz_batch` (up to 3 concepts a call, hosted only). A concept the reply leaves out, or a failed call, is
+  written on its own as today. By calculation: about 16 requests a map without the checker, 27 with it.
+- **Before switching on:** on development aims, compared with single calls: the checker keeps at least as many questions per concept, no
+  question belongs to a neighbouring concept, and no more concepts end with fewer than 4 questions. Needs quota, after D-104's test.
+- **Rejected:** checking several concepts per call (the D-104 bar is fixed at 7 questions a call); 4 or more concepts a call (over 3,000 tokens
+  of output, and one failure costs more).
