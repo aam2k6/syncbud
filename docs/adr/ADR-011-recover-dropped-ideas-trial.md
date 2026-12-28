@@ -13,6 +13,10 @@ reviewer's verdict on changing the SRS: **not yet**; keep it as a trial.
 ## Decision
 Keep the step on branch `m1.5-recall` as a trial until the M1.5 gate. Revert it if C or D fails.
 
+**Amendment, PROPOSED 2026-12-28 (takes effect only with Akul's yes on E at the merge):** the step may merge to main before the
+M1.5 gate, as "M1.5 part 1, target not met". The 0.90 target, FR-AIM-4 and the SRS stay unchanged, M1.5 stays open, and A, B, C, D and E
+must all hold first. If C fails, or Akul says no, the step is switched off before the merge. See D-107.
+
 Order of work (reviewer, 2026-12-26): A and B, D, C, E, then H, G and F last.
 
 Before merge to main:

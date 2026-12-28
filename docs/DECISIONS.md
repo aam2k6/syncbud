@@ -1166,3 +1166,26 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   batches per map are measured (batching saves requests, but few output tokens). Needs quota, after D-104's test.
 - **Rejected:** checking several concepts per call (the D-104 bar is fixed at 7 questions a call); 4 or more concepts a call (over 3,000 tokens
   of output, and one failure costs more).
+
+## D-107 Merge M1.5 in two parts; what the merge still needs (2026-12-28, plan approved by an independent reviewer)
+- **Decision:** open a PR "M1.5 part 1, target not met" with the recovery step and the audit fixes as soon as ADR-011's A to E hold. **Why:**
+  finished work waits behind a score with no date, and the M2 branch drifts (13 files conflict). **Not a lower target:** 0.90 stays,
+  `recall_met` stays false, M1.5 stays open.
+- **Rejected:** waiting for 0.90 (no date); merging the audit fixes alone (they are built on the recovery code); putting key-terms v3 in the
+  same PR (it needs new compiles, CPU timing and its own amendment).
+- **C, before and after on the same 15 recorded hosted drafts:** `eval-hosted-norecover15.json` holds each map just before the recovery step (all 15
+  "after" label sets equal the scored report). Judged from recorded answers only: before between 0.434 and 0.727 (26 answers pending on
+  7 aims), after 0.653. On the 8 aims fully judged, recall rose on 7 and stayed at 1.0 on one. **No "before" score may be quoted until the 26 are
+  judged** (3 requests). Precision 0.908 to 0.911, but its judge has not passed its own check.
+- **D carries over to `m1.5-fixes` by argument:** timed at d484e81, worst 20.9 of 22 min. Since then no local model call was added while
+  `quiz_check` and `quiz_batch` are off (both hosted only). New local calls or v3 need a new timing.
+- **The matcher pair check fails (3 of 105 wrong, 8 answers pending), so CI would fail. Diagnosis only, nothing changed yet:**
+  1. "Calvin cycle" / "Light-Independent Reactions": the check calls the matcher without the golden aliases that scoring passes. With them
+     it is right without asking the judge.
+  2. "exponential growth" / "Continuous compounding concept" and "quadratic formula" / "Derivation of quadratic formula": the judge links them, but
+     both are `scoring_override` pairs, which scoring always refuses. So no score is affected. The check tests the bare judge instead.
+  - **Option 1:** the check goes through the same path as scoring (aliases and refused links): 37 questions, about 4 requests. Weakness: the 19
+    refused pairs then pass by definition, so the bare judge's answer on them must still be reported beside the gate.
+  - **Option 2:** a new judge prompt: every saved answer is asked again, days of quota.
+  - **Option 3:** delete or relabel pairs: rejected, the labels are right.
+  - Leaning to option 1; a fresh reviewer decides before it is applied (CLAUDE.md B.5).
