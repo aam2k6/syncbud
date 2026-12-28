@@ -984,9 +984,22 @@ special cases (linear/quadratic/logarithmic time).
   both today's map and a same-size control (`recover.v1`'s rules allowed to fill the same number of places); precision falls
   by at most 0.02; no map over 15. Then real compiles, a CPU timing run (ADR-011 D), an amendment of ADR-011 (more than 5
   added ideas, not all drafted) and Akul's explicit yes at the merge. Held-out last, once.
+- **Condition added 2026-12-28, before the hosted run:** no more repeated ideas. Precision counts a reworded repeat ("Tectonic Plates"
+  beside "Tectonic Plates Move") as relevant, so it can't see them. `dups.py` (sha256 1bec72ee3b39...) counts labels with the same words
+  after filler and plurals: 1 pair in today's 15 hosted maps, 0 with v1 and v2; each v3 run may have at most 2. (Corrected the same day,
+  still before the run: the first counter also matched "Law of Demand" with "Definition of Demand".)
+- **First look at 10 development aims, local model, not judged (2026-12-28):** v3 takes repeated pairs from 0 to 7, the same-size control
+  stays at 0; looser rewordings are not counted. By my reading, of 34 added ideas 17 repeat one already there, 6 split one (the chess pieces) and 11 are new; "Pawn
+  Promotion", an essential, was pushed out. The recall bounds are too wide to compare (now 0.23-1.00, control 0.25-1.00, v3
+  0.32-1.00). So v3 must not run on the local model as it is, including when the hosted quota is used up and the app falls back.
 - **Development aims:** the 15 are used up for tuning, so v3 also needs about 10 new development aims before more changes.
 - **Rejected:** v1 (one more call than today, doubtful credits); v2 (tuned on v1's misses, its extra rules did not work);
   showing the judge every label above the floor (a lenient judge could credit one heading for three ideas).
+- **Trial script corrected before its first hosted run (2026-12-28, 4:15 PM IST; the run starts 5:35 AM IST on 12-29).** An
+  independent review of the matching app code found that a glossary term could be added although the map already had the idea in
+  other words ("Slope" / "How to Calculate Slope"), and that the aim's own name could be added. Both are now excluded in
+  `spike3.py`; the copy from before is `spike3-before-review.py`. The adoption rule is unchanged. The saved local v3 results are
+  from an older script and must not be quoted.
 
 ## D-097 Ten development aims from other subjects (2026-12-28)
 - **Why:** the 15 tuning aims are used up (hosted scores 0.829 on the 7 aims a fix was developed on, 0.499 on the rest).
