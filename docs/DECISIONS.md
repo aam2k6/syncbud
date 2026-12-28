@@ -1026,3 +1026,14 @@ special cases (linear/quadratic/logarithmic time).
 - **Rejected:** a stronger prompt (already asked, ignored; changes every recording); shuffling in the compiler (misses saved maps).
 - **Open:** the right choice is also the single longest in 46% of the questions (chance 25%), and over 1.3 times the next longest in
   17%. Needs a prompt or a filter with replacement questions, so it is tested with the next prompt change, not now.
+
+## D-101 Some AI-written quiz questions are wrong: finding, not yet fixed (2026-12-28)
+- **Finding:** one reader (Claude) checked 60 random questions out of the 1,797 recorded hosted ones: 4 mark a wrong answer as right,
+  7 have more than one right choice, 3 are loose. So about 11 in 60 (18%, 95% range 11% to 30%) could mark a learner unfairly. The
+  recordings mix prompt versions and trials, so this is not the rate of one shipped map. D-094's check is by wording only and
+  misses these. Sample and labels: `docs/review/quiz-audit-2026-12-28.jsonl` (needs a second reader).
+- **Not affected:** maths and code questions made and checked by the kernels.
+- **Next (proposal):** a blind check. A strong model answers each question without seeing the marked answer, and may say "several are
+  right" or "none"; a disagreement drops the question. Validate it on this sample first (it must catch most of the 11 and keep the
+  good ones). It costs hosted calls (one batched call per few concepts), so it waits for quota after the v3 trial.
+- **Rejected:** the local 4B model as the checker without validation; hiding all quiz questions (concepts would lose their check).
