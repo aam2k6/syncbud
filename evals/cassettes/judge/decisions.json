@@ -335,6 +335,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate directly names boundary updates"
  },
+ "14da591839830031b3bcf40da75b76b4": {
+  "chose": "Congruence Relation + Modular Equivalence",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Both candidates 1 and 2 refer to the concept of congruence."
+ },
  "154814ec0bac2366b17df671b13a5298": {
   "chose": "Antigen recognition by B cells",
   "judge": "judge.v4",
@@ -995,6 +1001,12 @@
   "provider": "groq-oss120",
   "reason": "Synonymous wording"
  },
+ "2f517b27685d29d97c564e5ed668caa6": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate represents a free‑body diagram."
+ },
  "2fd981fffaec2b5c69ef0804c455b07d": {
   "chose": null,
   "judge": "judge.v4",
@@ -1354,6 +1366,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "No candidate corresponds to herd immunity or community immunity."
+ },
+ "3dadbc1e8f9792ea67b66e06fd6d21df": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate denotes the remainder in modular arithmetic."
  },
  "3dde56382379d6895842782113ea96f3": {
   "chose": "Calvin cycle (light‑independent reactions)",
@@ -1745,6 +1763,12 @@
   "provider": "groq-oss120",
   "reason": "Candidate 1 explicitly addresses the discriminant."
  },
+ "4e1960a8381ca071fd2932c127a74140": {
+  "chose": "Time Period",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 3 refers to the time period, i.e., the compounding period."
+ },
  "4ef494a4cac36b0ba100a43bb295d7bf": {
   "chose": "Chlorophyll Function",
   "judge": "judge.v3",
@@ -2021,6 +2045,12 @@
   "provider": "groq-oss120",
   "reason": "Candidate 1 directly names net force"
  },
+ "59d857f4748839cd7b08fa60c397b515": {
+  "chose": "Stack Overflow",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 3 directly names the required concept."
+ },
  "5a2d04a9bcf09c89dde08019c16b3666": {
   "chose": null,
   "judge": "judge.v3",
@@ -2267,6 +2297,12 @@
   "provider": "groq-oss120",
   "reason": "Synonymous wording (period vs frequency)"
  },
+ "671bd41e4445051ae20a6049907b49e6": {
+  "chose": "Principal Amount",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 is a synonym for principal."
+ },
  "67928aaa69fe685d5fe1bc87247dfb3e": {
   "chose": null,
   "judge": "judge.v3",
@@ -2488,6 +2524,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "Candidate 1 mentions load factor"
+ },
+ "6f4579e5ea7ecdf779c36298bbab29a2": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate names the comparison between recursion and iteration."
  },
  "6f754921323c9d558e1fbf5ba0718f52": {
   "chose": "leg (of a right triangle)",
@@ -5537,6 +5579,12 @@
   "provider": "groq-oss120",
   "reason": "Candidates 1 and 3 both name Newton's second law (F=ma)"
  },
+ "f7a86f2b7dd5d6b421a7d88f396c73de": {
+  "chose": "Compound Growth",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 2 describes exponential/compound growth."
+ },
  "f7eb773e8520a601542d6f08dddf753d": {
   "chose": "Concentration effects on equilibria",
   "judge": "judge.v3",
@@ -5989,6 +6037,13 @@
   "judge": "precision.v1",
   "provider": "groq-oss120",
   "reason": "Derivation approach, more advanced.",
+  "relevant": true
+ },
+ "p:069aa3c2eb029d9e3a717404b58a543e": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Core notion defining when two numbers are equivalent modulo n.",
   "relevant": true
  },
  "p:069eea09221f9cc56fabc3418935f839": {
@@ -7055,6 +7110,13 @@
   "reason": "One‑dimensional application illustrates the law in its simplest form.",
   "relevant": true
  },
+ "p:24adfce979f5d78ac30afa410429fd64": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Defines the key quantity in the law.",
+  "relevant": true
+ },
  "p:24b46358a806634ba09402dde810c059": {
   "intro": true,
   "judge": "precision.v2",
@@ -8119,6 +8181,13 @@
   "reason": "Provides essential background on the immune system needed to understand vaccine action",
   "relevant": true
  },
+ "p:41798eea1146f5af83c11ef21db0e4ed": {
+  "intro": false,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Inverse proportionality is not part of Newton's second law.",
+  "relevant": false
+ },
  "p:41a0bf39900fa91b462793bd9712ea0b": {
   "intro": true,
   "judge": "precision.v2",
@@ -8784,6 +8853,13 @@
   "reason": "Quick inspection technique",
   "relevant": true
  },
+ "p:56efdb05ea4d8a641e02050e69747302": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Recursive data structures are fundamental examples for learning recursion in Python.",
+  "relevant": true
+ },
  "p:56f6d6be4b90a9092b0d8783d1028930": {
   "intro": false,
   "judge": "precision.v1",
@@ -8866,6 +8942,13 @@
   "judge": "precision.v1",
   "provider": "groq-oss120",
   "reason": "Defines the likelihood component of Bayes' theorem.",
+  "relevant": true
+ },
+ "p:59ba1fb2770a6f5f24fe5799767dd6dc": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Compound growth describes the process of interest being added to principal and previous interest.",
   "relevant": true
  },
  "p:59d4bae448204b5669d59af5dae6fcdd": {
@@ -9512,6 +9595,13 @@
   "reason": "Carbon dioxide fixation is a key step in the photosynthetic process.",
   "relevant": true
  },
+ "p:6af939c0c6c4b3bf2186768fdb04d64e": {
+  "intro": false,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Important theorem using modular arithmetic but usually taught after basics.",
+  "relevant": true
+ },
  "p:6b07a037ab19bbef00ed266c513dd1f1": {
   "intro": true,
   "judge": "precision.v1",
@@ -9636,6 +9726,13 @@
   "judge": "precision.v2",
   "provider": "cf-oss120",
   "reason": "The target value is what the search aims to locate.",
+  "relevant": true
+ },
+ "p:6f2c81c7e4af66258813624d53028fcd": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Units are essential for applying the law correctly.",
   "relevant": true
  },
  "p:6f983d9bddc1a4dc8275da655285d623": {
@@ -9972,6 +10069,13 @@
   "judge": "precision.v1",
   "provider": "groq-oss120",
   "reason": "Key side in the theorem.",
+  "relevant": true
+ },
+ "p:77f077b6f854fdb71e92bd17c11aab5a": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Future value is the core result calculated when understanding compound interest.",
   "relevant": true
  },
  "p:7813d4472581c30883c2a57afcc20187": {
@@ -11213,6 +11317,13 @@
   "reason": "Provides a basic comparison useful for beginners.",
   "relevant": true
  },
+ "p:974756de56bb51ef89ce790a7390860c": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Reverse reaction rate balances the forward rate at equilibrium and is needed for Le Chatelier analysis.",
+  "relevant": true
+ },
  "p:978a3c93544fc6375ea73b8b78af7dd6": {
   "intro": true,
   "judge": "precision.v2",
@@ -11400,6 +11511,13 @@
   "judge": "precision.v2",
   "provider": "cf-oss120",
   "reason": "Fundamental concept linking supply and demand.",
+  "relevant": true
+ },
+ "p:9d002edeb44569a61b2f7c314016b383": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Fundamental definition and operations of modular arithmetic.",
   "relevant": true
  },
  "p:9d298faf664487dd803f8d8911230f58": {
@@ -12781,6 +12899,13 @@
   "reason": "Core statement of Le Chatelier’s principle",
   "relevant": true
  },
+ "p:c64e186c68c515c9f41a764b57a0ddf7": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Typical introductory examples of using the law.",
+  "relevant": true
+ },
  "p:c665913ffb562e4006cc7040d1dca72f": {
   "intro": true,
   "judge": "precision.v1",
@@ -13089,6 +13214,13 @@
   "reason": "Contrast with compound interest, often taught early",
   "relevant": true
  },
+ "p:cfb1e00670472171dd574b0548fd278e": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "The fundamental equation of the law.",
+  "relevant": true
+ },
  "p:cfc0e0489dd2fa6111ba5c4f04197663": {
   "intro": true,
   "judge": "precision.v1",
@@ -13206,6 +13338,13 @@
   "judge": "precision.v1",
   "provider": "groq-oss120",
   "reason": "Understanding roots is essential and basic for solving quadratic equations.",
+  "relevant": true
+ },
+ "p:d206b793a72498b8409f57b5a347dd7b": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Key result about primes in modular arithmetic, covered in introductory courses.",
   "relevant": true
  },
  "p:d2183eb4c4bb0484ae5ec57a5187d18b": {
@@ -13530,6 +13669,13 @@
   "reason": "Typical example class",
   "relevant": true
  },
+ "p:dad0da631073743f1bfe1fad0a1b41a8": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Forward reaction rate determines how quickly reactants form products, essential for equilibrium.",
+  "relevant": true
+ },
  "p:daf0bd6d11b3296b7cf6b8e6abbfbae5": {
   "intro": true,
   "judge": "precision.v2",
@@ -13647,6 +13793,13 @@
   "judge": "precision.v2",
   "provider": "groq-oss120",
   "reason": "Parameters are needed to pass data in recursive calls.",
+  "relevant": true
+ },
+ "p:ddd4826eefbb17913b1a4a1b9ea68032": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Direction relationship is a core part of the law.",
   "relevant": true
  },
  "p:ddf43f01b0669aded9d785e22cc3d878": {
@@ -14277,6 +14430,13 @@
   "judge": "precision.v2",
   "provider": "groq-oss120",
   "reason": "Core formula that the aim targets",
+  "relevant": true
+ },
+ "p:eb62cbdace44083b7d5cb4eaa2de3da8": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Tree traversal is a standard application of recursion taught in introductory courses.",
   "relevant": true
  },
  "p:ebeaad270fc399645bb3842865d1b2b2": {

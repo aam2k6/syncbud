@@ -1294,6 +1294,9 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **One-line JSON for the drafts, tried and rejected:** same requests, one line instead of indented. Six drafts of Big-O and binary search used 480 to 700
   tokens instead of 680 to 1,060, but the Big-O drafts named 10, 10 and 14 ideas instead of 15 each. That could cost recall.
 - **Expected CPU time, new estimate:** 21.5 to 23 min for the worst map (Big-O), at best an even chance. The one timing run is not used yet.
+- **Scored (2026-12-29), 15 of 15, nothing pending:** local recall 0.790 (0.777 before), precision 0.975 (0.98 before), mean size 10.8. `evals/reports/local-d109.rescored.json`.
+  The rise is one credit, "Compound Growth" as exponential growth, which is doubtful: without it 0.777. So **recall held, no gain claimed**; 0.90 is not met.
+  Binary search is the version recorded again with its listed idea kept.
 
 ## D-110 A background fill that is stopped does not strand its concepts (2026-12-29)
 
