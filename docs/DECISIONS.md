@@ -1330,4 +1330,7 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Change 2 without change 1 is not acceptable:** usable concepts fell from 67 to 62.
 - **Also measured, no gain:** 4 or 6 CPU threads instead of the default (8.7 tokens/s against 9.4). One-line JSON for the details: 83 of 129 concepts usable against 112
   (stopped after 50 of 70 replies), so rejected, as in D-093.
-- **To do:** record all 15 aims again. Concept labels come from earlier steps, so recall and precision should not change; this is checked, not assumed.
+- **Recorded again (2026-12-29), all 15 aims:** 15 of 15 ready, none without a quiz, all replays identical, the same labels in every map, so recall 0.790 (0.777 without one
+  doubtful credit) and precision 0.975 as before. `evals/reports/local-d111.json`. Exercises checked by a kernel 3 to 4; unfair quiz questions found 6 to 2.
+- **Output tokens of the three timed aims:** binary search 9,786 to 8,930, Big-O 10,004 to 8,877, linear regression 8,251 to 8,193. The maps timed at 25.5 to 25.8 min
+  (D-108) wrote 14,662, 11,676 and 10,830. Scaled by tokens only: 15.7, 19.4 and 19.5 min. This is no measurement: a new compile draws other drafts.
