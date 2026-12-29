@@ -1316,12 +1316,17 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 
 - **Why:** the CPU limit (D-109). Big-O notation, the slowest map, writes six facts for most ideas; most other local maps have two or three.
 - **Change 1 (corrects a rejection in D-093):** a local concept with no mark at all gets its first fact marked essential, instead of being asked again. D-093 called
-  this a guess. The recordings now answer it: in 630 of 637 usable concepts the first fact is essential, and the prompt asks for the order of teaching. It saves 54 of
-  84 rejected concepts in 234 recorded replies. A concept where the model marked something, even only "false", is still asked again.
+  this a guess, but `_relations` already did the same for a concept whose facts are all marked "not essential" (7 of 637 usable ones). Only a mix of "not
+  essential" and unmarked is still asked again. It saves 54 of 84 rejected concepts in 234 recorded replies.
+- **How good is the first fact?** The reviewer read all 56 unmarked concepts: about 48 first facts are fine, in 5 a later one matters more, 1 is trivial, 2 are wrong.
+  That the first fact is marked in 630 of 637 usable concepts is weak evidence: it shows a habit of the model, in other concepts. Good enough for a fallback.
 - **Change 2:** the local details prompt asks for 2 to 4 facts, not 1 to 6 (`concept_details_local.v2`). Hosted requests are unchanged.
 - **Measured before adopting (28 recorded requests, 6 aims, 73 concepts, same model):** usable 67 before, 68 with change 1, 72 with both; output tokens 12,685 to
-  9,841 (-22%), Big-O 2,900 to 2,156 (about 1.4 min on this CPU at 9 tokens/s); calls for concepts asked again are not counted.
-- **Cost:** fewer essential facts per usable concept, 1.40 to 1.19 (Big-O 1.9 to 1.6). The kind of exercise changed for 8 concepts.
+  9,841 (-22%). At 9 tokens/s: Big-O about 1.4 min less, binary search 0.5, linear regression 0.1. Worst map now 20.5 to 22.5 min (reviewer's estimate, not measured).
+- **Cost:** essential facts per usable concept 1.40 to 1.19 (Big-O 1.9 to 1.6); all facts 237 to 183, so later hobby mapping has less to work with. 59 of 72 concepts now
+  have one essential fact (46 of 67 before): their "Key ideas" list is empty while a question asks that fact. The first-fact rule is needed for 10 of 73 concepts, not 1.
+  Some content is lost (O(1) "independent of input size", y = mx + b, memory B cells), some is clearer (O(n), O(2^n)), and two new facts are wrong. No blocker (reviewer).
+- **The 73 are 68 different concepts:** five were asked twice, because retry calls are among the 28.
 - **Change 2 without change 1 is not acceptable:** usable concepts fell from 67 to 62.
 - **Also measured, no gain:** 4 or 6 CPU threads instead of the default (8.7 tokens/s against 9.4). One-line JSON for the details: 83 of 129 concepts usable against 112
   (stopped after 50 of 70 replies), so rejected, as in D-093.

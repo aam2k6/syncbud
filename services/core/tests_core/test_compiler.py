@@ -427,6 +427,12 @@ def test_D_111_without_any_mark_the_first_fact_is_the_essential_one() -> None:
     # a mark the model did make is never overruled, and nothing is invented for an empty concept
     for c in (_detail(1, False, False), _detail(2, None, False), _detail(3)):
         assert tidy_details({"concepts": [c]}, drop=False)["concepts"] == [c]
+    # malformed replies are left for the schema check: an error here would lose the whole call
+    bad: list[Any] = [5, "x", None, [1], [{"essential": []}], [{"essential": {}}, {}], [{}, "x"]]
+    for rels in bad:
+        c = {**_detail(4), "relations": rels}
+        out = tidy_details({"concepts": [c, _detail(5, True)]}, drop=True)
+        assert [x["index"] for x in out["concepts"]] == [5]
 
 
 def test_D_093_usable_concepts_of_a_partly_invalid_reply_are_kept() -> None:
