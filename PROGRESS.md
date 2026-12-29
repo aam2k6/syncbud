@@ -120,10 +120,10 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
   Code only after the `syncbud-m15-adr011` job. Never a golden or held-out aim (Akul saw its output).
 
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
-- **NOW: all 15 local maps recorded again for D-111** (started 9:14 PM IST 29 Dec, expected 10:15-10:45 PM; log `~/.local/state/syncbud/e2e/rec-quiz.log`).
+- **CPU timing after D-111: MET**, worst 17.8 min (Big-O), limit 22 (29 Dec, 10:04-10:54 PM IST). Browser recordings made again, 11 of 11 browser tests pass.
 - **Key-terms v3 (D-096), done 29 Dec:** 0.784 and 0.802 against 0.653 now and 0.631 for the fair control: rule met in a simulation, not adopted; own later PR.
 - **Local recall after D-109:** 0.790 (0.777 without one doubtful credit); target 0.90 not met.
-- **Next:** check the D-111 maps, then one CPU timing run and browser recordings with the app off (Akul's yes needed).
+- **Next:** judge the 26 hosted "before" answers (ADR-011 C), validate the precision judge or do the human check, final CI checks and review, then the PR.
 - **CPU timing (ADR-011 D), run 1: FAILED** (20.8 min at 13 concepts, 22.3 at 15, Big-O timed out; D-093).
 - **CPU timing, run 2 (after D-093): PASSED narrowly**, worst 20.9 min at 15 concepts, limit 22 (ADR-011 D).
 - **CPU timing after D-108: MISSED**, worst 25.8 min, limit 22 (28 Dec, 9:32-10:49 PM IST). Speed-up D-109 is built; new timing needs the app off.

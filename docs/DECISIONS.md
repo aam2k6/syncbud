@@ -1334,3 +1334,10 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   doubtful credit) and precision 0.975 as before. `evals/reports/local-d111.json`. Exercises checked by a kernel 3 to 4; unfair quiz questions found 6 to 2.
 - **Output tokens of the three timed aims:** binary search 9,786 to 8,930, Big-O 10,004 to 8,877, linear regression 8,251 to 8,193. The maps timed at 25.5 to 25.8 min
   (D-108) wrote 14,662, 11,676 and 10,830. Scaled by tokens only: 15.7, 19.4 and 19.5 min. This is no measurement: a new compile draws other drafts.
+- **CPU timing, the one run (2026-12-29, 10:04-10:54 PM IST, code 5663926, rule fixed in D-108): MET.** CPU only, live Wikipedia, 15 concepts each, none without a quiz:
+  binary search 15.7 min, Big-O 17.8, linear regression 16.4; the limit is 22 and the worst map counts. `evals/reports/cpu-timing-d111.json`. Before D-109 and D-111:
+  25.8, 25.5, 25.8. The estimates (20 to 23) were too high. One run on one 8-core laptop: a 4-core machine would be slower.
+- **Before the run (reviewer):** the job's verdict now counts a map with a missing quiz as missed; it did not before.
+- **Browser recordings made again:** 19 new, none changed; 11 of 11 browser tests, sandbox and database tests pass, golden sets pass in replay.
+- **Open: wrong quiz keys (reviewer, mostly older than this change):** all four "Middle Index" keys; the slope of (2,3) to (6,9) keyed 2 (it is 1.5); a "misconception" about
+  O(n) that is true; "Adding two numbers" also right for constant time; many quizzes ask one question three times. See D-101, D-104.

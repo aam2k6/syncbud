@@ -26,7 +26,7 @@ Before merge to main:
 - **D.** Local CPU compile at 14-15 concepts within ADR-007's p95 of 22 minutes: CPU only, nothing
   else running, at least 3 aims that really reach 14-15 concepts, the worst time taken as p95.
   **Passed narrowly 2026-12-26: 18.4, 19.6 and 20.9 min at 15 concepts (D-093).**
-  **Missed since D-108 (2026-12-28): 25.8, 25.5 and 25.8 min. Speed-up in D-109, then a new timing.**
+  Missed after D-108 (2026-12-28): 25.8, 25.5 and 25.8 min. **Met again after D-109 and D-111 (2026-12-29): 15.7, 17.8 and 16.4 min, 15 concepts each.**
   First, because it is the likeliest to fail (estimate 21-29 min) and a lower cap changes C.
 - **C.** All 15 tuning aims on real compiles (not a simulation), hosted and local, with recover.v1
   frozen: recall rises, precision falls by at most 0.02, no map over 15, 0 pending.
