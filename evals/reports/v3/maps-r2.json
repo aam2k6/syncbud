@@ -1,0 +1,933 @@
+[
+ {
+  "id": "bayes",
+  "terms": [
+   "sample space",
+   "event",
+   "probability",
+   "conditional probability",
+   "joint probability",
+   "prior probability",
+   "likelihood",
+   "posterior probability",
+   "evidence (normalizing constant)",
+   "Bayes' theorem",
+   "marginal probability",
+   "independent events"
+  ],
+  "before": [
+   "Basic Probability",
+   "Conditional probability",
+   "Joint probability",
+   "Prior probability",
+   "Bayes' theorem formula",
+   "Common Applications"
+  ],
+  "picks": [
+   "likelihood",
+   "sample space",
+   "event",
+   "posterior probability",
+   "evidence (normalizing constant)",
+   "marginal probability"
+  ],
+  "auto": [
+   "likelihood"
+  ],
+  "labels": [
+   "Basic Probability",
+   "Conditional probability",
+   "Joint probability",
+   "Prior probability",
+   "Bayes' theorem formula",
+   "Common Applications",
+   "likelihood",
+   "sample space",
+   "event",
+   "posterior probability",
+   "evidence (normalizing constant)",
+   "marginal probability"
+  ],
+  "old": [
+   "Basic Probability",
+   "Conditional probability",
+   "Joint probability",
+   "Prior probability",
+   "Bayes' theorem formula",
+   "Common Applications",
+   "Prior vs Posterior",
+   "Likelihood",
+   "Normalization Constant"
+  ]
+ },
+ {
+  "id": "binary-search",
+  "terms": [
+   "binary search",
+   "sorted array",
+   "low index",
+   "high index",
+   "midpoint calculation",
+   "comparison step",
+   "termination condition",
+   "iteration",
+   "recursion",
+   "time complexity",
+   "logarithmic growth",
+   "best\u2011case scenario",
+   "worst\u2011case scenario"
+  ],
+  "before": [
+   "Binary Search Overview",
+   "Sorted Data Requirement",
+   "Midpoint Calculation",
+   "Termination Conditions",
+   "Time Complexity Analysis"
+  ],
+  "picks": [
+   "low index",
+   "high index",
+   "comparison step",
+   "iteration",
+   "Interval Update Logic"
+  ],
+  "auto": [],
+  "labels": [
+   "Binary Search Overview",
+   "Sorted Data Requirement",
+   "Midpoint Calculation",
+   "Termination Conditions",
+   "Time Complexity Analysis",
+   "low index",
+   "high index",
+   "comparison step",
+   "iteration",
+   "Interval Update Logic"
+  ],
+  "old": [
+   "Binary Search Overview",
+   "Sorted Data Requirement",
+   "Midpoint Calculation",
+   "Termination Conditions",
+   "Time Complexity Analysis",
+   "Binary Search Procedure",
+   "Alternative Binary Search Variants",
+   "Handling Duplicate Elements",
+   "Implementation Issues",
+   "Divide and Conquer Principle",
+   "Interval Update Logic",
+   "Iterative Implementation Steps",
+   "Iterative vs Recursive Implementation",
+   "Comparison Logic"
+  ]
+ },
+ {
+  "id": "compound-interest",
+  "terms": [
+   "principal amount",
+   "interest rate",
+   "simple interest",
+   "compound interest",
+   "compounding frequency",
+   "future value",
+   "compound interest formula",
+   "continuous compounding",
+   "effective annual rate",
+   "exponential growth"
+  ],
+  "before": [
+   "Simple interest basics",
+   "Compound interest formula",
+   "Compounding frequency impact",
+   "Future value calculations",
+   "Continuous compounding concept",
+   "Real\u2011world applications"
+  ],
+  "picks": [
+   "principal amount",
+   "interest rate",
+   "effective annual rate",
+   "exponential growth"
+  ],
+  "auto": [],
+  "labels": [
+   "Simple interest basics",
+   "Compound interest formula",
+   "Compounding frequency impact",
+   "Future value calculations",
+   "Continuous compounding concept",
+   "Real\u2011world applications",
+   "principal amount",
+   "interest rate",
+   "effective annual rate",
+   "exponential growth"
+  ],
+  "old": [
+   "Simple interest basics",
+   "Compound interest formula",
+   "Compounding frequency impact",
+   "Future value calculations",
+   "Continuous compounding concept",
+   "Real\u2011world applications",
+   "Monthly deposits",
+   "Key variables: principal, rate, time",
+   "Effective annual rate (EAR)"
+  ]
+ },
+ {
+  "id": "recursion",
+  "terms": [
+   "Recursion",
+   "Base case",
+   "Recursive case",
+   "Call stack",
+   "Stack frame",
+   "Recursion depth",
+   "Stack overflow error",
+   "Tail recursion",
+   "Tail\u2011call optimization",
+   "Iteration",
+   "Divide\u2011and\u2011conquer pattern",
+   "Tree recursion",
+   "Memoization"
+  ],
+  "before": [
+   "What is Recursion",
+   "Base Case Importance",
+   "Recursive Case Structure",
+   "Call Stack Mechanics",
+   "Common Recursive Patterns",
+   "Debugging Recursive Functions",
+   "Tail Recursion and Optimization",
+   "Recursion vs Iteration"
+  ],
+  "picks": [
+   "Divide\u2011and\u2011conquer pattern",
+   "Tree recursion",
+   "Stack overflow error",
+   "Python Recursion Limits",
+   "Recursive Call Mechanics"
+  ],
+  "auto": [],
+  "labels": [
+   "What is Recursion",
+   "Base Case Importance",
+   "Recursive Case Structure",
+   "Call Stack Mechanics",
+   "Common Recursive Patterns",
+   "Debugging Recursive Functions",
+   "Tail Recursion and Optimization",
+   "Recursion vs Iteration",
+   "Divide\u2011and\u2011conquer pattern",
+   "Tree recursion",
+   "Stack overflow error",
+   "Python Recursion Limits",
+   "Recursive Call Mechanics"
+  ],
+  "old": [
+   "What is Recursion",
+   "Base Case Importance",
+   "Recursive Case Structure",
+   "Call Stack Mechanics",
+   "Common Recursive Patterns",
+   "Debugging Recursive Functions",
+   "Tail Recursion and Optimization",
+   "Recursion vs Iteration",
+   "Implementation considerations for recursion",
+   "Performance implications of recursion",
+   "Python Recursion Limits"
+  ]
+ },
+ {
+  "id": "newton-2",
+  "terms": [
+   "Force",
+   "Mass",
+   "Inertia",
+   "Acceleration",
+   "Newton's second law",
+   "Vector quantity",
+   "Net force",
+   "F = ma equation",
+   "Direction of force",
+   "Units of force (newton)",
+   "Free\u2011body diagram",
+   "Limits of Newton's second law"
+  ],
+  "before": [
+   "Force definition",
+   "Mass and inertia",
+   "Acceleration",
+   "Newton's second law statement",
+   "Vector nature of F and a",
+   "Applying F = ma",
+   "Limits and extensions"
+  ],
+  "picks": [
+   "Net force",
+   "Units of force (newton)",
+   "Free\u2011body diagram",
+   "Direction of force",
+   "Vector quantity"
+  ],
+  "auto": [],
+  "labels": [
+   "Force definition",
+   "Mass and inertia",
+   "Acceleration",
+   "Newton's second law statement",
+   "Vector nature of F and a",
+   "Applying F = ma",
+   "Limits and extensions",
+   "Net force",
+   "Units of force (newton)",
+   "Free\u2011body diagram",
+   "Direction of force",
+   "Vector quantity"
+  ],
+  "old": [
+   "Force definition",
+   "Mass and inertia",
+   "Acceleration",
+   "Newton's second law statement",
+   "Vector nature of F and a",
+   "Applying F = ma",
+   "Limits and extensions",
+   "Units and Dimensional Consistency",
+   "Net Force and Resultant Acceleration",
+   "Problem\u2011Solving Procedure",
+   "Practical Use: Free\u2011Body Diagrams"
+  ]
+ },
+ {
+  "id": "quadratics",
+  "terms": [
+   "quadratic equation",
+   "standard form",
+   "leading coefficient",
+   "discriminant",
+   "real distinct roots",
+   "real repeated root",
+   "complex conjugate roots",
+   "quadratic formula",
+   "factoring a quadratic",
+   "completing the square",
+   "verification of solutions",
+   "constant term"
+  ],
+  "before": [
+   "Quadratic Standard Form",
+   "Discriminant and Root Types",
+   "Quadratic Formula",
+   "Factoring Quadratics",
+   "Completing the Square",
+   "Verification of Solutions"
+  ],
+  "picks": [
+   "quadratic equation",
+   "leading coefficient",
+   "constant term",
+   "Graphical Interpretation",
+   "Vieta's formulas"
+  ],
+  "auto": [],
+  "labels": [
+   "Quadratic Standard Form",
+   "Discriminant and Root Types",
+   "Quadratic Formula",
+   "Factoring Quadratics",
+   "Completing the Square",
+   "Verification of Solutions",
+   "quadratic equation",
+   "leading coefficient",
+   "constant term",
+   "Graphical Interpretation",
+   "Vieta's formulas"
+  ],
+  "old": [
+   "Quadratic Standard Form",
+   "Discriminant and Root Types",
+   "Quadratic Formula",
+   "Factoring Quadratics",
+   "Completing the Square",
+   "Verification of Solutions",
+   "Graphical solution of quadratics",
+   "Numerical stability and loss of significance"
+  ]
+ },
+ {
+  "id": "photosynthesis",
+  "terms": [
+   "chloroplast",
+   "thylakoid membrane",
+   "photosystem II",
+   "photolysis",
+   "electron transport chain",
+   "proton gradient",
+   "ATP synthase",
+   "NADP\u207a",
+   "Calvin cycle",
+   "carbon fixation",
+   "Rubisco",
+   "glucose production"
+  ],
+  "before": [
+   "Basic Cell Structure",
+   "Light-dependent reactions overview",
+   "Water splitting (photolysis)",
+   "Electron transport chain and proton gradient",
+   "ATP synthesis via chemiosmosis",
+   "NADPH formation",
+   "Calvin cycle (light\u2011independent reactions)",
+   "Carbon Fixation Steps"
+  ],
+  "picks": [
+   "chloroplast",
+   "thylakoid membrane",
+   "photosystem II",
+   "NADP\u207a",
+   "Rubisco"
+  ],
+  "auto": [],
+  "labels": [
+   "Basic Cell Structure",
+   "Light-dependent reactions overview",
+   "Water splitting (photolysis)",
+   "Electron transport chain and proton gradient",
+   "ATP synthesis via chemiosmosis",
+   "NADPH formation",
+   "Calvin cycle (light\u2011independent reactions)",
+   "Carbon Fixation Steps",
+   "chloroplast",
+   "thylakoid membrane",
+   "photosystem II",
+   "NADP\u207a",
+   "Rubisco"
+  ],
+  "old": [
+   "Basic Cell Structure",
+   "Light-dependent reactions overview",
+   "Water splitting (photolysis)",
+   "Electron transport chain and proton gradient",
+   "ATP synthesis via chemiosmosis",
+   "NADPH formation",
+   "Calvin cycle (light\u2011independent reactions)",
+   "Carbon Fixation Steps",
+   "Z\u2011scheme of electron transport",
+   "Photosynthetic efficiency",
+   "Environmental factors affecting photosynthesis",
+   "Chlorophyll and pigment absorption",
+   "Photosystems I and II",
+   "Chloroplast Anatomy",
+   "Overall Photosynthetic Equation"
+  ]
+ },
+ {
+  "id": "supply-demand",
+  "terms": [
+   "Supply",
+   "Demand",
+   "Law of Demand",
+   "Law of Supply",
+   "Market equilibrium",
+   "Equilibrium price",
+   "Equilibrium quantity",
+   "Demand shift",
+   "Supply shift",
+   "Price elasticity of demand",
+   "Consumer surplus",
+   "Producer surplus"
+  ],
+  "before": [
+   "Definition of Supply",
+   "Definition of Demand",
+   "Law of Demand",
+   "Law of Supply",
+   "Market Equilibrium",
+   "Demand Shifts",
+   "Supply Shifts",
+   "Price Elasticity of Demand",
+   "Consumer Surplus",
+   "Producer Surplus"
+  ],
+  "picks": [
+   "Equilibrium price",
+   "Equilibrium quantity",
+   "Shifts vs. Movements",
+   "Determinants of Supply",
+   "Market Basics"
+  ],
+  "auto": [],
+  "labels": [
+   "Definition of Supply",
+   "Definition of Demand",
+   "Law of Demand",
+   "Law of Supply",
+   "Market Equilibrium",
+   "Demand Shifts",
+   "Supply Shifts",
+   "Price Elasticity of Demand",
+   "Consumer Surplus",
+   "Producer Surplus",
+   "Equilibrium price",
+   "Equilibrium quantity",
+   "Shifts vs. Movements",
+   "Determinants of Supply",
+   "Market Basics"
+  ],
+  "old": [
+   "Definition of Supply",
+   "Definition of Demand",
+   "Law of Demand",
+   "Law of Supply",
+   "Market Equilibrium",
+   "Demand Shifts",
+   "Supply Shifts",
+   "Price Elasticity of Demand",
+   "Consumer Surplus",
+   "Producer Surplus",
+   "Graphical representation of curves",
+   "Empirical estimation of curves",
+   "Shifts vs. Movements",
+   "Determinants of Supply",
+   "Market Basics"
+  ]
+ },
+ {
+  "id": "linear-regression",
+  "terms": [
+   "dependent variable",
+   "independent variable",
+   "intercept",
+   "slope coefficient",
+   "linearity assumption",
+   "homoscedasticity",
+   "normality of residuals",
+   "least squares estimator",
+   "residual",
+   "R\u2011squared",
+   "multiple linear regression",
+   "confidence interval for coefficients"
+  ],
+  "before": [
+   "Simple Linear Model",
+   "Assumptions of Linear Regression",
+   "Least Squares Estimation",
+   "Interpretation of Coefficients",
+   "Model Evaluation Metrics",
+   "Multiple Linear Regression",
+   "Prediction & Confidence Intervals"
+  ],
+  "picks": [
+   "dependent variable",
+   "independent variable",
+   "intercept",
+   "slope coefficient",
+   "residual"
+  ],
+  "auto": [],
+  "labels": [
+   "Simple Linear Model",
+   "Assumptions of Linear Regression",
+   "Least Squares Estimation",
+   "Interpretation of Coefficients",
+   "Model Evaluation Metrics",
+   "Multiple Linear Regression",
+   "Prediction & Confidence Intervals",
+   "dependent variable",
+   "independent variable",
+   "intercept",
+   "slope coefficient",
+   "residual"
+  ],
+  "old": [
+   "Simple Linear Model",
+   "Assumptions of Linear Regression",
+   "Least Squares Estimation",
+   "Interpretation of Coefficients",
+   "Model Evaluation Metrics",
+   "Multiple Linear Regression",
+   "Prediction & Confidence Intervals",
+   "Trend line concept",
+   "Regression Problem Definition",
+   "Dependent and independent variables",
+   "Matrix Formulation & OLS Solution",
+   "Diagnosing Violations"
+  ]
+ },
+ {
+  "id": "le-chatelier",
+  "terms": [
+   "dynamic equilibrium",
+   "equilibrium constant (K)",
+   "reaction quotient (Q)",
+   "Le\u202fChatelier\u2019s principle",
+   "concentration effect",
+   "pressure/volume effect (gases)",
+   "temperature effect",
+   "exothermic reaction",
+   "endothermic reaction",
+   "Kc (concentration equilibrium constant)",
+   "Kp (pressure equilibrium constant)",
+   "shift of equilibrium"
+  ],
+  "before": [
+   "Dynamic equilibrium definition",
+   "Equilibrium constant (K)",
+   "Reaction quotient (Q) vs K",
+   "Le Chatelier\u2019s principle statement",
+   "Effect of concentration changes",
+   "Effect of pressure and volume (gases)",
+   "Effect of temperature"
+  ],
+  "picks": [
+   "exothermic reaction",
+   "endothermic reaction",
+   "Kc (concentration equilibrium constant)",
+   "Kp (pressure equilibrium constant)",
+   "shift of equilibrium"
+  ],
+  "auto": [],
+  "labels": [
+   "Dynamic equilibrium definition",
+   "Equilibrium constant (K)",
+   "Reaction quotient (Q) vs K",
+   "Le Chatelier\u2019s principle statement",
+   "Effect of concentration changes",
+   "Effect of pressure and volume (gases)",
+   "Effect of temperature",
+   "exothermic reaction",
+   "endothermic reaction",
+   "Kc (concentration equilibrium constant)",
+   "Kp (pressure equilibrium constant)",
+   "shift of equilibrium"
+  ],
+  "old": [
+   "Dynamic equilibrium definition",
+   "Equilibrium constant (K)",
+   "Reaction quotient (Q) vs K",
+   "Le Chatelier\u2019s principle statement",
+   "Effect of concentration changes",
+   "Effect of pressure and volume (gases)",
+   "Effect of temperature",
+   "\u0394G\u00b0 and K relationship",
+   "Quantitative prediction using K",
+   "Common equilibrium calculations"
+  ]
+ },
+ {
+  "id": "big-o",
+  "terms": [
+   "algorithm",
+   "running time",
+   "input size (n)",
+   "asymptotic growth",
+   "Big\u2011O notation",
+   "upper bound",
+   "tight bound",
+   "constant time O(1)",
+   "logarithmic time O(log n)",
+   "linear time O(n)",
+   "linearithmic time O(n log n)",
+   "quadratic time O(n^2)",
+   "exponential time O(2^n)",
+   "recurrence relation"
+  ],
+  "before": [
+   "Algorithm running time",
+   "Input size (n)",
+   "Asymptotic Growth",
+   "Big\u2011O definition",
+   "Common Big\u2011O classes",
+   "Upper bound vs tight bound",
+   "Analyzing loops",
+   "Recurrence relations"
+  ],
+  "picks": [
+   "constant time O(1)",
+   "logarithmic time O(log n)",
+   "linear time O(n)",
+   "linearithmic time O(n log n)",
+   "quadratic time O(n^2)"
+  ],
+  "auto": [],
+  "labels": [
+   "Algorithm running time",
+   "Input size (n)",
+   "Asymptotic Growth",
+   "Big\u2011O definition",
+   "Common Big\u2011O classes",
+   "Upper bound vs tight bound",
+   "Analyzing loops",
+   "Recurrence relations",
+   "constant time O(1)",
+   "logarithmic time O(log n)",
+   "linear time O(n)",
+   "linearithmic time O(n log n)",
+   "quadratic time O(n^2)"
+  ],
+  "old": [
+   "Algorithm running time",
+   "Input size (n)",
+   "Asymptotic Growth",
+   "Big\u2011O definition",
+   "Common Big\u2011O classes",
+   "Upper bound vs tight bound",
+   "Analyzing loops",
+   "Recurrence relations",
+   "Worst\u2011case, average\u2011case, best\u2011case",
+   "Space complexity",
+   "Master Theorem",
+   "Big\u2011O vs \u0398 vs \u03a9",
+   "Amortized Analysis"
+  ]
+ },
+ {
+  "id": "pythagoras",
+  "terms": [
+   "right triangle",
+   "leg (of a right triangle)",
+   "hypotenuse",
+   "square of a length",
+   "Pythagorean theorem statement",
+   "similar triangles",
+   "algebraic proof using similar triangles",
+   "geometric rearrangement proof",
+   "converse of the Pythagorean theorem",
+   "distance formula",
+   "Euclidean plane"
+  ],
+  "before": [
+   "Right Triangle Definition",
+   "Square of a Length",
+   "Statement of Pythagorean Theorem",
+   "Algebraic Proof Using Similar Triangles",
+   "Geometric Proof by Rearrangement",
+   "Converse of the Theorem",
+   "Distance formula in the plane"
+  ],
+  "picks": [
+   "leg (of a right triangle)",
+   "hypotenuse",
+   "Pythagorean Triples"
+  ],
+  "auto": [],
+  "labels": [
+   "Right Triangle Definition",
+   "Square of a Length",
+   "Statement of Pythagorean Theorem",
+   "Algebraic Proof Using Similar Triangles",
+   "Geometric Proof by Rearrangement",
+   "Converse of the Theorem",
+   "Distance formula in the plane",
+   "leg (of a right triangle)",
+   "hypotenuse",
+   "Pythagorean Triples"
+  ],
+  "old": [
+   "Right Triangle Definition",
+   "Square of a Length",
+   "Statement of Pythagorean Theorem",
+   "Algebraic Proof Using Similar Triangles",
+   "Geometric Proof by Rearrangement",
+   "Converse of the Theorem",
+   "Distance formula in the plane",
+   "Solving for missing sides",
+   "Pythagorean Triples"
+  ]
+ },
+ {
+  "id": "hash-tables",
+  "terms": [
+   "hash table",
+   "hash function",
+   "collision",
+   "separate chaining",
+   "linked list bucket",
+   "open addressing",
+   "linear probing",
+   "quadratic probing",
+   "double hashing",
+   "load factor",
+   "resizing (rehashing)",
+   "average\u2011case lookup time",
+   "worst\u2011case time complexity"
+  ],
+  "before": [
+   "Hash functions",
+   "Collisions",
+   "Collision resolution strategies",
+   "Hash table definition",
+   "Separate Chaining Collision handling",
+   "Open addressing techniques",
+   "Load factor and resizing",
+   "Time\u2011complexity analysis",
+   "Practical considerations"
+  ],
+  "picks": [
+   "Array Backing Store",
+   "Integer universe assumption",
+   "Hashing by division",
+   "String hashing",
+   "Associative arrays"
+  ],
+  "auto": [],
+  "labels": [
+   "Hash functions",
+   "Collisions",
+   "Collision resolution strategies",
+   "Hash table definition",
+   "Separate Chaining Collision handling",
+   "Open addressing techniques",
+   "Load factor and resizing",
+   "Time\u2011complexity analysis",
+   "Practical considerations",
+   "Array Backing Store",
+   "Integer universe assumption",
+   "Hashing by division",
+   "String hashing",
+   "Associative arrays"
+  ],
+  "old": [
+   "Hash functions",
+   "Collisions",
+   "Collision resolution strategies",
+   "Hash table definition",
+   "Separate Chaining Collision handling",
+   "Open addressing techniques",
+   "Load factor and resizing",
+   "Time\u2011complexity analysis",
+   "Practical considerations",
+   "Rehashing entries on resize",
+   "Array Backing Store"
+  ]
+ },
+ {
+  "id": "modular-arithmetic",
+  "terms": [
+   "modulus (n)",
+   "congruence modulo n",
+   "residue class",
+   "equivalence class",
+   "addition modulo n",
+   "multiplication modulo n",
+   "division modulo n",
+   "modular inverse",
+   "coprime (relatively prime)",
+   "Fermat\u2019s Little Theorem",
+   "Chinese Remainder Theorem",
+   "unit (in \u2124_n)"
+  ],
+  "before": [
+   "Congruence Classes",
+   "Equivalence Classes (Residue Classes)",
+   "Division in Modular Arithmetic",
+   "Arithmetic Operations Modulo n",
+   "Modular Inverses",
+   "Fermat\u2019s Little Theorem",
+   "Chinese Remainder Theorem"
+  ],
+  "picks": [
+   "modulus (n)",
+   "congruence modulo n",
+   "addition modulo n",
+   "multiplication modulo n",
+   "Definition of Modulo"
+  ],
+  "auto": [],
+  "labels": [
+   "Congruence Classes",
+   "Equivalence Classes (Residue Classes)",
+   "Division in Modular Arithmetic",
+   "Arithmetic Operations Modulo n",
+   "Modular Inverses",
+   "Fermat\u2019s Little Theorem",
+   "Chinese Remainder Theorem",
+   "modulus (n)",
+   "congruence modulo n",
+   "addition modulo n",
+   "multiplication modulo n",
+   "Definition of Modulo"
+  ],
+  "old": [
+   "Congruence Classes",
+   "Equivalence Classes (Residue Classes)",
+   "Division in Modular Arithmetic",
+   "Arithmetic Operations Modulo n",
+   "Modular Inverses",
+   "Fermat\u2019s Little Theorem",
+   "Chinese Remainder Theorem",
+   "Fundamental modular properties",
+   "Advanced modular theorems",
+   "Definition of Modulo",
+   "Basic Properties",
+   "Solving Linear Congruences",
+   "Euler\u2019s Totient Function"
+  ]
+ },
+ {
+  "id": "vaccines",
+  "terms": [
+   "innate immune system",
+   "adaptive immune system",
+   "antigen",
+   "antigen\u2011presenting cell",
+   "B lymphocyte",
+   "T lymphocyte",
+   "primary immune response",
+   "immunological memory",
+   "memory B cell",
+   "memory T cell",
+   "live\u2011attenuated vaccine",
+   "inactivated vaccine",
+   "subunit vaccine",
+   "mRNA vaccine"
+  ],
+  "before": [
+   "Innate Immune Basics",
+   "Adaptive Immunity Overview",
+   "Primary Immune Response",
+   "Antigen Presentation",
+   "Immunological Memory",
+   "Vaccine Types"
+  ],
+  "picks": [
+   "antigen",
+   "B lymphocyte",
+   "T lymphocyte",
+   "memory B cell",
+   "memory T cell"
+  ],
+  "auto": [],
+  "labels": [
+   "Innate Immune Basics",
+   "Adaptive Immunity Overview",
+   "Primary Immune Response",
+   "Antigen Presentation",
+   "Immunological Memory",
+   "Vaccine Types",
+   "antigen",
+   "B lymphocyte",
+   "T lymphocyte",
+   "memory B cell",
+   "memory T cell"
+  ],
+  "old": [
+   "Innate Immune Basics",
+   "Adaptive Immunity Overview",
+   "Primary Immune Response",
+   "Antigen Presentation",
+   "Immunological Memory",
+   "Vaccine Types",
+   "Attenuated (live) vaccines",
+   "Inactivated (killed) vaccines",
+   "Subunit vaccines",
+   "RNA vaccines",
+   "DNA vaccines",
+   "How Vaccines Mimic Infection",
+   "Antigen recognition by B cells",
+   "Adjuvants and Their Role",
+   "Correlates of Protection"
+  ]
+ }
+]
