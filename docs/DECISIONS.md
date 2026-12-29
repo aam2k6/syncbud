@@ -1324,7 +1324,7 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Measured before adopting (28 recorded requests, 6 aims, 73 concepts, same model):** usable 67 before, 68 with change 1, 72 with both; output tokens 12,685 to
   9,841 (-22%). At 9 tokens/s: Big-O about 1.4 min less, binary search 0.5, linear regression 0.1. Worst map now 20.5 to 22.5 min (reviewer's estimate, not measured).
 - **Cost:** essential facts per usable concept 1.40 to 1.19 (Big-O 1.9 to 1.6); all facts 237 to 183, so later hobby mapping has less to work with. 59 of 72 concepts now
-  have one essential fact (46 of 67 before): their "Key ideas" list is empty while a question asks that fact. The first-fact rule is needed for 10 of 73 concepts, not 1.
+  have one essential fact (46 of 67 before): their "Key ideas" list is empty while a fallback question (built from the map) asks that fact. The first-fact rule is needed for 10 of 73 concepts, not 1.
   Some content is lost (O(1) "independent of input size", y = mx + b, memory B cells), some is clearer (O(n), O(2^n)), and two new facts are wrong. No blocker (reviewer).
 - **The 73 are 68 different concepts:** five were asked twice, because retry calls are among the 28.
 - **Change 2 without change 1 is not acceptable:** usable concepts fell from 67 to 62.
