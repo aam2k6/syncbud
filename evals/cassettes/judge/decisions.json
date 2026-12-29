@@ -101,6 +101,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate names free-body diagram"
  },
+ "05f810b6558f3ea397fdd686b7b5e9eb": {
+  "chose": "Least Squares Estimation",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 2 (Least Squares Estimation) deals with residuals."
+ },
  "067ed2a9a2f778026438d04cbe5ac499": {
   "chose": null,
   "judge": "judge.v3",
@@ -262,6 +268,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Likelihood Function directly names the likelihood."
+ },
+ "11638d1bb1b000d482cbf4a0219a4a5c": {
+  "chose": "Big‑O definition",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 3 (Big‑O definition) includes linear time O(n)."
  },
  "117ef19d80b314dcdb362f3d882912b6": {
   "chose": null,
@@ -443,6 +455,12 @@
   "provider": "groq-oss120",
   "reason": "Synonymous wording"
  },
+ "18d39e96b7bf381dda189d4c069cec66": {
+  "chose": "Statement of Pythagorean Theorem",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 states the Pythagorean equation a²+b²=c²."
+ },
  "18e8476d76133ebdbd59dac034bd635f": {
   "chose": null,
   "judge": "judge.v4",
@@ -574,6 +592,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Different concept (formula vs time)"
+ },
+ "1e74eece2829b51200db9ac30cff4051": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate names buckets/slots."
  },
  "1eed62fd26222efb5f44ece02915a0f8": {
   "chose": null,
@@ -767,6 +791,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate specifically names halving the search interval."
  },
+ "25e42ff86a5b322fe2fbf1a4aacb1623": {
+  "chose": "Separate Chaining Collision handling",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 is exactly separate chaining."
+ },
  "262aef8eeba9c9d5c4f270058250613d": {
   "chose": "Chlorophyll Function",
   "judge": "judge.v4",
@@ -784,6 +814,18 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "Label directly names the collision concept"
+ },
+ "26c9f726625c486ea2b94ea4681122c9": {
+  "chose": "Simple Linear Model",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 (Simple Linear Model) includes the intercept."
+ },
+ "26fcfe5758c524c83a2b70e7bad880c6": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidates refer to related topics, not the concept of congruence itself."
  },
  "272826cd9f398bd03ec4dc951d141f0e": {
   "chose": null,
@@ -1361,6 +1403,12 @@
   "provider": "cf-oss120",
   "reason": "Candidate is the same concept phrased as worst‑case analysis"
  },
+ "3d3e9775f9eed5e5c7de322ed6d5c4a8": {
+  "chose": "Simple Linear Model",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 2 (Simple Linear Model) includes the slope parameter."
+ },
  "3d8d45dd26c52e741a1a8746b6aff3eb": {
   "chose": null,
   "judge": "judge.v4",
@@ -1414,6 +1462,12 @@
   "judge": "judge.v4",
   "provider": "cf-oss120",
   "reason": "No candidate specifically names exponential growth."
+ },
+ "3e99a33ad7db6dba2be231e3e063b1bb": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate names logarithmic time (O(log n))."
  },
  "3edf4ecb86a9aad04dcdd0ac2d443bfc": {
   "chose": null,
@@ -1540,6 +1594,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "Candidate lists prerequisite ideas, not the concept of force itself."
+ },
+ "44d67ae5ca2b4e3eb72d63442404ec71": {
+  "chose": "Carbon Fixation Steps",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 directly names carbon fixation."
  },
  "44e5a9b076cd501820d4c4df31d9fded": {
   "chose": "What is a Quadratic Equation",
@@ -1931,6 +1991,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate explicitly names logarithmic time"
  },
+ "54f7016aec0b126157ba80f2c93eaa45": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate names chlorophyll."
+ },
  "551baf4ea237663763396197f410527c": {
   "chose": "B Cells and Antibody Production",
   "judge": "judge.v3",
@@ -2050,6 +2116,12 @@
   "judge": "judge.v4",
   "provider": "cf-oss120",
   "reason": "Candidate 3 directly names the required concept."
+ },
+ "59fc5b88fd89479d50365280959adf74": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate names the legs (the two shorter sides)."
  },
  "5a2d04a9bcf09c89dde08019c16b3666": {
   "chose": null,
@@ -2873,6 +2945,12 @@
   "provider": "groq-oss120",
   "reason": "Candidates refer to specific rate measures, not the general interest rate concept."
  },
+ "7e365259ae017d4b522384bfbb4d8632": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate names glucose/sugar."
+ },
  "7e3e8c8777e910f26fb7fe115c1f577f": {
   "chose": null,
   "judge": "judge.v4",
@@ -3124,6 +3202,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "Label includes posterior among listed concepts"
+ },
+ "8cf792ab3653a8df1a3d160f461a165e": {
+  "chose": "Equilibrium constant (K)",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 is exactly equilibrium constant."
  },
  "8e33680898100604934de3309a8aff72": {
   "chose": "leg (of a right triangle)",
@@ -3406,6 +3490,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "No candidate addresses curve shift vs movement"
+ },
+ "9927351753bd64cc418f34810082f203": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate names quadratic time (O(n²))."
  },
  "9937db71351b654fe598d7d8c3de93b1": {
   "chose": "Asymptotic Behavior",
@@ -4331,6 +4421,12 @@
   "provider": "groq-oss120",
   "reason": "Candidate 2 names the quadratic equation form."
  },
+ "c3ef0aeb5ec24300943d9353031f480f": {
+  "chose": "Trend line concept",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 3 (Trend line concept) is synonymous with line of best fit."
+ },
  "c4270f5085ba65c4f59efad0ba08b2b0": {
   "chose": null,
   "judge": "judge.v3",
@@ -4426,6 +4522,12 @@
   "judge": "judge.v4",
   "provider": "cf-oss120",
   "reason": "No candidate names logarithmic time"
+ },
+ "c95a3bffb39ca08a7a72999b955f8903": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate directly names reversible reaction."
  },
  "c96455b8a907aaa3fcec6fc38e44dbfe": {
   "chose": "Pythagorean theorem",
@@ -4594,6 +4696,12 @@
   "judge": "judge.v4",
   "provider": "cf-oss120",
   "reason": "Candidate 2 includes 'Posterior'"
+ },
+ "d090950a5f4c61bc181901d82a4ccec5": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate directly names average constant‑time lookup."
  },
  "d10b6e8dbf7eb7370a68d08aeffafa2e": {
   "chose": "Community Immunity",
@@ -5009,6 +5117,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate directly names equilibrium constant."
  },
+ "dfe2be2d6a6c1c58e1ebc21d18e38205": {
+  "chose": "Asymptotic Growth",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 (Asymptotic Growth) covers dropping constant factors."
+ },
  "e009a6368c9edb3ca7de3e768392c9c2": {
   "chose": null,
   "judge": "judge.v4",
@@ -5392,6 +5506,12 @@
   "judge": "judge.v4",
   "provider": "cf-oss120",
   "reason": "Candidate 1 directly names T cells."
+ },
+ "f13f21c3bfad481b02ae1105941263e2": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate directly names coefficient of determination (R‑squared)."
  },
  "f19beeccf2f4f4e174cf89a55aa21063": {
   "chose": "evidence (marginal likelihood) + total probability theorem",

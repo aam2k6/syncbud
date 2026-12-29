@@ -1196,7 +1196,13 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   **those 7 are the aims the step was developed on** (0.552 to 0.829). All 26 pending answers are on the other 8 (before 0.331 to 0.879, after
   0.499). **So C is not shown yet:** the top of the before range is above "after". **No "before" score may be quoted until the 26 are
   judged** (3 requests). Precision 0.908 to 0.911, but its judge has not passed its own check.
-- **D: no longer valid since D-108, the timing must be repeated.** The argument was: carries over to `m1.5-fixes`: timed at d484e81, worst 20.9 of 22 min. Since then no local model call was added while
+- **C on the hosted maps, the 26 answers judged (2026-12-29, 0 pending):** raw recall before 0.546, after 0.653; precision 0.908 to 0.911; largest map 15.
+  `eval-hosted-norecover15.rescored.json`. **The raw figures contradict themselves:** the step only adds ideas, yet linear regression falls from 0.833 to 0.333
+  and Big-O from 0.5 to 0.333. The judge credited broad headings on the smaller maps ("Simple Linear Model" for slope and intercept) and refused the same
+  headings on the larger ones, 5 credits in all. Treated the same on both sides (a correction made after seeing the result): without the five 0.490 to 0.653, with them 0.546 to 0.708.
+  **On the 8 aims the step was not developed on:** raw 0.54 to 0.499 (a fall, caused by those five), 0.436 to 0.499 without them, 0.54 to 0.603 with them.
+  So C's rule is met on the 15, but the gain outside the development aims is small and uncertain. All scores carry this judge noise.
+- **D: no longer valid since D-108, timed again and met on 2026-12-29 (D-111).** The argument was: carries over to `m1.5-fixes`: timed at d484e81, worst 20.9 of 22 min. Since then no local model call was added while
   `quiz_check` and `quiz_batch` are off (both hosted only). New local calls or v3 need a new timing.
 - **C on the local model:** measured in D-092 (0.702 to 0.777). D-108 changed only exercises, but **D-109 can change
   which concepts are in a local map, so this must be measured again** before the PR.
