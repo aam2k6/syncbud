@@ -1,0 +1,35 @@
+"""Fair same-size control (D-096, corrected 2026-12-29): starts from the voted map like spike3.py, sees every draft idea
+and source heading v3 could pick from (not the glossary), and may fill each map up to the larger of v3's two runs.
+usage: control2.py spike3-hosted-r1.json spike3-hosted-r2.json"""
+import asyncio,json,os,sys
+K=os.path.expanduser("~/.local/state/syncbud/keyterms/"); os.chdir("<repo>"); sys.path.insert(0,".")
+from evals import harness
+from syncbud_core import prompts
+from syncbud_core.compiler.coverage import leftovers
+from pydantic import BaseModel
+class A(BaseModel): topic:int; label:str=""; summary:str=""
+class M(BaseModel): additions:list[A]
+SC={"type":"object","additionalProperties":False,"required":["additions"],"properties":{"additions":{"type":"array","items":{"type":"object","additionalProperties":False,"required":["topic","label","summary"],"properties":{"topic":{"type":"integer"},"label":{"type":"string"},"summary":{"type":"string"}}}}}}
+async def main():
+    local="local" in sys.argv[1]
+    if not local: harness.load_env_file("<repo>/.env")
+    r,_=harness.build_router(harness.DEFAULT_MODEL,"live","" if local else "strong"); emb=harness._embedder()
+    size={}
+    for f in sys.argv[1:]:
+        for x in json.load(open(K+f)): size[x["id"]]=max(size.get(x["id"],0),len(x["labels"]))
+    assert len(size)==15
+    G=[json.loads(l) for l in open("evals/golden/aims.jsonl")]; T=[json.loads(l) for l in open(K+("t2l" if local else "t2h")+".jsonl")]
+    out="control2-hosted-r1.json"; res=[]
+    for g,t in zip(G,T):
+        assert t["aim"].strip().lower()==g["aim"].strip().lower()
+        if g["id"] not in size: print("ERR no v3 map for",g["id"]); continue
+        have=t["voted"]; pool=[tuple(x) for d in t["drafts"] for x in d if x[0]]+[(x,"") for x in t["topics"]]; v=await emb.embed([*have,*(p[0] for p in pool)])
+        left=leftovers(v[:len(have)],v[len(have):]); n=max(0,size[g["id"]]-len(have)); picks=[]
+        if n and left:
+            msgs=prompts.render("recover",max_additions=n,data={"aim":g["aim"],"concepts":"\n".join(f"[{i}] {x}" for i,x in enumerate(have)),"candidates":"\n".join(f"{j}. {pool[i][0]}"+(f" - {pool[i][1][:120]}" if pool[i][1] else "") for j,i in enumerate(left))})
+            try: m=(await r.structured(M,"CoverageAdditions",SC,msgs,temperature=0.0,max_tokens=1600)).value
+            except Exception as e: print("ERR",g["id"],type(e).__name__,str(e)[:150],flush=True); continue
+            picks=[pool[left[k]][0] for k in dict.fromkeys(a.topic for a in m.additions) if 0<=k<len(left)][:n]
+        res.append(dict(id=g["id"],terms=[],before=have,picks=picks,labels=have+picks)); json.dump(res,open(K+out,"w"),indent=1)
+        print(g["id"],len(have),"->",len(have)+len(picks),"of",size[g["id"]],picks,flush=True)
+asyncio.run(main())
