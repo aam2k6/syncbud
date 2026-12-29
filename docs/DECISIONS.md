@@ -1201,7 +1201,16 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   and Big-O from 0.5 to 0.333. The judge credited broad headings on the smaller maps ("Simple Linear Model" for slope and intercept) and refused the same
   headings on the larger ones, 5 credits in all. Treated the same on both sides (a correction made after seeing the result): without the five 0.490 to 0.653, with them 0.546 to 0.708.
   **On the 8 aims the step was not developed on:** raw 0.54 to 0.499 (a fall, caused by those five), 0.436 to 0.499 without them, 0.54 to 0.603 with them.
-  So C's rule is met on the 15, but the gain outside the development aims is small and uncertain. All scores carry this judge noise.
+  **C hosted: recall, size and 0 pending are met; precision is not shown yet**, because its judge has not passed its check (reviewer). The gain outside the development aims
+  is small and uncertain: 3 new credits there. The two sides were not judged alike: Cloudflare answered 34 of 62 "before" and 10 of 61 "after" questions, and the five
+  disputed credits came from it, so the map size is not proven to be the cause. Every link that ever got both answers (11 of 68 asked more than once), refused on both
+  sides: 0.479 to 0.617 (8 aims 0.436 to 0.478); accepted on both: 0.546 to 0.722 (0.540 to 0.603). Differences under about 0.07 should not be trusted.
+- **Precision for C, rule fixed before anyone fills in the sheet (2026-12-29):** a person marks the 45 added hosted ideas (`docs/review/recovered-ideas-hand-check.md`). An added idea
+  counts as good if it is on topic and not a repeat. Ideas that were on the map before keep the judge's mark on both sides. C's own limit applies: mean precision
+  after the step at least 0.888 (0.908 less 0.02). H's stricter 95% stays, for the SRS change. If it fails, the step is switched off before the merge.
+- **C on the local model, current code (2026-12-29):** the step added 16 ideas on 4 of the 15 maps. Without them recall 0.755, with them 0.790; precision 0.973 to 0.975 (same
+  unproven judge); no credit is lost anywhere. `local-d111-norecover.rescored.json`, `local-d111.rescored.json`. No new compile: the ideas were taken out of the same maps.
+- **For every comparison from now on:** raw score first, then with all twice-answered links refused, and accepted. v3 against its fair control survives both (0.764 to 0.608, 0.795 to 0.699).
 - **D: no longer valid since D-108, timed again and met on 2026-12-29 (D-111).** The argument was: carries over to `m1.5-fixes`: timed at d484e81, worst 20.9 of 22 min. Since then no local model call was added while
   `quiz_check` and `quiz_batch` are off (both hosted only). New local calls or v3 need a new timing.
 - **C on the local model:** measured in D-092 (0.702 to 0.777). D-108 changed only exercises, but **D-109 can change
@@ -1342,7 +1351,8 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   (D-108) wrote 14,662, 11,676 and 10,830. Scaled by tokens only: 15.7, 19.4 and 19.5 min. This is no measurement: a new compile draws other drafts.
 - **CPU timing, the one run (2026-12-29, 10:04-10:54 PM IST, code 5663926, rule fixed in D-108): MET.** CPU only, live Wikipedia, 15 concepts each, none without a quiz:
   binary search 15.7 min, Big-O 17.8, linear regression 16.4; the limit is 22 and the worst map counts. `evals/reports/cpu-timing-d111.json`. Before D-109 and D-111:
-  25.8, 25.5, 25.8. The estimates (20 to 23) were too high. One run on one 8-core laptop: a 4-core machine would be slower.
+  25.8, 25.5, 25.8. The estimates (20 to 23) were too high. One run on one 8-core laptop, and no statistical p95. ADR-007 names a
+  4-core-class CPU: that speed is not shown. "Without a quiz" means no stored question at all, not that the questions are good.
 - **Before the run (reviewer):** the job's verdict now counts a map with a missing quiz as missed; it did not before.
 - **Browser recordings made again:** 19 new, none changed; 11 of 11 browser tests, sandbox and database tests pass, golden sets pass in replay.
 - **Open: wrong quiz keys (reviewer, mostly older than this change):** all four "Middle Index" keys; the slope of (2,3) to (6,9) keyed 2 (it is 1.5); a "misconception" about

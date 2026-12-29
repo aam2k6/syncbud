@@ -773,6 +773,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate names chlorophyll."
  },
+ "25868fcee247417a02f10ae707d23330": {
+  "chose": "Modular Equivalence",
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "Candidate 1 uses the synonymous term \"Modular Equivalence\" for congruence."
+ },
  "2589dbd495ecfab9f45502ef94a5eded": {
   "chose": null,
   "judge": "judge.v4",
