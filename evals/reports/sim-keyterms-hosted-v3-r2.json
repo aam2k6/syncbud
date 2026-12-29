@@ -1,0 +1,779 @@
+{
+ "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M + hosted",
+ "mode": "simulated",
+ "note": "SIMULATED on recorded maps, not a compile",
+ "suites": {
+  "aims": {
+   "n": 15,
+   "cases": [
+    {
+     "id": "bayes",
+     "aim": "Understand Bayes' theorem",
+     "status": "ready",
+     "labels": [
+      "Basic Probability",
+      "Conditional probability",
+      "Joint probability",
+      "Prior probability",
+      "Bayes' theorem formula",
+      "Common Applications",
+      "likelihood",
+      "sample space",
+      "event",
+      "posterior probability",
+      "evidence (normalizing constant)",
+      "marginal probability"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Bayes' theorem"
+     ],
+     "picks": [
+      "likelihood",
+      "sample space",
+      "event",
+      "posterior probability",
+      "evidence (normalizing constant)",
+      "marginal probability"
+     ],
+     "terms": [
+      "sample space",
+      "event",
+      "probability",
+      "conditional probability",
+      "joint probability",
+      "prior probability",
+      "likelihood",
+      "posterior probability",
+      "evidence (normalizing constant)",
+      "Bayes' theorem",
+      "marginal probability",
+      "independent events"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "binary-search",
+     "aim": "How binary search works",
+     "status": "ready",
+     "labels": [
+      "Binary Search Overview",
+      "Sorted Data Requirement",
+      "Midpoint Calculation",
+      "Termination Conditions",
+      "Time Complexity Analysis",
+      "low index",
+      "high index",
+      "comparison step",
+      "iteration",
+      "Interval Update Logic"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Binary search"
+     ],
+     "picks": [
+      "low index",
+      "high index",
+      "comparison step",
+      "iteration",
+      "Interval Update Logic"
+     ],
+     "terms": [
+      "binary search",
+      "sorted array",
+      "low index",
+      "high index",
+      "midpoint calculation",
+      "comparison step",
+      "termination condition",
+      "iteration",
+      "recursion",
+      "time complexity",
+      "logarithmic growth",
+      "best‑case scenario",
+      "worst‑case scenario"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "recursion",
+     "aim": "Recursion in Python",
+     "status": "ready",
+     "labels": [
+      "What is Recursion",
+      "Base Case Importance",
+      "Recursive Case Structure",
+      "Call Stack Mechanics",
+      "Common Recursive Patterns",
+      "Debugging Recursive Functions",
+      "Tail Recursion and Optimization",
+      "Recursion vs Iteration",
+      "Divide‑and‑conquer pattern",
+      "Tree recursion",
+      "Stack overflow error",
+      "Python Recursion Limits",
+      "Recursive Call Mechanics"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Recursion (computer science)"
+     ],
+     "picks": [
+      "Divide‑and‑conquer pattern",
+      "Tree recursion",
+      "Stack overflow error",
+      "Python Recursion Limits",
+      "Recursive Call Mechanics"
+     ],
+     "terms": [
+      "Recursion",
+      "Base case",
+      "Recursive case",
+      "Call stack",
+      "Stack frame",
+      "Recursion depth",
+      "Stack overflow error",
+      "Tail recursion",
+      "Tail‑call optimization",
+      "Iteration",
+      "Divide‑and‑conquer pattern",
+      "Tree recursion",
+      "Memoization"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "compound-interest",
+     "aim": "How compound interest works",
+     "status": "ready",
+     "labels": [
+      "Simple interest basics",
+      "Compound interest formula",
+      "Compounding frequency impact",
+      "Future value calculations",
+      "Continuous compounding concept",
+      "Real‑world applications",
+      "principal amount",
+      "interest rate",
+      "effective annual rate",
+      "exponential growth"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Compound interest"
+     ],
+     "picks": [
+      "principal amount",
+      "interest rate",
+      "effective annual rate",
+      "exponential growth"
+     ],
+     "terms": [
+      "principal amount",
+      "interest rate",
+      "simple interest",
+      "compound interest",
+      "compounding frequency",
+      "future value",
+      "compound interest formula",
+      "continuous compounding",
+      "effective annual rate",
+      "exponential growth"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "quadratics",
+     "aim": "Solving quadratic equations",
+     "status": "ready",
+     "labels": [
+      "Quadratic Standard Form",
+      "Discriminant and Root Types",
+      "Quadratic Formula",
+      "Factoring Quadratics",
+      "Completing the Square",
+      "Verification of Solutions",
+      "quadratic equation",
+      "leading coefficient",
+      "constant term",
+      "Graphical Interpretation",
+      "Vieta's formulas"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Quadratic equation"
+     ],
+     "picks": [
+      "quadratic equation",
+      "leading coefficient",
+      "constant term",
+      "Graphical Interpretation",
+      "Vieta's formulas"
+     ],
+     "terms": [
+      "quadratic equation",
+      "standard form",
+      "leading coefficient",
+      "discriminant",
+      "real distinct roots",
+      "real repeated root",
+      "complex conjugate roots",
+      "quadratic formula",
+      "factoring a quadratic",
+      "completing the square",
+      "verification of solutions",
+      "constant term"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "newton-2",
+     "aim": "Newton's second law of motion",
+     "status": "ready",
+     "labels": [
+      "Force definition",
+      "Mass and inertia",
+      "Acceleration",
+      "Newton's second law statement",
+      "Vector nature of F and a",
+      "Applying F = ma",
+      "Limits and extensions",
+      "Net force",
+      "Units of force (newton)",
+      "Free‑body diagram",
+      "Direction of force",
+      "Vector quantity"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Newton's laws of motion"
+     ],
+     "picks": [
+      "Net force",
+      "Units of force (newton)",
+      "Free‑body diagram",
+      "Direction of force",
+      "Vector quantity"
+     ],
+     "terms": [
+      "Force",
+      "Mass",
+      "Inertia",
+      "Acceleration",
+      "Newton's second law",
+      "Vector quantity",
+      "Net force",
+      "F = ma equation",
+      "Direction of force",
+      "Units of force (newton)",
+      "Free‑body diagram",
+      "Limits of Newton's second law"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "supply-demand",
+     "aim": "Supply and demand",
+     "status": "ready",
+     "labels": [
+      "Definition of Supply",
+      "Definition of Demand",
+      "Law of Demand",
+      "Law of Supply",
+      "Market Equilibrium",
+      "Demand Shifts",
+      "Supply Shifts",
+      "Price Elasticity of Demand",
+      "Consumer Surplus",
+      "Producer Surplus",
+      "Equilibrium price",
+      "Equilibrium quantity",
+      "Shifts vs. Movements",
+      "Determinants of Supply",
+      "Market Basics"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Supply and demand"
+     ],
+     "picks": [
+      "Equilibrium price",
+      "Equilibrium quantity",
+      "Shifts vs. Movements",
+      "Determinants of Supply",
+      "Market Basics"
+     ],
+     "terms": [
+      "Supply",
+      "Demand",
+      "Law of Demand",
+      "Law of Supply",
+      "Market equilibrium",
+      "Equilibrium price",
+      "Equilibrium quantity",
+      "Demand shift",
+      "Supply shift",
+      "Price elasticity of demand",
+      "Consumer surplus",
+      "Producer surplus"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "photosynthesis",
+     "aim": "How photosynthesis works",
+     "status": "ready",
+     "labels": [
+      "Basic Cell Structure",
+      "Light-dependent reactions overview",
+      "Water splitting (photolysis)",
+      "Electron transport chain and proton gradient",
+      "ATP synthesis via chemiosmosis",
+      "NADPH formation",
+      "Calvin cycle (light‑independent reactions)",
+      "Carbon Fixation Steps",
+      "chloroplast",
+      "thylakoid membrane",
+      "photosystem II",
+      "NADP⁺",
+      "Rubisco"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Photosynthesis"
+     ],
+     "picks": [
+      "chloroplast",
+      "thylakoid membrane",
+      "photosystem II",
+      "NADP⁺",
+      "Rubisco"
+     ],
+     "terms": [
+      "chloroplast",
+      "thylakoid membrane",
+      "photosystem II",
+      "photolysis",
+      "electron transport chain",
+      "proton gradient",
+      "ATP synthase",
+      "NADP⁺",
+      "Calvin cycle",
+      "carbon fixation",
+      "Rubisco",
+      "glucose production"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "le-chatelier",
+     "aim": "Chemical equilibrium and Le Chatelier's principle",
+     "status": "ready",
+     "labels": [
+      "Dynamic equilibrium definition",
+      "Equilibrium constant (K)",
+      "Reaction quotient (Q) vs K",
+      "Le Chatelier’s principle statement",
+      "Effect of concentration changes",
+      "Effect of pressure and volume (gases)",
+      "Effect of temperature",
+      "exothermic reaction",
+      "endothermic reaction",
+      "Kc (concentration equilibrium constant)",
+      "Kp (pressure equilibrium constant)",
+      "shift of equilibrium"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Le Chatelier's principle"
+     ],
+     "picks": [
+      "exothermic reaction",
+      "endothermic reaction",
+      "Kc (concentration equilibrium constant)",
+      "Kp (pressure equilibrium constant)",
+      "shift of equilibrium"
+     ],
+     "terms": [
+      "dynamic equilibrium",
+      "equilibrium constant (K)",
+      "reaction quotient (Q)",
+      "Le Chatelier’s principle",
+      "concentration effect",
+      "pressure/volume effect (gases)",
+      "temperature effect",
+      "exothermic reaction",
+      "endothermic reaction",
+      "Kc (concentration equilibrium constant)",
+      "Kp (pressure equilibrium constant)",
+      "shift of equilibrium"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "linear-regression",
+     "aim": "Linear regression",
+     "status": "ready",
+     "labels": [
+      "Simple Linear Model",
+      "Assumptions of Linear Regression",
+      "Least Squares Estimation",
+      "Interpretation of Coefficients",
+      "Model Evaluation Metrics",
+      "Multiple Linear Regression",
+      "Prediction & Confidence Intervals",
+      "dependent variable",
+      "independent variable",
+      "intercept",
+      "slope coefficient",
+      "residual"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Linear regression"
+     ],
+     "picks": [
+      "dependent variable",
+      "independent variable",
+      "intercept",
+      "slope coefficient",
+      "residual"
+     ],
+     "terms": [
+      "dependent variable",
+      "independent variable",
+      "intercept",
+      "slope coefficient",
+      "linearity assumption",
+      "homoscedasticity",
+      "normality of residuals",
+      "least squares estimator",
+      "residual",
+      "R‑squared",
+      "multiple linear regression",
+      "confidence interval for coefficients"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "big-o",
+     "aim": "Big-O notation",
+     "status": "ready",
+     "labels": [
+      "Algorithm running time",
+      "Input size (n)",
+      "Asymptotic Growth",
+      "Big‑O definition",
+      "Common Big‑O classes",
+      "Upper bound vs tight bound",
+      "Analyzing loops",
+      "Recurrence relations",
+      "constant time O(1)",
+      "logarithmic time O(log n)",
+      "linear time O(n)",
+      "linearithmic time O(n log n)",
+      "quadratic time O(n^2)"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Big O notation"
+     ],
+     "picks": [
+      "constant time O(1)",
+      "logarithmic time O(log n)",
+      "linear time O(n)",
+      "linearithmic time O(n log n)",
+      "quadratic time O(n^2)"
+     ],
+     "terms": [
+      "algorithm",
+      "running time",
+      "input size (n)",
+      "asymptotic growth",
+      "Big‑O notation",
+      "upper bound",
+      "tight bound",
+      "constant time O(1)",
+      "logarithmic time O(log n)",
+      "linear time O(n)",
+      "linearithmic time O(n log n)",
+      "quadratic time O(n^2)",
+      "exponential time O(2^n)",
+      "recurrence relation"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "pythagoras",
+     "aim": "The Pythagorean theorem",
+     "status": "ready",
+     "labels": [
+      "Right Triangle Definition",
+      "Square of a Length",
+      "Statement of Pythagorean Theorem",
+      "Algebraic Proof Using Similar Triangles",
+      "Geometric Proof by Rearrangement",
+      "Converse of the Theorem",
+      "Distance formula in the plane",
+      "leg (of a right triangle)",
+      "hypotenuse",
+      "Pythagorean Triples"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Pythagorean theorem"
+     ],
+     "picks": [
+      "leg (of a right triangle)",
+      "hypotenuse",
+      "Pythagorean Triples"
+     ],
+     "terms": [
+      "right triangle",
+      "leg (of a right triangle)",
+      "hypotenuse",
+      "square of a length",
+      "Pythagorean theorem statement",
+      "similar triangles",
+      "algebraic proof using similar triangles",
+      "geometric rearrangement proof",
+      "converse of the Pythagorean theorem",
+      "distance formula",
+      "Euclidean plane"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "hash-tables",
+     "aim": "How hash tables work",
+     "status": "ready",
+     "labels": [
+      "Hash functions",
+      "Collisions",
+      "Collision resolution strategies",
+      "Hash table definition",
+      "Separate Chaining Collision handling",
+      "Open addressing techniques",
+      "Load factor and resizing",
+      "Time‑complexity analysis",
+      "Practical considerations",
+      "Array Backing Store",
+      "Integer universe assumption",
+      "Hashing by division",
+      "String hashing",
+      "Associative arrays"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Hash table"
+     ],
+     "picks": [
+      "Array Backing Store",
+      "Integer universe assumption",
+      "Hashing by division",
+      "String hashing",
+      "Associative arrays"
+     ],
+     "terms": [
+      "hash table",
+      "hash function",
+      "collision",
+      "separate chaining",
+      "linked list bucket",
+      "open addressing",
+      "linear probing",
+      "quadratic probing",
+      "double hashing",
+      "load factor",
+      "resizing (rehashing)",
+      "average‑case lookup time",
+      "worst‑case time complexity"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "modular-arithmetic",
+     "aim": "Modular arithmetic",
+     "status": "ready",
+     "labels": [
+      "Congruence Classes",
+      "Equivalence Classes (Residue Classes)",
+      "Division in Modular Arithmetic",
+      "Arithmetic Operations Modulo n",
+      "Modular Inverses",
+      "Fermat’s Little Theorem",
+      "Chinese Remainder Theorem",
+      "modulus (n)",
+      "congruence modulo n",
+      "addition modulo n",
+      "multiplication modulo n",
+      "Definition of Modulo"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Modular arithmetic"
+     ],
+     "picks": [
+      "modulus (n)",
+      "congruence modulo n",
+      "addition modulo n",
+      "multiplication modulo n",
+      "Definition of Modulo"
+     ],
+     "terms": [
+      "modulus (n)",
+      "congruence modulo n",
+      "residue class",
+      "equivalence class",
+      "addition modulo n",
+      "multiplication modulo n",
+      "division modulo n",
+      "modular inverse",
+      "coprime (relatively prime)",
+      "Fermat’s Little Theorem",
+      "Chinese Remainder Theorem",
+      "unit (in ℤ_n)"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "vaccines",
+     "aim": "How vaccines train the immune system",
+     "status": "ready",
+     "labels": [
+      "Innate Immune Basics",
+      "Adaptive Immunity Overview",
+      "Primary Immune Response",
+      "Antigen Presentation",
+      "Immunological Memory",
+      "Vaccine Types",
+      "antigen",
+      "B lymphocyte",
+      "T lymphocyte",
+      "memory B cell",
+      "memory T cell"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Vaccine"
+     ],
+     "picks": [
+      "antigen",
+      "B lymphocyte",
+      "T lymphocyte",
+      "memory B cell",
+      "memory T cell"
+     ],
+     "terms": [
+      "innate immune system",
+      "adaptive immune system",
+      "antigen",
+      "antigen‑presenting cell",
+      "B lymphocyte",
+      "T lymphocyte",
+      "primary immune response",
+      "immunological memory",
+      "memory B cell",
+      "memory T cell",
+      "live‑attenuated vaccine",
+      "inactivated vaccine",
+      "subunit vaccine",
+      "mRNA vaccine"
+     ],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,479 @@
+[
+ {
+  "id": "bayes",
+  "terms": [],
+  "before": [
+   "Basic Probability",
+   "Conditional probability",
+   "Joint probability",
+   "Prior probability",
+   "Bayes' theorem formula",
+   "Common Applications"
+  ],
+  "picks": [
+   "Prior vs Posterior",
+   "Likelihood",
+   "Normalization Constant",
+   "Common pitfalls and interpretation"
+  ],
+  "labels": [
+   "Basic Probability",
+   "Conditional probability",
+   "Joint probability",
+   "Prior probability",
+   "Bayes' theorem formula",
+   "Common Applications",
+   "Prior vs Posterior",
+   "Likelihood",
+   "Normalization Constant",
+   "Common pitfalls and interpretation"
+  ]
+ },
+ {
+  "id": "binary-search",
+  "terms": [],
+  "before": [
+   "Binary Search Overview",
+   "Sorted Data Requirement",
+   "Midpoint Calculation",
+   "Termination Conditions",
+   "Time Complexity Analysis",
+   "Binary Search Procedure",
+   "Alternative Binary Search Variants",
+   "Handling Duplicate Elements",
+   "Implementation Issues"
+  ],
+  "picks": [],
+  "labels": [
+   "Binary Search Overview",
+   "Sorted Data Requirement",
+   "Midpoint Calculation",
+   "Termination Conditions",
+   "Time Complexity Analysis",
+   "Binary Search Procedure",
+   "Alternative Binary Search Variants",
+   "Handling Duplicate Elements",
+   "Implementation Issues"
+  ]
+ },
+ {
+  "id": "recursion",
+  "terms": [],
+  "before": [
+   "What is Recursion",
+   "Base Case Importance",
+   "Recursive Case Structure",
+   "Call Stack Mechanics",
+   "Common Recursive Patterns",
+   "Debugging Recursive Functions",
+   "Tail Recursion and Optimization",
+   "Recursion vs Iteration",
+   "Implementation considerations for recursion",
+   "Performance implications of recursion"
+  ],
+  "picks": [
+   "Python Recursion Limits"
+  ],
+  "labels": [
+   "What is Recursion",
+   "Base Case Importance",
+   "Recursive Case Structure",
+   "Call Stack Mechanics",
+   "Common Recursive Patterns",
+   "Debugging Recursive Functions",
+   "Tail Recursion and Optimization",
+   "Recursion vs Iteration",
+   "Implementation considerations for recursion",
+   "Performance implications of recursion",
+   "Python Recursion Limits"
+  ]
+ },
+ {
+  "id": "compound-interest",
+  "terms": [],
+  "before": [
+   "Simple interest basics",
+   "Compound interest formula",
+   "Compounding frequency impact",
+   "Future value calculations",
+   "Continuous compounding concept",
+   "Real\u2011world applications",
+   "Monthly deposits"
+  ],
+  "picks": [
+   "Key variables: principal, rate, time",
+   "Effective annual rate (EAR)"
+  ],
+  "labels": [
+   "Simple interest basics",
+   "Compound interest formula",
+   "Compounding frequency impact",
+   "Future value calculations",
+   "Continuous compounding concept",
+   "Real\u2011world applications",
+   "Monthly deposits",
+   "Key variables: principal, rate, time",
+   "Effective annual rate (EAR)"
+  ]
+ },
+ {
+  "id": "quadratics",
+  "terms": [],
+  "before": [
+   "Quadratic Standard Form",
+   "Discriminant and Root Types",
+   "Quadratic Formula",
+   "Factoring Quadratics",
+   "Completing the Square",
+   "Verification of Solutions",
+   "Graphical solution of quadratics",
+   "Numerical stability and loss of significance"
+  ],
+  "picks": [],
+  "labels": [
+   "Quadratic Standard Form",
+   "Discriminant and Root Types",
+   "Quadratic Formula",
+   "Factoring Quadratics",
+   "Completing the Square",
+   "Verification of Solutions",
+   "Graphical solution of quadratics",
+   "Numerical stability and loss of significance"
+  ]
+ },
+ {
+  "id": "newton-2",
+  "terms": [],
+  "before": [
+   "Force definition",
+   "Mass and inertia",
+   "Acceleration",
+   "Newton's second law statement",
+   "Vector nature of F and a",
+   "Applying F = ma",
+   "Limits and extensions"
+  ],
+  "picks": [
+   "Units and Dimensional Consistency",
+   "Net Force and Resultant Acceleration",
+   "Problem\u2011Solving Procedure"
+  ],
+  "labels": [
+   "Force definition",
+   "Mass and inertia",
+   "Acceleration",
+   "Newton's second law statement",
+   "Vector nature of F and a",
+   "Applying F = ma",
+   "Limits and extensions",
+   "Units and Dimensional Consistency",
+   "Net Force and Resultant Acceleration",
+   "Problem\u2011Solving Procedure"
+  ]
+ },
+ {
+  "id": "supply-demand",
+  "terms": [],
+  "before": [
+   "Definition of Supply",
+   "Definition of Demand",
+   "Law of Demand",
+   "Law of Supply",
+   "Market Equilibrium",
+   "Demand Shifts",
+   "Supply Shifts",
+   "Price Elasticity of Demand",
+   "Consumer Surplus",
+   "Producer Surplus",
+   "Graphical representation of curves",
+   "Empirical estimation of curves"
+  ],
+  "picks": [
+   "Shifts vs. Movements",
+   "Determinants of Supply",
+   "Market Basics"
+  ],
+  "labels": [
+   "Definition of Supply",
+   "Definition of Demand",
+   "Law of Demand",
+   "Law of Supply",
+   "Market Equilibrium",
+   "Demand Shifts",
+   "Supply Shifts",
+   "Price Elasticity of Demand",
+   "Consumer Surplus",
+   "Producer Surplus",
+   "Graphical representation of curves",
+   "Empirical estimation of curves",
+   "Shifts vs. Movements",
+   "Determinants of Supply",
+   "Market Basics"
+  ]
+ },
+ {
+  "id": "photosynthesis",
+  "terms": [],
+  "before": [
+   "Basic Cell Structure",
+   "Light-dependent reactions overview",
+   "Water splitting (photolysis)",
+   "Electron transport chain and proton gradient",
+   "ATP synthesis via chemiosmosis",
+   "NADPH formation",
+   "Calvin cycle (light\u2011independent reactions)",
+   "Carbon Fixation Steps",
+   "Z\u2011scheme of electron transport",
+   "Photosynthetic efficiency",
+   "Environmental factors affecting photosynthesis"
+  ],
+  "picks": [
+   "Chlorophyll and pigment absorption",
+   "Overall Photosynthetic Equation"
+  ],
+  "labels": [
+   "Basic Cell Structure",
+   "Light-dependent reactions overview",
+   "Water splitting (photolysis)",
+   "Electron transport chain and proton gradient",
+   "ATP synthesis via chemiosmosis",
+   "NADPH formation",
+   "Calvin cycle (light\u2011independent reactions)",
+   "Carbon Fixation Steps",
+   "Z\u2011scheme of electron transport",
+   "Photosynthetic efficiency",
+   "Environmental factors affecting photosynthesis",
+   "Chlorophyll and pigment absorption",
+   "Overall Photosynthetic Equation"
+  ]
+ },
+ {
+  "id": "le-chatelier",
+  "terms": [],
+  "before": [
+   "Dynamic equilibrium definition",
+   "Equilibrium constant (K)",
+   "Reaction quotient (Q) vs K",
+   "Le Chatelier\u2019s principle statement",
+   "Effect of concentration changes",
+   "Effect of pressure and volume (gases)",
+   "Effect of temperature"
+  ],
+  "picks": [
+   "\u0394G\u00b0 and K relationship",
+   "Quantitative prediction using K",
+   "Common equilibrium calculations",
+   "Catalyst influence"
+  ],
+  "labels": [
+   "Dynamic equilibrium definition",
+   "Equilibrium constant (K)",
+   "Reaction quotient (Q) vs K",
+   "Le Chatelier\u2019s principle statement",
+   "Effect of concentration changes",
+   "Effect of pressure and volume (gases)",
+   "Effect of temperature",
+   "\u0394G\u00b0 and K relationship",
+   "Quantitative prediction using K",
+   "Common equilibrium calculations",
+   "Catalyst influence"
+  ]
+ },
+ {
+  "id": "linear-regression",
+  "terms": [],
+  "before": [
+   "Simple Linear Model",
+   "Assumptions of Linear Regression",
+   "Least Squares Estimation",
+   "Interpretation of Coefficients",
+   "Model Evaluation Metrics",
+   "Multiple Linear Regression",
+   "Prediction & Confidence Intervals",
+   "Trend line concept"
+  ],
+  "picks": [
+   "Regression Problem Definition",
+   "Matrix Formulation & OLS Solution",
+   "Diagnosing Violations",
+   "Dependent and independent variables",
+   "Multicollinearity"
+  ],
+  "labels": [
+   "Simple Linear Model",
+   "Assumptions of Linear Regression",
+   "Least Squares Estimation",
+   "Interpretation of Coefficients",
+   "Model Evaluation Metrics",
+   "Multiple Linear Regression",
+   "Prediction & Confidence Intervals",
+   "Trend line concept",
+   "Regression Problem Definition",
+   "Matrix Formulation & OLS Solution",
+   "Diagnosing Violations",
+   "Dependent and independent variables",
+   "Multicollinearity"
+  ]
+ },
+ {
+  "id": "big-o",
+  "terms": [],
+  "before": [
+   "Algorithm running time",
+   "Input size (n)",
+   "Asymptotic Growth",
+   "Big\u2011O definition",
+   "Common Big\u2011O classes",
+   "Upper bound vs tight bound",
+   "Analyzing loops",
+   "Recurrence relations"
+  ],
+  "picks": [
+   "Worst\u2011case, average\u2011case, best\u2011case",
+   "Space complexity",
+   "Master Theorem",
+   "Big\u2011O vs \u0398 vs \u03a9",
+   "Simplifying expressions"
+  ],
+  "labels": [
+   "Algorithm running time",
+   "Input size (n)",
+   "Asymptotic Growth",
+   "Big\u2011O definition",
+   "Common Big\u2011O classes",
+   "Upper bound vs tight bound",
+   "Analyzing loops",
+   "Recurrence relations",
+   "Worst\u2011case, average\u2011case, best\u2011case",
+   "Space complexity",
+   "Master Theorem",
+   "Big\u2011O vs \u0398 vs \u03a9",
+   "Simplifying expressions"
+  ]
+ },
+ {
+  "id": "pythagoras",
+  "terms": [],
+  "before": [
+   "Right Triangle Definition",
+   "Square of a Length",
+   "Statement of Pythagorean Theorem",
+   "Algebraic Proof Using Similar Triangles",
+   "Geometric Proof by Rearrangement",
+   "Converse of the Theorem",
+   "Distance formula in the plane"
+  ],
+  "picks": [
+   "Solving for missing sides",
+   "Pythagorean Triples"
+  ],
+  "labels": [
+   "Right Triangle Definition",
+   "Square of a Length",
+   "Statement of Pythagorean Theorem",
+   "Algebraic Proof Using Similar Triangles",
+   "Geometric Proof by Rearrangement",
+   "Converse of the Theorem",
+   "Distance formula in the plane",
+   "Solving for missing sides",
+   "Pythagorean Triples"
+  ]
+ },
+ {
+  "id": "hash-tables",
+  "terms": [],
+  "before": [
+   "Hash functions",
+   "Collisions",
+   "Collision resolution strategies",
+   "Hash table definition",
+   "Separate Chaining Collision handling",
+   "Open addressing techniques",
+   "Load factor and resizing",
+   "Time\u2011complexity analysis",
+   "Practical considerations",
+   "Rehashing entries on resize"
+  ],
+  "picks": [
+   "Array Backing Store"
+  ],
+  "labels": [
+   "Hash functions",
+   "Collisions",
+   "Collision resolution strategies",
+   "Hash table definition",
+   "Separate Chaining Collision handling",
+   "Open addressing techniques",
+   "Load factor and resizing",
+   "Time\u2011complexity analysis",
+   "Practical considerations",
+   "Rehashing entries on resize",
+   "Array Backing Store"
+  ]
+ },
+ {
+  "id": "modular-arithmetic",
+  "terms": [],
+  "before": [
+   "Congruence Classes",
+   "Equivalence Classes (Residue Classes)",
+   "Division in Modular Arithmetic",
+   "Arithmetic Operations Modulo n",
+   "Modular Inverses",
+   "Fermat\u2019s Little Theorem",
+   "Chinese Remainder Theorem",
+   "Fundamental modular properties",
+   "Advanced modular theorems"
+  ],
+  "picks": [
+   "Definition of Modulo",
+   "Basic Properties",
+   "Solving Linear Congruences"
+  ],
+  "labels": [
+   "Congruence Classes",
+   "Equivalence Classes (Residue Classes)",
+   "Division in Modular Arithmetic",
+   "Arithmetic Operations Modulo n",
+   "Modular Inverses",
+   "Fermat\u2019s Little Theorem",
+   "Chinese Remainder Theorem",
+   "Fundamental modular properties",
+   "Advanced modular theorems",
+   "Definition of Modulo",
+   "Basic Properties",
+   "Solving Linear Congruences"
+  ]
+ },
+ {
+  "id": "vaccines",
+  "terms": [],
+  "before": [
+   "Innate Immune Basics",
+   "Adaptive Immunity Overview",
+   "Primary Immune Response",
+   "Antigen Presentation",
+   "Immunological Memory",
+   "Vaccine Types",
+   "Attenuated (live) vaccines",
+   "Inactivated (killed) vaccines",
+   "Subunit vaccines",
+   "RNA vaccines",
+   "DNA vaccines"
+  ],
+  "picks": [],
+  "labels": [
+   "Innate Immune Basics",
+   "Adaptive Immunity Overview",
+   "Primary Immune Response",
+   "Antigen Presentation",
+   "Immunological Memory",
+   "Vaccine Types",
+   "Attenuated (live) vaccines",
+   "Inactivated (killed) vaccines",
+   "Subunit vaccines",
+   "RNA vaccines",
+   "DNA vaccines"
+  ]
+ }
+]
