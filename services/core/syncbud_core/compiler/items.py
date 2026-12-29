@@ -141,13 +141,43 @@ _MOD = re.compile(rf"{_ASK} (?P<a>{_SUM}) mod (?P<m>\d{{1,6}})(?: give| equal)?"
 _REMAINDER = re.compile(
     r"what is the remainder when (?P<a>\d{1,9}) is divided by (?P<m>\d{1,6})", re.I
 )
-_MIDDLE = re.compile(
-    r"(?=.*what is the middle index$)(?:for|if) an? (?:list|array) (?:from|starts|with)\D*(\d{1,6})\D+(\d{1,6})\D*"
-    r"|what is the middle index of an? (?:list|array) (?:from|with)\D*(\d{1,6})\D+(\d{1,6})",
-    re.I,
+# Only these wordings, with nothing extra: "9 elements", "rounding up" or a minus sign must not
+# be read as a plain start and end.
+_LIST = r"an? (?:list|array)"
+_RANGES = (
+    r"from index (\d{1,6}) to (?:index )?(\d{1,6})",
+    r"with start index (\d{1,6}) and end index (\d{1,6})",
+    r"(?:that )?starts at index (\d{1,6}) and ends at index (\d{1,6})",
 )
-_POINT = re.compile(r"\((-?\d{1,6}), ?(-?\d{1,6})\)")
-_SLOPE = re.compile(r"what is the slope of the line (?:through|between|joining|connecting)\b", re.I)
+_MIDDLES = [
+    re.compile(form, re.I)
+    for r in _RANGES
+    for form in (
+        rf"what is the middle index of {_LIST} {r}",
+        rf"(?:for|if|in) {_LIST} {r}, what is the middle index",
+    )
+]
+_POINT = r"\((-?\d{1,6}), ?(-?\d{1,6})\)"
+_THROUGH = (
+    r"what is the slope of the line (?:(?:passing |going )?through|between|joining|connecting)"
+)
+_SLOPES = [
+    re.compile(rf"{_THROUGH} (?:the )?(?:points )?{_POINT} and {_POINT}", re.I),
+    re.compile(
+        rf"if (?:point )?[A-Z] is {_POINT} and (?:point )?[A-Z] is {_POINT}, {_THROUGH} them", re.I
+    ),
+]
+
+
+def _match(forms: Sequence[re.Pattern[str]], text: str) -> list[int] | None:
+    found = next((m for f in forms if (m := f.fullmatch(text))), None)
+    return [int(x) for x in found.groups()] if found else None
+
+
+def _signed(n: int) -> str:
+    return f"({n})" if n < 0 else str(n)
+
+
 _OPS: dict[type, Any] = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul}
 
 
@@ -181,23 +211,23 @@ def worked_out(prompt: str) -> tuple[Fraction, str] | None:
             )
         except (SyntaxError, ValueError, RecursionError):
             return None
+        if left < 0:  # textbooks and programming languages disagree
+            return None
         return Fraction(left % by), f"{shown} mod {by} = {left % by}."
-    if m := _MIDDLE.fullmatch(text):
-        low, high = (int(x) for x in m.groups() if x is not None)
+    if ends := _match(_MIDDLES, text):
+        low, high = ends
         if low > high:
             return None
         mid = (low + high) // 2
-        rounded = ", rounded down to a whole index" if (low + high) % 2 else ""
+        rounded = ", rounded down to a whole index," if (low + high) % 2 else ""
         return Fraction(mid), f"({low} + {high}) / 2{rounded} is {mid}."
-    points = _POINT.findall(text)
-    if len(points) == 2 and _SLOPE.search(text):
-        (x1, y1), (x2, y2) = ((int(x), int(y)) for x, y in points)
+    if points := _match(_SLOPES, text):
+        x1, y1, x2, y2 = points
         if x1 == x2:
             return None
-        return (
-            Fraction(y2 - y1, x2 - x1),
-            f"The slope is ({y2} - {y1}) / ({x2} - {x1}) = {(y2 - y1) / (x2 - x1):g}.",
-        )
+        rise, run = f"{y2} - {_signed(y1)}", f"{x2} - {_signed(x1)}"
+        slope = Fraction(y2 - y1, x2 - x1)
+        return slope, f"The slope is ({rise}) / ({run}) = {float(slope):g}."
     return None
 
 
@@ -208,7 +238,11 @@ def right_choice(prompt: str, choices: Sequence[str]) -> tuple[int | None, str] 
     found = worked_out(prompt)
     if found is None or None in numbers:
         return None
-    return (numbers.index(found[0]) if found[0] in numbers else None), found[1]
+    if found[0] in numbers:
+        return numbers.index(found[0]), found[1]
+    if any(abs(n - found[0]) < Fraction(1, 20) for n in numbers if n is not None):
+        return None  # a rounded answer (0.33 for 1/3) is offered: left as written
+    return None, found[1]
 
 
 # "Which is NOT ...": there the other choices are meant to fit the relation

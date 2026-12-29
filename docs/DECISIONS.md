@@ -1366,5 +1366,9 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Decision:** code works out whole questions of these known forms. If the right number is offered, it becomes the right choice and the explanation shows the sum; if not,
   the question is dropped. Letter-only questions are dropped; a repeated number is offered once. Everything else is left alone. No model call, so no time cost.
 - **Middle index:** rounded down to a whole index, as the usual definition of binary search does.
+- **Review fixes (same day):** the first version read any two numbers as a start and an end and searched for a slope anywhere in the text, so "starts at index 2 and has
+  9 elements" or "rounding up" would have made a right key wrong. Now only fixed whole wordings count, a negative left side of mod is left alone, a rounded answer (0.33)
+  is left as written, and equal numbers are merged only in these calculations ("5" and "5.0" differ in a Python question). The reviewer checked by hand all 29 recorded
+  questions the first version changed: all correct. A real question with exactly the choices A, B, C (vitamins) is dropped too; accepted, as such questions are rare.
 - **Not covered:** other wrong keys (D-101, D-104), other kinds of sum (Pythagoras, load factor, probabilities), and calculations inside a longer question.
 - **Rejected:** dropping every such question (half are right, and quizzes are short already); asking the model again (it makes the same mistake).

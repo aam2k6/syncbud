@@ -283,6 +283,8 @@ def test_D_112_letters_and_equal_numbers_are_no_choices() -> None:
         ("What is the middle index of a list with start index 2 and end index 8?", 5),
         ("For a list from index 1 to index 9, what is the middle index?", 5),
         ("If a list starts at index 2 and ends at index 8, what is the middle index?", 5),
+        ("In an array with start index 0 and end index 9, what is the middle index?", 4),
+        ("What is the slope of the line through the points (1, -2) and (3, 2)?", 2),
         ("If A is (2, 3) and B is (6, 9), what is the slope of the line through them?", 1.5),
     ],
 )
@@ -305,6 +307,14 @@ def test_D_112_plain_calculations_are_worked_out(prompt: str, answer: float) -> 
         "If a list of 3 items is searched 9 times, what is the middle index?",
         "What is the slope of the line through (2, 3) and (2, 9)?",
         "Why is 17 mod 5 equal to 2?",
+        "What is (2 - 7) mod 3?",  # 1 in a textbook, -2 in C
+        "If an array starts at index 2 and has 9 elements, what is the middle index?",
+        "For a list from index 0 to index 9, rounding up, what is the middle index?",
+        "For an array from index -3 to index 5, what is the middle index?",
+        "For a list with 5 items and target 9, what is the middle index?",
+        "What is the slope of the line through the origin and the midpoint of (2,4) and (4,2)?",
+        "Which is NOT true: what is the slope of the line through (0, 0) and (1, 2)?",
+        "What is the slope of the line through (0, 0) and (1, 2), as run over rise?",
     ],
 )
 def test_D_112_anything_else_is_left_alone(prompt: str) -> None:
@@ -315,6 +325,12 @@ def test_D_112_the_right_choice_is_found_or_missing() -> None:
     assert right_choice("What is 10 mod 3?", ["2", "1", "0"]) == (1, "10 mod 3 = 1.")
     assert right_choice("What is 3^4 mod 7?", ["1", "2", "3"]) == (None, "3^4 mod 7 = 4.")
     assert right_choice("What is 10 mod 3?", ["2", "one", "0"]) is None
+    slope = "What is the slope of the line through (0, 0) and (3, {})?"
+    assert right_choice(slope.format(1), ["0.33", "3", "1"]) is None  # a rounded answer
+    assert right_choice(slope.format(-6), ["2", "-2", "3"]) == (
+        1,
+        "The slope is (-6 - 0) / (3 - 0) = -2.",
+    )
 
 
 async def test_D_112_a_wrong_sum_reaches_the_map_corrected() -> None:
@@ -331,6 +347,7 @@ async def test_D_112_a_wrong_sum_reaches_the_map_corrected() -> None:
                 q("What is (8 + 6) mod 7?", ["1", "2", "3"], 1),  # 0 is not offered
                 q("What is binary search?", ["A", "B", "C"], 0),
                 q("What is 9 mod 3?", ["3", "0", "1", "0.0"], 3),
+                q("What does 10 / 2 return in Python 3?", ["5", "5.0", "2"], 1),
             ]
             return ChatReply(json.dumps({"items": items}))
 
@@ -340,5 +357,6 @@ async def test_D_112_a_wrong_sum_reaches_the_map_corrected() -> None:
     for got in result.items.values():
         assert [(x["prompt"], x["choices"], x["correct"], x["why"]) for x in got] == [
             ("What is 10 mod 3?", ["2", "1", "0"], 1, "10 mod 3 = 1."),
-            ("What is 9 mod 3?", ["3", "0", "1"], 1, "Because."),
+            ("What is 9 mod 3?", ["3", "0", "1"], 1, "9 mod 3 = 0."),
+            ("What does 10 / 2 return in Python 3?", ["5", "5.0", "2"], 1, "Because."),
         ]

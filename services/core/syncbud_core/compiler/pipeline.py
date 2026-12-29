@@ -860,16 +860,20 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                 and not names_a_position(it.prompt, [c.root for c in it.choices], it.why)
                 and not only_letters(it.prompt, [c.root for c in it.choices])  # D-112
             ]
-            for q in good:
-                q["choices"], q["correct"] = same_number_once(q["choices"], q["correct"])
-            good = [q for q in good if len(q["choices"]) >= 3]
             for q in list(good):  # D-112: code, not the model, decides a plain calculation
-                if (sure := right_choice(q["prompt"], q["choices"])) and sure[0] != q["correct"]:
-                    log.info("compile.wrong_key", concept=i, offered=sure[0] is not None)
-                    if sure[0] is None:
-                        good.remove(q)
-                    else:
-                        q["correct"], q["why"] = sure
+                sure = right_choice(q["prompt"], q["choices"])
+                if sure is None:
+                    continue
+                if sure[0] is None:
+                    log.info("compile.wrong_key", concept=i, offered=False)
+                    good.remove(q)
+                    continue
+                if sure[0] != q["correct"]:
+                    log.info("compile.wrong_key", concept=i, offered=True)
+                    q["correct"], q["why"] = sure
+                q["choices"], q["correct"] = same_number_once(q["choices"], q["correct"])
+                if len(q["choices"]) < 3:
+                    good.remove(q)
             facts = [(r.subject, r.relation, r.object) for r in d.relations] if d else []
             for q in list(good):  # D-094: one right choice per question
                 if other := also_right(q["prompt"], q["choices"], q["correct"], facts):
