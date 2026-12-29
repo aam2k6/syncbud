@@ -1006,6 +1006,8 @@ special cases (linear/quadratic/logarithmic time).
 - **The first control was unfair (reviewer):** it started from the maps after the source step (130 concepts), v3 from the voted maps (107), so it had 47 places
   and v3 used 70 and 73. **Corrected control, fixed before its run:** `control2.py`, same start as v3, candidates are all draft ideas and source headings,
   `recover.v1`'s prompt, up to the larger size of v3's two runs per map. One run. v3's lower run (0.784, strict 0.773) must beat it, raw and strict. If not, v3 is dropped.
+  Strict, also fixed before the run: the same six credits are removed everywhere, and a fresh reviewer lists the doubtful new credits before seeing any
+  total. Known small handicap: the control may waste a place on a repeat or the aim's own name, which v3 filters out; such picks are reported.
 - **Also found:** about 8 of 70 added ideas are too advanced for a beginner and 6 to 8 are repeats that `dups.py` misses, so the judge's precision is too high. On the
   113 known pairs the judge has 2 false matches and 1 miss; the two feed no score here. v3 adds up to 6 ideas, mostly not from drafts: ADR-011 allows neither.
 - **Before adoption, in order:** fair control; ADR-011 amendment; real hosted compiles on all 15; new development aims with a person reading the added ideas;
