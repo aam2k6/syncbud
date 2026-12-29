@@ -114,7 +114,7 @@ class FakeLLM:
                     "items": [
                         {
                             "prompt": f"Q{k}?",
-                            "choices": ["a", "b", "c"],
+                            "choices": ["apple", "brick", "cloud"],
                             "correct": k % 3,
                             "why": "Because.",
                         }

@@ -18,15 +18,18 @@ from syncbud_core.testing import FakeKernels, FakeLLM, ground
 from syncbud_schemas.compiler.QuizReview import QuizReview
 
 RIGHT = {
-    "Q0?": ["b"],
-    "Q1?": ["b"],
-    "Q2?": ["a", "b"],
+    "Q0?": ["brick"],
+    "Q1?": ["brick"],
+    "Q2?": ["apple", "brick"],
     "Q3?": [],
-    "Q4?": ["b"],
-    "Q5?": ["b"],
-    "Q6?": ["b"],
+    "Q4?": ["brick"],
+    "Q5?": ["brick"],
+    "Q6?": ["brick"],
 }
-QS = [{"prompt": p, "choices": ["a", "b", "c"], "correct": 1, "why": "SECRET"} for p in RIGHT]
+QS = [
+    {"prompt": p, "choices": ["apple", "brick", "cloud"], "correct": 1, "why": "SECRET"}
+    for p in RIGHT
+]
 QS[4]["correct"] = 0  # marked wrong
 
 
@@ -40,7 +43,7 @@ def judged(messages: list[dict[str, str]], skip: int = 0) -> dict[str, Any]:
     out = []
     for m in re.finditer(r"Question (\d+): (.*)\n((?:\d+\. .*\n?)+)", text):
         rows = re.findall(r"(\d+)\. (.*)", m[3])
-        right = [int(n) for n, c in rows if c in RIGHT.get(m[2], ["b"])]
+        right = [int(n) for n, c in rows if c in RIGHT.get(m[2], ["brick"])]
         out.append({"question": int(m[1]), "reason": "", "correct": right})
     return {"answers": out[skip:]}
 

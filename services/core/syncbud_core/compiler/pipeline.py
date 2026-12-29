@@ -39,7 +39,16 @@ from . import gates, quiz_check, validate
 from .consensus import consensus, dedupe_failure_modes
 from .coverage import MAX_ADDITIONS, cover_topics, recover_drafted
 from .families import family_fits
-from .items import also_right, catch_all, names_a_position, stands_out, unlabelled
+from .items import (
+    also_right,
+    catch_all,
+    names_a_position,
+    only_letters,
+    right_choice,
+    same_number_once,
+    stands_out,
+    unlabelled,
+)
 from .kernels import KernelCallError, KernelClient, KernelUnavailableError
 from .skeleton import MAX_CONCEPTS, Skeleton, clean_text
 
@@ -849,7 +858,18 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                 and len({c.root.strip().lower() for c in it.choices}) == len(it.choices)
                 and not any(catch_all(c.root) for c in it.choices)  # D-100
                 and not names_a_position(it.prompt, [c.root for c in it.choices], it.why)
+                and not only_letters(it.prompt, [c.root for c in it.choices])  # D-112
             ]
+            for q in good:
+                q["choices"], q["correct"] = same_number_once(q["choices"], q["correct"])
+            good = [q for q in good if len(q["choices"]) >= 3]
+            for q in list(good):  # D-112: code, not the model, decides a plain calculation
+                if (sure := right_choice(q["prompt"], q["choices"])) and sure[0] != q["correct"]:
+                    log.info("compile.wrong_key", concept=i, offered=sure[0] is not None)
+                    if sure[0] is None:
+                        good.remove(q)
+                    else:
+                        q["correct"], q["why"] = sure
             facts = [(r.subject, r.relation, r.object) for r in d.relations] if d else []
             for q in list(good):  # D-094: one right choice per question
                 if other := also_right(q["prompt"], q["choices"], q["correct"], facts):

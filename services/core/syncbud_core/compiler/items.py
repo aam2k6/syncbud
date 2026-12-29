@@ -8,8 +8,12 @@ It only knows what the concept's relations say, so it does not find every unfair
 
 from __future__ import annotations
 
+import ast
+import operator
 import re
 from collections.abc import Sequence
+from fractions import Fraction
+from typing import Any
 
 _STOP = frozenset(
     [
@@ -94,6 +98,117 @@ def unlabelled(choices: Sequence[str]) -> list[str]:
     if labels not in (list("abcde")[: len(labels)], list("12345")[: len(labels)]):
         return list(choices)
     return [c[m.end() :] if m else c for c, m in zip(choices, found, strict=True)]
+
+
+def only_letters(prompt: str, choices: Sequence[str]) -> bool:
+    """The choices are "A", "B", "C" and nothing else, so nobody can answer (D-112). A question
+    that names those letters itself ("sides a, b and c") is a real one."""
+    got = [c.strip().rstrip(".)").lower() for c in choices]
+    if sorted(got) != list("abcde")[: len(got)]:
+        return False
+    return not re.search(r"\b[b-e]\b", prompt, re.IGNORECASE)
+
+
+def _number(text: str) -> Fraction | None:
+    text = text.strip()
+    return Fraction(text) if re.fullmatch(r"-?\d{1,9}(\.\d{1,6})?", text) else None
+
+
+def same_number_once(choices: Sequence[str], correct: int) -> tuple[list[str], int]:
+    """ "5" beside "5.0" is one answer offered twice: the first stays, and it is the right one if
+    either was (D-112)."""
+    kept: list[str] = []
+    at: dict[Fraction, int] = {}
+    now = correct
+    for k, c in enumerate(choices):
+        n = _number(c)
+        if n is not None and n in at:
+            if k == correct:
+                now = at[n]
+            continue
+        if n is not None:
+            at[n] = len(kept)
+        if k == correct:
+            now = len(kept)
+        kept.append(c)
+    return kept, now
+
+
+_TIMES = "\u00d7\u00b7"  # the multiplication signs models write
+_SUM = rf"[\d\s()+*^{_TIMES}-]+?"
+_ASK = r"(?:what is|what does|calculate|compute|find)(?: the (?:result|value|remainder) of)?"
+_MOD = re.compile(rf"{_ASK} (?P<a>{_SUM}) mod (?P<m>\d{{1,6}})(?: give| equal)?", re.I)
+_REMAINDER = re.compile(
+    r"what is the remainder when (?P<a>\d{1,9}) is divided by (?P<m>\d{1,6})", re.I
+)
+_MIDDLE = re.compile(
+    r"(?=.*what is the middle index$)(?:for|if) an? (?:list|array) (?:from|starts|with)\D*(\d{1,6})\D+(\d{1,6})\D*"
+    r"|what is the middle index of an? (?:list|array) (?:from|with)\D*(\d{1,6})\D+(\d{1,6})",
+    re.I,
+)
+_POINT = re.compile(r"\((-?\d{1,6}), ?(-?\d{1,6})\)")
+_SLOPE = re.compile(r"what is the slope of the line (?:through|between|joining|connecting)\b", re.I)
+_OPS: dict[type, Any] = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul}
+
+
+def _value(node: ast.AST) -> int:
+    if isinstance(node, ast.Constant) and isinstance(node.value, int):
+        return node.value
+    if isinstance(node, ast.BinOp):
+        a, b = _value(node.left), _value(node.right)
+        if isinstance(node.op, ast.Pow) and abs(a) <= 1000 and 0 <= b <= 50:
+            return int(a**b)
+        if type(node.op) in _OPS:
+            return int(_OPS[type(node.op)](a, b))
+    raise ValueError("not a simple sum")
+
+
+def worked_out(prompt: str) -> tuple[Fraction, str] | None:
+    """The exact answer to a plain calculation, with one line that shows it, or None (D-112).
+
+    The small model marks many of these wrong ("10 mod 3" as 2). Code decides them, never the
+    model. Only whole questions of a known form count; anything else is left alone."""
+    text = " ".join(prompt.split()).rstrip("?. ")
+    if m := _REMAINDER.fullmatch(text) or _MOD.fullmatch(text):
+        shown, by = m["a"].strip(), int(m["m"])
+        # "8 + 6 mod 7" can be read two ways; with brackets, or a product, it cannot
+        bare = re.sub(r"\([^()]*\)", "", shown)
+        if by == 0 or re.search(r"[+-]", bare):
+            return None
+        try:
+            left = _value(
+                ast.parse(re.sub(f"[{_TIMES}]", "*", shown).replace("^", "**"), "", "eval").body
+            )
+        except (SyntaxError, ValueError, RecursionError):
+            return None
+        return Fraction(left % by), f"{shown} mod {by} = {left % by}."
+    if m := _MIDDLE.fullmatch(text):
+        low, high = (int(x) for x in m.groups() if x is not None)
+        if low > high:
+            return None
+        mid = (low + high) // 2
+        rounded = ", rounded down to a whole index" if (low + high) % 2 else ""
+        return Fraction(mid), f"({low} + {high}) / 2{rounded} is {mid}."
+    points = _POINT.findall(text)
+    if len(points) == 2 and _SLOPE.search(text):
+        (x1, y1), (x2, y2) = ((int(x), int(y)) for x, y in points)
+        if x1 == x2:
+            return None
+        return (
+            Fraction(y2 - y1, x2 - x1),
+            f"The slope is ({y2} - {y1}) / ({x2} - {x1}) = {(y2 - y1) / (x2 - x1):g}.",
+        )
+    return None
+
+
+def right_choice(prompt: str, choices: Sequence[str]) -> tuple[int | None, str] | None:
+    """For a calculation: the index of the right choice (None: it is not offered) and why.
+    None when the question is no plain calculation or a choice is no plain number."""
+    numbers = [_number(c) for c in choices]
+    found = worked_out(prompt)
+    if found is None or None in numbers:
+        return None
+    return (numbers.index(found[0]) if found[0] in numbers else None), found[1]
 
 
 # "Which is NOT ...": there the other choices are meant to fit the relation

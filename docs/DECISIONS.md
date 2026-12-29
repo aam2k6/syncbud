@@ -1347,3 +1347,14 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Browser recordings made again:** 19 new, none changed; 11 of 11 browser tests, sandbox and database tests pass, golden sets pass in replay.
 - **Open: wrong quiz keys (reviewer, mostly older than this change):** all four "Middle Index" keys; the slope of (2,3) to (6,9) keyed 2 (it is 1.5); a "misconception" about
   O(n) that is true; "Adding two numbers" also right for constant time; many quizzes ask one question three times. See D-101, D-104.
+
+## D-112 Code, not the model, decides plain calculations in quizzes (2026-12-29)
+
+- **Finding:** in 2,035 recorded local quiz questions, 50-odd are plain calculations ("What is 10 mod 3?", a middle index, a slope between two points), and in about half of
+  them the wrong choice is marked right (10 mod 3 as 2, a middle index of 4.5). A learner with the right answer is told it is wrong. One recorded quiz offers only the
+  letters "A", "B", "C" (reviewer), and several offer one number twice ("5" and "5.0").
+- **Decision:** code works out whole questions of these known forms. If the right number is offered, it becomes the right choice and the explanation shows the sum; if not,
+  the question is dropped. Letter-only questions are dropped; a repeated number is offered once. Everything else is left alone. No model call, so no time cost.
+- **Middle index:** rounded down to a whole index, as the usual definition of binary search does.
+- **Not covered:** other wrong keys (D-101, D-104), other kinds of sum (Pythagoras, load factor, probabilities), and calculations inside a longer question.
+- **Rejected:** dropping every such question (half are right, and quizzes are short already); asking the model again (it makes the same mistake).

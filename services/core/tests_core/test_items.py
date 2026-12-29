@@ -12,8 +12,12 @@ from syncbud_core.compiler.items import (
     also_right,
     catch_all,
     names_a_position,
+    only_letters,
+    right_choice,
+    same_number_once,
     stands_out,
     unlabelled,
+    worked_out,
 )
 from syncbud_core.compiler.pipeline import Deps, compile_aim
 from syncbud_core.learning import Loop, shuffled
@@ -253,3 +257,88 @@ async def test_D_105_questions_that_give_themselves_away_come_last() -> None:
     assert res.items
     for qs in res.items.values():
         assert [x["prompt"] for x in qs] == ["Q1?", "Q3?", "Q0?", "Q2?"]
+
+
+def test_D_112_letters_and_equal_numbers_are_no_choices() -> None:
+    assert only_letters("What is binary search?", ["A", "B", "C"])
+    assert only_letters("How does a stack work?", ["b.", "a.", "c."])
+    assert not only_letters("With legs a and b, which side is longest?", ["a", "b", "c"])
+    assert not only_letters("Which vitamin helps you see?", ["A", "C", "D"])
+    assert not only_letters("Which grade is best?", ["A", "B", "Cs"])
+    assert same_number_once(["4.5", "5", "5.0", "4"], 2) == (["4.5", "5", "4"], 1)
+    assert same_number_once(["5", "5.0", "x", "4"], 3) == (["5", "x", "4"], 2)
+    assert same_number_once(["5", "5.5", "x"], 1) == (["5", "5.5", "x"], 1)
+
+
+@pytest.mark.parametrize(
+    ("prompt", "answer"),
+    [
+        ("What is the result of 10 mod 3?", 1),
+        ("What is (8 + 6) mod 7?", 0),
+        ("What is 9 \u00d7 4 mod 6?", 0),
+        ("What is 3^4 mod 7?", 4),
+        ("What does 9 mod 2 give?", 1),
+        ("What is the remainder when 31 is divided by 6?", 1),
+        ("What is the middle index of a list from index 0 to index 5?", 2),
+        ("What is the middle index of a list with start index 2 and end index 8?", 5),
+        ("For a list from index 1 to index 9, what is the middle index?", 5),
+        ("If a list starts at index 2 and ends at index 8, what is the middle index?", 5),
+        ("If A is (2, 3) and B is (6, 9), what is the slope of the line through them?", 1.5),
+    ],
+)
+def test_D_112_plain_calculations_are_worked_out(prompt: str, answer: float) -> None:
+    found = worked_out(prompt)
+    assert found is not None and float(found[0]) == answer
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "Which number is congruent to 17 mod 5?",
+        "What is 8 + 6 mod 7?",  # two readings
+        "What is 5 mod 0?",
+        "What is 2^99999 mod 7?",
+        "What is not equal to 17 mod 5?",
+        "What is the inverse of 3 mod 7?",
+        "What is __import__('os') mod 7?",
+        "If a list of 9 items is searched twice, what is the middle index?",
+        "If a list of 3 items is searched 9 times, what is the middle index?",
+        "What is the slope of the line through (2, 3) and (2, 9)?",
+        "Why is 17 mod 5 equal to 2?",
+    ],
+)
+def test_D_112_anything_else_is_left_alone(prompt: str) -> None:
+    assert worked_out(prompt) is None
+
+
+def test_D_112_the_right_choice_is_found_or_missing() -> None:
+    assert right_choice("What is 10 mod 3?", ["2", "1", "0"]) == (1, "10 mod 3 = 1.")
+    assert right_choice("What is 3^4 mod 7?", ["1", "2", "3"]) == (None, "3^4 mod 7 = 4.")
+    assert right_choice("What is 10 mod 3?", ["2", "one", "0"]) is None
+
+
+async def test_D_112_a_wrong_sum_reaches_the_map_corrected() -> None:
+    def q(prompt: str, choices: list[str], correct: int) -> dict[str, Any]:
+        return {"prompt": prompt, "choices": choices, "correct": correct, "why": "Because."}
+
+    class Sums(FakeLLM):
+        async def complete(self, req: Any) -> Any:
+            reply = await super().complete(req)
+            if req.schema_name != "RubricItems":
+                return reply
+            items = [
+                q("What is 10 mod 3?", ["2", "1", "0"], 0),
+                q("What is (8 + 6) mod 7?", ["1", "2", "3"], 1),  # 0 is not offered
+                q("What is binary search?", ["A", "B", "C"], 0),
+                q("What is 9 mod 3?", ["3", "0", "1", "0.0"], 3),
+            ]
+            return ChatReply(json.dumps({"items": items}))
+
+    router = Router(RouterConfig(local=Provider("local", "ollama_chat/test", hosted=False)), Sums())
+    result = await compile_aim(Deps(router, HashEmbedder(), ground, FakeKernels()), "Bayes")
+    assert result.status == "ready" and result.items
+    for got in result.items.values():
+        assert [(x["prompt"], x["choices"], x["correct"], x["why"]) for x in got] == [
+            ("What is 10 mod 3?", ["2", "1", "0"], 1, "10 mod 3 = 1."),
+            ("What is 9 mod 3?", ["3", "0", "1"], 1, "Because."),
+        ]
