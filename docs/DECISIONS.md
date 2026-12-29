@@ -1008,6 +1008,9 @@ special cases (linear/quadratic/logarithmic time).
   `recover.v1`'s prompt, up to the larger size of v3's two runs per map. One run. v3's lower run (0.784, strict 0.773) must beat it, raw and strict. If not, v3 is dropped.
   Strict, also fixed before the run: the same six credits are removed everywhere, and a fresh reviewer lists the doubtful new credits before seeing any
   total. Known small handicap: the control may waste a place on a repeat or the aim's own name, which v3 filters out; such picks are reported.
+- **Fair control, result (2026-12-29, one run, 15 of 15 maps, nothing pending):** recall 0.631, precision 0.954, mean size 11.3. It filled 67 of its 74 places; no clear pick
+  of the aim's own name. v3's lower run is 0.784 raw and 0.773 strict. Strict can only lower the control, so **v3 meets the adoption rule**, against this one run and in a
+  simulation. The steps before adoption above still hold.
 - **Also found:** about 8 of 70 added ideas are too advanced for a beginner and 6 to 8 are repeats that `dups.py` misses, so the judge's precision is too high. On the
   113 known pairs the judge has 2 false matches and 1 miss; the two feed no score here. v3 adds up to 6 ideas, mostly not from drafts: ADR-011 allows neither.
 - **Before adoption, in order:** fair control; ADR-011 amendment; real hosted compiles on all 15; new development aims with a person reading the added ideas;

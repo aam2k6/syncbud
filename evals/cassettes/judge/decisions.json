@@ -311,6 +311,12 @@
   "provider": "cf-oss120",
   "reason": "No candidate directly names exponential growth."
  },
+ "141a7673690b6f4d9816aab9cb032374": {
+  "chose": "Call Stack Mechanics",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 directly refers to the call stack."
+ },
  "1453258309e13930d54487d21b9df5e6": {
   "chose": "Stack Overflow",
   "judge": "judge.v4",
@@ -563,6 +569,12 @@
   "provider": "groq-oss120",
   "reason": "Different concept (formula vs time)"
  },
+ "1eed62fd26222efb5f44ece02915a0f8": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "No candidate explicitly names logarithmic time."
+ },
  "1f2d619bceb9582c1b403f97ba38e929": {
   "chose": "Price Elasticity of Demand",
   "judge": "judge.v4",
@@ -652,6 +664,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Candidate 1 directly names the required concept."
+ },
+ "231ca0ac3b110dd34d1d9c3aca61ff5b": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidates describe actions of B cells, not the B cells themselves."
  },
  "23431b6d7fe6a331f147b5144988d299": {
   "chose": "Least Squares Estimation",
@@ -1091,6 +1109,18 @@
   "provider": "groq-oss120",
   "reason": "Candidate 3 names the standard form of a quadratic equation"
  },
+ "3482dfbd533aea8118dc9e8cfcdb6bb9": {
+  "chose": "Solving the quadratic equation",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate 2 directly names solving the quadratic equation."
+ },
+ "3484fd2d6b71b2dfc7404023aa26e84d": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "cf-oss120",
+  "reason": "No candidate directly names oxygen release"
+ },
  "35ecf1daffe5f08300da9108f75aeafd": {
   "chose": null,
   "judge": "judge.v3",
@@ -1144,6 +1174,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "Antigen Presentation is a process, not the antigen itself."
+ },
+ "382828d973c8619cb203ff1d54171d6b": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "No candidate directly names loop invariant."
  },
  "38399b8d04b275cf7c15dedfa4eee746": {
   "chose": "Concentration change",
@@ -1313,6 +1349,12 @@
   "provider": "cf-oss120",
   "reason": "Candidate is the same concept phrased as worst‑case analysis"
  },
+ "3d8d45dd26c52e741a1a8746b6aff3eb": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "No candidate corresponds to herd immunity or community immunity."
+ },
  "3dde56382379d6895842782113ea96f3": {
   "chose": "Calvin cycle (light‑independent reactions)",
   "judge": "judge.v4",
@@ -1384,6 +1426,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "No candidate explicitly names dropping constant factors."
+ },
+ "40a30af7df4f9d2766142385f162538d": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidates are broader or unrelated; none name modular multiplication directly."
  },
  "412e41a3e79991f49db9672df01b3aaf": {
   "chose": null,
@@ -1811,6 +1859,12 @@
   "provider": "groq-oss120",
   "reason": "Candidate 1 'Function Growth' matches asymptotic growth"
  },
+ "5381f8c012a09aaaa977ca569794aed3": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "All candidates describe processes involving antigens, not the antigen concept itself."
+ },
  "539f53eebe4954a79e04534ed7a28969": {
   "chose": "Midpoint Calculation",
   "judge": "judge.v3",
@@ -1936,6 +1990,18 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Candidate 1 (Ignoring Constants) describes dropping constant factors"
+ },
+ "5803baa21a1ecc610fe8613e0367c78e": {
+  "chose": "Distance formula in the plane",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 is the distance formula, i.e., distance between two points."
+ },
+ "58418b6ab4f230b92f76667a8c29450e": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidates refer to classes of congruence, not the congruence relation itself."
  },
  "58a10b0b43bf1dd8b851a9890115a0c8": {
   "chose": "B lymphocyte + memory B cell",
@@ -2074,6 +2140,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Different concept (associative array vs buckets)"
+ },
+ "60b436864f8bda0cc8cb9444c37199ff": {
+  "chose": "Factoring Quadratics",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 directly names factoring."
  },
  "612bde27617a84612861e790400f80da": {
   "chose": null,
@@ -2422,6 +2494,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "Candidate 1 is the leg of a right triangle"
+ },
+ "6faf2af92016d6b83fee38bad6f16bee": {
+  "chose": "Carbon Fixation Steps",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 directly refers to carbon fixation."
  },
  "70266f120b653cb78b4ddbaea7cfebdb": {
   "chose": null,
@@ -2855,6 +2933,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate directly names average constant‑time lookup"
  },
+ "851e88180cf71e84854079ec642854ef": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "No candidate explicitly names residuals."
+ },
  "854fc2722e8082d90c1e3a3f7622e796": {
   "chose": "Asymptotic Analysis",
   "judge": "judge.v4",
@@ -2950,6 +3034,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Candidates 1 and 2 name the two parts shortage and surplus."
+ },
+ "8ac2fdbdf383e743619b6f1a4c62cced": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "No candidate directly names the remainder concept."
  },
  "8b235b6935f1fc075ffd790fb5a95112": {
   "chose": "Chlorophyll Function",
@@ -3359,6 +3449,12 @@
   "provider": "groq-oss120",
   "reason": "Candidate 1 directly names the temperature change affecting equilibrium."
  },
+ "9c57819f88be154a892bd1a4a643457e": {
+  "chose": "Key variables: principal, rate, time",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 includes the principal variable."
+ },
  "9c696325c3b69f98d39c43fd63c90f87": {
   "chose": null,
   "judge": "judge.v4",
@@ -3581,6 +3677,12 @@
   "provider": "groq-oss120",
   "reason": "Candidates 1 and 2 both refer to Newton's second law."
  },
+ "a5e454cc4e7e62d0bde19c4868eb8f29": {
+  "chose": "Base Case Importance",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 explicitly references the base case."
+ },
  "a62f21c736dba5a6705eab8eba7a2f0d": {
   "chose": "Call Stack Mechanics",
   "judge": "judge.v4",
@@ -3623,6 +3725,12 @@
   "provider": "groq-oss120",
   "reason": "Candidates are broader overviews, not the specific halving concept"
  },
+ "a86d55b1accab08cc382a8e9ed2f2533": {
+  "chose": "Discriminant and Root Types",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 directly names the discriminant."
+ },
  "a8bce7e9349899c6c72dac3061e5ee5a": {
   "chose": "Memory T cell",
   "judge": "judge.v4",
@@ -3658,6 +3766,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "Candidate 1 names B cells"
+ },
+ "a9ec37b837ecde16cffccd2baeffee39": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "No candidate names a free‑body diagram."
  },
  "aa36a0941a91bfa66f7aa832986d666f": {
   "chose": null,
@@ -3953,6 +4067,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate names herd immunity"
  },
+ "b963df6c903f3b5b99bd8d77f1feb337": {
+  "chose": "Sorted Data Requirement",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 directly names the required concept."
+ },
  "b9c54b5d6f34654e7bc713a81d2c0c46": {
   "chose": "Legs of a triangle",
   "judge": "judge.v4",
@@ -4091,6 +4211,12 @@
   "provider": "groq-oss120",
   "reason": "Candidate 1 is specifically about factoring."
  },
+ "c03df5527ee775f68da001f5b5c112ec": {
+  "chose": "Interval Update Logic",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 describes interval/boundary updates."
+ },
  "c0ba71c2f731d1d54ef3f00b67ac0179": {
   "chose": null,
   "judge": "judge.v4",
@@ -4114,6 +4240,18 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "No candidate explicitly refers to dropping constant factors"
+ },
+ "c2687e6186caf14b80df5b0873f047e5": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidates describe broader arithmetic operations or other concepts, not specifically modular addition."
+ },
+ "c26e8a464b651b60b90be061acfea617": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "No candidate directly states average O(1) lookup."
  },
  "c27ddcdb047a0882e9e1213f5e687d44": {
   "chose": null,
@@ -4186,6 +4324,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "No candidate refers to herd or community immunity"
+ },
+ "c66fcf40aa5dc6ef5e2e9a35a4a2d071": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "No candidate explicitly names intercept."
  },
  "c6c8faa37dea3594d8525f198d6f76f9": {
   "chose": null,
@@ -4631,6 +4775,12 @@
   "provider": "groq-oss120",
   "reason": "Directly names the triangle legs"
  },
+ "da8a80183ca732007e8f3363708c1804": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "No candidate names glucose or sugar."
+ },
  "da936b6a1c102caafe7beedfdbc4d09e": {
   "chose": null,
   "judge": "judge.v4",
@@ -4715,6 +4865,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate explicitly names the slope."
  },
+ "dcfc1fa3bfe486ad089bafb4a6685c3f": {
+  "chose": "Water splitting (photolysis)",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 describes water splitting which releases oxygen."
+ },
  "dd09da003bfece097beb07c920a705ab": {
   "chose": null,
   "judge": "judge.v4",
@@ -4726,6 +4882,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "No candidate directly names congruence"
+ },
+ "dd8e52652ed9c27a4b2ce5402f1c1f8b": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "No candidate mentions T cells."
  },
  "dd9a24ddb1092d5cbe1b4102584de926": {
   "chose": null,
@@ -4919,6 +5081,12 @@
   "provider": "groq-oss120",
   "reason": "Y‑Intercept is the intercept"
  },
+ "e62c9fdebd7547e9ad9c8e7ece79d1c0": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "No candidate explicitly names exponential growth."
+ },
  "e6f2b32cb3b5ea6180e9568e3543a75f": {
   "chose": null,
   "judge": "judge.v4",
@@ -4990,6 +5158,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Candidate 1 directly names pressure change, the effect of pressure."
+ },
+ "ea14cbd52bfc99515fff65aa28916555": {
+  "chose": "Chlorophyll and pigment absorption",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate 1 contains the word chlorophyll."
  },
  "ea5d8e6455b4d683f850253e21cd484c": {
   "chose": "Asymptotic Analysis",
@@ -5128,6 +5302,12 @@
   "judge": "judge.v4",
   "provider": "cf-oss120",
   "reason": "No candidate directly names the distance formula or Euclidean distance."
+ },
+ "f05d905f67c61593133e6bf200db9161": {
+  "chose": "Discriminant and Root Types",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate 2 explicitly mentions roots."
  },
  "f063d8ef22b0578061adf7d2fbb9a4b6": {
   "chose": "Compounding Frequency",
@@ -5309,6 +5489,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate names the principal amount."
  },
+ "f67fdd70c92358fb7001f8acd1e3810c": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "No candidate directly names stack overflow/non‑terminating recursion."
+ },
  "f68979d03cb15501149a144d2c419e6d": {
   "chose": "Factoring Method",
   "judge": "judge.v4",
@@ -5416,6 +5602,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Candidates 1 and 2 both include the concept of antigen."
+ },
+ "fae4697c4439e8cf2cad8ad0c7e32945": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "No candidate explicitly names slope."
  },
  "faf668f2b56d8c9a712bff9fbbfd13a2": {
   "chose": null,
@@ -5911,6 +6103,13 @@
   "reason": "Basic definition frames the whole process.",
   "relevant": true
  },
+ "p:0814382e2b6f1d567de24b8025a6d76f": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "groq-oss120",
+  "reason": "Key measures like R² are essential for evaluating a regression model.",
+  "relevant": true
+ },
  "p:082337a033aff89586017a5a083c849e": {
   "intro": true,
   "judge": "precision.v2",
@@ -6077,6 +6276,13 @@
   "judge": "precision.v2",
   "provider": "groq-oss120",
   "reason": "Explains how vaccines create lasting protection",
+  "relevant": true
+ },
+ "p:0cea009d3d7b60196bc4c0aa2ffa11f9": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "groq-oss120",
+  "reason": "Directly describes the core skill required for the aim",
   "relevant": true
  },
  "p:0da1fef408264a0fe7bfa588cbc708f7": {
@@ -6520,6 +6726,13 @@
   "reason": "Halving the search interval is the core mechanism.",
   "relevant": true
  },
+ "p:1a430833e35557050bbd583ac2836d4e": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "groq-oss120",
+  "reason": "The accumulation function defines how principal grows with compound interest, a core introductory concept.",
+  "relevant": true
+ },
  "p:1a48199dca9923a9d01e18718dda7108": {
   "intro": true,
   "judge": "precision.v2",
@@ -6854,6 +7067,13 @@
   "judge": "precision.v2",
   "provider": "cf-oss120",
   "reason": "Final electron acceptor that becomes NADPH",
+  "relevant": true
+ },
+ "p:24d0dc21084d6ab8dc97866809cf0c0c": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Booster doses are part of how vaccines enhance immune training.",
   "relevant": true
  },
  "p:24e814a3dce95567794491f89b3f79ea": {
@@ -7535,6 +7755,13 @@
   "reason": "Defining the current search range is essential for each step.",
   "relevant": true
  },
+ "p:375347478a380a9822bb76f5ccef522a": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "groq-oss120",
+  "reason": "Checking residuals and assumptions is a standard part of an introductory regression course.",
+  "relevant": true
+ },
  "p:375e8297b68995afe4205675f5fd6e20": {
   "intro": true,
   "judge": "precision.v2",
@@ -7652,6 +7879,13 @@
   "judge": "precision.v2",
   "provider": "cf-oss120",
   "reason": "Market basics provide the foundational context for supply and demand analysis.",
+  "relevant": true
+ },
+ "p:3ba143a81d68bf1ef08537f14037b65b": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "groq-oss120",
+  "reason": "Factors influencing the rate are a core part of understanding photosynthesis and are covered in introductory courses.",
   "relevant": true
  },
  "p:3bbe5ab5cf838f99b9f448aa29e29104": {
@@ -8023,6 +8257,13 @@
   "judge": "precision.v2",
   "provider": "groq-oss120",
   "reason": "String hashing explains how non‑numeric keys are handled, a basic topic.",
+  "relevant": true
+ },
+ "p:4638b7f49c8a8c0ecaa9122a3d13b573": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "groq-oss120",
+  "reason": "Factorial is a classic introductory recursive example in Python.",
   "relevant": true
  },
  "p:46eaf9cdaefe92fe1a1d0b66df0c78cc": {
@@ -8436,6 +8677,13 @@
   "judge": "precision.v2",
   "provider": "groq-oss120",
   "reason": "Specific notation example",
+  "relevant": true
+ },
+ "p:545073243d9804ebd4c719023af1a69d": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "cf-oss120",
+  "reason": "Memory cell formation explains the core mechanism of vaccine‑induced immunity.",
   "relevant": true
  },
  "p:5460372809ec3ac2dec2222c076bef5f": {
@@ -8961,6 +9209,13 @@
   "judge": "precision.v2",
   "provider": "cf-oss120",
   "reason": "Chloroplast is the organelle where photosynthesis occurs.",
+  "relevant": true
+ },
+ "p:623a1803d9cd55ed2e7b5ca2a82d678b": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "groq-oss120",
+  "reason": "Binary search is commonly taught as a recursive algorithm in Python.",
   "relevant": true
  },
  "p:624710c8a52d2f15ff7a2b2092688768": {
@@ -9509,11 +9764,25 @@
   "reason": "Core component of Bayes' theorem.",
   "relevant": true
  },
+ "p:73236de8763dfd14fe4e836b9330cb76": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "groq-oss120",
+  "reason": "Odds form is a standard alternative presentation taught early on.",
+  "relevant": true
+ },
  "p:7327b9e2d1407abe29ff93d54c70a541": {
   "intro": false,
   "judge": "precision.v1",
   "provider": "groq-oss120",
   "reason": "Adjuvants are a specialized topic beyond basic vaccine mechanics.",
+  "relevant": true
+ },
+ "p:733ba2a49414cff9a5d8677ceec67edb": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "groq-oss120",
+  "reason": "Core statement of Bayes' theorem is essential and covered in an introductory course.",
   "relevant": true
  },
  "p:733ee031c6176e8fbc5f566d526111f6": {
@@ -9654,6 +9923,13 @@
   "judge": "precision.v2",
   "provider": "groq-oss120",
   "reason": "Goal of solving",
+  "relevant": true
+ },
+ "p:760a4a98dd655826126f32ec47e96dc8": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "groq-oss120",
+  "reason": "A demand schedule is a core element for understanding demand in the aim.",
   "relevant": true
  },
  "p:768049c51265014826d7039c76e67781": {
@@ -10951,6 +11227,13 @@
   "reason": "Different data structure, not needed to explain hash tables",
   "relevant": false
  },
+ "p:984567658939ff1d471b5383ca7946a9": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "groq-oss120",
+  "reason": "Distance calculation is a core introductory application of the Pythagorean theorem.",
+  "relevant": true
+ },
  "p:989441bec1bade9a3d016fd938e80a5f": {
   "intro": true,
   "judge": "precision.v2",
@@ -11105,6 +11388,13 @@
   "reason": "Completing the square is a core introductory method for solving quadratics.",
   "relevant": true
  },
+ "p:9cd3dae7b9a863df5798d65dcd86167c": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "groq-oss120",
+  "reason": "Core definition needed to understand modular arithmetic.",
+  "relevant": true
+ },
  "p:9cf50a0049017937f7ada97dbd766ef0": {
   "intro": true,
   "judge": "precision.v2",
@@ -11124,6 +11414,13 @@
   "judge": "precision.v2",
   "provider": "cf-oss120",
   "reason": "Historical biography, not part of the mechanism",
+  "relevant": false
+ },
+ "p:9d593b7d704dc3c484abfaf49c51a46b": {
+  "intro": false,
+  "judge": "precision.v2",
+  "provider": "groq-oss120",
+  "reason": "Linked lists are a data structure, not a core topic for a basic recursion course.",
   "relevant": false
  },
  "p:9d61c8b22d6fb4c21f35666f668b143c": {
@@ -11693,6 +11990,13 @@
   "reason": "Core concept of equilibrium in supply‑demand analysis.",
   "relevant": true
  },
+ "p:ae81229309a29954ffead978ba8055ad": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "groq-oss120",
+  "reason": "Basic inference rules using Bayes' theorem are part of introductory material.",
+  "relevant": true
+ },
  "p:aea2545b2dcc651d8524e2efe3689d13": {
   "intro": true,
   "judge": "precision.v2",
@@ -11719,6 +12023,13 @@
   "judge": "precision.v2",
   "provider": "groq-oss120",
   "reason": "Tail recursion is an optimization technique beyond a basic introductory course.",
+  "relevant": true
+ },
+ "p:af89f2b103c4484740bcf9fb15dc2f07": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "groq-oss120",
+  "reason": "A supply schedule directly defines the relationship needed for the supply side of the aim.",
   "relevant": true
  },
  "p:afb488b80fe8794a37e5e904f9a7afd5": {
@@ -12386,6 +12697,13 @@
   "reason": "Covers standard patterns taught in an introductory course.",
   "relevant": true
  },
+ "p:c4273d9e9f1bb34bcf16f178ff9afc78": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "groq-oss120",
+  "reason": "Core principle of binary search, taught in introductory courses",
+  "relevant": true
+ },
  "p:c476e632377dc691ba08b63c39fefed9": {
   "intro": false,
   "judge": "precision.v1",
@@ -12601,6 +12919,13 @@
   "judge": "precision.v2",
   "provider": "cf-oss120",
   "reason": "Expresses the relationship central to the law.",
+  "relevant": true
+ },
+ "p:caa30918e181716d7c1eeacde32b81b5": {
+  "intro": true,
+  "judge": "precision.v2",
+  "provider": "groq-oss120",
+  "reason": "Vector form of F=ma is a core part of Newton's second law and covered in introductory physics.",
   "relevant": true
  },
  "p:cac75e3eaee384269349a475cf740a9c": {
