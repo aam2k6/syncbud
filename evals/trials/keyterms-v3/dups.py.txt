@@ -1,0 +1,17 @@
+"""Repeated ideas in a map: after dropping filler words and endings, two labels have the same words.
+Usage: dups.py before.json after.json   (reports, or label lists by id). Wording only, no model."""
+import json,re,sys
+F=set("a an the of in on to and or for with as by from is are what how why its it vs definition concept basics overview role process formula form forms move moves exist exists works work build builds meaning introduction idea theme themes".split())
+def w(l):
+    return frozenset(re.sub(r"(ies)$","y",re.sub(r"(?<=[a-z]{3})s$","",x)) for x in re.findall(r"[a-z0-9]+",l.lower().replace("'s","")) if x not in F)
+def pairs(L):
+    W=[w(l) for l in L]; return [(L[i],L[j]) for i in range(len(L)) for j in range(i) if W[i] and W[i]==W[j]]
+def load(p):
+    d=json.load(open(p)); d=d["cases"] if isinstance(d,dict) and "cases" in d else d["suites"]["aims"]["cases"] if isinstance(d,dict) and "suites" in d else d
+    return {c["id"]:c.get("labels") or c.get("concepts") or c.get("after") for c in d}
+if __name__=="__main__":
+    A,B=load(sys.argv[1]),load(sys.argv[2]); t=[0,0]
+    for k in B:
+        a,b=pairs(A[k]),pairs(B[k]); t[0]+=len(a); t[1]+=len(b); new=[p for p in b if p not in a]
+        if new: print(" ",k,new)
+    print(f"repeated pairs: before {t[0]}, after {t[1]} over {len(B)} maps")

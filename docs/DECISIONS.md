@@ -1000,6 +1000,22 @@ special cases (linear/quadratic/logarithmic time).
   other words ("Slope" / "How to Calculate Slope"), and that the aim's own name could be added. Both are now excluded in
   `spike3.py`; the copy from before is `spike3-before-review.py`. The adoption rule is unchanged. The saved local v3 results are
   from an older script and must not be quoted.
+- **Hosted v3 run (2026-12-29), simulation on saved drafts, not real compiles.** Now 0.653, first control 0.628, v3 0.784 and 0.802; precision 0.911, 0.910,
+  0.971, 0.972; largest map 15; `dups.py` pairs 1, 1, 0, 0; nothing pending. Strict (six doubtful credits removed from all sets, reviewer): 0.617, 0.593,
+  0.773, 0.788. **The numbers are met, but v3 is not adopted, and "beats a same-size control" may not be claimed yet:** see the next point. 0.90 is not met.
+- **The first control was unfair (reviewer):** it started from the maps after the source step (130 concepts), v3 from the voted maps (107), so it had 47 places
+  and v3 used 70 and 73. **Corrected control, fixed before its run:** `control2.py`, same start as v3, candidates are all draft ideas and source headings,
+  `recover.v1`'s prompt, up to the larger size of v3's two runs per map. One run. v3's lower run (0.784, strict 0.773) must beat it, raw and strict. If not, v3 is dropped.
+  Strict, also fixed before the run: the same six credits are removed everywhere, and a fresh reviewer lists the doubtful new credits before seeing any
+  total. Known small handicap: the control may waste a place on a repeat or the aim's own name, which v3 filters out; such picks are reported.
+- **Fair control, result (2026-12-29, one run, 15 of 15 maps, nothing pending):** recall 0.631, precision 0.954, mean size 11.3. It filled 67 of its 74 places; no clear pick
+  of the aim's own name. v3's lower run is 0.784 raw and 0.773 strict. Strict can only lower the control, so **v3 meets the adoption rule**, against this one run and in a
+  simulation. The steps before adoption above still hold.
+- **Also found:** about 8 of 70 added ideas are too advanced for a beginner and 6 to 8 are repeats that `dups.py` misses, so the judge's precision is too high. On the
+  113 known pairs the judge has 2 false matches and 1 miss; the two feed no score here. v3 adds up to 6 ideas, mostly not from drafts: ADR-011 allows neither.
+- **Before adoption, in order:** fair control; ADR-011 amendment; real hosted compiles on all 15; new development aims with a person reading the added ideas;
+  blocked or fixed on the local fallback; CPU timing; Akul's yes; held-out aims once, last. Reviewer's guess for this route: 0.83 to 0.87, not 0.90.
+- The scripts are in `evals/trials/keyterms-v3/` (text copies of what ran, local path replaced; `control2.py` before its run).
 
 ## D-097 Ten development aims from other subjects (2026-12-28)
 - **Why:** the 15 tuning aims are used up (hosted scores 0.829 on the 7 aims a fix was developed on, 0.499 on the rest).
