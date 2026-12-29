@@ -1008,9 +1008,10 @@ special cases (linear/quadratic/logarithmic time).
   `recover.v1`'s prompt, up to the larger size of v3's two runs per map. One run. v3's lower run (0.784, strict 0.773) must beat it, raw and strict. If not, v3 is dropped.
   Strict, also fixed before the run: the same six credits are removed everywhere, and a fresh reviewer lists the doubtful new credits before seeing any
   total. Known small handicap: the control may waste a place on a repeat or the aim's own name, which v3 filters out; such picks are reported.
-- **Fair control, result (2026-12-29, one run, 15 of 15 maps, nothing pending):** recall 0.631, precision 0.954, mean size 11.3. It filled 62 of its 74 places; no clear pick
-  of the aim's own name. v3's lower run is 0.784 raw and 0.773 strict. Strict can only lower the control, so **v3 meets the adoption rule**, against this one run and in a
-  simulation. The steps before adoption above still hold.
+- **Fair control, result (2026-12-29, one run, 15 of 15 maps, nothing pending):** recall 0.631, precision 0.954, mean size 11.3. It filled 62 of its 74 places; one pick is
+  the aim in other words ("Solving the quadratic equation", and it earned a credit) and about six repeat an idea (reviewer). Strict 0.606 (0.595 without that pick's credit). v3's lower run is 0.784 raw and 0.773 strict, so **v3 meets the adoption rule**, against this one run and in a
+  simulation. The steps before adoption above still hold. **The strict check was not blind as promised:** the total was saved, and given to the reviewer, before the
+  doubtful credits were listed. The gap (0.17) is far larger than the credits in doubt.
 - **Also found:** about 8 of 70 added ideas are too advanced for a beginner and 6 to 8 are repeats that `dups.py` misses, so the judge's precision is too high. On the
   113 known pairs the judge has 2 false matches and 1 miss; the two feed no score here. v3 adds up to 6 ideas, mostly not from drafts: ADR-011 allows neither.
 - **Before adoption, in order:** fair control; ADR-011 amendment; real hosted compiles on all 15; new development aims with a person reading the added ideas;
@@ -1296,7 +1297,7 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Expected CPU time, new estimate:** 21.5 to 23 min for the worst map (Big-O), at best an even chance. The one timing run is not used yet.
 - **Scored (2026-12-29), 15 of 15, nothing pending:** local recall 0.790 (0.777 before), precision 0.975 (0.98 before), mean size 10.8. `evals/reports/local-d109.rescored.json`.
   The rise is one credit, "Compound Growth" as exponential growth, which is doubtful: without it 0.777. So **recall held, no gain claimed**; 0.90 is not met.
-  Binary search is the version recorded again with its listed idea kept.
+  Binary search was recorded again with its listed idea kept, and its case was put into the report by hand; the totals were then recomputed.
 
 ## D-110 A background fill that is stopped does not strand its concepts (2026-12-29)
 

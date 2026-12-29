@@ -744,9 +744,14 @@ def test_D_109_minus_one_means_none_of_these_and_nothing_else_is_lost() -> None:
     none = {"topic": -1, "label": "x", "summary": "y"}
     copied = {"topic": -1, "label": "sorted list Requirement", "summary": "y"}
     twice = {"topic": -1, "label": "Same", "summary": "y"}
-    listed = ["Same - a", "Kept - b", "Same - c", "Sorted List Requirement - it must be sorted"]
+    listed = ["Same", "Kept", "Same", "Sorted List Requirement"]
     out = tidy_additions({"additions": [none, copied, twice, real]}, listed)
     assert out == {"additions": [{**copied, "topic": 3}, real]}
+    # source headings are shown bare: only the whole heading is word for word
+    dash = {"topic": -1, "label": "Insertion - deletion", "summary": "y"}
+    part = {"topic": -1, "label": "Trees", "summary": "y"}
+    out = tidy_additions({"additions": [dash, part]}, ["Trees - AVL", "Insertion - deletion"])
+    assert out == {"additions": [{**dash, "topic": 1}]}
     mode = {"label": "Mixes up a and b", "concepts": [-1, 2]}
     ok = {"label": "Another", "concepts": [1]}
     out = tidy_skeleton({"concepts": [], "failure_modes": [mode, {}, ok], "prereqs": []})

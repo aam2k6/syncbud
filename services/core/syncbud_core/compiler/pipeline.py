@@ -254,21 +254,21 @@ def _negative(value: Any) -> bool:
     return isinstance(value, int) and value < 0
 
 
-def tidy_additions(reply: Any, topics: Sequence[str]) -> Any:
+def tidy_additions(reply: Any, labels: Sequence[str]) -> Any:
     """ "topic: -1" is the model's way to say that no topic fits. It also writes it beside a
     label copied word for word from the list: then the list decides, and the pick stays (D-109).
-    `topics`: as the model saw them, "label" or "label - summary"."""
+    `labels`: the listed ones, in the order the model saw them."""
     found = reply.get("additions") if isinstance(reply, dict) else None
     if not isinstance(found, list):
         return reply
-    labels = [t.split(" - ", 1)[0].strip().casefold() for t in topics]
+    listed = [x.strip().casefold() for x in labels]
     keep = []
     for a in found:
         if isinstance(a, dict) and _negative(a.get("topic")):
             label = str(a.get("label", "")).strip().casefold()
-            if not label or labels.count(label) != 1:
+            if not label or listed.count(label) != 1:
                 continue
-            a = {**a, "topic": labels.index(label)}
+            a = {**a, "topic": listed.index(label)}
         keep.append(a)
     return {**reply, "additions": keep}
 
@@ -531,6 +531,7 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
             log.warning("compile.coverage_failed", error=str(exc)[:200])
 
         async def review(concepts: list[str], dropped: list[str]) -> Any:
+            labels = [t.split(" - ", 1)[0] for t in dropped]  # shown as "label - summary"
             return await llm(
                 CoverageAdditions,
                 "compiler/CoverageAdditions.json",
@@ -545,7 +546,7 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                 ),
                 temperature=0.0,
                 max_tokens=1200,
-                local_fix=_tidied(lambda r: tidy_additions(r, dropped), "CoverageAdditions"),
+                local_fix=_tidied(lambda r: tidy_additions(r, labels), "CoverageAdditions"),
             )
 
         try:  # D-092: ideas the drafts named but consensus dropped; best effort, like above

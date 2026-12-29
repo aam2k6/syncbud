@@ -23,7 +23,7 @@
    "max_map_size": 15,
    "map_cap": 15,
    "mean_precision": null,
-   "median_seconds": 278.7,
+   "median_seconds": 265.5,
    "cases": [
     {
      "id": "bayes",
@@ -2694,14 +2694,12 @@
     }
    ],
    "recall_pending_aims": [
-    "binary-search",
     "recursion",
     "compound-interest",
     "newton-2",
     "modular-arithmetic"
    ],
-   "wall_seconds": 4434.9,
-   "judge_pending": 26
+   "note": "binary-search recorded again and merged by hand; scores in local-d109.rescored.json; seconds are not speed evidence"
   }
  },
  "failures": [],
