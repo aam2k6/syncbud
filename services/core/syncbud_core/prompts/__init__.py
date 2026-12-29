@@ -18,7 +18,7 @@ VERSIONS: dict[str, int] = {
     "aim_type": 1,
     "skeleton": 1,
     "concept_details": 1,
-    "concept_details_local": 1,
+    "concept_details_local": 2,
     "code_draft": 1,
     "rubric_items": 1,
     "rubric_items_long": 1,

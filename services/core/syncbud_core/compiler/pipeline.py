@@ -189,7 +189,9 @@ def tidy_details(reply: Any, drop: bool) -> Any:
     """Keep the usable concepts of a local details reply; the rest are asked again (D-093).
 
     The prompt says to mark essential relations, and the model often leaves the mark off the
-    others: no mark means not essential, but only when the concept has a marked relation.
+    others: no mark means not essential. Without any mark in the concept, the first relation is
+    the essential one: they are listed as they should be taught, and in the recordings the first
+    is essential in 630 of 637 usable concepts (D-111).
     Without `drop` (the last round, nobody asks again) or without one usable concept, every
     concept stays, so an invalid reply still gets its repair call."""
     concepts = reply.get("concepts") if isinstance(reply, dict) else None
@@ -198,10 +200,12 @@ def tidy_details(reply: Any, drop: bool) -> Any:
     kept, tidy = [], []
     for c in map(_with_exercise, concepts):
         rels = c.get("relations") if isinstance(c, dict) else None
-        if isinstance(rels, list) and any(
-            isinstance(r, dict) and r.get("essential") is True for r in rels
-        ):
-            tidied = [{"essential": False, **r} if isinstance(r, dict) else r for r in rels]
+        marks = [r.get("essential") for r in rels or [] if isinstance(r, dict)] if rels else []
+        if isinstance(rels, list) and (True in marks or (marks and set(marks) == {None})):
+            tidied = [
+                {"essential": k == 0 and True not in marks, **r} if isinstance(r, dict) else r
+                for k, r in enumerate(rels)
+            ]
             c = {**c, "relations": tidied}
         tidy.append(c)
         try:

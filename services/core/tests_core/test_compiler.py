@@ -420,10 +420,20 @@ def _detail(index: int, *marks: bool | None) -> dict[str, Any]:
     }
 
 
+def test_D_111_without_any_mark_the_first_fact_is_the_essential_one() -> None:
+    out = tidy_details({"concepts": [_detail(0, None, None, None)]}, drop=True)
+    assert [r["essential"] for r in out["concepts"][0]["relations"]] == [True, False, False]
+    ConceptDetails.model_validate(out)
+    # a mark the model did make is never overruled, and nothing is invented for an empty concept
+    for c in (_detail(1, False, False), _detail(2, None, False), _detail(3)):
+        assert tidy_details({"concepts": [c]}, drop=False)["concepts"] == [c]
+
+
 def test_D_093_usable_concepts_of_a_partly_invalid_reply_are_kept() -> None:
-    reply = {"concepts": [_detail(0, True, None), _detail(1, None, None), _detail(2, True)]}
+    reply = {"concepts": [_detail(0, True, None), _detail(1, False, None), _detail(2, True)]}
     out = tidy_details(reply, drop=True)
-    # 0: an unmarked fact beside a marked one is not essential; 1: nothing marked, ask again
+    # 0: an unmarked fact beside a marked one is not essential; 1: one marked as not essential and
+    # none as essential, ask again
     assert [c["index"] for c in out["concepts"]] == [0, 2]
     assert [r["essential"] for r in out["concepts"][0]["relations"]] == [True, False]
     ConceptDetails.model_validate(out)
@@ -433,7 +443,7 @@ def test_D_093_usable_concepts_of_a_partly_invalid_reply_are_kept() -> None:
     with pytest.raises(ValidationError):
         ConceptDetails.model_validate(last)
     # no usable concept: the repair call sees the whole reply
-    assert len(tidy_details({"concepts": [_detail(1, None)]}, drop=True)["concepts"]) == 1
+    assert len(tidy_details({"concepts": [_detail(1, False)]}, drop=True)["concepts"]) == 1
     assert tidy_details([1], drop=True) == [1]
     assert tidy_details({"concepts": ["x"]}, drop=True) == {"concepts": ["x"]}
 

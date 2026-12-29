@@ -1311,3 +1311,18 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   restart loses a queued attempt. If the database is still away during the clean-up, nothing is queued either. A sweep that queues forgotten
   partial maps again would cover all three. A fill saves only at its end, so one that needs more than 30 minutes starts from zero each time. A second stop during
   the clean-up queues nothing.
+
+## D-111 Local details: two to four facts, and the first fact is the essential one when none is marked (2026-12-29)
+
+- **Why:** the CPU limit (D-109). Big-O notation, the slowest map, writes six facts for most ideas; most other local maps have two or three.
+- **Change 1 (corrects a rejection in D-093):** a local concept with no mark at all gets its first fact marked essential, instead of being asked again. D-093 called
+  this a guess. The recordings now answer it: in 630 of 637 usable concepts the first fact is essential, and the prompt asks for the order of teaching. It saves 54 of
+  84 rejected concepts in 234 recorded replies. A concept where the model marked something, even only "false", is still asked again.
+- **Change 2:** the local details prompt asks for 2 to 4 facts, not 1 to 6 (`concept_details_local.v2`). Hosted requests are unchanged.
+- **Measured before adopting (28 recorded requests, 6 aims, 73 concepts, same model):** usable 67 before, 68 with change 1, 72 with both; output tokens 12,685 to
+  9,841 (-22%), Big-O 2,900 to 2,156 (about 1.4 min on this CPU at 9 tokens/s); calls for concepts asked again are not counted.
+- **Cost:** fewer essential facts per usable concept, 1.40 to 1.19 (Big-O 1.9 to 1.6). The kind of exercise changed for 8 concepts.
+- **Change 2 without change 1 is not acceptable:** usable concepts fell from 67 to 62.
+- **Also measured, no gain:** 4 or 6 CPU threads instead of the default (8.7 tokens/s against 9.4). One-line JSON for the details: 83 of 129 concepts usable against 112
+  (stopped after 50 of 70 replies), so rejected, as in D-093.
+- **To do:** record all 15 aims again. Concept labels come from earlier steps, so recall and precision should not change; this is checked, not assumed.
