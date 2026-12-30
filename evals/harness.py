@@ -176,6 +176,7 @@ class Report:
     failures: list[str] = field(default_factory=list)
     prompts: dict[str, int] = field(default_factory=dict)  # prompt versions used
     effort: str | None = None  # gpt-oss reasoning effort of a strong hosted run
+    recover: bool = False  # with the recovery step, which learners do not get (D-113)
 
 
 def pin_prompts(pins: list[str]) -> dict[str, int]:
@@ -686,6 +687,7 @@ async def main(argv: list[str] | None = None) -> int:
     rep = Report(a.model + (" + hosted" if a.hosted else ""), a.mode)
     rep.prompts = pin_prompts(a.prompt)
     rep.effort = a.effort if a.hosted == "strong" else None
+    rep.recover = a.recover
     suites = ["types", "red", "matcher", "aims"] if a.suite == "all" else [a.suite]
     try:
         for s in suites:

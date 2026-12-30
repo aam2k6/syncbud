@@ -11,8 +11,9 @@ from __future__ import annotations
 
 import re
 
-# Raise when the rule changes: seed maps made under an older rule are compiled again.
-RULES = 1
+# Raise when code changes what a finished map holds: seed maps made under older rules are compiled
+# again. 2: the recovery step is off (D-113) and code decides plain calculations (D-112).
+RULES = 2
 
 _BEFORE = (
     r"(?:(?:the|a|an|basic|simple|calculating|computing|finding|evaluating|using|applying|"

@@ -3,8 +3,11 @@
 Updated after every working step, so work can resume from here.
 
 ## M1.5 now (2026-12-30): the recovery step is off
-- **Recall as it will ship: hosted 0.546, local 0.755; target 0.90, not met.** The step reached 0.653 and 0.790 but added too many repeats: precision 0.864, limit 0.888
+- **Recall as it will ship: hosted 0.546, local 0.755; target 0.90, not met.** The step reached 0.653 and 0.790 but added too many repeats and
+  doubtful ideas (4 clear, 8 unsure of 45): precision 0.864, limit 0.888
   (ADR-011 C, D-113; an AI reviewer's marks, all 12 planted bad ideas caught). Figures below that include the step are history.
+- **Limits of the 0.546:** the 15 tuning aims, compiled on older code (f0a41b9), and the judge contradicts itself: 0.490 without five disputed credits, 0.479 with every
+  twice-answered link refused. The judge also fails its own pair check (110 of 113, 3 false matches, D-114), so every score here can be too high.
 - **Before the "M1.5 part 1" PR:** re-record the maps that changed, the matcher pair check (D-107, a reviewer is deciding), browser recordings of Recursion and Bayes,
   full CI checks, final review.
 - **Route to 0.90:** v3 key terms (D-096), with a repeat filter, and the same blind check of its added ideas before anything ships.

@@ -730,3 +730,14 @@ async def test_D_102_one_failing_check_is_not_an_outage() -> None:
         jobs += 1
         await run_fill({"redis": redis}, store, deps, aim.id, *args[1:])
     assert jobs == FILL_ATTEMPTS
+
+
+def test_D_113_the_worker_never_turns_the_recovery_step_on() -> None:
+    from types import SimpleNamespace
+
+    from syncbud_worker.main import compile_deps
+
+    ctx = {"redis": None, "kernels": FakeKernels(), "store": InMemoryLearningStore()}
+    aim = SimpleNamespace(id=uuid.uuid4(), user_id=uuid.uuid4())
+    router = Router(RouterConfig(local=Provider("local", "m", hosted=False)), FakeLLM())
+    assert compile_deps(ctx)(router, aim).recover is False

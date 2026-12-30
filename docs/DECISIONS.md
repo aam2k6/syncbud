@@ -1185,6 +1185,7 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   of output, and one failure costs more).
 
 ## D-107 Merge M1.5 in two parts; what the merge still needs (2026-12-28, plan approved by an independent reviewer)
+- **Changed 2026-12-30: the PR goes without the recovery step (D-113).**
 - **Decision:** open a PR "M1.5 part 1, target not met" with the recovery step and the audit fixes as soon as ADR-011's A to E hold. **Why:**
   finished work waits behind a score with no date, and the M2 branch drifts (13 files conflict). **Not a lower target:** 0.90 stays,
   `recall_met` stays false, M1.5 stays open.
@@ -1386,6 +1387,9 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Decision (ADR-011: "if C fails, the step is switched off before the merge"):** `Deps.recover` is off. Learners do not get it; evals can turn it on (`--recover`).
 - **What this costs:** the numbers without it are the ones to report: hosted recall 0.546, local 0.755 (0.653 and 0.790 with it). The 0.90 target is unchanged and still open.
   Compiles make one call less, so D's time limit is not made worse. FR-AIM-4 is no longer broken by this step.
+- **Review (2026-12-30): switching off is right, numbers reproduced.** C fails if 5 or more of the 8 unsure ideas are bad and passes with 3 or fewer. The planted ideas were easy: they
+  show the marker is not too lenient, not that it is not too strict. Maps already stored keep recovered ideas (only this laptop has any; `main` never had the step);
+  `RULES` is raised, so seed maps are made again. Eval reports now say whether the step was on.
 - **Next:** v3 key terms (D-096) stays the main route. Its added ideas must pass the same kind of check, with a repeat filter first.
 - **Rejected:** a second reviewer or a softer reading of "unsure" (a rule changed after its result); removing the code (a better filter may make it worth another trial).
 
@@ -1400,3 +1404,9 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   until Akul decides or the judge is repaired (a new judge prompt means judging every score again).
 - **What a report must say:** "X of 113 right; known failures: names", never just "passed". Both false matches are real judge errors: scoring blocks those exact links, but
   a similar new label could still be credited and raise recall. CI replays recorded answers, so it sees a worse judge only after a new recording.
+- **Result (2026-12-30, 33 new questions, 3 requests, first answers): 110 of 113, still red.** "Continuous compounding concept" is now refused, but two new false matches came: "shift of a curve
+  versus movement along it" / "Shifts in Demand" and "oxygen release" / "Water splitting (photolysis)". All 3 false matches are overruled pairs. Judge alone: 6 of 7, "Calvin cycle" missed.
+- **Repair or not (fresh reviewer, 2026-12-30): no repair before the "part 1" PR.** Keep judge.v4, ask Akul to accept the four wrong answers by name; a no means the repair comes first. A real
+  repair (one candidate per question, one provider, 3 votes, 120 new pairs labelled without the judge's model family, two drafts at most, one unseen run) takes 195 to 235 requests,
+  3 days or more. **It must happen before any score decides something** (v3, the 0.90 target). The gate asks one candidate per question while scoring shows up to 5, so it does not test the scoring format.
+- **Also known, not in CI:** v4 misses at least "Killing of the King" and "Camel Caravans" in the story pairs (`matcher_pairs_stories.jsonl`).
