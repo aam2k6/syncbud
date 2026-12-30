@@ -1208,6 +1208,9 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Precision for C, rule fixed before anyone fills in the sheet (2026-12-29):** a person marks the 45 added hosted ideas (`docs/review/recovered-ideas-hand-check.md`). An added idea
   counts as good if it is on topic and not a repeat. Ideas that were on the map before keep the judge's mark on both sides. C's own limit applies: mean precision
   after the step at least 0.888 (0.908 less 0.02). H's stricter 95% stays, for the SRS change. If it fails, the step is switched off before the merge.
+- **Who marks the 45 ideas (Akul, 2026-12-30: "ask the reviewer to reply"):** a fresh reviewer agent, not a person. So this is an AI check and is always reported as one; it
+  does not count as H's check by a person. Fixed before it ran: 12 known-bad ideas (repeats and off-topic) are mixed in, unannounced. The marks are used only if at least
+  10 of the 12 are called bad. "Unsure" counts as bad. One run, first answer stands. The 0.888 limit above is unchanged.
 - **C on the local model, current code (2026-12-29):** the step added 16 ideas on 4 of the 15 maps. Without them recall 0.755, with them 0.790; precision 0.973 to 0.975 (same
   unproven judge); no credit is lost anywhere. `local-d111-norecover.rescored.json`, `local-d111.rescored.json`. No new compile: the ideas were taken out of the same maps.
 - **For every comparison from now on:** raw score first, then with all twice-answered links refused, and accepted. v3 against its fair control survives both (0.764 to 0.608, 0.795 to 0.699).
