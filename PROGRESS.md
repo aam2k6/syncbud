@@ -7,7 +7,8 @@ Updated after every working step, so work can resume from here.
   doubtful ideas (4 clear, 8 unsure of 45): precision 0.864, limit 0.888
   (ADR-011 C, D-113; an AI reviewer's marks, all 12 planted bad ideas caught). Figures below that include the step are history.
 - **Limits of the 0.546:** the 15 tuning aims, compiled on older code (f0a41b9), and the judge contradicts itself: 0.490 without five disputed credits, 0.479 with every
-  twice-answered link refused. The judge also fails its own pair check (110 of 113, 3 false matches, D-114), so every score here can be too high.
+  twice-answered link refused. The judge also fails its own pair check (110 of 113, 3 false matches, D-114), so every score here can be too high:
+  about 0.491 hosted and 0.728 local by a reviewer's reading. **Until the judge is repaired these scores decide nothing (ADR-012).** The repair comes right after the PR.
 - **Before the "M1.5 part 1" PR:** re-record the maps that changed, the matcher pair check (D-107, a reviewer is deciding), browser recordings of Recursion and Bayes,
   full CI checks, final review.
 - **Route to 0.90:** v3 key terms (D-096), with a repeat filter, and the same blind check of its added ideas before anything ships.

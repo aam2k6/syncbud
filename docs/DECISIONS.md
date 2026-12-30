@@ -1409,4 +1409,6 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Repair or not (fresh reviewer, 2026-12-30): no repair before the "part 1" PR.** Keep judge.v4, ask Akul to accept the four wrong answers by name; a no means the repair comes first. A real
   repair (one candidate per question, one provider, 3 votes, 120 new pairs labelled without the judge's model family, two drafts at most, one unseen run) takes 195 to 235 requests,
   3 days or more. **It must happen before any score decides something** (v3, the 0.90 target). The gate asks one candidate per question while scoring shows up to 5, so it does not test the scoring format.
+- **Accepted for this PR by a fresh reviewer (2026-12-30; Akul delegated: "ask reviewer"): ADR-012.** Exactly four names; Akul confirms at the merge. Until the judge is repaired
+  the recall scores decide nothing, v3 included.
 - **Also known, not in CI:** v4 misses at least "Killing of the King" and "Camel Caravans" in the story pairs (`matcher_pairs_stories.jsonl`).

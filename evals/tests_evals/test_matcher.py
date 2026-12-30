@@ -610,3 +610,15 @@ async def test_D_114_only_the_accepted_failure_itself_passes() -> None:
     other = await _pairs(_Oracle({_ordinary(False)}), known)  # as many wrong, but another one
     assert other["passed"] is False
     assert (await _pairs(_Oracle(), known))["passed"] is False  # right now: take it off the list
+
+
+def test_ADR_012_exactly_four_failures_are_accepted_and_no_fifth() -> None:
+    from evals.rescore import known_failures
+
+    names = {(x["gate"], x["concept"], x["label"]) for x in known_failures()}
+    assert names <= {
+        ("pairs", "shift of a curve versus movement along it", "Shifts in Demand"),
+        ("pairs", *OVERRULED),
+        ("pairs", "oxygen release", "Water splitting (photolysis)"),
+        ("judge_only", *CALVIN),
+    }
