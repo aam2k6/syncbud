@@ -1232,7 +1232,7 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
     limit is set after seeing them, and the PR must say so.
   - **Option 2:** a new judge prompt: every saved answer is asked again, days of quota.
   - **Option 3:** delete or relabel pairs: rejected, the labels are right.
-  - Leaning to option 1b; a fresh reviewer decides before it is applied (CLAUDE.md B.5).
+  - Option 1b was **rejected** by the fresh reviewer on 2026-12-30; see D-114. (Its counts were off: at most 35 new questions, and 7 gated pairs decided by an alias.)
 
 ## D-108 A maths exercise only for an idea it is about (2026-12-28, found by the review of the browser recordings)
 - **Defect:** the model picks a math family for a concept, and the compile only checked that the family's exercise can be generated. The local model picks
@@ -1388,3 +1388,15 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   Compiles make one call less, so D's time limit is not made worse. FR-AIM-4 is no longer broken by this step.
 - **Next:** v3 key terms (D-096) stays the main route. Its added ideas must pass the same kind of check, with a repeat filter first.
 - **Rejected:** a second reviewer or a softer reading of "unsure" (a rule changed after its result); removing the code (a better filter may make it worth another trial).
+
+## D-114 The matcher pair check stays at zero errors; a known failure passes only by name (2026-12-30, decided by a fresh reviewer)
+
+- **Why not option 1b (D-107):** any limit above zero on the 19 overruled pairs, set after seeing 2 failures, loosens the gate.
+- **Rule, fixed before the new questions are asked:** (1) all 113 pairs in one gate, now with the golden aliases, as scoring calls the matcher; 0 wrong, 0 pending.
+  (2) A pair that an alias decides no longer tests the judge, so the judge is asked again without the alias; 0 wrong. (3) The first answers stand: no asking again,
+  no relabelling. (4) `evals/golden/matcher_known_failures.json` lists wrong answers accepted by exact gate, aim, concept and label. **It is empty, and only Akul may
+  add to it.** Any other wrong answer fails, and so does an accepted one that comes right, until it is taken off the list.
+- **Expected:** "quadratic formula" / "Derivation of quadratic formula" stays wrong in gate 1 and "Calvin cycle" / "Light-Independent Reactions" in gate 2, so the check stays red
+  until Akul decides or the judge is repaired (a new judge prompt means judging every score again).
+- **What a report must say:** "X of 113 right; known failures: names", never just "passed". Both false matches are real judge errors: scoring blocks those exact links, but
+  a similar new label could still be credited and raise recall. CI replays recorded answers, so it sees a worse judge only after a new recording.
