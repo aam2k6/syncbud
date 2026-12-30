@@ -149,6 +149,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate explicitly names modular multiplication."
  },
+ "09146a8ff7a76bd3c3da03687bceb216": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Newton's second law statement describes the law, not the net force itself."
+ },
  "097e3e0a6e78a527da700a075f6f5b70": {
   "chose": "Cinderella's Lost Shoe",
   "judge": "judge.v4",
@@ -329,6 +335,12 @@
   "provider": "groq-oss120",
   "reason": "Candidate 1 directly refers to the call stack."
  },
+ "1449e6923bfff1d10ef9e009106b2de2": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Quadratic Formula is a solving method, not a time complexity."
+ },
  "1453258309e13930d54487d21b9df5e6": {
   "chose": "Stack Overflow",
   "judge": "judge.v4",
@@ -503,6 +515,12 @@
   "provider": "groq-oss120",
   "reason": "Candidate 1 names the recursive case."
  },
+ "19a8af7998f57e4f16b4be03320f5aa2": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Linear Search is O(n), not logarithmic time."
+ },
  "1a27235286a06929125965a2c261b983": {
   "chose": "Sorted Data Requirement",
   "judge": "judge.v4",
@@ -670,6 +688,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Candidate 1 directly addresses the effect of pressure on gaseous equilibria."
+ },
+ "21e80002b7f39ceee5c60b1ce6a5ffa3": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Binary Search Tree Basis is about trees, not boundary updates."
  },
  "221996f9583272f6047e8157d5e5dbe0": {
   "chose": "Mass and inertia",
@@ -875,6 +899,12 @@
   "provider": "groq-oss120",
   "reason": "R-squared is the coefficient of determination"
  },
+ "27e1c89b5479b454f908f7f13cba7e7b": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Label compares two types; not a direct name for oxygen release."
+ },
  "27fd7b10c3e69a3a2f3bcda0b140d8ed": {
   "chose": "What is Residual Error",
   "judge": "judge.v4",
@@ -946,6 +976,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "Different collision‑resolution method"
+ },
+ "2a68cb8e47b1fce0de430d7231d9f954": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Continuous Compounding Formula is a specific formula, not the general concept."
  },
  "2a772dba2bced79a70ee1e023c641417": {
   "chose": "Asymptotic Behavior",
@@ -1127,6 +1163,12 @@
   "provider": "cf-oss120",
   "reason": "None of the candidates directly name net (resultant) force."
  },
+ "332bf207a75285a5206ef798b9c5ee33": {
+  "chose": "Roots of the Equation",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Roots of the Equation directly names the required concept."
+ },
  "333e020ff93c0508915fc517b6f8390f": {
   "chose": null,
   "judge": "judge.v4",
@@ -1192,6 +1234,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "No candidate directly names B cells."
+ },
+ "36a4dd78b21cecaef082d54b5f099420": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Shift in Demand is a specific shift, not the distinction between shift and movement."
  },
  "36d08bb6ea9f2c44ee28934602c59d63": {
   "chose": null,
@@ -1427,6 +1475,12 @@
   "provider": "cf-oss120",
   "reason": "No candidate denotes the remainder in modular arithmetic."
  },
+ "3db73ed87125eef0d4d66f23821209b5": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Call stack mechanics describes the mechanism, not the overflow condition itself."
+ },
  "3dde56382379d6895842782113ea96f3": {
   "chose": "Calvin cycle (light‑independent reactions)",
   "judge": "judge.v4",
@@ -1529,6 +1583,12 @@
   "provider": "groq-oss120",
   "reason": "Related but not the same concept"
  },
+ "417b214c5345b1f417110db51b3a93f7": {
+  "chose": "Light Reactions",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate is a synonym for light‑dependent reactions."
+ },
  "417d2e7340cb458023085c5b78c6d1a1": {
   "chose": null,
   "judge": "judge.v4",
@@ -1624,6 +1684,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Candidate 1 discusses simple interest directly."
+ },
+ "456987f0f8097ef7986bf165a70f0275": {
+  "chose": "Water splitting (photolysis)",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Water splitting (photolysis) describes the oxygen‑releasing process."
  },
  "459d46642f3118cb631051750a492ff7": {
   "chose": null,
@@ -1835,6 +1901,12 @@
   "provider": "cf-oss120",
   "reason": "Candidate 3 refers to the time period, i.e., the compounding period."
  },
+ "4e8fdb5f2060577623554450ce85ae3b": {
+  "chose": "Marginal Probability",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate directly names the marginal probability concept."
+ },
  "4ef494a4cac36b0ba100a43bb295d7bf": {
   "chose": "Chlorophyll Function",
   "judge": "judge.v3",
@@ -1900,6 +1972,12 @@
   "judge": "judge.v4",
   "provider": "cf-oss120",
   "reason": "Candidates do not describe boundary updates or low/high adjustments."
+ },
+ "51af71f02d34291fab77e693b77cdbda": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate is a broader topic, not the specific O(1) average lookup concept."
  },
  "51e3dbf6416d44722c34816282f5bb32": {
   "chose": "Chaining",
@@ -2189,6 +2267,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate contrasts recursion with iteration"
  },
+ "5c5ef2df4ce763c793cb2e0a310faa71": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Associative array is a broader structure, not the specific buckets concept."
+ },
  "5c92737b37782e5ad996b3e1fb672dd5": {
   "chose": "Oxygenic vs. Anoxygenic",
   "judge": "judge.v3",
@@ -2362,6 +2446,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Candidate 1 includes 'Likelihood' directly."
+ },
+ "66e7388bf883329a797c6c23abe038f0": {
+  "chose": "Shifts in Demand",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate names the shift of the demand curve."
  },
  "6711b6d9dab7b3de5d4404ad55aed42f": {
   "chose": null,
@@ -2975,6 +3065,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate isolates the legs concept"
  },
+ "7e7c62d1b8008048c2e735717f19700c": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Multiple linear regression is a broader method, not the specific line of best fit."
+ },
  "7f1131f5f002cbf3a4690fd9eccea35f": {
   "chose": null,
   "judge": "judge.v4",
@@ -3065,6 +3161,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate explicitly names residuals."
  },
+ "853e1527361912d4a5362f7515cb60c4": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Linear relationship refers to a functional relationship, not linear time complexity."
+ },
  "854fc2722e8082d90c1e3a3f7622e796": {
   "chose": "Asymptotic Analysis",
   "judge": "judge.v4",
@@ -3124,6 +3226,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Both candidates 1 and 2 describe Newton's second law (F=ma)."
+ },
+ "873ec979a3627a1cf083b893e85eb05d": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Anoxygenic photosynthesis does not release oxygen."
  },
  "879c0a009e8284af0da1d37c1ea53d77": {
   "chose": null,
@@ -3196,6 +3304,12 @@
   "judge": "judge.v4",
   "provider": "cf-oss120",
   "reason": "No candidate directly names light‑dependent reactions."
+ },
+ "8ca1e8cdf0f4756475c9d1e359b9bee6": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Immune system training is broader than herd immunity."
  },
  "8cc47f29496d6b8f4c0772db3097864a": {
   "chose": "Chaining + Chaining Method",
@@ -3310,6 +3424,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "Array ordering is synonymous with sorted input"
+ },
+ "922a74ebe62d42c4d8e52f5ede5a9fb2": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Non‑Euclidean geometry is unrelated to the concept of legs."
  },
  "927d253f4c1f8e45cbac31c8dc3061a5": {
   "chose": "Division Remainder",
@@ -3485,6 +3605,12 @@
   "provider": "groq-oss120",
   "reason": "Candidate describes the derivation of the quadratic formula, which is the same concept."
  },
+ "982d4386825f7228dd31b35baf1c4328": {
+  "chose": "Euclidean Distance in Coordinates",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate names the Euclidean distance formula, which is the distance between two points."
+ },
  "983e6a5b7be161647f3911e7debeb403": {
   "chose": "Maximizing Overall Happiness",
   "judge": "judge.v4",
@@ -3496,6 +3622,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "No candidate addresses curve shift vs movement"
+ },
+ "98d87d9eeaa07e9782178465dda33516": {
+  "chose": "stack overflow",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate exactly matches the stack overflow condition."
  },
  "9927351753bd64cc418f34810082f203": {
   "chose": null,
@@ -3833,6 +3965,12 @@
   "provider": "groq-oss120",
   "reason": "Candidate directly names the call stack concept."
  },
+ "a74d827e2e253a75ef6252ebd72c445f": {
+  "chose": "Search Halves Iteratively",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Search Halves Iteratively describes halving the search interval."
+ },
  "a7612e9dbd8647b3a95c913d38674d04": {
   "chose": null,
   "judge": "judge.v4",
@@ -3953,6 +4091,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate directly names reversible reaction."
  },
+ "abe9ac6b3de68c93953afa4cd0861ec1": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Artificial photosynthesis is a different concept."
+ },
  "ac38a24200890639bdd6b6dcca871636": {
   "chose": "Remainder Operation",
   "judge": "judge.v3",
@@ -4012,6 +4156,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "Equivalent notation for average O(1) lookup"
+ },
+ "b0155baa5adf5d9ff9abd4b90c9d70b9": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Continuous compounding concept is a narrower case of exponential growth."
  },
  "b03872ecf7dca2b111e18d2cd947f2a2": {
   "chose": null,
@@ -4469,6 +4619,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate refers to herd or community immunity"
  },
+ "c644111490dbb82e32430f22f63f2aad": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Antigen recognition is not the same as antibody."
+ },
  "c66fcf40aa5dc6ef5e2e9a35a4a2d071": {
   "chose": null,
   "judge": "judge.v4",
@@ -4516,6 +4672,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "No candidate names shortage or surplus"
+ },
+ "c8ead8fec30a19d899f4f3626212fdc3": {
+  "chose": "Logarithmic Time Complexity",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate exactly names logarithmic time complexity."
  },
  "c8f1389b19a93fe8b07ca1dfca95453e": {
   "chose": "Legs of a Right Triangle",
@@ -4637,6 +4799,12 @@
   "provider": "groq-oss120",
   "reason": "No candidate names antibody or its synonym."
  },
+ "ce2b6bbe7870209506cb15da181b88a5": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Protective immunity is a related concept, not herd immunity."
+ },
  "ce9d853e3cf59c25760256c8f68309ee": {
   "chose": "Carbon Fixation Process",
   "judge": "judge.v3",
@@ -4684,6 +4852,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "Exact match of linear time label"
+ },
+ "d04ae521e61619c1ceebb1aa0b06bb71": {
+  "chose": "Exponential Growth of Savings",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Exponential Growth of Savings names the same concept."
  },
  "d05cc6bb4cd70bce0ef620572ea7a804": {
   "chose": null,
@@ -4828,6 +5002,12 @@
   "judge": "judge.v4",
   "provider": "groq-oss120",
   "reason": "Ignoring Constant Factors matches dropping constant factors."
+ },
+ "d4e06ea0a9aef1427cb8449141d691fc": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Time complexity is a general category, not specifically linear time."
  },
  "d52204919b7010b69008093920450092": {
   "chose": "Chaining Method",
@@ -5237,6 +5417,12 @@
   "provider": "groq-oss120",
   "reason": "Candidate 1 explicitly names the slope of the fitted line."
  },
+ "e55d89a64df3f78819b926582fdf862f": {
+  "chose": "Legs of a Right Triangle",
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Candidate directly refers to the legs of a right triangle."
+ },
  "e59f267d435786e8efeff7b3828a028c": {
   "chose": "Y-Intercept",
   "judge": "judge.v4",
@@ -5482,6 +5668,12 @@
   "judge": "judge.v3",
   "provider": "cf-oss120",
   "reason": "Candidate 1 names free‑body diagram (with a minor qualifier)."
+ },
+ "f09bad59af7c89fa9034a0de195d6000": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Compound Interest Concept is broader than just exponential growth."
  },
  "f0c304b7bc11a078e02ab26104d4e6ca": {
   "chose": null,
@@ -5830,6 +6022,12 @@
   "judge": "judge.v3",
   "provider": "groq-oss120",
   "reason": "Covers both shortage and surplus"
+ },
+ "fbd6c32d45fc1a422669956dcfeb2fb3": {
+  "chose": null,
+  "judge": "judge.v4",
+  "provider": "groq-oss120",
+  "reason": "Interest Rate is a different component than principal."
  },
  "fbe4cdfa36266dd16df62b56b16463ce": {
   "chose": "Legs of triangle",
