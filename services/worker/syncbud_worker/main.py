@@ -60,7 +60,7 @@ async def run_compile(
         last["stage"] = stage
         await events.publish(redis, aim.user_id, events.compile_progress(aim.id, stage, message, n))
 
-    running: set[uuid.UUID] = ctx.setdefault("compiling", set())
+    running: set[uuid.UUID] = ctx.setdefault("compiling", set())  # made in startup
     running.add(aim.id)  # the sweep leaves these alone, however long the laptop slept
     try:
         result = await _compile_and_save(ctx, store, deps_for, aim, progress, last)
@@ -419,6 +419,8 @@ async def sweep_stale_compiles(ctx: dict[str, Any]) -> int:
 
 
 async def startup(ctx: dict[str, Any]) -> None:
+    # ARQ hands every job its own copy of ctx: only a set made here is shared with the sweep.
+    ctx["compiling"] = set()
     config = from_env()
     ctx["store"] = PostgresLearningStore.from_url(
         os.environ.get(

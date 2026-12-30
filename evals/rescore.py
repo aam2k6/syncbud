@@ -134,7 +134,7 @@ async def _pair_matches(
 
 
 def known_failures() -> list[dict[str, str]]:
-    """Wrong answers the owner has accepted by name (D-114). Only the owner may add one."""
+    """Wrong answers accepted by name for the "part 1" pull request (ADR-012). None may be added."""
     path = ROOT / "golden" / "matcher_known_failures.json"
     return list(json.loads(path.read_text()))
 
@@ -148,7 +148,7 @@ async def check_pairs(
     """The labelled pairs, each with its aim and golden aliases, as in scoring. Gate "pairs": the
     matcher must accept every true pair and reject every false one. Gate "judge_only": a pair an
     alias decides no longer tests the judge, so the judge is asked again without aliases. No
-    limit above zero: a wrong answer passes only if the owner accepted that very one, and an
+    limit above zero: a wrong answer passes only if that very one was accepted (ADR-012), and an
     accepted one that comes right fails until it is taken off the list (D-114). Pairs marked
     `"same": null` are close calls, reported but not gated."""
     rows = [json.loads(x) for x in (ROOT / "golden" / name).read_text().splitlines() if x.strip()]

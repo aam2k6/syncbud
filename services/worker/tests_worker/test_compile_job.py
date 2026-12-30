@@ -23,6 +23,8 @@ from syncbud_worker.main import (
     compile_aim_job,
     run_compile,
     run_fill,
+    shutdown,
+    startup,
     sweep_stale_compiles,
 )
 from syncbud_worker.retrieval import RetrievalWorkerSettings, embed_texts, ground_aim
@@ -192,19 +194,22 @@ async def test_D_093_the_sweep_ends_only_stale_compiles() -> None:
 async def test_D_093_the_sweep_leaves_a_running_job_alone_after_the_laptop_slept() -> None:
     redis, store = fakeredis.FakeAsyncRedis(), InMemoryLearningStore()
     aim = await store.create_aim(uuid.uuid4(), "Bayes", [])
-    ctx: dict[str, Any] = {"redis": redis, "store": store}
+    shared: dict[str, Any] = {"redis": redis}
+    await startup(shared)
+    await shutdown(shared)  # its real database client is not used here
+    shared["store"] = store
     swept: list[int] = []
 
     class SleepsMidway(FakeLLM):
         async def complete(self, req: Any) -> Any:
             if not swept:
                 store.compiling_since[aim.id] -= timedelta(seconds=STALE_COMPILE_S + 1)
-                swept.append(await sweep_stale_compiles(ctx))
+                swept.append(await sweep_stale_compiles({**shared}))  # as ARQ does
             return await super().complete(req)
 
-    result = await run_compile(ctx, store, _deps_for(SleepsMidway(), store), aim.id)
+    result = await run_compile({**shared}, store, _deps_for(SleepsMidway(), store), aim.id)
     assert swept == [0] and result is not None and result.status == "ready"
-    assert ctx["compiling"] == set()  # a job that ended is swept again like any other
+    assert shared["compiling"] == set()  # a job that ended is swept again like any other
 
 
 async def test_compile_job_entry_uses_context() -> None:

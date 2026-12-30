@@ -9,8 +9,8 @@ Updated after every working step, so work can resume from here.
 - **Limits of the 0.546:** the 15 tuning aims, compiled on older code (f0a41b9), and the judge contradicts itself: 0.490 without five disputed credits, 0.479 with every
   twice-answered link refused. The judge also fails its own pair check (110 of 113, 3 false matches, D-114), so every score here can be too high:
   about 0.491 hosted and 0.728 local by a reviewer's reading. **Until the judge is repaired these scores decide nothing (ADR-012).** The repair comes right after the PR.
-- **Before the "M1.5 part 1" PR:** re-record the maps that changed, the matcher pair check (D-107, a reviewer is deciding), browser recordings of Recursion and Bayes,
-  full CI checks, final review.
+- **Before the "M1.5 part 1" PR:** browser recordings of Bayes and Recursion, a browser test of the typed-answer hint, then the final reviewer again. Done: maps recorded
+  again, the matcher pair check (ADR-012), CI checks. The laptop-sleep fix below was found by the final review: the sweep never saw running jobs, because ARQ copies the context.
 - **Route to 0.90:** v3 key terms (D-096), with a repeat filter, and the same blind check of its added ideas before anything ships.
 
 ## M1.5: hosted score on all 15 aims, and the key-terms trial (2026-12-28 morning IST)
@@ -38,7 +38,7 @@ Updated after every working step, so work can resume from here.
   (D-104 there): `evals.quiz_check --hosted strong` with `--seed 100` and `--seed 101` (about 18 requests); (3) merge `m1.5-fixes`
   (D-102 to D-108; only `docs/DECISIONS.md` conflicts, tried 12-28) once the unit has ended; (4) record the e2e replies again and run the browser tests: 10 of 11 passed on
   12-28, D-036 fails on recordings from 12-23. The new D-103 browser step has not run yet. Stopping Akul's app needs a yes each time.
-- **Running job (armed 2026-12-28, code pinned at 7feb151):** unit `syncbud-m15-v3`, starts Tue 2026-12-29 5:35 AM IST when
+- **Finished job, result in D-096 (was armed 2026-12-28, code pinned at 7feb151):** unit `syncbud-m15-v3`, starts Tue 2026-12-29 5:35 AM IST when
   the quota is back: v3 twice, the same-size control, then the judge. Expected finish 6:30 to 8:00 AM IST; if the judge
   runs out of quota it fails loudly and the answers so far are kept. Check: `cat ~/.local/state/syncbud/m15-v3.status`.
   Until it ends: no changes to `services`, `packages`, `evals/*.py` or `evals/golden` in this checkout.

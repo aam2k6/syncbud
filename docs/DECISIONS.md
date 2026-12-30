@@ -1398,8 +1398,8 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Why not option 1b (D-107):** any limit above zero on the 19 overruled pairs, set after seeing 2 failures, loosens the gate.
 - **Rule, fixed before the new questions are asked:** (1) all 113 pairs in one gate, now with the golden aliases, as scoring calls the matcher; 0 wrong, 0 pending.
   (2) A pair that an alias decides no longer tests the judge, so the judge is asked again without the alias; 0 wrong. (3) The first answers stand: no asking again,
-  no relabelling. (4) `evals/golden/matcher_known_failures.json` lists wrong answers accepted by exact gate, aim, concept and label. **It is empty, and only Akul may
-  add to it.** Any other wrong answer fails, and so does an accepted one that comes right, until it is taken off the list.
+  no relabelling. (4) `evals/golden/matcher_known_failures.json` lists wrong answers accepted by exact gate, aim, concept and label. **It was empty, and only Akul could
+  add to it; a reviewer to whom Akul delegated the question then added four (ADR-012, below).** Any other wrong answer fails, and so does an accepted one that comes right, until it is taken off the list.
 - **Expected:** "quadratic formula" / "Derivation of quadratic formula" stays wrong in gate 1 and "Calvin cycle" / "Light-Independent Reactions" in gate 2, so the check stays red
   until Akul decides or the judge is repaired (a new judge prompt means judging every score again).
 - **What a report must say:** "X of 113 right; known failures: names", never just "passed". Both false matches are real judge errors: scoring blocks those exact links, but

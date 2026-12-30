@@ -1,6 +1,7 @@
 # ADR-011: Trial of recovering ideas that the drafts did not agree on (FR-AIM-4)
 
-- **Status:** ACCEPTED AS A TRIAL (Akul, 2026-12-26: "do whatever the reviewer says"). SRS
+- **Status now (2026-12-30): TRIAL ENDED, condition C failed on precision, the step is off (D-113).**
+- **Status before:** ACCEPTED AS A TRIAL (Akul, 2026-12-26: "do whatever the reviewer says"). SRS
   unchanged; FR-AIM-4 stays an open deviation. This does not approve the merge or an SRS change.
 - **Date:** 2026-12-26. Details and results: D-092.
 
