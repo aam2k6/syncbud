@@ -13,7 +13,7 @@
 ## Review & guidance rules (Akul, 2026-12-25; permanent, also after compaction and in new sessions)
 
 ### A. How to talk to Akul
-- Akul is busy and not a deep expert in every part. Work on autopilot. Plain, simple language,
+- Keep it simple and work on autopilot. Plain, simple language,
   small steps; any jargon gets a one-line meaning.
 - Times in IST (UTC+05:30), never only UTC.
 - Estimates are ranges plus what they depend on ("6-8 PM IST if Groq quota allows; tomorrow if
