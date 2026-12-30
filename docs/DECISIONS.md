@@ -1375,3 +1375,16 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   questions the first version changed: all correct. A real question with exactly the choices A, B, C (vitamins) is dropped too; accepted, as such questions are rare.
 - **Not covered:** other wrong keys (D-101, D-104), other kinds of sum (Pythagoras, load factor, probabilities), and calculations inside a longer question.
 - **Rejected:** dropping every such question (half are right, and quizzes are short already); asking the model again (it makes the same mistake).
+
+## D-113 The recovery step is switched off: ADR-011 C failed on precision (2026-12-30)
+
+- **Check:** the 45 ideas the step added to the 15 hosted maps, marked by a fresh reviewer agent (Akul: "ask the reviewer to reply"), by the rule in D-107, committed before the
+  run. An AI check, not one by a person; from the titles only. It called all 12 planted bad ideas bad, so its marks are used.
+- **Result:** 12 of 45 are bad: 4 clear (3 repeats of what the map has, and "Determinants of Supply", which the reviewer called a close call) and 8 unsure. Mean precision
+  0.908 without the step, **0.864 with it; the limit is 0.888. C fails.** Counting only the 4 clear ones it would be 0.911 and pass, so the result rests on the 8 unsure
+  ideas. The rule said before the run that unsure counts as bad, so it stands. Files: `evals/reports/idea-check/`.
+- **Decision (ADR-011: "if C fails, the step is switched off before the merge"):** `Deps.recover` is off. Learners do not get it; evals can turn it on (`--recover`).
+- **What this costs:** the numbers without it are the ones to report: hosted recall 0.546, local 0.755 (0.653 and 0.790 with it). The 0.90 target is unchanged and still open.
+  Compiles make one call less, so D's time limit is not made worse. FR-AIM-4 is no longer broken by this step.
+- **Next:** v3 key terms (D-096) stays the main route. Its added ideas must pass the same kind of check, with a repeat filter first.
+- **Rejected:** a second reviewer or a softer reading of "unsure" (a rule changed after its result); removing the code (a better filter may make it worth another trial).

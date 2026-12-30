@@ -30,6 +30,7 @@ Before merge to main:
   First, because it is the likeliest to fail (estimate 21-29 min) and a lower cap changes C.
 - **C.** All 15 tuning aims on real compiles (not a simulation), hosted and local, with recover.v1
   frozen: recall rises, precision falls by at most 0.02, no map over 15, 0 pending.
+  **FAILED on precision, 2026-12-30 (D-113):** 0.864 against a limit of 0.888. The step is off before the merge, so E is not asked.
 - **E.** Akul accepts the unmet Must explicitly. Accepted for the trial on 2026-12-26; asked again,
   as its own question, at the merge.
 

@@ -2,6 +2,13 @@
 
 Updated after every working step, so work can resume from here.
 
+## M1.5 now (2026-12-30): the recovery step is off
+- **Recall as it will ship: hosted 0.546, local 0.755; target 0.90, not met.** The step reached 0.653 and 0.790 but added too many repeats: precision 0.864, limit 0.888
+  (ADR-011 C, D-113; an AI reviewer's marks, all 12 planted bad ideas caught). Figures below that include the step are history.
+- **Before the "M1.5 part 1" PR:** re-record the maps that changed, the matcher pair check (D-107, a reviewer is deciding), browser recordings of Recursion and Bayes,
+  full CI checks, final review.
+- **Route to 0.90:** v3 key terms (D-096), with a repeat filter, and the same blind check of its added ideas before anything ships.
+
 ## M1.5: hosted score on all 15 aims, and the key-terms trial (2026-12-28 morning IST)
 - **Hosted recall, all 15 tuning aims, 0 pending: 0.653** (`eval-hosted-recover15-all`, a1 + a3, code f0a41b9; precision
   0.911, unreliable; maps 11.7 on average, max 15). The recovery step was developed on the first 7 aims: they score 0.829 (the same maps

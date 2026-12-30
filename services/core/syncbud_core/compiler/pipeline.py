@@ -121,6 +121,9 @@ class Deps:
     # D-106: write the check questions of up to 3 concepts in one hosted call instead of one call
     # each (half of a map's calls). Off (1) until its questions are compared with single calls.
     quiz_batch: int = 1
+    # D-092: bring back ideas that only one draft named. Off: too many of them were repeats or too
+    # advanced (ADR-011 C failed on precision, D-113). On only in evals.
+    recover: bool = False
 
 
 @dataclass(slots=True)
@@ -562,7 +565,8 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
             )
 
         try:  # D-092: ideas the drafts named but consensus dropped; best effort, like above
-            sk = await recover_drafted(sk, state["candidates"], deps.embedder, review)
+            if deps.recover:
+                sk = await recover_drafted(sk, state["candidates"], deps.embedder, review)
         except LLMError as exc:
             log.warning("compile.recover_failed", error=str(exc)[:200])
         sk = validate.repair(sk)

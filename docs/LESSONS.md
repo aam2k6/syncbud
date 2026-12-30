@@ -331,3 +331,8 @@ the root cause, and the rule that prevents it. Newest milestone first.
   CancelledError.
 - **Rule:** compare a timer with timestamps from the logs before reporting it; test each job's timeout
   path for a final status.
+
+## 2026-12-30 Three days of work rested on a check nobody had done (M1.5)
+- **What:** the recovery step was built, timed and scored for days; then a blind look at the 45 ideas it adds failed it in half a minute.
+- **Root cause:** recall was measured from the start, precision only by a judge known to be unproven (D-088).
+- **Rule:** a step that adds ideas gets a blind look at the added ideas, with planted bad ones, on its first small sample, before more is built on it.

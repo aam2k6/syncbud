@@ -343,6 +343,7 @@ async def suite_aims(
     judge: Any,
     aims_file: str = "aims.jsonl",
     hosted_only: bool = False,
+    recover: bool = False,
 ) -> dict[str, Any]:
     import httpx
     from syncbud_core.compiler.kernels import HttpKernelClient
@@ -417,7 +418,12 @@ async def suite_aims(
                 )
 
             deps = Deps(
-                router=router, embedder=embedder, grounder=grounder, kernels=kernels, cache=None
+                router=router,
+                embedder=embedder,
+                grounder=grounder,
+                kernels=kernels,
+                cache=None,
+                recover=recover,
             )
             t0 = time.perf_counter()
             if counter is not None:
@@ -652,6 +658,11 @@ async def main(argv: list[str] | None = None) -> int:
         "calls; scores stay pending, then score the report with evals.rescore --mode record",
     )
     ap.add_argument(
+        "--recover",
+        action="store_true",
+        help="with the recovery step (D-092), which learners do not get (D-113)",
+    )
+    ap.add_argument(
         "--env-file",
         default="",
         help="read keys from this .env (python-dotenv, as compose does); never printed",
@@ -688,7 +699,15 @@ async def main(argv: list[str] | None = None) -> int:
             else:
                 ids = [x for x in a.aims.split(",") if x] or None
                 rep.suites[s] = await suite_aims(
-                    router, a.model, a.mode, a.limit, ids, judge, a.aims_file, a.hosted == "strong"
+                    router,
+                    a.model,
+                    a.mode,
+                    a.limit,
+                    ids,
+                    judge,
+                    a.aims_file,
+                    a.hosted == "strong",
+                    a.recover,
                 )
             rep.suites[s]["wall_seconds"] = round(time.perf_counter() - t0, 1)
             if judge_mode == "collect":  # scores are provisional: nothing was judged
