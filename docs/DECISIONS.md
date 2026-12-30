@@ -1412,3 +1412,19 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Accepted for this PR by a fresh reviewer (2026-12-30; Akul delegated: "ask reviewer"): ADR-012.** Exactly four names; Akul confirms at the merge. Until the judge is repaired
   the recall scores decide nothing, v3 included.
 - **Also known, not in CI:** v4 misses at least "Killing of the King" and "Camel Caravans" in the story pairs (`matcher_pairs_stories.jsonl`).
+
+## D-115 Repairing the recall judge: the procedure, fixed before any call (2026-12-30, designed by a fresh reviewer; starts after the part 1 PR)
+
+- **Why:** judge.v4 fails its pair check (D-114) and credits similar mistakes in scores; ADR-012 says its scores decide nothing until this is done.
+- **judge.v5:** one candidate label per question, the same format in the pair check and in scoring; general rules only, nothing taken from failing pairs or golden aims. A concept with
+  two parts is asked as whole, part A and part B; code combines the answers. Groq only, temperature 0, low effort, no other provider.
+- **Votes:** three, in differently shuffled batches; 2 of 3 wins; a missing answer counts as "no". The saved answer's key holds the vote, the provider and the format.
+- **Development pairs:** all 166 existing ones; none of them is unseen any more. At most two drafts of the prompt.
+- **Unseen pairs:** 120 new ones, 60 same and 60 not, embedding score 0.60 to 0.95, from the development maps and new subjects, never from held-out or unseen aims. Two labellers from
+  different model families, neither gpt-oss nor the author of v5; Akul checks 30 without seeing any answer. Disagreements are close calls, reported. Frozen by hash.
+- **One unseen run, first answers stand. Pass:** at most 2 of 60 false matches, 4 of 60 misses, 5% split votes, and no more errors in all than v4 on the same pairs.
+- **Stop:** the unseen run fails, or draft two is no better than v4 on the development pairs. Then v4 stays and its scores keep deciding nothing; no v6 on these pairs.
+- **After a pass:** score the hosted, local, v3 and fair-control maps again. A v4 score and a v5 score are never compared as progress; both are shown for the same maps, and v5 is
+  published even if it is lower. The zero-error gate of D-114 stays, and ADR-012's list is emptied.
+- **Cost:** 195 to 235 requests, 3 days or more of free quota. **Main risk:** fitting to known pairs; only the unseen pairs guard against it.
+- **Open:** the free, non-gpt-oss second labeller is not chosen yet.
