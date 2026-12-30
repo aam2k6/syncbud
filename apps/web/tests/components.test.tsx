@@ -76,7 +76,7 @@ describe("FR-UI-3 the gate knows every M1 component", () => {
   });
 
   it("treats inherited names such as __proto__ as unknown components (fuzz finding)", () => {
-    for (const component of ["__proto__", "constructor", "toString", "hasOwnProperty"]) {
+    for (const component of ["__proto__", "constructor", "toString", "hasOwnProperty", "valueOf"]) {
       const { messages, rejections } = validateMessages([update([{ id: "root", component }])]);
       expect(rejections).toHaveLength(1);
       const comps = (messages[0] as { updateComponents: { components: { component: string }[] } }).updateComponents.components;
