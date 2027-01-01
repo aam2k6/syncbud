@@ -471,3 +471,9 @@ the root cause, and the rule that prevents it. Newest milestone first.
 - **What:** the recovery step was built, timed and scored for days; then a blind look at the 45 ideas it adds failed it in half a minute.
 - **Root cause:** recall was measured from the start, precision only by a judge known to be unproven (D-088).
 - **Rule:** a step that adds ideas gets a blind look at the added ideas, with planted bad ones, on its first small sample, before more is built on it.
+
+## A test with a 10 ms budget passed here and failed on GitHub (2027-01-01)
+
+- **What:** the hobby-search cap test gave the search 0.01 s; on GitHub's slower machine the time was up before the look-ups had started, and the Python check failed.
+- **Root cause:** the test measured the machine's speed, not the rule. Three repeats on a fast, idle laptop proved nothing about a slow one.
+- **Rule:** tests wait for events (a gate the test opens), never for short times; before a push, run new async tests once on a busy processor.

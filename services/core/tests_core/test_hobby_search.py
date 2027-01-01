@@ -108,22 +108,34 @@ async def test_FR_HOB_3_busy_in_the_body_pauses_too(code: str) -> None:
     assert len(calls) == 1 and await redis.ttl(search.PAUSE_KEY) > 5
 
 
+def gated(calls: list[str], reply: httpx.Response) -> tuple[httpx.AsyncClient, asyncio.Event]:
+    """A Wikidata that answers only once the gate is opened, so no test depends on speed."""
+    gate = asyncio.Event()
+
+    async def handler(req: httpx.Request) -> httpx.Response:
+        calls.append(req.url.params["search"])
+        await gate.wait()
+        return reply
+
+    return httpx.AsyncClient(transport=httpx.MockTransport(handler)), gate
+
+
 async def test_NFR_PERF_6_a_late_reply_still_counts(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(search, "WIKIDATA_BUDGET_S", 0.02)
+    monkeypatch.setattr(search, "WIKIDATA_BUDGET_S", 0.5)
     calls: list[str] = []
     redis = fakeredis.FakeAsyncRedis()
-    async with wikidata(calls, delay=0.1) as http:
+    http, gate = gated(calls, httpx.Response(200, json={"search": WD}))
+    async with http:
         assert (await search.search(http, redis, "chess b"))[1]
+        gate.set()
         await asyncio.gather(*search._late.values())
         hits, partial = await search.search(http, redis, "chess b")
     assert not partial and len(hits) == 3 and calls == ["chess b"] and not search._late
 
-    async def refuse(req: httpx.Request) -> httpx.Response:
-        await asyncio.sleep(0.1)
-        return httpx.Response(429, headers={"retry-after": "35"})
-
-    async with httpx.AsyncClient(transport=httpx.MockTransport(refuse)) as http:
+    http, gate = gated(calls, httpx.Response(429, headers={"retry-after": "35"}))
+    async with http:
         assert (await search.search(http, redis, "chess c"))[1]
+        gate.set()
         await asyncio.gather(*search._late.values(), return_exceptions=True)
     assert await redis.ttl(search.PAUSE_KEY) > 5
 
@@ -146,22 +158,18 @@ def test_FR_HOB_3_a_row_without_any_label_is_dropped() -> None:
     assert search._clean({"id": "Q5", "display": None}) is None
 
 
-async def test_FR_HOB_3_lookups_are_shared_capped_and_stopped(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setattr(search, "WIKIDATA_BUDGET_S", 0.01)
+async def test_FR_HOB_3_lookups_are_shared_capped_and_stopped() -> None:
     calls: list[str] = []
     redis = fakeredis.FakeAsyncRedis()
-    async with wikidata(calls, delay=30.0) as http:
-        await asyncio.gather(*(search.search(http, redis, "zzz") for _ in range(50)))
-        assert calls == ["zzz"]  # one call for everyone who asks the same
-        many = [search.search(http, redis, f"zzz {i}") for i in range(50)]
-        assert all(partial for _, partial in await asyncio.gather(*many))
+    http, _ = gated(calls, httpx.Response(200, json={"search": []}))
+    async with http:
+        same = {id(search._shared_lookup(http, redis, q)) for q in ("zzz", "ZZZ", "zzz")}
+        assert len(same) == 1  # one call for everyone who asks the same
+        for i in range(search.MAX_LOOKUPS - 1):
+            search._shared_lookup(http, redis, f"zzz {i}")
         assert len(search._late) == search.MAX_LOOKUPS
-        await asyncio.sleep(0.5)  # the calls themselves go out a moment later
-        assert len(calls) == search.MAX_LOOKUPS
-        monkeypatch.setattr(search, "WIKIDATA_BUDGET_S", 1.0)
+        assert await search.search(http, redis, "zzz new") == ([], True)  # the cap: no new call
         await redis.set(search._cache_key("zzz known"), "[]")
         assert await search.search(http, redis, "zzz known") == ([], False)  # not held up
         await search.stop_lookups()
-    assert not search._late
+    assert not search._late and "zzz new" not in calls
