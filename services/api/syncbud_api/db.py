@@ -93,13 +93,17 @@ WHERE c.contype = 'f' AND c.confrelid = 'users'::regclass AND n.nspname = curren
 ORDER BY 1, 2
 """
 
-# A guest hobby the account already has (same L1 node or same name) is kept but removed.
+# A guest hobby the account already has is kept but removed: the same L1 node, or the same name
+# unless both are known to be different items (chess the game, Chess the musical; D-116).
 _DEDUPE_HOBBIES = """
 UPDATE user_hobbies g SET removed_at = now(), updated_at = now()
 WHERE g.user_id = :guest AND g.removed_at IS NULL AND EXISTS (
     SELECT 1 FROM user_hobbies a
     WHERE a.user_id = :account AND a.removed_at IS NULL
-      AND (a.node_path[2] = g.node_path[2] OR lower(a.label) = lower(g.label)))
+      AND (a.node_path[2] = g.node_path[2] OR (lower(a.label) = lower(g.label) AND NOT EXISTS (
+        SELECT 1 FROM hobby_nodes an, hobby_nodes gn
+        WHERE an.id = a.node_path[2] AND gn.id = g.node_path[2]
+          AND an.wikidata_qid <> gn.wikidata_qid))))
 """
 
 # The guest's other hobbies go after the account's; past the cap they are kept but removed.

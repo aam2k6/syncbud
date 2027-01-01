@@ -2268,4 +2268,8 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   Results are cut to 80 characters, the most a hobby name may have. Limits and errors use plain
   words. The map notice goes away once the concept is ready, or with OK.
 - **Kept:** the notes setting keeps its SRS label; only the notice above it changed (ADR-008).
+- **Recheck (second fresh agent):** my fix made "Still looking up…" appear forever for a typed
+  name the server already had; fixed, and the guest-to-account merge follows the same rule.
 - **Open:** with several categories chosen, a Wikidata result is filed under "Something else".
+  After a page reload, and only until the first hobby is looked up, a look-alike with the same
+  name shows as already picked (the picked item is not stored before the lookup).

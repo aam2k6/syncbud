@@ -126,7 +126,7 @@ export function HobbyPicker({
                       ? "Nothing found. You can still add your hobby by name."
                       : found && more.length > 0
                         ? "More results: pick the one you mean."
-                        : "Pick a match above, or add your own."}
+                        : "Pick a match above."}
             </p>
             {more.length > 0 ? (
               <ul className="mt-2 grid gap-2 sm:grid-cols-2">

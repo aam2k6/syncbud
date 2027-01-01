@@ -6,7 +6,7 @@
 import type { UserHobbyType } from "@syncbud/schemas";
 import { EventType } from "@ag-ui/core";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { createHobby, deleteHobby, getHobbies, goDeeper, sendPairwise } from "./api";
+import { ApiError, createHobby, deleteHobby, getHobbies, goDeeper, sendPairwise } from "./api";
 import { categoryLabel } from "./category-labels";
 import { useSession } from "./session";
 import { useSessionStream } from "./stream";
@@ -93,7 +93,7 @@ export function fromServer(h: UserHobbyType, known?: Hobby): Hobby {
   };
 }
 
-const message = (err: unknown) => (err instanceof Error && err.message ? err.message : "Something went wrong. Try again.");
+const message = (err: unknown) => (err instanceof ApiError ? err.message : "Something went wrong. Try again.");
 
 const ProfileContext = createContext<ProfileApi | null>(null);
 
@@ -165,6 +165,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         if (!token) return { ok: false, reason: "Still connecting. Try again in a moment." };
         const check = canAdd(list.current, h, cap);
         if (!check.ok) return check;
+        const before = list.current;
         const tmp: Hobby = {
           ...h,
           id: `pending-${crypto.randomUUID()}`,
@@ -179,14 +180,20 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
             source: h.source,
             qid: h.qid ?? null,
           });
-          // Same name, another item, while the server is still looking up the first one: it
-          // cannot tell them apart yet and answers with the first.
-          const first = list.current.find((x) => x.id === row.id);
-          if (first && !sameHobby(first, h)) {
+          // the answer is a hobby that was already there: nothing was added
+          const first = before.find((x) => x.id === row.id);
+          if (first) {
             change((prev) => prev.filter((x) => x.id !== tmp.id));
-            return { ok: false, reason: `Still looking up your other “${h.label}”. Try again in a moment.` };
+            // Two items sharing a name: until the first is looked up, the server cannot tell
+            // them apart and answers with the first.
+            const lookAlike = h.qid && first.qid && h.qid !== first.qid;
+            return {
+              ok: false,
+              reason: lookAlike
+                ? `Still looking up your other “${h.label}”. Try again in a moment.`
+                : `${first.label} is already in your hobbies.`,
+            };
           }
-          // 200 means it was already there (the same item from another card): one row
           change((prev) => {
             const rest = prev.filter((x) => x.id !== tmp.id && x.id !== row.id);
             const at = prev.findIndex((x) => x.id === row.id || x.id === tmp.id);

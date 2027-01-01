@@ -51,6 +51,7 @@ async function request<T>(path: string, schema: ZodType<T> | null, init: Request
 
 /** The API's `detail` text is safe, learner-facing copy (for example a rate-limit message). */
 async function errorMessage(res: Response): Promise<string> {
+  if (res.status === 401) return "You have been signed out. Reload the page to go on.";
   const fallback = "Something went wrong. Please try again.";
   try {
     const body = (await res.json()) as { detail?: unknown };

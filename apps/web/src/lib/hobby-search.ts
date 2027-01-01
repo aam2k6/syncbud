@@ -37,11 +37,7 @@ export function useHobbySearch(query: string): SearchState | "searching" | null 
           if (abort.signal.aborted) return; // a newer key press replaced this search
           const status = err instanceof ApiError ? err.status : 0;
           const error =
-            status === 429 && err instanceof Error
-              ? err.message
-              : status === 401
-                ? "You have been signed out. Reload the page to go on."
-                : undefined;
+            (status === 429 || status === 401) && err instanceof Error ? err.message : undefined;
           setState({ query, hits: [], incomplete: true, error });
         },
       );

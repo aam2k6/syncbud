@@ -114,7 +114,7 @@ describe("FR-HOB-3 hobby search", () => {
 
   it("searches once the session arrives, and says so when it has ended", async () => {
     session.current = { status: "loading" };
-    search.mockRejectedValue(new ApiError(401, "x"));
+    search.mockRejectedValue(new ApiError(401, "You have been signed out. Reload the page to go on."));
     const ui = () => <HobbyPicker categories={cats} chosen={[]} onPick={vi.fn()} />;
     const { rerender } = render(ui());
     type("kite");

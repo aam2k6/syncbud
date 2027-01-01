@@ -115,6 +115,39 @@ async def test_FR_ONB_3_merge_keeps_all_guest_data_on_postgres() -> None:
         await users.dispose()
 
 
+async def test_D_116_merge_keeps_two_items_with_one_name() -> None:
+    assert URL
+    users = PostgresUserRepository.from_url(URL)
+    profiles = PostgresProfileStore.from_url(URL)
+    engine = create_async_engine(URL)
+    sub = f"alike-{uuid.uuid4().hex}"
+    game, musical = uuid.uuid4(), uuid.uuid4()
+    try:
+        async with engine.begin() as c:
+            for node in (game, musical):
+                qid = f"Q{node.int % 10**11 + 1}"
+                await c.execute(
+                    text(
+                        "INSERT INTO hobby_nodes (id, wikidata_qid, label, depth) "
+                        "VALUES (:i, :q, 'Chess', 1)"
+                    ),
+                    {"i": node, "q": qid},
+                )
+        first = await users.create_guest()
+        account, _ = await users.link_oauth(first.id, "mock", sub)
+        await profiles.add_hobby(_hobby(account.id, "Chess", game, 0))
+        guest = await users.create_guest()
+        await profiles.add_hobby(_hobby(guest.id, "Chess", musical, 0))
+        await profiles.add_hobby(_hobby(guest.id, "chess", game, 1))  # the same item: one hobby
+        await users.link_oauth(guest.id, "mock", sub)
+        active = await profiles.hobbies(account.id)
+        assert [h.node_path[1] for h in active] == [game, musical]
+    finally:
+        await engine.dispose()
+        await profiles.dispose()
+        await users.dispose()
+
+
 async def test_FR_ONB_3_failed_merge_changes_nothing() -> None:
     """The whole merge is one transaction: a guest id that is not a guest moves no rows."""
     assert URL
