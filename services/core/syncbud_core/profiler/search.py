@@ -30,6 +30,8 @@ MAX_QUERY = 80
 MIN_QUERY = 2
 WIKIDATA_BUDGET_S = 1.0
 CACHE_TTL_S = 86_400
+PAUSE_KEY = "syncbud:hobby-search:pause"  # set while Wikidata asks everyone to slow down
+PAUSE_MAX_S = 60
 _URL = re.compile(r"://")
 _SPACE = re.compile(r"\s+")
 
@@ -88,18 +90,25 @@ async def wikidata_hits(http: httpx.AsyncClient, redis: Any, q: str) -> list[Hit
     cached = await redis.get(key)
     if cached is not None:
         return [Hit(**h) for h in json.loads(cached)]
-    r = await get(
-        http,
-        _params(
-            action="wbsearchentities",
-            search=q,
-            language="en",
-            uselang="en",
-            type="item",
-            limit=str(LIMIT),
-        ),
-        WIKIDATA_API,
+    if await redis.get(PAUSE_KEY) is not None:
+        raise WikipediaAPIError("paused")
+    params = _params(
+        action="wbsearchentities",
+        search=q,
+        language="en",
+        uselang="en",
+        type="item",
+        limit=str(LIMIT),
     )
+    try:
+        # one try: a retry would wait longer than the budget
+        r = await get(http, params, WIKIDATA_API, attempts=1)
+    except httpx.HTTPStatusError as exc:
+        if exc.response.status_code in (429, 503):
+            after = exc.response.headers.get("retry-after", "")
+            wait = int(after) if after.isdigit() else 5
+            await redis.set(PAUSE_KEY, "1", ex=min(max(wait, 1), PAUSE_MAX_S))
+        raise
     hits = [h for x in r.json().get("search", []) if (h := _clean(x))]
     await redis.set(key, json.dumps([asdict(h) for h in hits]), ex=CACHE_TTL_S)
     return hits

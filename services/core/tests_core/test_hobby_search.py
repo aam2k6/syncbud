@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import pathlib
+import re
 
 import fakeredis
 import httpx
@@ -66,3 +68,26 @@ async def test_FR_HOB_3_short_queries_return_nothing_without_a_call() -> None:
 def test_FR_HOB_3_every_result_is_short_enough_to_add() -> None:
     hit = search._clean({"id": "Q5", "label": "word " * 30})
     assert hit is not None and len(hit.label) <= 80 and hit.label.endswith("…")
+
+
+async def test_FR_HOB_3_a_slow_down_reply_pauses_the_lookups_but_not_the_seeds() -> None:
+    calls: list[str] = []
+
+    async def handler(req: httpx.Request) -> httpx.Response:
+        calls.append(req.url.params["search"])
+        return httpx.Response(429, headers={"retry-after": "35"}, text="too many requests")
+
+    redis = fakeredis.FakeAsyncRedis()
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
+        for q in ("badm", "badmi", "badmin"):
+            hits, partial = await search.search(http, redis, q, "sports")
+            assert partial and [h.label for h in hits] == ["Badminton"]
+    assert calls == ["badm"]  # nobody asks again until the wait is over
+    assert 0 < await redis.ttl(search.PAUSE_KEY) <= 35
+
+
+def test_A_1_every_service_that_calls_wikimedia_gets_the_contact_line() -> None:
+    compose = (pathlib.Path(__file__).resolve().parents[3] / "docker-compose.yml").read_text()
+    for name in ("api", "worker", "worker-retrieval"):
+        block = re.split(r"\n  (?=[\w-]+:\n)", compose.split(f"\n  {name}:\n", 1)[1], maxsplit=1)[0]
+        assert "SYNCBUD_HTTP_USER_AGENT: ${SYNCBUD_HTTP_USER_AGENT:-}" in block, name

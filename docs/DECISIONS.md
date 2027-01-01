@@ -2278,3 +2278,11 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Open:** with several categories chosen, a Wikidata result is filed under "Something else".
   After a page reload, and only until the first hobby is looked up, a look-alike with the same
   name shows as already picked (the picked item is not stored before the lookup).
+
+## D-118 Hobby search identifies itself and pauses when asked (2027-01-01)
+
+- **Found:** Wikimedia's 2026 limits allow 10 calls a minute without a contact in the User-Agent and 200 with one (mediawiki.org, "Wikimedia APIs/Rate limits"). D-062 gave the contact line to
+  the workers; the api, which makes the hobby search's calls since M2, never got it, so one person typing could use up the limit.
+- **Decision:** compose passes `SYNCBUD_HTTP_USER_AGENT` to the api too, and a test checks all three services. After a 429 or 503 the search pauses its calls for the time asked (at most 60 s, for
+  everyone) and shows the built-in matches with the "partial" notice. One try per search: a retry could not finish inside the 1 s budget.
+- **Rejected:** a built-in contact (it would speak for whoever runs the app); a longer typing delay (slower for everyone, and not needed at 200 a minute).
