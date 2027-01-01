@@ -181,11 +181,11 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
             source: h.source,
             qid: h.qid ?? null,
           });
-          // An entry for the hobby that was already there: this row, or one whose own add is
-          // still on its way (two quick picks). None: an earlier answer was lost, so show it now.
+          // The entry for the hobby that was already there: this row, or one whose own add is
+          // still on its way (two quick picks).
           const first = created
             ? undefined
-            : list.current.find((x) => x.id !== tmp.id && (x.id === row.id || sameName(x, h)));
+            : list.current.find((x) => x.id !== tmp.id && (x.id === row.id || (x.id.startsWith("pending-") && sameName(x, h))));
           if (first) {
             change((prev) => prev.filter((x) => x.id !== tmp.id));
             // Two items sharing a name: until the first is looked up, the server cannot tell
@@ -194,9 +194,17 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
             return {
               ok: false,
               reason: lookAlike
-                ? `Your other “${h.label}” is still being looked up, so the two cannot be told apart yet. Add this one later, or remove the other first.`
+                ? first.status === "resolving"
+                  ? `Your other “${h.label}” is still being looked up, so the two cannot be told apart yet. Add this one later, or remove the other first.`
+                  : `The two hobbies called “${h.label}” cannot be told apart. To add this one, remove the other first.`
                 : `${first.label} is already in your hobbies.`,
             };
+          }
+          // No entry, so an earlier answer was lost: show the row, unless it may be another item.
+          if (!created && h.qid && row.qid !== h.qid) {
+            change((prev) => prev.filter((x) => x.id !== tmp.id));
+            await reload().catch(() => {});
+            return { ok: false, reason: `You already have a hobby called “${h.label}”. To add this one, remove the other first.` };
           }
           change((prev) => {
             const rest = prev.filter((x) => x.id !== tmp.id && x.id !== row.id);
