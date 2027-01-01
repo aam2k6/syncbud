@@ -1,0 +1,2419 @@
+{
+  "report": "evals/reports/sim-control-hosted-r1.json",
+  "partial": null,
+  "pending": 0,
+  "mean_recall_without_source_concepts_after": 0.617,
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M + hosted",
+  "matcher": {
+    "auto_match": 0.95,
+    "judge_floor": 0.6
+  },
+  "n": 15,
+  "ready": 15,
+  "mean_recall_before": null,
+  "mean_recall_after": 0.628,
+  "precision_judge": "precision.v2",
+  "precision_reliable": false,
+  "precision_conflicts": 1,
+  "mean_map_size": 11.0,
+  "max_map_size": 15,
+  "map_cap": 15,
+  "mean_precision": 0.91,
+  "cases": [
+    {
+      "id": "bayes",
+      "status": "ready",
+      "sources": [
+        "Bayes' theorem"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 1.0,
+        "recall_without_source_concepts": 1.0,
+        "recall_pending": [],
+        "missing": [],
+        "matched": {
+          "conditional probability": [
+            "contains",
+            "Conditional probability",
+            1.0
+          ],
+          "prior probability": [
+            "contains",
+            "Prior probability",
+            1.0
+          ],
+          "likelihood": [
+            "contains",
+            "Likelihood",
+            1.0
+          ],
+          "posterior probability": [
+            "judge",
+            "Prior vs Posterior",
+            0.822
+          ],
+          "marginal probability of the evidence": [
+            "embedding",
+            "Normalization Constant",
+            0.961
+          ]
+        },
+        "judged": [
+          {
+            "concept": "posterior probability",
+            "candidates": [
+              [
+                "Prior probability",
+                0.914
+              ],
+              [
+                "Conditional probability",
+                0.857
+              ],
+              [
+                "Prior vs Posterior",
+                0.822
+              ],
+              [
+                "Joint probability",
+                0.812
+              ]
+            ],
+            "chose": "Prior vs Posterior",
+            "reason": "Candidate 3 includes posterior probability",
+            "provider": "groq-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [],
+        "map_size": 10,
+        "precision": 1.0,
+        "off_aim": [],
+        "precision_conflicts": []
+      }
+    },
+    {
+      "id": "binary-search",
+      "status": "ready",
+      "sources": [
+        "Binary search"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 0.4,
+        "recall_without_source_concepts": 0.4,
+        "recall_pending": [],
+        "missing": [
+          "halving the search interval",
+          "logarithmic time",
+          "boundary updates"
+        ],
+        "matched": {
+          "sorted input": [
+            "judge",
+            "Sorted Data Requirement",
+            0.786
+          ],
+          "middle element": [
+            "judge",
+            "Midpoint Calculation",
+            0.708
+          ]
+        },
+        "judged": [
+          {
+            "concept": "sorted input",
+            "candidates": [
+              [
+                "Sorted Data Requirement",
+                0.786
+              ],
+              [
+                "Handling Duplicate Elements",
+                0.672
+              ],
+              [
+                "Binary Search Procedure",
+                0.666
+              ],
+              [
+                "Midpoint Calculation",
+                0.619
+              ]
+            ],
+            "chose": "Sorted Data Requirement",
+            "reason": "Candidate 1 explicitly states sorted data requirement",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "middle element",
+            "candidates": [
+              [
+                "Midpoint Calculation",
+                0.708
+              ],
+              [
+                "Handling Duplicate Elements",
+                0.653
+              ]
+            ],
+            "chose": "Midpoint Calculation",
+            "reason": "Candidate 1 names midpoint calculation, i.e., middle element",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "halving the search interval",
+            "candidates": [
+              [
+                "Alternative Binary Search Variants",
+                0.742
+              ],
+              [
+                "Binary Search Overview",
+                0.716
+              ],
+              [
+                "Binary Search Procedure",
+                0.713
+              ],
+              [
+                "Sorted Data Requirement",
+                0.675
+              ]
+            ],
+            "chose": null,
+            "reason": "Halving the search interval not explicitly named in any candidate",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "logarithmic time",
+            "candidates": [
+              [
+                "Time Complexity Analysis",
+                0.717
+              ],
+              [
+                "Midpoint Calculation",
+                0.65
+              ],
+              [
+                "Sorted Data Requirement",
+                0.603
+              ]
+            ],
+            "chose": null,
+            "reason": "Candidates are broader topics, not specifically logarithmic time",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "boundary updates",
+            "candidates": [
+              [
+                "Midpoint Calculation",
+                0.746
+              ],
+              [
+                "Time Complexity Analysis",
+                0.653
+              ],
+              [
+                "Alternative Binary Search Variants",
+                0.649
+              ],
+              [
+                "Implementation Issues",
+                0.638
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate directly names boundary updates",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "loop invariant",
+            "candidates": [
+              [
+                "Time Complexity Analysis",
+                0.657
+              ],
+              [
+                "Binary Search Procedure",
+                0.622
+              ],
+              [
+                "Alternative Binary Search Variants",
+                0.618
+              ],
+              [
+                "Handling Duplicate Elements",
+                0.614
+              ]
+            ],
+            "chose": null,
+            "reason": "Loop invariant not explicitly named by any candidate",
+            "provider": "groq-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [],
+        "map_size": 9,
+        "precision": 0.778,
+        "off_aim": [
+          {
+            "label": "Alternative Binary Search Variants",
+            "relevant": true,
+            "intro": false,
+            "reason": "Discusses other forms (e.g., exponential, interpolation) which are related but beyond a basic explanation."
+          },
+          {
+            "label": "Handling Duplicate Elements",
+            "relevant": true,
+            "intro": false,
+            "reason": "Shows how to adapt the algorithm for duplicate keys, a useful extension but not required for a basic understanding."
+          }
+        ],
+        "precision_conflicts": []
+      }
+    },
+    {
+      "id": "recursion",
+      "status": "ready",
+      "sources": [
+        "Recursion (computer science)"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 1.0,
+        "recall_without_source_concepts": 1.0,
+        "recall_pending": [],
+        "missing": [],
+        "matched": {
+          "base case": [
+            "judge",
+            "Base Case Importance",
+            0.866
+          ],
+          "recursive case": [
+            "judge",
+            "Recursive Case Structure",
+            0.933
+          ],
+          "call stack": [
+            "judge",
+            "Call Stack Mechanics",
+            0.928
+          ],
+          "stack overflow (non-terminating recursion)": [
+            "judge",
+            "Python Recursion Limits",
+            0.887
+          ],
+          "recursion versus iteration": [
+            "contains",
+            "Recursion vs Iteration",
+            1.0
+          ]
+        },
+        "judged": [
+          {
+            "concept": "base case",
+            "candidates": [
+              [
+                "Base Case Importance",
+                0.866
+              ],
+              [
+                "Recursive Case Structure",
+                0.703
+              ]
+            ],
+            "chose": "Base Case Importance",
+            "reason": "Candidate 1 directly addresses the base case",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "recursive case",
+            "candidates": [
+              [
+                "Recursive Case Structure",
+                0.933
+              ],
+              [
+                "Implementation considerations for recursion",
+                0.796
+              ],
+              [
+                "What is Recursion",
+                0.776
+              ],
+              [
+                "Debugging Recursive Functions",
+                0.773
+              ]
+            ],
+            "chose": "Recursive Case Structure",
+            "reason": "Candidate 1 directly names the recursive case",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "call stack",
+            "candidates": [
+              [
+                "Call Stack Mechanics",
+                0.928
+              ],
+              [
+                "Implementation considerations for recursion",
+                0.602
+              ]
+            ],
+            "chose": "Call Stack Mechanics",
+            "reason": "Candidate 1 directly names the call stack",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "stack overflow (non-terminating recursion)",
+            "candidates": [
+              [
+                "Python Recursion Limits",
+                0.887
+              ],
+              [
+                "Debugging Recursive Functions",
+                0.788
+              ],
+              [
+                "Performance implications of recursion",
+                0.788
+              ],
+              [
+                "Implementation considerations for recursion",
+                0.787
+              ]
+            ],
+            "chose": "Python Recursion Limits",
+            "reason": "Candidate 1 covers recursion depth/stack overflow",
+            "provider": "groq-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [],
+        "map_size": 11,
+        "precision": 0.909,
+        "off_aim": [
+          {
+            "label": "Tail Recursion and Optimization",
+            "relevant": true,
+            "intro": false,
+            "reason": "Tail recursion and its optimization are advanced topics not normally covered in a first Python course."
+          }
+        ],
+        "precision_conflicts": []
+      }
+    },
+    {
+      "id": "compound-interest",
+      "status": "ready",
+      "sources": [
+        "Compound interest"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 0.8,
+        "recall_without_source_concepts": 0.8,
+        "recall_pending": [],
+        "missing": [
+          "exponential growth"
+        ],
+        "matched": {
+          "principal": [
+            "judge",
+            "Key variables: principal, rate, time",
+            0.728
+          ],
+          "interest rate": [
+            "judge",
+            "Key variables: principal, rate, time",
+            0.688
+          ],
+          "compounding period": [
+            "judge",
+            "Compounding frequency impact",
+            0.79
+          ],
+          "simple interest": [
+            "contains",
+            "Simple interest basics",
+            1.0
+          ]
+        },
+        "judged": [
+          {
+            "concept": "principal",
+            "candidates": [
+              [
+                "Key variables: principal, rate, time",
+                0.728
+              ],
+              [
+                "Future value calculations",
+                0.673
+              ],
+              [
+                "Monthly deposits",
+                0.672
+              ],
+              [
+                "Simple interest basics",
+                0.662
+              ]
+            ],
+            "chose": "Key variables: principal, rate, time",
+            "reason": "Candidate 1 lists principal among key variables",
+            "provider": "cf-oss120,groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "interest rate",
+            "candidates": [
+              [
+                "Compound interest formula",
+                0.769
+              ],
+              [
+                "Effective annual rate (EAR)",
+                0.733
+              ],
+              [
+                "Simple interest basics",
+                0.717
+              ],
+              [
+                "Key variables: principal, rate, time",
+                0.688
+              ]
+            ],
+            "chose": "Key variables: principal, rate, time",
+            "reason": "Candidate 4 includes interest rate among key variables",
+            "provider": "cf-oss120,groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "compounding period",
+            "candidates": [
+              [
+                "Continuous compounding concept",
+                0.825
+              ],
+              [
+                "Compounding frequency impact",
+                0.79
+              ],
+              [
+                "Compound interest formula",
+                0.754
+              ],
+              [
+                "Future value calculations",
+                0.666
+              ]
+            ],
+            "chose": "Compounding frequency impact",
+            "reason": "Candidate 2 addresses compounding frequency, equivalent to compounding period.",
+            "provider": "cf-oss120,groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "exponential growth",
+            "candidates": [
+              [
+                "Compounding frequency impact",
+                0.882
+              ],
+              [
+                "Continuous compounding concept",
+                0.804
+              ],
+              [
+                "Compound interest formula",
+                0.712
+              ],
+              [
+                "Future value calculations",
+                0.646
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate directly names exponential growth.",
+            "provider": "cf-oss120,groq-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [],
+        "map_size": 9,
+        "precision": 0.889,
+        "off_aim": [
+          {
+            "label": "Continuous compounding concept",
+            "relevant": true,
+            "intro": false,
+            "reason": "Concept of continuous compounding, beyond typical first course"
+          }
+        ],
+        "precision_conflicts": []
+      }
+    },
+    {
+      "id": "quadratics",
+      "status": "ready",
+      "sources": [
+        "Quadratic equation"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 1.0,
+        "recall_without_source_concepts": 1.0,
+        "recall_pending": [],
+        "missing": [],
+        "matched": {
+          "quadratic equation": [
+            "judge",
+            "Quadratic Standard Form",
+            0.805
+          ],
+          "factoring": [
+            "judge",
+            "Factoring Quadratics",
+            0.872
+          ],
+          "quadratic formula": [
+            "contains",
+            "Quadratic Formula",
+            1.0
+          ],
+          "discriminant": [
+            "judge",
+            "Discriminant and Root Types",
+            0.846
+          ],
+          "roots": [
+            "judge",
+            "Discriminant and Root Types",
+            0.746
+          ],
+          "completing the square": [
+            "contains",
+            "Completing the Square",
+            1.0
+          ]
+        },
+        "judged": [
+          {
+            "concept": "quadratic equation",
+            "candidates": [
+              [
+                "Quadratic Formula",
+                0.907
+              ],
+              [
+                "Graphical solution of quadratics",
+                0.834
+              ],
+              [
+                "Factoring Quadratics",
+                0.814
+              ],
+              [
+                "Quadratic Standard Form",
+                0.805
+              ]
+            ],
+            "chose": "Quadratic Standard Form",
+            "reason": "Candidate 4 names the standard form of a quadratic equation.",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "factoring",
+            "candidates": [
+              [
+                "Factoring Quadratics",
+                0.872
+              ],
+              [
+                "Graphical solution of quadratics",
+                0.694
+              ],
+              [
+                "Quadratic Formula",
+                0.677
+              ],
+              [
+                "Completing the Square",
+                0.665
+              ]
+            ],
+            "chose": "Factoring Quadratics",
+            "reason": "Candidate 1 directly names factoring of quadratics.",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "discriminant",
+            "candidates": [
+              [
+                "Discriminant and Root Types",
+                0.846
+              ],
+              [
+                "Numerical stability and loss of significance",
+                0.679
+              ]
+            ],
+            "chose": "Discriminant and Root Types",
+            "reason": "Candidate 1 includes the discriminant concept.",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "roots",
+            "candidates": [
+              [
+                "Verification of Solutions",
+                0.763
+              ],
+              [
+                "Discriminant and Root Types",
+                0.746
+              ],
+              [
+                "Factoring Quadratics",
+                0.726
+              ],
+              [
+                "Graphical solution of quadratics",
+                0.721
+              ]
+            ],
+            "chose": "Discriminant and Root Types",
+            "reason": "Candidate 2 discusses roots (solutions) of quadratics.",
+            "provider": "cf-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [],
+        "map_size": 8,
+        "precision": 0.875,
+        "off_aim": [
+          {
+            "label": "Numerical stability and loss of significance",
+            "relevant": true,
+            "intro": false,
+            "reason": "Discusses computational issues beyond the basic curriculum."
+          }
+        ],
+        "precision_conflicts": []
+      }
+    },
+    {
+      "id": "newton-2",
+      "status": "ready",
+      "sources": [
+        "Newton's laws of motion"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 0.833,
+        "recall_without_source_concepts": 0.833,
+        "recall_pending": [],
+        "missing": [
+          "free-body diagram"
+        ],
+        "matched": {
+          "Newton's second law (F = ma)": [
+            "judge",
+            "Applying F = ma + Newton's second law statement",
+            0.914
+          ],
+          "force": [
+            "contains",
+            "Force definition",
+            1.0
+          ],
+          "mass": [
+            "judge",
+            "Mass and inertia",
+            0.741
+          ],
+          "acceleration": [
+            "contains",
+            "Acceleration",
+            1.0
+          ],
+          "net force": [
+            "judge",
+            "Net Force and Resultant Acceleration",
+            0.904
+          ]
+        },
+        "judged": [
+          {
+            "concept": "Newton's second law (F = ma)",
+            "candidates": [
+              [
+                "Applying F = ma",
+                0.914
+              ],
+              [
+                "Net Force and Resultant Acceleration",
+                0.895
+              ],
+              [
+                "Newton's second law statement",
+                0.877
+              ],
+              [
+                "Acceleration",
+                0.815
+              ]
+            ],
+            "chose": "Applying F = ma + Newton's second law statement",
+            "reason": "Candidates 1 and 3 both name Newton's second law (F=ma)",
+            "provider": "cf-oss120,groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "mass",
+            "candidates": [
+              [
+                "Mass and inertia",
+                0.741
+              ],
+              [
+                "Applying F = ma",
+                0.669
+              ],
+              [
+                "Acceleration",
+                0.663
+              ],
+              [
+                "Force definition",
+                0.642
+              ]
+            ],
+            "chose": "Mass and inertia",
+            "reason": "Candidate 1 explicitly mentions mass.",
+            "provider": "cf-oss120,groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "net force",
+            "candidates": [
+              [
+                "Net Force and Resultant Acceleration",
+                0.904
+              ],
+              [
+                "Force definition",
+                0.76
+              ],
+              [
+                "Acceleration",
+                0.724
+              ],
+              [
+                "Newton's second law statement",
+                0.704
+              ]
+            ],
+            "chose": "Net Force and Resultant Acceleration",
+            "reason": "Candidate 1 directly names net force",
+            "provider": "cf-oss120,groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "free-body diagram",
+            "candidates": [
+              [
+                "Net Force and Resultant Acceleration",
+                0.654
+              ],
+              [
+                "Vector nature of F and a",
+                0.648
+              ],
+              [
+                "Units and Dimensional Consistency",
+                0.642
+              ],
+              [
+                "Newton's second law statement",
+                0.637
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate names free-body diagram",
+            "provider": "cf-oss120,groq-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [],
+        "map_size": 10,
+        "precision": 0.9,
+        "off_aim": [
+          {
+            "label": "Limits and extensions",
+            "relevant": true,
+            "intro": false,
+            "reason": "Limits and extensions go beyond the basic introductory treatment."
+          }
+        ],
+        "precision_conflicts": []
+      }
+    },
+    {
+      "id": "supply-demand",
+      "status": "ready",
+      "sources": [
+        "Supply and demand"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 0.4,
+        "recall_without_source_concepts": 0.4,
+        "recall_pending": [],
+        "missing": [
+          "demand curve",
+          "supply curve",
+          "shortage and surplus"
+        ],
+        "matched": {
+          "market equilibrium": [
+            "contains",
+            "Market Equilibrium",
+            1.0
+          ],
+          "shift of a curve versus movement along it": [
+            "judge",
+            "Shifts vs. Movements",
+            0.843
+          ]
+        },
+        "judged": [
+          {
+            "concept": "demand curve",
+            "candidates": [
+              [
+                "Demand Shifts",
+                0.842
+              ],
+              [
+                "Law of Demand",
+                0.834
+              ],
+              [
+                "Definition of Demand",
+                0.822
+              ],
+              [
+                "Price Elasticity of Demand",
+                0.815
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate directly names the demand curve.",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "supply curve",
+            "candidates": [
+              [
+                "Supply Shifts",
+                0.824
+              ],
+              [
+                "Law of Supply",
+                0.8
+              ],
+              [
+                "Determinants of Supply",
+                0.8
+              ],
+              [
+                "Definition of Supply",
+                0.768
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate directly names the supply curve.",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "shift of a curve versus movement along it",
+            "candidates": [
+              [
+                "Demand Shifts",
+                0.845
+              ],
+              [
+                "Shifts vs. Movements",
+                0.843
+              ],
+              [
+                "Law of Demand",
+                0.824
+              ],
+              [
+                "Definition of Demand",
+                0.817
+              ]
+            ],
+            "chose": "Shifts vs. Movements",
+            "reason": "Candidate 2 explicitly addresses shifts versus movements along a curve.",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "shortage and surplus",
+            "candidates": [
+              [
+                "Producer Surplus",
+                0.824
+              ],
+              [
+                "Consumer Surplus",
+                0.816
+              ],
+              [
+                "Supply Shifts",
+                0.78
+              ],
+              [
+                "Determinants of Supply",
+                0.776
+              ]
+            ],
+            "chose": null,
+            "reason": "Candidates cover surplus types but not both shortage and surplus together.",
+            "provider": "cf-oss120",
+            "pending": false
+          },
+          {
+            "concept": "price elasticity",
+            "candidates": [
+              [
+                "Price Elasticity of Demand",
+                0.948
+              ],
+              [
+                "Market Equilibrium",
+                0.773
+              ],
+              [
+                "Demand Shifts",
+                0.732
+              ],
+              [
+                "Law of Demand",
+                0.719
+              ]
+            ],
+            "chose": "Price Elasticity of Demand",
+            "reason": "Candidate 1 directly names price elasticity of demand, matching the required concept.",
+            "provider": "cf-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [
+          "price elasticity"
+        ],
+        "map_size": 15,
+        "precision": 0.933,
+        "off_aim": [
+          {
+            "label": "Empirical estimation of curves",
+            "relevant": true,
+            "intro": false,
+            "reason": "Empirical estimation of curves is an advanced, research‑level technique beyond a typical first course."
+          }
+        ],
+        "precision_conflicts": []
+      }
+    },
+    {
+      "id": "photosynthesis",
+      "status": "ready",
+      "sources": [
+        "Photosynthesis"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 0.667,
+        "recall_without_source_concepts": 0.667,
+        "recall_pending": [],
+        "missing": [
+          "glucose",
+          "oxygen release"
+        ],
+        "matched": {
+          "chlorophyll": [
+            "judge",
+            "Chlorophyll and pigment absorption",
+            0.842
+          ],
+          "light-dependent reactions": [
+            "contains",
+            "Light-dependent reactions overview",
+            1.0
+          ],
+          "Calvin cycle": [
+            "judge",
+            "Calvin cycle (light‑independent reactions)",
+            0.886
+          ],
+          "carbon dioxide fixation": [
+            "judge",
+            "Carbon Fixation Steps",
+            0.88
+          ]
+        },
+        "judged": [
+          {
+            "concept": "chlorophyll",
+            "candidates": [
+              [
+                "Chlorophyll and pigment absorption",
+                0.842
+              ],
+              [
+                "Photosynthetic efficiency",
+                0.739
+              ],
+              [
+                "Overall Photosynthetic Equation",
+                0.726
+              ],
+              [
+                "Environmental factors affecting photosynthesis",
+                0.716
+              ]
+            ],
+            "chose": "Chlorophyll and pigment absorption",
+            "reason": "Candidate 1 includes chlorophyll",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "Calvin cycle",
+            "candidates": [
+              [
+                "Light-dependent reactions overview",
+                0.896
+              ],
+              [
+                "Calvin cycle (light‑independent reactions)",
+                0.886
+              ],
+              [
+                "Water splitting (photolysis)",
+                0.762
+              ],
+              [
+                "Overall Photosynthetic Equation",
+                0.723
+              ]
+            ],
+            "chose": "Calvin cycle (light‑independent reactions)",
+            "reason": "Candidate 2 explicitly names the Calvin cycle (light‑independent reactions).",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "carbon dioxide fixation",
+            "candidates": [
+              [
+                "Carbon Fixation Steps",
+                0.88
+              ],
+              [
+                "Environmental factors affecting photosynthesis",
+                0.657
+              ],
+              [
+                "Calvin cycle (light‑independent reactions)",
+                0.655
+              ],
+              [
+                "Overall Photosynthetic Equation",
+                0.651
+              ]
+            ],
+            "chose": "Carbon Fixation Steps",
+            "reason": "Candidate 1 directly addresses carbon fixation steps.",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "glucose",
+            "candidates": [
+              [
+                "NADPH formation",
+                0.718
+              ],
+              [
+                "Basic Cell Structure",
+                0.71
+              ],
+              [
+                "Environmental factors affecting photosynthesis",
+                0.69
+              ],
+              [
+                "Overall Photosynthetic Equation",
+                0.673
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate explicitly names glucose or sugar.",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "oxygen release",
+            "candidates": [
+              [
+                "Water splitting (photolysis)",
+                0.824
+              ],
+              [
+                "Photosynthetic efficiency",
+                0.67
+              ],
+              [
+                "Calvin cycle (light‑independent reactions)",
+                0.654
+              ],
+              [
+                "Environmental factors affecting photosynthesis",
+                0.648
+              ]
+            ],
+            "chose": null,
+            "reason": "Candidates describe processes, not the concept oxygen release",
+            "provider": "groq-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [],
+        "map_size": 13,
+        "precision": 0.692,
+        "off_aim": [
+          {
+            "label": "Basic Cell Structure",
+            "relevant": true,
+            "intro": false,
+            "reason": "Basic cell structure provides context but is not essential to the mechanism"
+          },
+          {
+            "label": "Carbon Fixation Steps",
+            "relevant": true,
+            "intro": false,
+            "reason": "Detailed carbon‑fixation steps go beyond a basic introduction"
+          },
+          {
+            "label": "Photosynthetic efficiency",
+            "relevant": true,
+            "intro": false,
+            "reason": "Photosynthetic efficiency is a quantitative assessment, not required for a basic explanation"
+          },
+          {
+            "label": "Environmental factors affecting photosynthesis",
+            "relevant": true,
+            "intro": false,
+            "reason": "Environmental factors affect rate but are peripheral to the mechanism itself"
+          }
+        ],
+        "precision_conflicts": [
+          {
+            "label": "Carbon Fixation Steps",
+            "relevant": true,
+            "intro": false,
+            "reason": "Detailed carbon‑fixation steps go beyond a basic introduction",
+            "essential": "carbon dioxide fixation"
+          }
+        ]
+      }
+    },
+    {
+      "id": "le-chatelier",
+      "status": "ready",
+      "sources": [
+        "Le Chatelier's principle"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 0.857,
+        "recall_without_source_concepts": 0.857,
+        "recall_pending": [],
+        "missing": [
+          "reversible reaction"
+        ],
+        "matched": {
+          "dynamic equilibrium": [
+            "contains",
+            "Dynamic equilibrium definition",
+            1.0
+          ],
+          "equilibrium constant": [
+            "judge",
+            "Equilibrium constant (K)",
+            0.929
+          ],
+          "Le Chatelier's principle": [
+            "contains",
+            "Le Chatelier’s principle statement",
+            1.0
+          ],
+          "effect of concentration": [
+            "embedding",
+            "Effect of concentration changes",
+            0.962
+          ],
+          "effect of temperature": [
+            "contains",
+            "Effect of temperature",
+            1.0
+          ],
+          "effect of pressure (gases)": [
+            "embedding",
+            "Effect of pressure and volume (gases)",
+            0.959
+          ]
+        },
+        "judged": [
+          {
+            "concept": "reversible reaction",
+            "candidates": [
+              [
+                "Reaction quotient (Q) vs K",
+                0.682
+              ],
+              [
+                "Effect of concentration changes",
+                0.652
+              ],
+              [
+                "Catalyst influence",
+                0.652
+              ],
+              [
+                "Common equilibrium calculations",
+                0.65
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate names reversible reaction",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "equilibrium constant",
+            "candidates": [
+              [
+                "Equilibrium constant (K)",
+                0.929
+              ],
+              [
+                "Common equilibrium calculations",
+                0.815
+              ],
+              [
+                "Dynamic equilibrium definition",
+                0.746
+              ],
+              [
+                "ΔG° and K relationship",
+                0.677
+              ]
+            ],
+            "chose": "Equilibrium constant (K)",
+            "reason": "Candidate 1 directly names the equilibrium constant.",
+            "provider": "groq-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [],
+        "map_size": 11,
+        "precision": 1.0,
+        "off_aim": [],
+        "precision_conflicts": []
+      }
+    },
+    {
+      "id": "linear-regression",
+      "status": "ready",
+      "sources": [
+        "Linear regression"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 0.333,
+        "recall_without_source_concepts": 0.167,
+        "recall_pending": [],
+        "missing": [
+          "slope",
+          "intercept",
+          "residuals",
+          "coefficient of determination"
+        ],
+        "matched": {
+          "line of best fit": [
+            "judge",
+            "Trend line concept",
+            0.761
+          ],
+          "least squares": [
+            "judge",
+            "Least Squares Estimation",
+            0.911
+          ]
+        },
+        "judged": [
+          {
+            "concept": "line of best fit",
+            "candidates": [
+              [
+                "Regression Problem Definition",
+                0.827
+              ],
+              [
+                "Assumptions of Linear Regression",
+                0.772
+              ],
+              [
+                "Multiple Linear Regression",
+                0.771
+              ],
+              [
+                "Trend line concept",
+                0.761
+              ]
+            ],
+            "chose": "Trend line concept",
+            "reason": "Candidate 4 names the line of best fit as a trend line.",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "least squares",
+            "candidates": [
+              [
+                "Least Squares Estimation",
+                0.911
+              ],
+              [
+                "Multiple Linear Regression",
+                0.782
+              ],
+              [
+                "Simple Linear Model",
+                0.756
+              ],
+              [
+                "Assumptions of Linear Regression",
+                0.728
+              ]
+            ],
+            "chose": "Least Squares Estimation",
+            "reason": "Candidate 1 directly names least squares estimation.",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "slope",
+            "candidates": [
+              [
+                "Trend line concept",
+                0.685
+              ],
+              [
+                "Simple Linear Model",
+                0.639
+              ],
+              [
+                "Regression Problem Definition",
+                0.61
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate explicitly names the slope.",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "intercept",
+            "candidates": [
+              [
+                "Matrix Formulation & OLS Solution",
+                0.64
+              ],
+              [
+                "Simple Linear Model",
+                0.637
+              ],
+              [
+                "Multicollinearity",
+                0.628
+              ],
+              [
+                "Trend line concept",
+                0.616
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate directly names intercept",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "residuals",
+            "candidates": [
+              [
+                "Multiple Linear Regression",
+                0.737
+              ],
+              [
+                "Least Squares Estimation",
+                0.698
+              ],
+              [
+                "Assumptions of Linear Regression",
+                0.693
+              ],
+              [
+                "Multicollinearity",
+                0.679
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate directly names residuals",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "coefficient of determination",
+            "candidates": [
+              [
+                "Interpretation of Coefficients",
+                0.83
+              ],
+              [
+                "Dependent and independent variables",
+                0.713
+              ],
+              [
+                "Least Squares Estimation",
+                0.71
+              ],
+              [
+                "Simple Linear Model",
+                0.696
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate explicitly names the coefficient of determination (R²).",
+            "provider": "groq-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [
+          {
+            "concept": "line of best fit",
+            "candidates": [
+              [
+                "Regression Problem Definition",
+                0.827
+              ],
+              [
+                "Assumptions of Linear Regression",
+                0.772
+              ],
+              [
+                "Multiple Linear Regression",
+                0.771
+              ],
+              [
+                "Simple Linear Model",
+                0.711
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate directly names the line of best fit; candidates are broader topics.",
+            "provider": "groq-oss120",
+            "pending": false
+          }
+        ],
+        "optional_found": [],
+        "map_size": 13,
+        "precision": 0.923,
+        "off_aim": [
+          {
+            "label": "Matrix Formulation & OLS Solution",
+            "relevant": true,
+            "intro": false,
+            "reason": "Matrix formulation is relevant but usually beyond the first course"
+          }
+        ],
+        "precision_conflicts": []
+      }
+    },
+    {
+      "id": "big-o",
+      "status": "ready",
+      "sources": [
+        "Big O notation"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 0.5,
+        "recall_without_source_concepts": 0.5,
+        "recall_pending": [],
+        "missing": [
+          "linear time",
+          "quadratic time",
+          "logarithmic time"
+        ],
+        "matched": {
+          "asymptotic growth": [
+            "contains",
+            "Asymptotic Growth",
+            1.0
+          ],
+          "worst case": [
+            "judge",
+            "Worst‑case, average‑case, best‑case",
+            0.798
+          ],
+          "dropping constant factors": [
+            "judge",
+            "Simplifying expressions",
+            0.642
+          ]
+        },
+        "judged": [
+          {
+            "concept": "worst case",
+            "candidates": [
+              [
+                "Worst‑case, average‑case, best‑case",
+                0.798
+              ]
+            ],
+            "chose": "Worst‑case, average‑case, best‑case",
+            "reason": "Candidate 1 includes worst‑case as part of its title.",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "dropping constant factors",
+            "candidates": [
+              [
+                "Asymptotic Growth",
+                0.643
+              ],
+              [
+                "Simplifying expressions",
+                0.642
+              ],
+              [
+                "Analyzing loops",
+                0.638
+              ],
+              [
+                "Big‑O vs Θ vs Ω",
+                0.637
+              ]
+            ],
+            "chose": "Simplifying expressions",
+            "reason": "Candidate 2 covers simplifying expressions, i.e., dropping constants",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "linear time",
+            "candidates": [
+              [
+                "Algorithm running time",
+                0.714
+              ],
+              [
+                "Big‑O vs Θ vs Ω",
+                0.709
+              ],
+              [
+                "Input size (n)",
+                0.704
+              ],
+              [
+                "Big‑O definition",
+                0.7
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate explicitly names linear time (O(n)).",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "quadratic time",
+            "candidates": [
+              [
+                "Big‑O vs Θ vs Ω",
+                0.745
+              ],
+              [
+                "Input size (n)",
+                0.728
+              ],
+              [
+                "Algorithm running time",
+                0.717
+              ],
+              [
+                "Recurrence relations",
+                0.688
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate explicitly names quadratic time (O(n²)).",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "logarithmic time",
+            "candidates": [
+              [
+                "Big‑O vs Θ vs Ω",
+                0.721
+              ],
+              [
+                "Algorithm running time",
+                0.706
+              ],
+              [
+                "Input size (n)",
+                0.704
+              ],
+              [
+                "Big‑O definition",
+                0.692
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate explicitly names logarithmic time (O(log n)).",
+            "provider": "groq-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [],
+        "map_size": 13,
+        "precision": 0.923,
+        "off_aim": [
+          {
+            "label": "Master Theorem",
+            "relevant": true,
+            "intro": false,
+            "reason": "Master Theorem is a more advanced tool beyond a first course"
+          }
+        ],
+        "precision_conflicts": []
+      }
+    },
+    {
+      "id": "pythagoras",
+      "status": "ready",
+      "sources": [
+        "Pythagorean theorem"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 0.6,
+        "recall_without_source_concepts": 0.6,
+        "recall_pending": [],
+        "missing": [
+          "hypotenuse",
+          "legs"
+        ],
+        "matched": {
+          "right triangle": [
+            "contains",
+            "Right Triangle Definition",
+            1.0
+          ],
+          "a squared plus b squared equals c squared": [
+            "judge",
+            "Statement of Pythagorean Theorem",
+            0.842
+          ],
+          "distance between two points": [
+            "judge",
+            "Distance formula in the plane",
+            0.915
+          ]
+        },
+        "judged": [
+          {
+            "concept": "hypotenuse",
+            "candidates": [
+              [
+                "Statement of Pythagorean Theorem",
+                0.672
+              ],
+              [
+                "Algebraic Proof Using Similar Triangles",
+                0.668
+              ],
+              [
+                "Geometric Proof by Rearrangement",
+                0.663
+              ],
+              [
+                "Right Triangle Definition",
+                0.648
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate explicitly names the hypotenuse.",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "legs",
+            "candidates": [
+              [
+                "Solving for missing sides",
+                0.737
+              ],
+              [
+                "Square of a Length",
+                0.715
+              ],
+              [
+                "Distance formula in the plane",
+                0.637
+              ],
+              [
+                "Geometric Proof by Rearrangement",
+                0.632
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate names the triangle legs",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "a squared plus b squared equals c squared",
+            "candidates": [
+              [
+                "Pythagorean Triples",
+                0.845
+              ],
+              [
+                "Statement of Pythagorean Theorem",
+                0.842
+              ],
+              [
+                "Square of a Length",
+                0.738
+              ],
+              [
+                "Distance formula in the plane",
+                0.727
+              ]
+            ],
+            "chose": "Statement of Pythagorean Theorem",
+            "reason": "Candidate 2 states the Pythagorean equation",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "distance between two points",
+            "candidates": [
+              [
+                "Distance formula in the plane",
+                0.915
+              ],
+              [
+                "Square of a Length",
+                0.704
+              ],
+              [
+                "Algebraic Proof Using Similar Triangles",
+                0.676
+              ],
+              [
+                "Geometric Proof by Rearrangement",
+                0.673
+              ]
+            ],
+            "chose": "Distance formula in the plane",
+            "reason": "Candidate 1 is the distance formula",
+            "provider": "groq-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [],
+        "map_size": 9,
+        "precision": 1.0,
+        "off_aim": [],
+        "precision_conflicts": []
+      }
+    },
+    {
+      "id": "hash-tables",
+      "status": "ready",
+      "sources": [
+        "Hash table"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 0.667,
+        "recall_without_source_concepts": 0.667,
+        "recall_pending": [],
+        "missing": [
+          "buckets",
+          "average constant-time lookup"
+        ],
+        "matched": {
+          "hash function": [
+            "contains",
+            "Hash functions",
+            1.0
+          ],
+          "collisions": [
+            "contains",
+            "Collisions",
+            1.0
+          ],
+          "separate chaining": [
+            "judge",
+            "Separate Chaining Collision handling",
+            0.871
+          ],
+          "load factor": [
+            "judge",
+            "Load factor and resizing",
+            0.866
+          ]
+        },
+        "judged": [
+          {
+            "concept": "buckets",
+            "candidates": [
+              [
+                "Collisions",
+                0.667
+              ],
+              [
+                "Open addressing techniques",
+                0.648
+              ],
+              [
+                "Array Backing Store",
+                0.63
+              ],
+              [
+                "Hash functions",
+                0.626
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate refers to buckets/slots",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "separate chaining",
+            "candidates": [
+              [
+                "Separate Chaining Collision handling",
+                0.871
+              ],
+              [
+                "Collisions",
+                0.685
+              ],
+              [
+                "Open addressing techniques",
+                0.658
+              ],
+              [
+                "Array Backing Store",
+                0.658
+              ]
+            ],
+            "chose": "Separate Chaining Collision handling",
+            "reason": "Candidate 1 explicitly names separate chaining",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "load factor",
+            "candidates": [
+              [
+                "Load factor and resizing",
+                0.866
+              ],
+              [
+                "Collision resolution strategies",
+                0.604
+              ]
+            ],
+            "chose": "Load factor and resizing",
+            "reason": "Candidate 1 mentions load factor",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "average constant-time lookup",
+            "candidates": [
+              [
+                "Time‑complexity analysis",
+                0.744
+              ],
+              [
+                "Open addressing techniques",
+                0.684
+              ],
+              [
+                "Array Backing Store",
+                0.619
+              ],
+              [
+                "Rehashing entries on resize",
+                0.615
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate directly names average O(1) lookup",
+            "provider": "groq-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [],
+        "map_size": 11,
+        "precision": 1.0,
+        "off_aim": [],
+        "precision_conflicts": []
+      }
+    },
+    {
+      "id": "modular-arithmetic",
+      "status": "ready",
+      "sources": [
+        "Modular arithmetic"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 0.2,
+        "recall_without_source_concepts": 0.2,
+        "recall_pending": [],
+        "missing": [
+          "remainder",
+          "congruence",
+          "modular addition",
+          "modular multiplication"
+        ],
+        "matched": {
+          "modular inverse": [
+            "contains",
+            "Modular Inverses",
+            1.0
+          ]
+        },
+        "judged": [
+          {
+            "concept": "remainder",
+            "candidates": [
+              [
+                "Chinese Remainder Theorem",
+                0.799
+              ],
+              [
+                "Division in Modular Arithmetic",
+                0.796
+              ],
+              [
+                "Arithmetic Operations Modulo n",
+                0.75
+              ],
+              [
+                "Advanced modular theorems",
+                0.685
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate directly names remainder",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "congruence",
+            "candidates": [
+              [
+                "Congruence Classes",
+                0.876
+              ],
+              [
+                "Solving Linear Congruences",
+                0.797
+              ],
+              [
+                "Chinese Remainder Theorem",
+                0.702
+              ],
+              [
+                "Division in Modular Arithmetic",
+                0.692
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate directly names congruence",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "modular addition",
+            "candidates": [
+              [
+                "Advanced modular theorems",
+                0.789
+              ],
+              [
+                "Division in Modular Arithmetic",
+                0.78
+              ],
+              [
+                "Fundamental modular properties",
+                0.745
+              ],
+              [
+                "Modular Inverses",
+                0.731
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate directly names modular addition",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "modular multiplication",
+            "candidates": [
+              [
+                "Division in Modular Arithmetic",
+                0.884
+              ],
+              [
+                "Arithmetic Operations Modulo n",
+                0.822
+              ],
+              [
+                "Advanced modular theorems",
+                0.814
+              ],
+              [
+                "Modular Inverses",
+                0.813
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate directly names modular multiplication",
+            "provider": "groq-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [],
+        "map_size": 12,
+        "precision": 0.917,
+        "off_aim": [
+          {
+            "label": "Advanced modular theorems",
+            "relevant": true,
+            "intro": false,
+            "reason": "Beyond basic curriculum, more advanced results."
+          }
+        ],
+        "precision_conflicts": []
+      }
+    },
+    {
+      "id": "vaccines",
+      "status": "ready",
+      "sources": [
+        "Vaccine"
+      ],
+      "before": {
+        "recall": null,
+        "missing": [],
+        "note": "had pending decisions"
+      },
+      "after": {
+        "recall": 0.167,
+        "recall_without_source_concepts": 0.167,
+        "recall_pending": [],
+        "missing": [
+          "antigen",
+          "antibody",
+          "B cells",
+          "T cells",
+          "herd immunity"
+        ],
+        "matched": {
+          "memory cells": [
+            "contains",
+            "Immunological Memory",
+            1.0
+          ]
+        },
+        "judged": [
+          {
+            "concept": "antigen",
+            "candidates": [
+              [
+                "Antigen Presentation",
+                0.858
+              ],
+              [
+                "Subunit vaccines",
+                0.719
+              ],
+              [
+                "DNA vaccines",
+                0.715
+              ],
+              [
+                "Primary Immune Response",
+                0.708
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate directly names antigen",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "antibody",
+            "candidates": [
+              [
+                "Antigen Presentation",
+                0.763
+              ],
+              [
+                "Primary Immune Response",
+                0.716
+              ],
+              [
+                "Immunological Memory",
+                0.707
+              ],
+              [
+                "Subunit vaccines",
+                0.666
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate names antibody or its synonym.",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "B cells",
+            "candidates": [
+              [
+                "Primary Immune Response",
+                0.734
+              ],
+              [
+                "Antigen Presentation",
+                0.707
+              ],
+              [
+                "Immunological Memory",
+                0.7
+              ],
+              [
+                "Innate Immune Basics",
+                0.66
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate refers to B cells.",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "T cells",
+            "candidates": [
+              [
+                "Primary Immune Response",
+                0.721
+              ],
+              [
+                "Antigen Presentation",
+                0.711
+              ],
+              [
+                "Immunological Memory",
+                0.709
+              ],
+              [
+                "Adaptive Immunity Overview",
+                0.671
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate refers to T cells.",
+            "provider": "groq-oss120",
+            "pending": false
+          },
+          {
+            "concept": "herd immunity",
+            "candidates": [
+              [
+                "Adaptive Immunity Overview",
+                0.775
+              ],
+              [
+                "Primary Immune Response",
+                0.746
+              ],
+              [
+                "Immunological Memory",
+                0.702
+              ],
+              [
+                "Attenuated (live) vaccines",
+                0.701
+              ]
+            ],
+            "chose": null,
+            "reason": "No candidate refers to herd immunity.",
+            "provider": "groq-oss120",
+            "pending": false
+          }
+        ],
+        "relinked_after_rejection": [],
+        "judged_without_source_concepts": [],
+        "optional_found": [],
+        "map_size": 11,
+        "precision": 0.909,
+        "off_aim": [
+          {
+            "label": "DNA vaccines",
+            "relevant": true,
+            "intro": false,
+            "reason": "DNA vaccines are newer and usually covered only in advanced topics"
+          }
+        ],
+        "precision_conflicts": []
+      }
+    }
+  ]
+}

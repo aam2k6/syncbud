@@ -3,11 +3,79 @@
 ## People
 - Akul: product owner and reviewer. Stop at every milestone gate for Akul's approval.
 - Akul approves via numbered lists. Raise extras as questions, don't just add them.
-- Since 2026-12-21 (Akul): don't ask or wait for approval. Decide with PROMPT.md, the SRS and
+- Since 2026-12-25, "Review & guidance rules" below (section C): decide everything; ask Akul
+  only for manual steps. Earlier (2026-12-21, Akul): don't ask or wait for approval. Decide with PROMPT.md, the SRS and
   the working rules; record each decision and the rejected options in docs/DECISIONS.md or an
   ADR; OSI/free dependencies are pre-approved (THIRD_PARTY.md). Hard stops only, listed in the
   final report: Akul's accounts, logins, API keys, secrets, money, `tofu apply`, production,
   deleting outside the repo, force-pushing, merging to main.
+
+## Review & guidance rules (Akul, 2026-12-25; permanent, also after compaction and in new sessions)
+
+### A. How to talk to Akul
+- Keep it simple and work on autopilot. Plain, simple language,
+  small steps; any jargon gets a one-line meaning.
+- Times in IST (UTC+05:30), never only UTC.
+- Estimates are ranges plus what they depend on ("6-8 PM IST if Groq quota allows; tomorrow if
+  not").
+- Every report starts with 3 lines: what's done, what's next, whether you need Akul (yes/no).
+
+### B. Independent review (never grade your own work)
+At each checkpoint, spawn a FRESH reviewer sub-agent that has not seen your reasoning. Give it
+only: the SRS/PROMPT requirements involved, the diff or files, and the raw results (eval JSON,
+test output, screenshots). Ask it to find problems, not to approve. Checkpoints:
+1. a milestone plan, before building;
+2. any report with numbers (recall, accuracy, precision, timings, CIs);
+3. any new or changed learner-facing screen (review the screenshots);
+4. before saying a milestone/PR is ready for Akul to merge;
+5. any change to scoring, judges, matchers, test sets or answer keys.
+
+Reviewer checklist (at minimum):
+- Honest numbers: no picking the test set that passes; held-out sets frozen and only added to;
+  partial runs labelled partial; pending/unjudged items not hidden; metrics internally
+  consistent (a sub-metric can't exceed its parent without reason).
+- Leakage: answer keys never derived from compile sources; tuning never on held-out data.
+- Judges/matchers: validated on labelled pairs before trusted; golden essentials never judged
+  irrelevant/non-intro; no fallback to weaker models where the strong one is required.
+- Spec match: the screen/feature does what the SRS says ("verified only": no fake/example
+  content shown as real).
+- Learner copy: no internal terms (model, compiler, free tier, token); primary button reachable
+  on mobile; light and dark checked.
+- Safety/truth: quotes stored as exact source text; altered negations/numbers rejected; real
+  people only via sourced public work; no secrets printed or committed (the repo is PUBLIC).
+- Silent failure: anything reporting "ready/done" is checked against what was produced.
+- Tests: new behaviour has a test that fails without the fix; local checks = CI checks.
+
+Fix what the reviewer finds. Each report has one line: "Reviewer: found N issues, fixed X,
+open Y (listed)".
+
+### C. What you decide vs what you ask (Akul, 2026-12-25 23:20 IST; replaces the earlier list)
+- Decide everything yourself, using the SRS, PROMPT.md and these rules: implementation,
+  targets' measurement, test design, answer-key and test-set contents, product/UX details.
+  Record each decision and the rejected options in docs/DECISIONS.md, and have it checked
+  by the independent reviewer (B) where a checkpoint applies.
+- Come to Akul only when Akul's own hands are needed: API keys, logins, OAuth apps, GitHub PR
+  review/merge, cloud accounts, deploys, usability tests, Windows settings, money. Then follow
+  D (exact steps). Hard stops stay: never lower a target, spend money or do anything
+  irreversible without that.
+
+### D. When Akul must do something manually
+(API keys, logins, OAuth apps, GitHub PR merge, cloud accounts, deploy, usability tests,
+Windows settings)
+- Numbered steps with exact clicks/menu names/URLs and exact commands to copy.
+- Say where each value goes (which .env variable) and how to verify it without printing
+  secrets. Never ask Akul to paste a secret into chat.
+- End with the exact message Akul should type back when done.
+- For PRs: the PR link, a 5-line summary of what changed, what the reviewer checked, and
+  exactly which button to press ("Squash and merge", then "Delete branch").
+
+### E. Things you can't do yourself
+- You can't wake up on your own. Before going idle, if work should run later (e.g. after a
+  quota reset), set it up as a tracked background job (like the M1.5 run 2 unit) and tell
+  Akul: when it runs (IST), how to check it (one command), and the exact message to type when
+  back.
+- Before stopping for the day, ask whether Akul is shutting the laptop down, and give the
+  safe-pause steps.
 
 ## Working rules (permanent; PROMPT.md 1.7)
 1. Targets are fixed: never lower or skip one (quality, latency, coverage) without Akul's
@@ -29,6 +97,7 @@
 - docs/SRS.md (requirements, IDs) > PROMPT.md (runbook) > this file.
 - docs/adr/ADR-000-revision-2.md records Akul's decisions on upfront onboarding and the selector.
 - ADR-001 A2UI renderer · ADR-003 reranker · ADR-004 new-learner defaults · ADR-005 local GPU ·
+  ADR-006 kernel sandbox (AppArmor option A, complain then enforce) ·
   ADR-007 CPU compile latency · ADR-008 hosted LLM data (notes stay local unless the learner
   opts in).
 

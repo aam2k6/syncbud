@@ -1,0 +1,490 @@
+[
+ {
+  "id": "bayes",
+  "terms": [],
+  "before": [
+   "Basic Probability",
+   "Conditional probability",
+   "Joint probability",
+   "Prior probability",
+   "Bayes' theorem formula",
+   "Common Applications"
+  ],
+  "picks": [
+   "Likelihood",
+   "Prior vs Posterior",
+   "Normalization Constant",
+   "Statement of theorem",
+   "In odds form",
+   "Inference rules"
+  ],
+  "labels": [
+   "Basic Probability",
+   "Conditional probability",
+   "Joint probability",
+   "Prior probability",
+   "Bayes' theorem formula",
+   "Common Applications",
+   "Likelihood",
+   "Prior vs Posterior",
+   "Normalization Constant",
+   "Statement of theorem",
+   "In odds form",
+   "Inference rules"
+  ]
+ },
+ {
+  "id": "binary-search",
+  "terms": [],
+  "before": [
+   "Binary Search Overview",
+   "Sorted Data Requirement",
+   "Midpoint Calculation",
+   "Termination Conditions",
+   "Time Complexity Analysis"
+  ],
+  "picks": [
+   "Interval Update Logic",
+   "Iterative Implementation Steps",
+   "Search Interval Halving",
+   "Comparison Logic"
+  ],
+  "labels": [
+   "Binary Search Overview",
+   "Sorted Data Requirement",
+   "Midpoint Calculation",
+   "Termination Conditions",
+   "Time Complexity Analysis",
+   "Interval Update Logic",
+   "Iterative Implementation Steps",
+   "Search Interval Halving",
+   "Comparison Logic"
+  ]
+ },
+ {
+  "id": "recursion",
+  "terms": [],
+  "before": [
+   "What is Recursion",
+   "Base Case Importance",
+   "Recursive Case Structure",
+   "Call Stack Mechanics",
+   "Common Recursive Patterns",
+   "Debugging Recursive Functions",
+   "Tail Recursion and Optimization",
+   "Recursion vs Iteration"
+  ],
+  "picks": [
+   "Python Recursion Limits",
+   "Factorial",
+   "Binary search",
+   "Linked lists"
+  ],
+  "labels": [
+   "What is Recursion",
+   "Base Case Importance",
+   "Recursive Case Structure",
+   "Call Stack Mechanics",
+   "Common Recursive Patterns",
+   "Debugging Recursive Functions",
+   "Tail Recursion and Optimization",
+   "Recursion vs Iteration",
+   "Python Recursion Limits",
+   "Factorial",
+   "Binary search",
+   "Linked lists"
+  ]
+ },
+ {
+  "id": "compound-interest",
+  "terms": [],
+  "before": [
+   "Simple interest basics",
+   "Compound interest formula",
+   "Compounding frequency impact",
+   "Future value calculations",
+   "Continuous compounding concept",
+   "Real\u2011world applications"
+  ],
+  "picks": [
+   "Key variables: principal, rate, time",
+   "Effective annual rate (EAR)",
+   "Accumulation function"
+  ],
+  "labels": [
+   "Simple interest basics",
+   "Compound interest formula",
+   "Compounding frequency impact",
+   "Future value calculations",
+   "Continuous compounding concept",
+   "Real\u2011world applications",
+   "Key variables: principal, rate, time",
+   "Effective annual rate (EAR)",
+   "Accumulation function"
+  ]
+ },
+ {
+  "id": "quadratics",
+  "terms": [],
+  "before": [
+   "Quadratic Standard Form",
+   "Discriminant and Root Types",
+   "Quadratic Formula",
+   "Factoring Quadratics",
+   "Completing the Square",
+   "Verification of Solutions"
+  ],
+  "picks": [
+   "Graphical Interpretation",
+   "Solving the quadratic equation"
+  ],
+  "labels": [
+   "Quadratic Standard Form",
+   "Discriminant and Root Types",
+   "Quadratic Formula",
+   "Factoring Quadratics",
+   "Completing the Square",
+   "Verification of Solutions",
+   "Graphical Interpretation",
+   "Solving the quadratic equation"
+  ]
+ },
+ {
+  "id": "newton-2",
+  "terms": [],
+  "before": [
+   "Force definition",
+   "Mass and inertia",
+   "Acceleration",
+   "Newton's second law statement",
+   "Vector nature of F and a",
+   "Applying F = ma",
+   "Limits and extensions"
+  ],
+  "picks": [
+   "Units and Dimensional Consistency",
+   "Net Force and Resultant Acceleration",
+   "Problem\u2011Solving Procedure",
+   "One\u2011Dimensional Application",
+   "Multi\u2011Dimensional (Vector) Form"
+  ],
+  "labels": [
+   "Force definition",
+   "Mass and inertia",
+   "Acceleration",
+   "Newton's second law statement",
+   "Vector nature of F and a",
+   "Applying F = ma",
+   "Limits and extensions",
+   "Units and Dimensional Consistency",
+   "Net Force and Resultant Acceleration",
+   "Problem\u2011Solving Procedure",
+   "One\u2011Dimensional Application",
+   "Multi\u2011Dimensional (Vector) Form"
+  ]
+ },
+ {
+  "id": "supply-demand",
+  "terms": [],
+  "before": [
+   "Definition of Supply",
+   "Definition of Demand",
+   "Law of Demand",
+   "Law of Supply",
+   "Market Equilibrium",
+   "Demand Shifts",
+   "Supply Shifts",
+   "Price Elasticity of Demand",
+   "Consumer Surplus",
+   "Producer Surplus"
+  ],
+  "picks": [
+   "Market Basics",
+   "Determinants of Supply",
+   "Shifts vs. Movements",
+   "Supply schedule",
+   "Demand schedule"
+  ],
+  "labels": [
+   "Definition of Supply",
+   "Definition of Demand",
+   "Law of Demand",
+   "Law of Supply",
+   "Market Equilibrium",
+   "Demand Shifts",
+   "Supply Shifts",
+   "Price Elasticity of Demand",
+   "Consumer Surplus",
+   "Producer Surplus",
+   "Market Basics",
+   "Determinants of Supply",
+   "Shifts vs. Movements",
+   "Supply schedule",
+   "Demand schedule"
+  ]
+ },
+ {
+  "id": "photosynthesis",
+  "terms": [],
+  "before": [
+   "Basic Cell Structure",
+   "Light-dependent reactions overview",
+   "Water splitting (photolysis)",
+   "Electron transport chain and proton gradient",
+   "ATP synthesis via chemiosmosis",
+   "NADPH formation",
+   "Calvin cycle (light\u2011independent reactions)",
+   "Carbon Fixation Steps"
+  ],
+  "picks": [
+   "Chlorophyll and pigment absorption",
+   "Photosystems I and II",
+   "Chloroplast Anatomy",
+   "Overall Photosynthetic Equation",
+   "Factors Influencing Rate"
+  ],
+  "labels": [
+   "Basic Cell Structure",
+   "Light-dependent reactions overview",
+   "Water splitting (photolysis)",
+   "Electron transport chain and proton gradient",
+   "ATP synthesis via chemiosmosis",
+   "NADPH formation",
+   "Calvin cycle (light\u2011independent reactions)",
+   "Carbon Fixation Steps",
+   "Chlorophyll and pigment absorption",
+   "Photosystems I and II",
+   "Chloroplast Anatomy",
+   "Overall Photosynthetic Equation",
+   "Factors Influencing Rate"
+  ]
+ },
+ {
+  "id": "le-chatelier",
+  "terms": [],
+  "before": [
+   "Dynamic equilibrium definition",
+   "Equilibrium constant (K)",
+   "Reaction quotient (Q) vs K",
+   "Le Chatelier\u2019s principle statement",
+   "Effect of concentration changes",
+   "Effect of pressure and volume (gases)",
+   "Effect of temperature"
+  ],
+  "picks": [
+   "Catalyst influence",
+   "Quantitative prediction using K",
+   "Common equilibrium calculations",
+   "\u0394G\u00b0 and K relationship"
+  ],
+  "labels": [
+   "Dynamic equilibrium definition",
+   "Equilibrium constant (K)",
+   "Reaction quotient (Q) vs K",
+   "Le Chatelier\u2019s principle statement",
+   "Effect of concentration changes",
+   "Effect of pressure and volume (gases)",
+   "Effect of temperature",
+   "Catalyst influence",
+   "Quantitative prediction using K",
+   "Common equilibrium calculations",
+   "\u0394G\u00b0 and K relationship"
+  ]
+ },
+ {
+  "id": "linear-regression",
+  "terms": [],
+  "before": [
+   "Simple Linear Model",
+   "Assumptions of Linear Regression",
+   "Least Squares Estimation",
+   "Interpretation of Coefficients",
+   "Model Evaluation Metrics",
+   "Multiple Linear Regression",
+   "Prediction & Confidence Intervals"
+  ],
+  "picks": [
+   "Regression Problem Definition",
+   "Dependent and independent variables",
+   "Matrix Formulation & OLS Solution",
+   "Goodness\u2011of\u2011Fit Metrics",
+   "Model Diagnostics",
+   "Diagnosing Violations"
+  ],
+  "labels": [
+   "Simple Linear Model",
+   "Assumptions of Linear Regression",
+   "Least Squares Estimation",
+   "Interpretation of Coefficients",
+   "Model Evaluation Metrics",
+   "Multiple Linear Regression",
+   "Prediction & Confidence Intervals",
+   "Regression Problem Definition",
+   "Dependent and independent variables",
+   "Matrix Formulation & OLS Solution",
+   "Goodness\u2011of\u2011Fit Metrics",
+   "Model Diagnostics",
+   "Diagnosing Violations"
+  ]
+ },
+ {
+  "id": "big-o",
+  "terms": [],
+  "before": [
+   "Algorithm running time",
+   "Input size (n)",
+   "Asymptotic Growth",
+   "Big\u2011O definition",
+   "Common Big\u2011O classes",
+   "Upper bound vs tight bound",
+   "Analyzing loops",
+   "Recurrence relations"
+  ],
+  "picks": [
+   "Worst\u2011case, average\u2011case, best\u2011case",
+   "Big\u2011O vs \u0398 vs \u03a9",
+   "Simplifying expressions"
+  ],
+  "labels": [
+   "Algorithm running time",
+   "Input size (n)",
+   "Asymptotic Growth",
+   "Big\u2011O definition",
+   "Common Big\u2011O classes",
+   "Upper bound vs tight bound",
+   "Analyzing loops",
+   "Recurrence relations",
+   "Worst\u2011case, average\u2011case, best\u2011case",
+   "Big\u2011O vs \u0398 vs \u03a9",
+   "Simplifying expressions"
+  ]
+ },
+ {
+  "id": "pythagoras",
+  "terms": [],
+  "before": [
+   "Right Triangle Definition",
+   "Square of a Length",
+   "Statement of Pythagorean Theorem",
+   "Algebraic Proof Using Similar Triangles",
+   "Geometric Proof by Rearrangement",
+   "Converse of the Theorem",
+   "Distance formula in the plane"
+  ],
+  "picks": [
+   "Pythagorean Triples",
+   "Solving for missing sides",
+   "Applications to Distance Calculation"
+  ],
+  "labels": [
+   "Right Triangle Definition",
+   "Square of a Length",
+   "Statement of Pythagorean Theorem",
+   "Algebraic Proof Using Similar Triangles",
+   "Geometric Proof by Rearrangement",
+   "Converse of the Theorem",
+   "Distance formula in the plane",
+   "Pythagorean Triples",
+   "Solving for missing sides",
+   "Applications to Distance Calculation"
+  ]
+ },
+ {
+  "id": "hash-tables",
+  "terms": [],
+  "before": [
+   "Hash functions",
+   "Collisions",
+   "Collision resolution strategies",
+   "Hash table definition",
+   "Separate Chaining Collision handling",
+   "Open addressing techniques",
+   "Load factor and resizing",
+   "Time\u2011complexity analysis",
+   "Practical considerations"
+  ],
+  "picks": [
+   "Array Backing Store",
+   "Integer universe assumption",
+   "Hashing by division",
+   "String hashing"
+  ],
+  "labels": [
+   "Hash functions",
+   "Collisions",
+   "Collision resolution strategies",
+   "Hash table definition",
+   "Separate Chaining Collision handling",
+   "Open addressing techniques",
+   "Load factor and resizing",
+   "Time\u2011complexity analysis",
+   "Practical considerations",
+   "Array Backing Store",
+   "Integer universe assumption",
+   "Hashing by division",
+   "String hashing"
+  ]
+ },
+ {
+  "id": "modular-arithmetic",
+  "terms": [],
+  "before": [
+   "Congruence Classes",
+   "Equivalence Classes (Residue Classes)",
+   "Division in Modular Arithmetic",
+   "Arithmetic Operations Modulo n",
+   "Modular Inverses",
+   "Fermat\u2019s Little Theorem",
+   "Chinese Remainder Theorem"
+  ],
+  "picks": [
+   "Definition of Modulo",
+   "Basic Properties",
+   "Integers modulo m"
+  ],
+  "labels": [
+   "Congruence Classes",
+   "Equivalence Classes (Residue Classes)",
+   "Division in Modular Arithmetic",
+   "Arithmetic Operations Modulo n",
+   "Modular Inverses",
+   "Fermat\u2019s Little Theorem",
+   "Chinese Remainder Theorem",
+   "Definition of Modulo",
+   "Basic Properties",
+   "Integers modulo m"
+  ]
+ },
+ {
+  "id": "vaccines",
+  "terms": [],
+  "before": [
+   "Innate Immune Basics",
+   "Adaptive Immunity Overview",
+   "Primary Immune Response",
+   "Antigen Presentation",
+   "Immunological Memory",
+   "Vaccine Types"
+  ],
+  "picks": [
+   "Antigen recognition by B cells",
+   "Adjuvants and Their Role",
+   "Booster Doses",
+   "Correlates of Protection",
+   "Memory cell formation after vaccination"
+  ],
+  "labels": [
+   "Innate Immune Basics",
+   "Adaptive Immunity Overview",
+   "Primary Immune Response",
+   "Antigen Presentation",
+   "Immunological Memory",
+   "Vaccine Types",
+   "Antigen recognition by B cells",
+   "Adjuvants and Their Role",
+   "Booster Doses",
+   "Correlates of Protection",
+   "Memory cell formation after vaccination"
+  ]
+ }
+]

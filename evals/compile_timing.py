@@ -2,7 +2,9 @@
 
 For each aim: a new guest session opens the live stream, posts the aim, and records
   * first_progress_s: POST /v1/aims -> first `syncbud.compile_progress` event (NFR-PERF-1)
-  * done_s:           POST /v1/aims -> terminal status (uncached path of NFR-PERF-2)
+  * partial_s:        POST /v1/aims -> map shown with concepts still being prepared, if ever
+  * done_s:           POST /v1/aims -> terminal status (uncached path of NFR-PERF-2); a partial
+                      map is not done: ADR-007 sets the limit for the full map (D-109)
 Run it CPU-only (`make down && make up`, never `up-gpu`): NFR latency is measured on CPU.
 
     uv run python -m evals.compile_timing --api http://localhost:8000 \
@@ -22,13 +24,20 @@ from typing import Any
 
 import httpx
 
-TERMINAL = {"ready", "partial", "failed", "refused", "needs_rephrase"}
+TERMINAL = {"ready", "failed", "refused", "needs_rephrase"}
+GAVE_UP = "could not be prepared"  # a partial map whose background fill has ended
 PROGRESS_EVERY_S = 60.0  # CLAUDE.md rule 6: a progress line with an ETA, often
 STALL_S = 1800.0  # no visible change for 30 minutes: fail loudly
 
 
 class StalledError(RuntimeError):
     """The compile showed no progress (status, message, concept count) for STALL_S."""
+
+
+def clock() -> float:
+    """Elapsed seconds. On WSL2 CLOCK_MONOTONIC was measured 8% fast against outside time, while
+    CLOCK_MONOTONIC_RAW was exact (D-093), so time.monotonic() would overstate every result."""
+    return time.clock_gettime(time.CLOCK_MONOTONIC_RAW)
 
 
 def log(msg: str) -> None:
@@ -64,20 +73,25 @@ async def one(api: str, aim: str, timeout_s: float, eta_at: float) -> dict[str, 
         seen, ready = asyncio.Event(), asyncio.Event()
         listener = asyncio.create_task(first_progress(api, ticket, aim_box, seen, ready))
         await asyncio.wait_for(ready.wait(), 10)
-        t0 = time.monotonic()
+        t0 = clock()
         r = await http.post("/v1/aims", json={"text": aim}, headers=auth)
         r.raise_for_status()
         aim_box["id"] = r.json()["aim_id"]
         first: float | None = None
+        partial: float | None = None
         status = r.json()["status"]
         body: dict[str, Any] = r.json()
         last_change, last_line = t0, t0
         sig: tuple[Any, ...] = ()
-        while time.monotonic() - t0 < timeout_s:
-            now = time.monotonic()
+        while clock() - t0 < timeout_s:
+            now = clock()
             if first is None and seen.is_set():
                 first = now - t0
-            if status in TERMINAL:
+            if status == "partial" and partial is None:
+                partial = now - t0
+            if status in TERMINAL or (
+                status == "partial" and GAVE_UP in (body.get("message") or "")
+            ):
                 break
             new_sig = (status, body.get("message"), body.get("concept_count"))
             if new_sig != sig:
@@ -97,7 +111,7 @@ async def one(api: str, aim: str, timeout_s: float, eta_at: float) -> dict[str, 
             await asyncio.sleep(0.25 if first is None else 2)
             body = (await http.get(f"/v1/aims/{aim_box['id']}", headers=auth)).json()
             status = body["status"]
-        done = time.monotonic() - t0
+        done = clock() - t0
         listener.cancel()
         return {
             "aim": aim,
@@ -105,6 +119,7 @@ async def one(api: str, aim: str, timeout_s: float, eta_at: float) -> dict[str, 
             "concepts": body.get("concept_count"),
             "message": body.get("message"),  # "N of M concepts are still being prepared" if partial
             "first_progress_s": round(first, 2) if first is not None else None,
+            "partial_s": round(partial, 1) if partial is not None else None,
             "done_s": round(done, 1),
         }
 

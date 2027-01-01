@@ -30,12 +30,12 @@ def parse_rational(text: str) -> tuple[Fraction, int | None]:
     """Return (value, decimals typed) where decimals is None for exact input."""
     s = text.strip().replace("\u2212", "-").replace(" ", " ")
     if not s or len(s) > MAX_LEN:
-        raise AnswerError("Type a number, for example 3/7 or 0.43.")
+        raise AnswerError("Type a number, for example 3/7 or 0.429.")
     if m := _MIXED.match(s):
         whole, num, den = (int(g) for g in m.groups())
         if den == 0:
             raise AnswerError("The denominator cannot be zero.")
-        sign = -1 if whole < 0 else 1
+        sign = -1 if s.startswith("-") else 1  # "-0 1/2" is minus a half
         return Fraction(whole) + sign * Fraction(num, den), None
     if m := _FRACTION.match(s):
         num, den = int(m.group(1)), int(m.group(2))
@@ -47,13 +47,13 @@ def parse_rational(text: str) -> tuple[Fraction, int | None]:
         try:
             value = Fraction(Decimal(raw))
         except InvalidOperation as exc:  # pragma: no cover - regex already guards
-            raise AnswerError("Type a number, for example 3/7 or 0.43.") from exc
+            raise AnswerError("Type a number, for example 3/7 or 0.429.") from exc
         decimals = len(raw.split(".")[1]) if "." in raw else None
         if pct:
             value /= 100
             decimals = (decimals or 0) + 2
         return value, decimals
-    raise AnswerError("Type a number, for example 3/7 or 0.43.")
+    raise AnswerError("Type a number, for example 3/7 or 0.429.")
 
 
 def rational_matches(expected: Fraction, text: str) -> bool:
@@ -92,6 +92,17 @@ def parse_literal(text: str) -> Any:
         return normalise(ast.literal_eval(s))
     except (ValueError, SyntaxError, TypeError, MemoryError, RecursionError) as exc:
         raise AnswerError("Type a value, for example 3, [1, 2] or 'abc'.") from exc
+
+
+def same(a: Any, b: Any) -> bool:
+    """Equal normalised values, where True is not 1 (Python says `True == 1`)."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return a is b
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b, strict=True))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(same(v, b[k]) for k, v in a.items())
+    return bool(a == b)
 
 
 def normalise(value: Any) -> Any:

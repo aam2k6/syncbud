@@ -78,7 +78,10 @@ class CassetteTransport:
         hit = self.cassette.get(key)
         if hit is not None and self.cassette.mode != "record":
             return ChatReply(
-                hit["text"], hit.get("prompt_tokens", 0), hit.get("completion_tokens", 0)
+                hit["text"],
+                hit.get("prompt_tokens", 0),
+                hit.get("completion_tokens", 0),
+                replayed=True,
             )
         if self.cassette.mode == "replay" or self.inner is None:
             raise CassetteMissError(f"no recorded reply for {req.schema_name} ({key})")

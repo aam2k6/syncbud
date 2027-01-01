@@ -9,6 +9,7 @@ last 6 outcomes -> UNDERSTOOD at >= 0.8 once at least 4 items were answered.
 from __future__ import annotations
 
 import hashlib
+import random
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -17,18 +18,21 @@ from typing import Any
 import structlog
 
 from .a2ui import builders
-from .compiler.kernels import KernelCallError, KernelClient
+from .compiler.families import family_fits
+from .compiler.items import catch_all, names_a_position, unlabelled
+from .compiler.kernels import KernelCallError, KernelClient, KernelUnavailableError
 from .store import Concept, ConceptState, Item, LearningStore
 
 log = structlog.get_logger()
 
 ROUND = 4
 WINDOW = 6
+FRESH_TRIES = 6  # small number ranges give the same maths question twice now and then
 UNDERSTOOD_AT = 0.8
 WEIGHT_KERNEL = 3.0
 WEIGHT_RUBRIC = 1.5
 PLACEHOLDER = {
-    "rational": "for example 3/7 or 0.43",
+    "rational": "for example 3/7 or 0.429",
     "integer": "a whole number",
     "json": "a Python value, for example [1, 2] or 3",
 }
@@ -47,7 +51,9 @@ def node_states(
     out = {}
     for c in concepts:
         s = states.get(c.id)
-        if s is not None and s.stage == "UNDERSTOOD":
+        if c.preparing:  # D-036: details still being filled in the background
+            out[c.node_id] = "preparing"
+        elif s is not None and s.stage == "UNDERSTOOD":
             out[c.node_id] = "understood"
         elif s is not None and s.stage == "TRANSFER":
             out[c.node_id] = "in_progress"
@@ -68,7 +74,8 @@ def start_concept(
             if ns[c.node_id] == want:
                 return c
     return next(
-        (c for c in concepts if ns[c.node_id] != "understood"), concepts[0] if concepts else None
+        (c for c in concepts if ns[c.node_id] not in ("understood", "preparing")),
+        next((c for c in concepts if not c.preparing), None),
     )
 
 
@@ -79,17 +86,22 @@ def _seed(user_id: uuid.UUID, concept_id: uuid.UUID, n: int) -> int:
     )
 
 
+def _statement(r: dict[str, Any]) -> str:
+    return f"{r['subject']} {r['relation']} {r['object']}"[:120]
+
+
 def _fallback_mcq(concept: Concept, others: Sequence[Concept], n: int) -> dict[str, Any] | None:
     """A check question built only from the graph: which statement belongs to this concept?"""
 
-    def stmt(r: dict[str, Any]) -> str:
-        return f"{r['subject']} {r['relation']} {r['object']}"[:120]
-
-    mine = [stmt(r) for r in concept.relations if r.get("essential")] or [
-        stmt(r) for r in concept.relations
+    mine = [_statement(r) for r in concept.relations if r.get("essential")] or [
+        _statement(r) for r in concept.relations
     ]
     pool = [
-        stmt(r) for o in others if o.id != concept.id for r in o.relations if r.get("essential")
+        _statement(r)
+        for o in others
+        if o.id != concept.id
+        for r in o.relations
+        if r.get("essential")
     ]
     pool = [p for p in dict.fromkeys(pool) if p not in mine]
     if not mine or len(pool) < 2:
@@ -105,7 +117,64 @@ def _fallback_mcq(concept: Concept, others: Sequence[Concept], n: int) -> dict[s
         "choices": choices,
         "correct": pos,
         "why": f"It is one of the essential relations of {concept.label}.",
+        "asks_for": right,  # hidden from "Key ideas" while this question is open
     }
+
+
+def oracle_of(concept: Concept) -> str:
+    """How this concept is checked. Maps made before D-108 may hold a maths exercise that is not
+    about the concept: those are asked as a quiz."""
+    if concept.oracle == "math" and not family_fits(
+        str(concept.kernel_task.get("family")), concept.label
+    ):
+        return "rubric"
+    return concept.oracle
+
+
+def usable(mcq: dict[str, Any]) -> bool:
+    """A stored question that can be shown and checked (a bad one must not lock the concept)."""
+    choices, right = mcq.get("choices"), mcq.get("correct")
+    return (
+        isinstance(choices, list)
+        and len(choices) > 1
+        and type(right) is int
+        and 0 <= right < len(choices)
+    )
+
+
+def shuffled(mcq: dict[str, Any], seed: int) -> dict[str, Any]:
+    """D-100: the options in an order fixed by the item's seed. Models put the right choice first
+    or second about 4 times in 5, so their own order gives answers away. A catch-all choice
+    ("all of the above") in an older map stays last, and a question that points at positions
+    ("the second choice") keeps its order."""
+    if names_a_position(mcq["prompt"], mcq["choices"], mcq.get("why") or ""):
+        return mcq
+    choices = unlabelled(mcq["choices"])
+    order = [k for k in range(len(choices)) if not catch_all(choices[k])]
+    random.Random(seed).shuffle(order)  # layout only, not security
+    order += [k for k in range(len(choices)) if catch_all(choices[k])]
+    return {
+        **mcq,
+        "choices": [choices[k] for k in order],
+        "correct": order.index(mcq["correct"]),
+    }
+
+
+NO_QUESTION = "No check question is available for this concept yet."
+NEXT_LATER = "The next question is not ready yet. Open this page again in a moment."
+
+
+def _no_question(surface_id: str, message: str = NO_QUESTION) -> list[dict[str, Any]]:
+    return builders.surface(
+        surface_id,
+        [
+            {
+                "id": "root",
+                "component": "FallbackCard",
+                "message": message,
+            }
+        ],
+    )
 
 
 @dataclass
@@ -113,21 +182,48 @@ class Loop:
     store: LearningStore
     kernels: KernelClient
 
-    async def _new_item(self, user_id: uuid.UUID, concept: Concept) -> Item:
+    async def _math(
+        self, user_id: uuid.UUID, concept: Concept, n: int, surface: int
+    ) -> tuple[int, dict[str, Any]]:
+        """A maths question with numbers this learner has not had here (its answer was shown)."""
+        asked = await self.store.asked_params(user_id, concept.id)
+        for k in range(FRESH_TRIES):
+            seed = _seed(user_id, concept.id, n + 10_000 * k)
+            payload = await self.kernels.run(
+                "math",
+                "generate",
+                {"family": concept.kernel_task["family"], "seed": seed, "surface": surface},
+            )
+            if payload.get("params") not in asked:
+                break
+        return seed, payload
+
+    async def _new_item(self, user_id: uuid.UUID, concept: Concept, tries: int = 3) -> Item | None:
+        """The next question, or None when there is none. D-102: nothing is stored then, and
+        a kernel that is down raises instead, so the learner can simply try again."""
         n = await self.store.count_items(user_id, concept.id)
         seed, surface = _seed(user_id, concept.id, n), n % 3
         task = concept.kernel_task
         payload: dict[str, Any] | None = None
-        kind = concept.oracle
+        kind = oracle_of(concept)
         try:
             if kind == "math":
-                payload = await self.kernels.run(
-                    "math", "generate", {"family": task["family"], "seed": seed, "surface": surface}
-                )
+                seed, payload = await self._math(user_id, concept, n, surface)
             elif kind == "code":
+                # no input comes back, with its answer already shown, before all were used
+                asked = await self.store.asked_params(user_id, concept.id)
                 payload = await self.kernels.run(
-                    "code", "generate", {"spec": task["spec"], "seed": seed, "surface": surface}
+                    "code",
+                    "generate",
+                    {
+                        "spec": task["spec"],
+                        "seed": seed,
+                        "surface": surface,
+                        "asked": [p["args"] for p in asked if "args" in p],
+                    },
                 )
+        except KernelUnavailableError:
+            raise
         except (KernelCallError, OSError) as exc:
             log.warning(
                 "loop.kernel_generate_failed", concept=str(concept.id), error=str(exc)[:200]
@@ -135,14 +231,23 @@ class Loop:
             payload = None
         if payload is None:
             kind = "rubric"
-            mcq = concept.mcq[n % len(concept.mcq)] if concept.mcq else None
+            good = [q for q in concept.mcq if usable(q)]
+            mcq = good[n % len(good)] if good else None
             if mcq is None:
                 others = await self.store.concepts(concept.aim_id)
                 mcq = _fallback_mcq(concept, others, n)
-            payload = {"mcq": mcq} if mcq is not None else {"mcq": None}
+            if mcq is None:
+                return None
+            payload = {"mcq": shuffled(mcq, seed)}
         item = Item(uuid.uuid4(), user_id, concept.id, kind, seed, surface, payload)
-        await self.store.add_item(item)
-        return item
+        if await self.store.add_item(item, had=n):
+            return item
+        # D-105: a second tap or tab was faster. Show the question it made; if that one is
+        # answered already, make the next one from the new count
+        faster = await self.store.open_item(user_id, concept.id)
+        if faster is None and tries > 1:
+            return await self._new_item(user_id, concept, tries - 1)
+        return faster
 
     def _render(
         self, item: Item, n: int, feedback: dict[str, Any] | None = None
@@ -151,18 +256,7 @@ class Loop:
         title = f"Question {n}"
         p = item.payload
         if item.kind == "rubric":
-            mcq = p.get("mcq")
-            if mcq is None:
-                return builders.surface(
-                    sid,
-                    [
-                        {
-                            "id": "root",
-                            "component": "FallbackCard",
-                            "message": "No check question is available for this concept yet.",
-                        }
-                    ],
-                )
+            mcq = p["mcq"]
             options = [
                 {"id": f"o{k}", "label": builders.plain(c, 120) or "-"}
                 for k, c in enumerate(mcq["choices"])
@@ -204,22 +298,38 @@ class Loop:
         state = (await self.store.states(user_id, [concept.id])).get(concept.id) or ConceptState()
         a2ui = list(extra or [])
         surface_id = f"concept_{concept.id.hex}"
+        asked = None
         if state.stage != "UNDERSTOOD":
-            item = await self.store.open_item(user_id, concept.id) or await self._new_item(
-                user_id, concept
-            )
-            a2ui += self._render(item, await self.store.count_items(user_id, concept.id))
-            surface_id = f"item_{item.id.hex}"
+            item = await self.store.open_item(user_id, concept.id)
+            if item is not None and item.kind == "rubric" and not item.payload.get("mcq"):
+                await self.store.answer_item(item.id)  # stored empty before D-102: close it
+                item = None
+            if item is not None and item.kind == "math" and oracle_of(concept) != "math":
+                await self.store.answer_item(item.id)  # D-108: an exercise about something else
+                item = None
+            message = NO_QUESTION
+            try:
+                item = item or await self._new_item(user_id, concept)
+            except (KernelUnavailableError, OSError):
+                if extra is None:
+                    raise
+                message = NEXT_LATER  # the answer just given is saved: show its result (D-102)
+            if item is None:
+                a2ui += _no_question(surface_id, message)
+            else:
+                a2ui += self._render(item, await self.store.count_items(user_id, concept.id))
+                surface_id = f"item_{item.id.hex}"
+                asked = (item.payload.get("mcq") or {}).get("asks_for")
         return {
             "concept_id": str(concept.id),
             "aim_id": str(concept.aim_id),
             "label": builders.plain(concept.label, 120) or "Concept",
             "summary": builders.plain(concept.summary, 280),
-            "oracle": concept.oracle,
+            "oracle": oracle_of(concept),
             "relations": [
                 builders.plain(f"{r['subject']} {r['relation']} {r['object']}", 280)
                 for r in sorted(concept.relations, key=lambda r: r["order"])
-                if r.get("essential")
+                if r.get("essential") and _statement(r) != asked
             ][:6],
             "stage": state.stage,
             "progress": {"answered": state.answered, "correct": state.correct, "total": ROUND},
@@ -244,6 +354,24 @@ class Loop:
         if concept is None:
             raise LoopError("concept")
         n = await self.store.count_items(user_id, concept.id)
+        if item.kind == "rubric" and not item.payload.get("mcq"):
+            raise LoopError("item")  # an empty item from before D-102 has nothing to answer
+        if item.answered_at is None and item.kind == "math" and oracle_of(concept) != "math":
+            await self.store.answer_item(item.id)  # D-108: sent from a page opened before
+            return {
+                "verdict": {
+                    "correct": False,
+                    "score": 0.0,
+                    "explanation": "This question was replaced by a better one. It did not count.",
+                    "expected": "",
+                    "judged": True,
+                },
+                "concept": await self.view(user_id, concept, extra=[]),
+            }
+        # D-102: check first, so a kernel that is down never uses up the learner's answer
+        checked = None
+        if name != "skip" and item.answered_at is None:
+            checked = await self._check(item, answer)
         if not await self.store.answer_item(item.id):  # double submit: show the current state
             return {
                 "verdict": {
@@ -253,9 +381,9 @@ class Loop:
                     "expected": "",
                     "judged": item.kind == "rubric",
                 },
-                "concept": await self.view(user_id, concept),
+                "concept": await self.view(user_id, concept, extra=[]),
             }
-        if name == "skip":
+        if checked is None:
             verdict = {
                 "correct": False,
                 "score": 0.0,
@@ -264,7 +392,7 @@ class Loop:
                 "judged": item.kind == "rubric",
             }
         else:
-            verdict = await self._check(item, answer)
+            verdict = checked
             weight = WEIGHT_RUBRIC if verdict["judged"] else WEIGHT_KERNEL
             await self.store.add_evidence(
                 user_id,
@@ -289,15 +417,7 @@ class Loop:
 
     async def _check(self, item: Item, answer: str) -> dict[str, Any]:
         if item.kind == "rubric":
-            mcq = item.payload.get("mcq")
-            if mcq is None:
-                return {
-                    "correct": False,
-                    "score": 0.0,
-                    "explanation": "No question.",
-                    "expected": "",
-                    "judged": True,
-                }
+            mcq = item.payload["mcq"]
             right = f"o{mcq['correct']}"
             ok = answer.strip() == right
             msg = "Correct." if ok else "Not quite."
@@ -320,9 +440,13 @@ class Loop:
             "TRANSFER"
         )
         recent = await self.store.evidence(user_id, concept.id, WINDOW)
+        if oracle_of(concept) == "rubric":  # D-108: not what an unrelated maths exercise gave
+            recent = [e for e in recent if e.judged]
         total_w = sum(e.weight for e in recent)
         score = sum(e.outcome * e.weight for e in recent) / total_w if total_w else 0.0
         answered, n_correct = state.answered + 1, state.correct + (1 if correct else 0)
+        if oracle_of(concept) != concept.oracle:  # D-108: answers to the wrong exercise
+            answered, n_correct = len(recent), sum(e.outcome > 0 for e in recent)
         stage = "UNDERSTOOD" if answered >= ROUND and score >= UNDERSTOOD_AT else "TRANSFER"
         if state.stage == "UNDERSTOOD":
             stage = "UNDERSTOOD"  # M1 has no forgetting model yet (RETAINED arrives with spacing)

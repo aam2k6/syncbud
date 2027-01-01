@@ -8,6 +8,7 @@ from typing import Any
 
 import httpx
 import pytest
+from pydantic import ValidationError
 from syncbud_core.llm import LLMError, Router
 from syncbud_core.llm.cassette import (
     Cassette,
@@ -16,9 +17,9 @@ from syncbud_core.llm.cassette import (
     CassetteTransport,
 )
 from syncbud_core.llm.config import Provider, RouterConfig, from_env, parse_hosted
-from syncbud_core.llm.router import grammar_schema
+from syncbud_core.llm.router import _why, grammar_schema
 from syncbud_core.llm.transport import ChatReply, ChatRequest
-from syncbud_core.llm.usage import MemoryUsageStore, window_key
+from syncbud_core.llm.usage import MemoryUsageStore, units_key, window_key
 from syncbud_schemas._schema_files import load_schema
 from syncbud_schemas.compiler.SafetyVerdict import SafetyVerdict
 
@@ -44,6 +45,8 @@ class Scripted:
             return ChatReply(OK)
         if isinstance(step, Exception):
             raise step
+        if isinstance(step, ChatReply):
+            return step
         return ChatReply(step)
 
 
@@ -183,18 +186,22 @@ async def test_local_calls_fit_the_context_window() -> None:
     assert 256 <= second.max_tokens < 4096 - 3000
 
 
-def test_ADR_002_default_hosted_chain_groq_then_cloudflare() -> None:
+def test_ADR_002_D_038_hosted_chain_keeps_gpt_oss_120b_first_on_both_providers() -> None:
     assert from_env({}).hosted == ()  # no keys: local only
     groq = from_env({"GROQ_API_KEY": "k"}).hosted
     assert [p.name for p in groq] == ["groq-oss120", "groq-qwen", "groq-oss20"]
     half = {"CLOUDFLARE_API_KEY": "k"}  # the account id is needed too
     assert from_env(half).hosted == ()
     both = from_env({"GROQ_API_KEY": "k", **half, "CLOUDFLARE_ACCOUNT_ID": "a"}).hosted
-    assert [p.name for p in both][-1] == "cf-oss120"  # after Groq, before local
-    cf = both[-1]
-    assert cf.model.startswith("cloudflare/") and cf.rpd == 40
-    assert cf.params == ()  # LiteLLM rejects reasoning_effort for Cloudflare
+    # D-038: the same strong model on Cloudflare comes before the weaker Groq models
+    assert [p.name for p in both] == ["groq-oss120", "cf-oss120", "groq-qwen", "groq-oss20"]
+    cf = both[1]
+    assert cf.model == "openai/@cf/openai/gpt-oss-120b" and cf.rpd == 100  # D-039, D-041
+    assert dict(cf.params)["reasoning_effort"] == "low"
     assert from_env({"GROQ_API_KEY": "k", "SYNCBUD_LLM_HOSTED": "none"}).hosted == ()
+    # Cloudflare's own name for the credential works too
+    token = {"CLOUDFLARE_API_TOKEN": "t", "CLOUDFLARE_ACCOUNT_ID": "a"}
+    assert [p.name for p in from_env(token).hosted] == ["cf-oss120"]
 
 
 def test_local_ctx_from_env() -> None:
@@ -444,3 +451,187 @@ async def test_D_031_queued_local_calls_do_not_time_out_while_waiting() -> None:
         *(r.structured(SafetyVerdict, "S", SCHEMA, MSGS, allow_hosted=False) for _ in range(3))
     )
     assert [x.provider for x in res] == ["local"] * 3 and not t.overlap
+
+
+async def test_D_041_hosted_gpt_oss_gets_room_for_reasoning_tokens() -> None:
+    from syncbud_core.llm.router import REASONING_ALLOWANCE
+
+    oss = Provider("oss", "groq/openai/gpt-oss-120b", hosted=True, rpm=10, rpd=100)
+    t = Scripted({"groq/openai/gpt-oss-120b": [OK], "groq/other": [OK]})
+    r = Router(RouterConfig(local=LOCAL, hosted=(oss,)), t)
+    await r.structured(SafetyVerdict, "compiler/SafetyVerdict.json", SCHEMA, MSGS, max_tokens=512)
+    assert t.calls[-1].max_tokens == 512 + REASONING_ALLOWANCE
+    other = Provider("other", "groq/other", hosted=True, rpm=10, rpd=100)
+    r2 = Router(RouterConfig(local=LOCAL, hosted=(other,)), t)
+    await r2.structured(SafetyVerdict, "compiler/SafetyVerdict.json", SCHEMA, MSGS, max_tokens=512)
+    assert t.calls[-1].max_tokens == 512
+
+
+async def test_D_041_transport_reads_endpoint_and_key_from_env_at_call_time(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import litellm
+    from syncbud_core.llm.transport import LiteLLMTransport
+
+    seen: dict[str, Any] = {}
+
+    async def fake(**kw: Any) -> Any:
+        seen.update(kw)
+
+        class U:
+            prompt_tokens = 1
+            completion_tokens = 2
+
+        class M:
+            content = OK
+
+        class C:
+            message = M()
+
+        class R:
+            def __init__(self) -> None:
+                self.choices = [C()]
+                self.usage = U()
+
+        return R()
+
+    monkeypatch.setattr(litellm, "acompletion", fake)
+    monkeypatch.setenv("CF_ACC", "acc123")
+    monkeypatch.setenv("CF_KEY", "secret-value")
+    (p,) = parse_hosted(
+        "cf|openai/@cf/x|1|1|CF_KEY|reasoning_effort=low,api_key_env=CF_KEY,"
+        "api_base=https://example.test/accounts/{CF_ACC}/ai/v1"
+    )
+    req = ChatRequest(
+        model=p.model, messages=MSGS, schema_name="S", json_schema={}, extra=dict(p.params)
+    )
+    await LiteLLMTransport().complete(req)
+    assert seen["api_base"] == "https://example.test/accounts/acc123/ai/v1"
+    assert seen["api_key"] == "secret-value"
+    assert seen["reasoning_effort"] == "low" and "api_key_env" not in seen
+    assert "secret-value" not in repr(req)  # the request (and any cassette) never holds it
+
+
+# ---- D-061: daily token / neuron limits -------------------------------------------------
+
+
+def test_D_061_hosted_spec_carries_daily_units() -> None:
+    groq, cf, plain = parse_hosted(
+        "g|groq/x|10|100|K|reasoning_effort=low|200000;"
+        "c|openai/y|300|100|K||10000@0.031818/0.068182;p|groq/z|10|100|K"
+    )
+    assert (groq.units_day, groq.unit_in, groq.unit_out) == (200000, 1.0, 1.0)
+    assert dict(groq.params) == {"reasoning_effort": "low"}
+    assert (cf.units_day, cf.unit_in, cf.unit_out) == (10000, 0.031818, 0.068182)
+    assert plain.units_day is None
+    chain = from_env({"GROQ_API_KEY": "k", "CLOUDFLARE_API_KEY": "k", "CLOUDFLARE_ACCOUNT_ID": "a"})
+    assert all(p.units_day for p in chain.hosted)  # every default provider has a day limit
+
+
+async def test_D_061_tokens_count_against_the_day_and_cut_off_at_80_percent() -> None:
+    hosted = Provider("h", "groq/test", hosted=True, rpd=100, units_day=1000, unit_out=2.0)
+    t = Scripted({"groq/test": [ChatReply(OK, 400, 200)], "ollama_chat/test": [OK]})
+    r = Router(RouterConfig(local=LOCAL, hosted=(hosted,)), t)
+    first = await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS)
+    assert first.provider == "h"
+    assert await r.usage.get(units_key("h")[0]) == 800  # 400 in + 200 out x 2
+    second = await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS)
+    assert second.provider == "local"  # 800 >= 80% of 1000 units: cut off for the day
+
+
+async def test_D_061_daily_limit_429_marks_the_day_spent_without_waiting() -> None:
+    sleeps: list[float] = []
+    hosted = Provider("h", "groq/test", hosted=True, rpm=10, rpd=100, units_day=200000)
+    day = RateLimitError("Rate limit reached on tokens per day (TPD): Limit 200000, Used 199000")
+    t = Scripted({"groq/test": [day], "ollama_chat/test": [OK, OK]})
+    r = Router(RouterConfig(local=LOCAL, hosted=(hosted,)), t)
+
+    async def nap(s: float) -> None:
+        sleeps.append(s)
+
+    r._sleep = nap  # type: ignore[assignment]
+    res = await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS, quota_wait_s=600)
+    assert res.provider == "local" and "h:daily_limit" in res.attempts
+    assert sleeps == []  # a daily limit is not worth a 20 s retry
+    assert not await r.under_cutoff(hosted)
+    again = await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS, quota_wait_s=600)
+    assert again.provider == "local" and [c.model for c in t.calls].count("groq/test") == 1
+
+
+async def test_D_061_minute_429_still_waits_and_retries() -> None:
+    sleeps: list[float] = []
+    minute = RateLimitError("Rate limit reached on tokens per minute (TPM): Limit 8000")
+    t = Scripted({"groq/test": [minute, OK]})
+    r = Router(RouterConfig(local=LOCAL, hosted=(HOSTED,)), t)
+
+    async def nap(s: float) -> None:
+        sleeps.append(s)
+
+    r._sleep = nap  # type: ignore[assignment]
+    res = await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS, quota_wait_s=600)
+    assert res.provider == "hosted" and sleeps == [20.0]
+
+
+class _Resp:
+    def __init__(self, text: str) -> None:
+        self.text = text
+        self.headers: dict[str, str] = {}
+
+
+async def test_D_061_cloudflare_daily_limit_is_read_from_the_body_and_waits_for_groq() -> None:
+    """LiteLLM says only "Error code: 429"; Cloudflare's reason (4006) is in the body. With
+    Groq's minute full, the call waits for Groq instead of failing over to local."""
+    body = '{"errors":[{"message":"you have used up your daily free allocation of 10,000 neurons","code":4006}]}'
+    cf_exc = RateLimitError("litellm.RateLimitError: OpenAIException - Error code: 429")
+    cf_exc.response = _Resp(body)  # type: ignore[attr-defined]
+    groq = Provider("g", "groq/test", hosted=True, rpm=10, rpd=100)
+    cf = Provider("c", "openai/cf", hosted=True, rpm=300, rpd=100, units_day=10000)
+    t = Scripted({"openai/cf": [cf_exc], "groq/test": [OK]})
+    r = Router(RouterConfig(local=LOCAL, hosted=(groq, cf)), t)
+    clock = [1_000_000.0]
+    r._now = lambda: clock[0]
+
+    async def nap(sec: float) -> None:
+        clock[0] += sec
+
+    r._sleep = nap  # type: ignore[assignment]
+    minute, ttl = window_key("g", "minute", clock[0])
+    await r.usage.incrby(minute, 8, ttl)  # Groq's minute is at its 80% cut-off
+    res = await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS, quota_wait_s=120)
+    assert res.provider == "g"
+    assert not await r.under_cutoff(cf, clock[0])  # Cloudflare is spent for the day
+
+
+async def test_D_109_a_shorter_question_and_no_repair_for_the_local_model_only() -> None:
+    short = ({"type": "object", "title": "short"}, [{"role": "user", "content": "short"}])
+    bad = json.dumps({"verdict": "maybe", "category": "none"})
+    r, t = router({"groq/test": [bad, "{}"], "ollama_chat/test": [bad]})
+    with pytest.raises(LLMError):
+        await r.structured(
+            SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS, local_repair=False, local_ask=short
+        )
+    assert [c.model for c in t.calls] == ["groq/test", "groq/test", "ollama_chat/test"]
+    assert t.calls[0].messages[-1]["content"] == "x"  # the hosted request is unchanged
+    assert t.calls[2].messages[-1]["content"] == "short"
+
+
+async def test_D_109_a_tidied_local_reply_needs_no_second_call() -> None:
+    wrapped = json.dumps({"properties": json.loads(OK)})
+
+    def fix(d: Any) -> Any:
+        return d.get("properties", d)
+
+    r, t = router({"groq/test": [wrapped, OK], "ollama_chat/test": [wrapped]})
+    local = await r.structured(
+        SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS, allow_hosted=False, local_fix=fix
+    )
+    assert len(t.calls) == 1 and not local.repaired
+    hosted = await r.structured(SafetyVerdict, "SafetyVerdict", SCHEMA, MSGS, local_fix=fix)
+    assert hosted.provider == "hosted" and hosted.repaired  # hosted replies are never tidied
+
+
+def test_D_109_the_log_never_holds_words_from_the_reply() -> None:
+    reply = {"verdict": "allow", "category": "none", "My notes: patient Anna": 1}
+    with pytest.raises(ValidationError) as exc:
+        SafetyVerdict.model_validate(reply)
+    assert _why(exc.value) == "extra_forbidden at ?"

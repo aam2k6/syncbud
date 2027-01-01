@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/compiler/QuizReview.json",
+  "title": "QuizReview",
+  "description": "A second look at check questions without the marked answer: which choices are correct (D-104).",
+  "type": "object",
+  "properties": {
+    "answers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 400
+          },
+          "correct": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 5,
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            }
+          }
+        },
+        "required": [
+          "question",
+          "reason",
+          "correct"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "answers"
+  ],
+  "additionalProperties": false
+}

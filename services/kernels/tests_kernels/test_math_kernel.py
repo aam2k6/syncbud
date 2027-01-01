@@ -94,3 +94,49 @@ def test_answers_literals_are_data_only() -> None:
     assert parse_literal("true") is True
     with pytest.raises(AnswerError):
         parse_literal("__import__('os').getcwd()")
+
+
+def test_D_102_formulas_read_as_a_learner_writes_them() -> None:
+    for name in math_kernel.FAMILIES:
+        for seed in range(40):
+            for surface in range(3):
+                prompt = math_kernel.generate(name, seed, surface).prompt
+                assert "*x" not in prompt and "**" not in prompt and "*t" not in prompt, prompt
+    divisions = [
+        i.prompt
+        for i in (math_kernel.generate("arith.fraction_ops", s, 0) for s in range(80))
+        if i.params["op"] == "/"
+    ]
+    assert divisions and all(p.count("/") == 1 or "(" in p for p in divisions)
+
+
+def test_D_102_minus_zero_and_a_half() -> None:
+    from fractions import Fraction
+
+    from syncbud_kernels.answers import parse_rational
+
+    assert parse_rational("-0 1/2")[0] == Fraction(-1, 2)
+    assert parse_rational("-1 1/2")[0] == Fraction(-3, 2)
+
+
+def test_D_102_one_equation_has_one_set_of_numbers() -> None:
+    for seed in range(60):
+        p = math_kernel.generate("algebra.quadratic_roots", seed, 0).params
+        assert p["r1"] < p["r2"]
+
+
+@pytest.mark.parametrize(
+    ("text", "correct"),
+    [("{n}", True), ("{n}.0", True), ("{n}.5", False), ("{n}/7", False), ("50%", False)],
+)
+def test_D_103_a_readable_number_is_marked_not_asked_again(text: str, correct: bool) -> None:
+    item = next(
+        i
+        for name in math_kernel.FAMILIES
+        for seed in range(5)
+        if (i := math_kernel.generate(name, seed, 0).as_dict())["answer_kind"] == "integer"
+    )
+    n = int(math_kernel.solve(item))
+    assert math_kernel.check(item, text.format(n=n))["correct"] is correct
+    with pytest.raises(AnswerError, match="whole number"):
+        math_kernel.check(item, "abc")

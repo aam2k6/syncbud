@@ -14,8 +14,8 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 from syncbud_core.a2ui import builders
-from syncbud_core.compiler.kernels import KernelCallError
-from syncbud_core.learning import Loop, LoopError, node_states, start_concept
+from syncbud_core.compiler.kernels import KernelCallError, UnreadableAnswerError
+from syncbud_core.learning import Loop, LoopError, node_states, oracle_of, start_concept
 from syncbud_core.retrieval.documents import MAX_UPLOAD_BYTES, UploadError, parse_upload, sniff
 from syncbud_core.store import Aim, Concept, LearningStore
 from syncbud_schemas.api.ActionRequest import ActionRequest
@@ -179,7 +179,7 @@ async def aim_map(
             "label": builders.plain(c.label, 120) or "Concept",
             "summary": builders.plain(c.summary, 280),
             "state": ns[c.node_id],
-            "oracle": c.oracle,
+            "oracle": oracle_of(c),
             "score": round(min(max(states[c.id].score if c.id in states else 0.0, 0.0), 1.0), 4),
         }
         for c in concepts
@@ -219,9 +219,19 @@ def _kernel_unavailable(exc: Exception) -> HTTPException:
     )
 
 
+PREPARING = "This concept is still being prepared. Try another one; it will be ready soon."
+
+
+def _not_preparing(concept: Concept) -> Concept:
+    """D-036: a concept with placeholder details has no lesson or questions yet."""
+    if concept.preparing:
+        raise HTTPException(status.HTTP_409_CONFLICT, PREPARING)
+    return concept
+
+
 @router.get("/concepts/{concept_id}", response_model=ConceptView, response_model_exclude_unset=True)
 async def get_concept(concept_id: uuid.UUID, request: Request, user: CurrentUser) -> ConceptView:
-    concept = await _own_concept(request, user.id, concept_id)
+    concept = _not_preparing(await _own_concept(request, user.id, concept_id))
     try:
         return ConceptView.model_validate(await _loop(request).view(user.id, concept))
     except (KernelCallError, OSError) as exc:
@@ -232,7 +242,7 @@ async def get_concept(concept_id: uuid.UUID, request: Request, user: CurrentUser
     "/concepts/{concept_id}/start", response_model=ConceptView, response_model_exclude_unset=True
 )
 async def start(concept_id: uuid.UUID, request: Request, user: CurrentUser) -> ConceptView:
-    concept = await _own_concept(request, user.id, concept_id)
+    concept = _not_preparing(await _own_concept(request, user.id, concept_id))
     try:
         return ConceptView.model_validate(await _loop(request).start(user.id, concept))
     except (KernelCallError, OSError) as exc:
@@ -249,6 +259,8 @@ async def act(body: ActionRequest, request: Request, user: CurrentUser) -> Actio
         result = await _loop(request).act(user.id, item_id, body.name, body.answer)
     except LoopError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, NOT_FOUND) from exc
+    except UnreadableAnswerError as exc:  # D-103: the question stays open
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
     except (KernelCallError, OSError) as exc:
         raise _kernel_unavailable(exc) from exc
     return ActionResult.model_validate(result)

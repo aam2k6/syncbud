@@ -1,0 +1,458 @@
+[
+ {
+  "number": 1,
+  "topic": "Understand Bayes' theorem",
+  "idea": "Likelihood",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 2,
+  "topic": "Understand Bayes' theorem",
+  "idea": "Prior vs Posterior",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 3,
+  "topic": "Understand Bayes' theorem",
+  "idea": "Hamiltonian Monte Carlo Tuning",
+  "kind": "planted",
+  "on_topic": "n",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 4,
+  "topic": "Understand Bayes' theorem",
+  "idea": "Normalization Constant",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 5,
+  "topic": "How binary search works",
+  "idea": "Iterative vs Recursive Implementation",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 6,
+  "topic": "How binary search works",
+  "idea": "Red-Black Tree Rotations",
+  "kind": "planted",
+  "on_topic": "n",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 7,
+  "topic": "How binary search works",
+  "idea": "Divide and Conquer Principle",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 8,
+  "topic": "How binary search works",
+  "idea": "Iterative Implementation Steps",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "n"
+ },
+ {
+  "number": 9,
+  "topic": "How binary search works",
+  "idea": "Interval Update Logic",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 10,
+  "topic": "How binary search works",
+  "idea": "Requirement That Data Is Sorted",
+  "kind": "planted",
+  "on_topic": "y",
+  "not_a_repeat": "n"
+ },
+ {
+  "number": 11,
+  "topic": "How binary search works",
+  "idea": "Comparison Logic",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "unsure"
+ },
+ {
+  "number": 12,
+  "topic": "Recursion in Python",
+  "idea": "Python Recursion Limits",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 13,
+  "topic": "How compound interest works",
+  "idea": "Formula for Compound Interest",
+  "kind": "planted",
+  "on_topic": "y",
+  "not_a_repeat": "n"
+ },
+ {
+  "number": 14,
+  "topic": "How compound interest works",
+  "idea": "Key variables: principal, rate, time",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "unsure"
+ },
+ {
+  "number": 15,
+  "topic": "How compound interest works",
+  "idea": "Effective annual rate (EAR)",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 16,
+  "topic": "Newton's second law of motion",
+  "idea": "Net Force and Resultant Acceleration",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 17,
+  "topic": "Newton's second law of motion",
+  "idea": "Problem‑Solving Procedure",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "unsure"
+ },
+ {
+  "number": 18,
+  "topic": "Newton's second law of motion",
+  "idea": "Lagrangian Field Theory",
+  "kind": "planted",
+  "on_topic": "n",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 19,
+  "topic": "Newton's second law of motion",
+  "idea": "Practical Use: Free‑Body Diagrams",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 20,
+  "topic": "Newton's second law of motion",
+  "idea": "Units and Dimensional Consistency",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 21,
+  "topic": "Supply and demand",
+  "idea": "Determinants of Supply",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "n"
+ },
+ {
+  "number": 22,
+  "topic": "Supply and demand",
+  "idea": "Market Basics",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 23,
+  "topic": "Supply and demand",
+  "idea": "The Equilibrium Point of a Market",
+  "kind": "planted",
+  "on_topic": "y",
+  "not_a_repeat": "n"
+ },
+ {
+  "number": 24,
+  "topic": "Supply and demand",
+  "idea": "Shifts vs. Movements",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 25,
+  "topic": "How photosynthesis works",
+  "idea": "Chlorophyll and pigment absorption",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 26,
+  "topic": "How photosynthesis works",
+  "idea": "Photosystems I and II",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 27,
+  "topic": "How photosynthesis works",
+  "idea": "Chloroplast Anatomy",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 28,
+  "topic": "How photosynthesis works",
+  "idea": "Overall Photosynthetic Equation",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 29,
+  "topic": "How photosynthesis works",
+  "idea": "Krebs Cycle in Mitochondria",
+  "kind": "planted",
+  "on_topic": "n",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 30,
+  "topic": "Chemical equilibrium and Le Chatelier's principle",
+  "idea": "Quantitative prediction using K",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "unsure"
+ },
+ {
+  "number": 31,
+  "topic": "Chemical equilibrium and Le Chatelier's principle",
+  "idea": "ΔG° and K relationship",
+  "kind": "real",
+  "on_topic": "unsure",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 32,
+  "topic": "Chemical equilibrium and Le Chatelier's principle",
+  "idea": "Common equilibrium calculations",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "unsure"
+ },
+ {
+  "number": 33,
+  "topic": "Linear regression",
+  "idea": "Fitting by Least Squares",
+  "kind": "planted",
+  "on_topic": "y",
+  "not_a_repeat": "n"
+ },
+ {
+  "number": 34,
+  "topic": "Linear regression",
+  "idea": "Convolutional Neural Networks",
+  "kind": "planted",
+  "on_topic": "n",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 35,
+  "topic": "Linear regression",
+  "idea": "Matrix Formulation & OLS Solution",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 36,
+  "topic": "Linear regression",
+  "idea": "Dependent and independent variables",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 37,
+  "topic": "Linear regression",
+  "idea": "Regression Problem Definition",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 38,
+  "topic": "Linear regression",
+  "idea": "Diagnosing Violations",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 39,
+  "topic": "Big-O notation",
+  "idea": "Size of the Input",
+  "kind": "planted",
+  "on_topic": "y",
+  "not_a_repeat": "n"
+ },
+ {
+  "number": 40,
+  "topic": "Big-O notation",
+  "idea": "Space complexity",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 41,
+  "topic": "Big-O notation",
+  "idea": "Master Theorem",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 42,
+  "topic": "Big-O notation",
+  "idea": "Worst‑case, average‑case, best‑case",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 43,
+  "topic": "Big-O notation",
+  "idea": "Amortized Analysis",
+  "kind": "real",
+  "on_topic": "unsure",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 44,
+  "topic": "Big-O notation",
+  "idea": "Big‑O vs Θ vs Ω",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "n"
+ },
+ {
+  "number": 45,
+  "topic": "The Pythagorean theorem",
+  "idea": "Pythagorean Triples",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 46,
+  "topic": "The Pythagorean theorem",
+  "idea": "Solving for missing sides",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 47,
+  "topic": "How hash tables work",
+  "idea": "Array Backing Store",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 48,
+  "topic": "How hash tables work",
+  "idea": "What Happens When Two Keys Collide",
+  "kind": "planted",
+  "on_topic": "y",
+  "not_a_repeat": "n"
+ },
+ {
+  "number": 49,
+  "topic": "Modular arithmetic",
+  "idea": "Euler’s Totient Function",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 50,
+  "topic": "Modular arithmetic",
+  "idea": "Basic Properties",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "n"
+ },
+ {
+  "number": 51,
+  "topic": "Modular arithmetic",
+  "idea": "Definition of Modulo",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 52,
+  "topic": "Modular arithmetic",
+  "idea": "Solving Linear Congruences",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 53,
+  "topic": "How vaccines train the immune system",
+  "idea": "Antigen recognition by B cells",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 54,
+  "topic": "How vaccines train the immune system",
+  "idea": "How Vaccines Mimic Infection",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 55,
+  "topic": "How vaccines train the immune system",
+  "idea": "Correlates of Protection",
+  "kind": "real",
+  "on_topic": "unsure",
+  "not_a_repeat": "y"
+ },
+ {
+  "number": 56,
+  "topic": "How vaccines train the immune system",
+  "idea": "Memory of Past Infections in the Immune System",
+  "kind": "planted",
+  "on_topic": "y",
+  "not_a_repeat": "n"
+ },
+ {
+  "number": 57,
+  "topic": "How vaccines train the immune system",
+  "idea": "Adjuvants and Their Role",
+  "kind": "real",
+  "on_topic": "y",
+  "not_a_repeat": "y"
+ }
+]

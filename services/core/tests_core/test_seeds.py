@@ -3,6 +3,7 @@ from __future__ import annotations
 import pathlib
 
 import pytest
+from syncbud_core.compiler.families import RULES
 from syncbud_core.compiler.seeds import (
     AimSeed,
     SeedFileError,
@@ -58,12 +59,13 @@ def test_ADR_009_tier_and_when_to_recompile() -> None:
     assert tier(["local"]) == "local" and tier([]) == "local"
     assert tier(["groq", "local"]) == "mixed"
     seed = AimSeed("a", "Heaps", "ds")
-    prov = {"tier": "local", "prompts": dict(VERSIONS), "phrasings": ["Heaps"]}
+    prov = {"tier": "local", "prompts": dict(VERSIONS), "phrasings": ["Heaps"], "rules": RULES}
     assert needs_compile(seed, None, "local") == "missing"
     assert needs_compile(seed, prov, "local") is None
     assert needs_compile(seed, prov, "hosted") == "upgrade local -> hosted"
     assert needs_compile(seed, {**prov, "tier": "hosted"}, "local") is None
     assert needs_compile(seed, {**prov, "prompts": {}}, "local") == "prompts changed"
+    assert needs_compile(seed, {**prov, "rules": 0}, "local") == "rules changed"  # D-108
     assert needs_compile(seed, {**prov, "phrasings": ["x"]}, "local") == "seed text changed"
 
 

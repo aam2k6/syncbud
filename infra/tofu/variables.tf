@@ -52,9 +52,9 @@ variable "cert_manager_version" {
 }
 
 variable "kernels_apparmor" {
-  description = "ADR-006: off (profiles copied, nothing loaded), complain or enforce. Only change after approving ADR-006."
+  description = "ADR-006 (accepted, option A): complain first; enforce once the kernels smoke job logs no denials. off = profiles copied, nothing loaded."
   type        = string
-  default     = "off"
+  default     = "complain"
   validation {
     condition     = contains(["off", "complain", "enforce"], var.kernels_apparmor)
     error_message = "kernels_apparmor must be off, complain or enforce."

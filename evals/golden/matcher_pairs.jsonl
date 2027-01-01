@@ -26,7 +26,7 @@
 {"aim": "linear-regression", "concept": "intercept", "label": "Slope of Fitted Line", "same": false}
 {"aim": "linear-regression", "concept": "least squares", "label": "Ordinary Least Squares", "same": true}
 {"aim": "linear-regression", "concept": "line of best fit", "label": "Multiple Linear Regression", "same": false}
-{"aim": "linear-regression", "concept": "slope", "label": "Correlation and Slope", "same": true, "review": "relabelled 2026-12-22 (D-033): a label naming several concepts covers each (judge v2 rule); needs Akul's confirmation"}
+{"aim": "linear-regression", "concept": "slope", "label": "Correlation and Slope", "same": true, "review": "relabelled 2026-12-22 (D-033): a label naming several concepts covers each (judge v2 rule); confirmed by Akul 2026-12-23"}
 {"aim": "big-o", "concept": "worst case", "label": "Worst-Case Running Time", "same": true}
 {"aim": "big-o", "concept": "worst case", "label": "Average Performance Superiority", "same": false}
 {"aim": "big-o", "concept": "linear time", "label": "Time Complexity", "same": false}
@@ -89,3 +89,27 @@
 {"aim": "bayes", "concept": "posterior probability", "label": "Prior, Likelihood, and Posterior", "same": true}
 {"aim": "modular-arithmetic", "concept": "modular inverse", "label": "Modular Exponentiation", "same": false}
 {"aim": "modular-arithmetic", "concept": "modular addition", "label": "Modular Arithmetic Definition", "same": false}
+{"aim": "compound-interest", "concept": "exponential growth", "label": "Interest Definition", "same": false, "review": "Akul 2026-12-25 (2A): the matcher linked them; wrong link", "scoring_override": true}
+{"aim": "big-o", "concept": "worst case", "label": "Big O as an Upper Bound", "same": false, "review": "Akul 2026-12-25 (2A): the matcher linked them; wrong link", "scoring_override": true}
+{"aim": "big-o", "concept": "worst case", "label": "Upper Bound Property", "same": false, "review": "Akul 2026-12-25 (2A): the matcher linked them; wrong link", "scoring_override": true}
+{"aim": "photosynthesis", "concept": "carbon dioxide fixation", "label": "Carbon Dioxide Intake", "same": false, "review": "Akul 2026-12-25 (2A): the matcher linked them; wrong link", "scoring_override": true}
+{"aim": "photosynthesis", "concept": "carbon dioxide fixation", "label": "Carbon Dioxide Uptake", "same": false, "review": "Akul 2026-12-25 (2A): the matcher linked them; wrong link", "scoring_override": true}
+{"aim": "supply-demand", "concept": "shift of a curve versus movement along it", "label": "Shift in Demand", "same": false, "review": "Akul 2026-12-25 (2A): the matcher linked them; wrong link", "scoring_override": true}
+{"aim": "supply-demand", "concept": "shift of a curve versus movement along it", "label": "Shifts in Demand", "same": false, "review": "Akul 2026-12-25 (2A): the matcher linked them; wrong link", "scoring_override": true}
+{"aim": "photosynthesis", "concept": "oxygen release", "label": "Oxygenic vs. Anoxygenic", "same": false, "review": "Akul 2026-12-25 (2A): the matcher linked them; wrong link", "scoring_override": true}
+{"aim": "compound-interest", "concept": "exponential growth", "label": "Continuous Compounding Formula", "same": false, "review": "Akul 2026-12-25 (2A): the matcher linked them; wrong link", "scoring_override": true}
+{"aim": "compound-interest", "concept": "exponential growth", "label": "Continuous compounding concept", "same": false, "review": "Akul 2026-12-25 (2A): the matcher linked them; wrong link", "scoring_override": true}
+{"aim": "quadratics", "concept": "quadratic formula", "label": "Derivation of quadratic formula", "same": false, "review": "D-089 (decided 2026-12-25; Akul delegated)", "scoring_override": true}
+{"aim": "newton-2", "concept": "force", "label": "Prerequisite concepts for force", "same": false, "review": "D-089 (decided 2026-12-25; Akul delegated)", "scoring_override": true}
+{"aim": "compound-interest", "concept": "exponential growth", "label": "Compound Interest Concept", "same": false, "review": "D-089 (decided 2026-12-25; Akul delegated)", "scoring_override": true}
+{"aim": "photosynthesis", "concept": "carbon dioxide fixation", "label": "Calvin Cycle Process", "same": false, "review": "D-090 (one label, one idea; reverses D-089 step 2b)", "scoring_override": true}
+{"aim": "newton-2", "concept": "force", "label": "Newton's second law statement", "same": false, "review": "D-089 (decided 2026-12-25; Akul delegated)", "scoring_override": true}
+{"aim": "newton-2", "concept": "net force", "label": "Newton's second law statement", "same": false, "review": "D-090 (same reason as D-089 step 4)", "scoring_override": true}
+{"aim": "photosynthesis", "concept": "oxygen release", "label": "Water splitting (photolysis)", "same": false, "review": "D-096 (independent review 2026-12-28; Akul delegated): a process that releases oxygen, credited in one report and refused in two", "scoring_override": true}
+{"aim": "vaccines", "concept": "antigen", "label": "Antigen Presentation", "same": false, "review": "D-096 (independent review 2026-12-28; Akul delegated): a related process, credited in one report and refused in another", "scoring_override": true}
+{"aim": "vaccines", "concept": "herd immunity", "label": "protective immunity", "same": false, "review": "D-096 (independent review 2026-12-28; Akul delegated): one person's immunity, not a population's", "scoring_override": true}
+{"aim": "recursion", "concept": "stack overflow (non-terminating recursion)", "label": "stack overflow", "same": true, "review": "D-096: bracketed names"}
+{"aim": "recursion", "concept": "stack overflow (non-terminating recursion)", "label": "Call Stack Mechanics", "same": false, "review": "D-096: bracketed names"}
+{"aim": "le-chatelier", "concept": "effect of pressure (gases)", "label": "Pressure Effect", "same": true, "review": "D-096: bracketed names"}
+{"aim": "le-chatelier", "concept": "effect of pressure (gases)", "label": "Effect of temperature", "same": false, "review": "D-096: bracketed names"}
+{"aim": "le-chatelier", "concept": "effect of pressure (gases)", "label": "Effect of a catalyst", "same": false, "review": "D-096: bracketed names"}

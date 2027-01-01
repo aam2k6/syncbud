@@ -1,0 +1,458 @@
+{
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M + hosted",
+  "mode": "record",
+  "suites": {
+    "aims": {
+      "n": 2,
+      "ready": 2,
+      "passed": true,
+      "not_run": 0,
+      "run": 2,
+      "details_complete": 1.0,
+      "details_complete_gate": 1.0,
+      "mean_recall": null,
+      "recall_target": 0.9,
+      "recall_met": null,
+      "mean_recall_without_source_concepts": null,
+      "precision_judge": "precision.v2",
+      "precision_reliable": false,
+      "precision_conflicts": 0,
+      "mean_map_size": 14.0,
+      "max_map_size": 15,
+      "map_cap": 15,
+      "mean_precision": null,
+      "median_seconds": 181.5,
+      "cases": [
+        {
+          "id": "modular-arithmetic",
+          "aim": "Modular arithmetic",
+          "status": "ready",
+          "seconds": 146.0,
+          "notes": [
+            "consensus kept 7 of 13 clusters",
+            "connected 1 after 0",
+            "connected 5 after 4",
+            "connected 6 after 5",
+            "added source concept: Fundamental modular properties",
+            "added source concept: Advanced modular theorems",
+            "recovered draft concept: Definition of Modulo",
+            "recovered draft concept: Basic Properties",
+            "recovered draft concept: Solving Linear Congruences",
+            "recovered draft concept: Euler’s Totient Function"
+          ],
+          "calls_by_model": {
+            "groq/openai/gpt-oss-120b": 22,
+            "replayed": 1,
+            "openai/@cf/openai/gpt-oss-120b": 5
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 13,
+          "failure_modes": [
+            "Confusing remainder with modulus",
+            "Assuming all numbers have inverses",
+            "Applying division without checking coprimality",
+            "Misusing Fermat’s theorem for composite moduli",
+            "Believing CRT works with non‑coprime moduli",
+            "Assuming all numbers have inverses modulo n",
+            "Treating congruence as equality in calculations",
+            "Applying Chinese Remainder Theorem with non‑coprime moduli"
+          ],
+          "labels": [
+            "Congruence Classes",
+            "Equivalence Classes (Residue Classes)",
+            "Division in Modular Arithmetic",
+            "Arithmetic Operations Modulo n",
+            "Modular Inverses",
+            "Fermat’s Little Theorem",
+            "Chinese Remainder Theorem",
+            "Fundamental modular properties",
+            "Advanced modular theorems",
+            "Definition of Modulo",
+            "Basic Properties",
+            "Solving Linear Congruences",
+            "Euler’s Totient Function"
+          ],
+          "sources": [
+            "Modular arithmetic"
+          ],
+          "source_concepts": [
+            "Fundamental modular properties",
+            "Advanced modular theorems"
+          ],
+          "recall": null,
+          "recall_without_source_concepts": null,
+          "recall_pending": [
+            "remainder",
+            "congruence",
+            "modular addition",
+            "modular multiplication"
+          ],
+          "missing": [],
+          "matched": {
+            "modular inverse": [
+              "contains",
+              "Modular Inverses",
+              1.0
+            ]
+          },
+          "judged": [
+            {
+              "concept": "remainder",
+              "candidates": [
+                [
+                  "Chinese Remainder Theorem",
+                  0.799
+                ],
+                [
+                  "Division in Modular Arithmetic",
+                  0.796
+                ],
+                [
+                  "Arithmetic Operations Modulo n",
+                  0.75
+                ],
+                [
+                  "Advanced modular theorems",
+                  0.685
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending",
+              "pending": true
+            },
+            {
+              "concept": "congruence",
+              "candidates": [
+                [
+                  "Congruence Classes",
+                  0.876
+                ],
+                [
+                  "Solving Linear Congruences",
+                  0.797
+                ],
+                [
+                  "Chinese Remainder Theorem",
+                  0.702
+                ],
+                [
+                  "Division in Modular Arithmetic",
+                  0.692
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending",
+              "pending": true
+            },
+            {
+              "concept": "modular addition",
+              "candidates": [
+                [
+                  "Advanced modular theorems",
+                  0.789
+                ],
+                [
+                  "Division in Modular Arithmetic",
+                  0.78
+                ],
+                [
+                  "Fundamental modular properties",
+                  0.745
+                ],
+                [
+                  "Modular Inverses",
+                  0.731
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending",
+              "pending": true
+            },
+            {
+              "concept": "modular multiplication",
+              "candidates": [
+                [
+                  "Division in Modular Arithmetic",
+                  0.884
+                ],
+                [
+                  "Arithmetic Operations Modulo n",
+                  0.822
+                ],
+                [
+                  "Advanced modular theorems",
+                  0.814
+                ],
+                [
+                  "Modular Inverses",
+                  0.813
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending",
+              "pending": true
+            }
+          ],
+          "relinked_after_rejection": [],
+          "judged_without_source_concepts": [],
+          "optional_found": [],
+          "map_size": 13,
+          "precision": null,
+          "off_aim": [],
+          "precision_conflicts": [],
+          "oracles": {
+            "rubric": 13
+          }
+        },
+        {
+          "id": "vaccines",
+          "aim": "How vaccines train the immune system",
+          "status": "ready",
+          "seconds": 181.5,
+          "notes": [
+            "consensus kept 6 of 18 clusters",
+            "connected 5 after 4",
+            "added source concept: Attenuated (live) vaccines",
+            "added source concept: Inactivated (killed) vaccines",
+            "added source concept: Subunit vaccines",
+            "added source concept: RNA vaccines",
+            "added source concept: DNA vaccines",
+            "recovered draft concept: How Vaccines Mimic Infection",
+            "recovered draft concept: Antigen recognition by B cells",
+            "recovered draft concept: Adjuvants and Their Role",
+            "recovered draft concept: Correlates of Protection"
+          ],
+          "calls_by_model": {
+            "groq/openai/gpt-oss-120b": 20,
+            "openai/@cf/openai/gpt-oss-120b": 5
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 15,
+          "failure_modes": [
+            "Confusing innate and adaptive immunity",
+            "Assuming vaccines contain live disease",
+            "Believing a single dose provides lifelong immunity for all vaccines",
+            "Overlooking the role of memory cells in rapid protection",
+            "Thinking vaccines contain live disease",
+            "Assuming a single vaccine dose creates lifelong immunity",
+            "Thinking all vaccines contain live pathogens",
+            "Assuming antibodies are the only protective factor",
+            "Believing adjuvants are harmful substances"
+          ],
+          "labels": [
+            "Innate Immune Basics",
+            "Adaptive Immunity Overview",
+            "Primary Immune Response",
+            "Antigen Presentation",
+            "Immunological Memory",
+            "Vaccine Types",
+            "Attenuated (live) vaccines",
+            "Inactivated (killed) vaccines",
+            "Subunit vaccines",
+            "RNA vaccines",
+            "DNA vaccines",
+            "How Vaccines Mimic Infection",
+            "Antigen recognition by B cells",
+            "Adjuvants and Their Role",
+            "Correlates of Protection"
+          ],
+          "sources": [
+            "Vaccine"
+          ],
+          "source_concepts": [
+            "Attenuated (live) vaccines",
+            "Inactivated (killed) vaccines",
+            "Subunit vaccines",
+            "RNA vaccines",
+            "DNA vaccines"
+          ],
+          "recall": null,
+          "recall_without_source_concepts": null,
+          "recall_pending": [
+            "antigen",
+            "antibody",
+            "B cells",
+            "T cells",
+            "herd immunity"
+          ],
+          "missing": [],
+          "matched": {
+            "memory cells": [
+              "contains",
+              "Immunological Memory",
+              1.0
+            ]
+          },
+          "judged": [
+            {
+              "concept": "antigen",
+              "candidates": [
+                [
+                  "Antigen Presentation",
+                  0.858
+                ],
+                [
+                  "Antigen recognition by B cells",
+                  0.77
+                ],
+                [
+                  "Subunit vaccines",
+                  0.719
+                ],
+                [
+                  "DNA vaccines",
+                  0.715
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending",
+              "pending": true
+            },
+            {
+              "concept": "antibody",
+              "candidates": [
+                [
+                  "Antigen Presentation",
+                  0.763
+                ],
+                [
+                  "Antigen recognition by B cells",
+                  0.746
+                ],
+                [
+                  "Primary Immune Response",
+                  0.716
+                ],
+                [
+                  "Immunological Memory",
+                  0.707
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending",
+              "pending": true
+            },
+            {
+              "concept": "B cells",
+              "candidates": [
+                [
+                  "Antigen recognition by B cells",
+                  0.823
+                ],
+                [
+                  "Primary Immune Response",
+                  0.734
+                ],
+                [
+                  "Antigen Presentation",
+                  0.707
+                ],
+                [
+                  "Immunological Memory",
+                  0.7
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending",
+              "pending": true
+            },
+            {
+              "concept": "T cells",
+              "candidates": [
+                [
+                  "Antigen recognition by B cells",
+                  0.733
+                ],
+                [
+                  "Primary Immune Response",
+                  0.721
+                ],
+                [
+                  "Antigen Presentation",
+                  0.711
+                ],
+                [
+                  "Immunological Memory",
+                  0.709
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending",
+              "pending": true
+            },
+            {
+              "concept": "herd immunity",
+              "candidates": [
+                [
+                  "Adaptive Immunity Overview",
+                  0.775
+                ],
+                [
+                  "Primary Immune Response",
+                  0.746
+                ],
+                [
+                  "Adjuvants and Their Role",
+                  0.71
+                ],
+                [
+                  "How Vaccines Mimic Infection",
+                  0.703
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending",
+              "pending": true
+            }
+          ],
+          "relinked_after_rejection": [],
+          "judged_without_source_concepts": [],
+          "optional_found": [],
+          "map_size": 15,
+          "precision": null,
+          "off_aim": [],
+          "precision_conflicts": [],
+          "oracles": {
+            "rubric": 15
+          }
+        }
+      ],
+      "recall_pending_aims": [
+        "modular-arithmetic",
+        "vaccines"
+      ],
+      "partial": "partial (2/15 aims)",
+      "partial_mean_recall": null,
+      "partial_mean_recall_without_source_concepts": null,
+      "wall_seconds": 329.5,
+      "judge_pending": 35
+    }
+  },
+  "failures": [],
+  "prompts": {
+    "safety_gate": 2,
+    "aim_type": 1,
+    "skeleton": 1,
+    "concept_details": 1,
+    "code_draft": 1,
+    "rubric_items": 1,
+    "coverage": 1,
+    "recover": 1
+  },
+  "effort": "low"
+}

@@ -1,0 +1,26 @@
+[
+ {
+  "gate": "pairs",
+  "aim": "supply-demand",
+  "concept": "shift of a curve versus movement along it",
+  "label": "Shifts in Demand"
+ },
+ {
+  "gate": "pairs",
+  "aim": "quadratics",
+  "concept": "quadratic formula",
+  "label": "Derivation of quadratic formula"
+ },
+ {
+  "gate": "pairs",
+  "aim": "photosynthesis",
+  "concept": "oxygen release",
+  "label": "Water splitting (photolysis)"
+ },
+ {
+  "gate": "judge_only",
+  "aim": "photosynthesis",
+  "concept": "Calvin cycle",
+  "label": "Light-Independent Reactions"
+ }
+]

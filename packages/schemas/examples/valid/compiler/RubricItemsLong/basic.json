@@ -1,0 +1,64 @@
+{
+  "items": [
+    {
+      "prompt": "Q0: which is true? (1)",
+      "choices": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correct": 1,
+      "why": "b holds."
+    },
+    {
+      "prompt": "Q0: which is true? (2)",
+      "choices": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correct": 1,
+      "why": "b holds."
+    },
+    {
+      "prompt": "Q0: which is true? (3)",
+      "choices": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correct": 1,
+      "why": "b holds."
+    },
+    {
+      "prompt": "Q0: which is true? (4)",
+      "choices": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correct": 1,
+      "why": "b holds."
+    },
+    {
+      "prompt": "Q0: which is true? (5)",
+      "choices": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correct": 1,
+      "why": "b holds."
+    },
+    {
+      "prompt": "Q0: which is true? (6)",
+      "choices": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correct": 1,
+      "why": "b holds."
+    }
+  ]
+}

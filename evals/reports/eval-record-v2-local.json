@@ -1,0 +1,2319 @@
+{
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "mode": "record",
+  "suites": {
+    "aims": {
+      "n": 15,
+      "ready": 15,
+      "passed": true,
+      "not_run": 0,
+      "run": 15,
+      "details_complete": 1.0,
+      "details_complete_gate": 1.0,
+      "mean_recall": null,
+      "recall_target": 0.9,
+      "recall_met": null,
+      "mean_recall_without_source_concepts": 0.433,
+      "mean_map_size": 7.3,
+      "max_map_size": 12,
+      "map_cap": 15,
+      "mean_precision": null,
+      "median_seconds": 295.5,
+      "cases": [
+        {
+          "id": "bayes",
+          "aim": "Understand Bayes' theorem",
+          "status": "ready",
+          "seconds": 131.6,
+          "notes": [
+            "consensus kept 7 of 7 clusters"
+          ],
+          "calls_by_model": {
+            "replayed": 2,
+            "ollama_chat/qwen3:4b-instruct-2507-q4_K_M": 6
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 7,
+          "failure_modes": [
+            "Confusing prior and posterior",
+            "Misapplying conditional probability",
+            "Incorrectly calculating likelihood",
+            "Ignoring joint probability in calculations",
+            "Using absolute probabilities instead of ratios",
+            "Confusing prior and posterior probabilities",
+            "Incorrectly applying the formula without conditional context",
+            "Misunderstanding joint probability as independent"
+          ],
+          "labels": [
+            "Conditional Probability",
+            "Joint Probability",
+            "Marginal Probability",
+            "Bayes' Theorem",
+            "Prior Probability",
+            "Posterior Probability",
+            "Likelihood"
+          ],
+          "sources": [
+            "Bayes' theorem"
+          ],
+          "source_concepts": [],
+          "recall": 0.8,
+          "recall_without_source_concepts": 0.8,
+          "missing": [
+            "marginal probability of the evidence"
+          ],
+          "matched": {
+            "conditional probability": [
+              "contains",
+              "Conditional Probability",
+              1.0
+            ],
+            "prior probability": [
+              "contains",
+              "Prior Probability",
+              1.0
+            ],
+            "likelihood": [
+              "contains",
+              "Likelihood",
+              1.0
+            ],
+            "posterior probability": [
+              "contains",
+              "Posterior Probability",
+              1.0
+            ]
+          },
+          "judged": [
+            {
+              "concept": "marginal probability of the evidence",
+              "candidates": [
+                [
+                  "Marginal Probability",
+                  0.897
+                ],
+                [
+                  "Joint Probability",
+                  0.841
+                ],
+                [
+                  "Prior Probability",
+                  0.809
+                ],
+                [
+                  "Posterior Probability",
+                  0.804
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            }
+          ],
+          "optional_found": [],
+          "map_size": 7,
+          "precision": null,
+          "off_aim": [],
+          "oracles": {
+            "kernel": 7
+          }
+        },
+        {
+          "id": "binary-search",
+          "aim": "How binary search works",
+          "status": "ready",
+          "seconds": 408.6,
+          "notes": [],
+          "calls_by_model": {
+            "replayed": 2,
+            "ollama_chat/qwen3:4b-instruct-2507-q4_K_M": 26
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 7,
+          "failure_modes": [
+            "Assumes array is unsorted",
+            "Confuses middle index with middle element",
+            "Ignores comparison step",
+            "Incorrectly updates search range",
+            "Fails to terminate when target not found"
+          ],
+          "labels": [
+            "Array ordering",
+            "Search target",
+            "Middle index",
+            "Comparison step",
+            "Left half",
+            "Right half",
+            "Search range"
+          ],
+          "sources": [
+            "Binary search"
+          ],
+          "source_concepts": [],
+          "recall": 0.0,
+          "recall_without_source_concepts": 0.0,
+          "missing": [
+            "sorted input",
+            "middle element",
+            "halving the search interval",
+            "logarithmic time",
+            "boundary updates"
+          ],
+          "matched": {},
+          "judged": [
+            {
+              "concept": "sorted input",
+              "candidates": [
+                [
+                  "Array ordering",
+                  0.785
+                ],
+                [
+                  "Comparison step",
+                  0.674
+                ],
+                [
+                  "Search range",
+                  0.663
+                ],
+                [
+                  "Middle index",
+                  0.651
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "middle element",
+              "candidates": [
+                [
+                  "Middle index",
+                  0.783
+                ],
+                [
+                  "Left half",
+                  0.693
+                ],
+                [
+                  "Right half",
+                  0.672
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "halving the search interval",
+              "candidates": [
+                [
+                  "Search range",
+                  0.803
+                ],
+                [
+                  "Left half",
+                  0.744
+                ],
+                [
+                  "Search target",
+                  0.734
+                ],
+                [
+                  "Right half",
+                  0.718
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "logarithmic time",
+              "candidates": [
+                [
+                  "Comparison step",
+                  0.604
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "boundary updates",
+              "candidates": [
+                [
+                  "Middle index",
+                  0.755
+                ],
+                [
+                  "Search target",
+                  0.747
+                ],
+                [
+                  "Right half",
+                  0.696
+                ],
+                [
+                  "Search range",
+                  0.695
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "loop invariant",
+              "candidates": [
+                [
+                  "Array ordering",
+                  0.65
+                ],
+                [
+                  "Comparison step",
+                  0.62
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            }
+          ],
+          "optional_found": [],
+          "map_size": 7,
+          "precision": null,
+          "off_aim": [],
+          "oracles": {
+            "kernel": 2,
+            "rubric": 5
+          }
+        },
+        {
+          "id": "recursion",
+          "aim": "Recursion in Python",
+          "status": "ready",
+          "seconds": 564.8,
+          "notes": [
+            "consensus kept 7 of 7 clusters",
+            "connected 2 after 1",
+            "connected 3 after 2",
+            "added source concept: Execution Order in Recursion",
+            "added source concept: Factorial Through Recursion",
+            "added source concept: GCD via Recursive Algorithm",
+            "added source concept: Towers of Hanoi Recursive Solution",
+            "added source concept: Binary Search Recursive Approach"
+          ],
+          "calls_by_model": {
+            "replayed": 2,
+            "ollama_chat/qwen3:4b-instruct-2507-q4_K_M": 27
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 12,
+          "failure_modes": [
+            "Missing Base Case",
+            "Infinite Recursion",
+            "Incorrect Parameter Update",
+            "Stack Overflow",
+            "Confusing Recursive and Iterative Loops",
+            "Confusing Function Call and Definition",
+            "Misunderstanding Stack Frames",
+            "Incorrect Recursive Call"
+          ],
+          "labels": [
+            "Function Definition",
+            "Function Call",
+            "Base Case",
+            "Recursive Case",
+            "Stack Frame",
+            "Call Stack",
+            "Recursive Depth",
+            "Execution Order in Recursion",
+            "Factorial Through Recursion",
+            "GCD via Recursive Algorithm",
+            "Towers of Hanoi Recursive Solution",
+            "Binary Search Recursive Approach"
+          ],
+          "sources": [
+            "Recursion (computer science)"
+          ],
+          "source_concepts": [
+            "Execution Order in Recursion",
+            "Factorial Through Recursion",
+            "GCD via Recursive Algorithm",
+            "Towers of Hanoi Recursive Solution",
+            "Binary Search Recursive Approach"
+          ],
+          "recall": 0.6,
+          "recall_without_source_concepts": 0.6,
+          "missing": [
+            "stack overflow (non-terminating recursion)",
+            "recursion versus iteration"
+          ],
+          "matched": {
+            "base case": [
+              "contains",
+              "Base Case",
+              1.0
+            ],
+            "recursive case": [
+              "contains",
+              "Recursive Case",
+              1.0
+            ],
+            "call stack": [
+              "contains",
+              "Call Stack",
+              1.0
+            ]
+          },
+          "judged": [
+            {
+              "concept": "stack overflow (non-terminating recursion)",
+              "candidates": [
+                [
+                  "Recursive Depth",
+                  0.912
+                ],
+                [
+                  "Recursive Case",
+                  0.759
+                ],
+                [
+                  "Execution Order in Recursion",
+                  0.749
+                ],
+                [
+                  "Factorial Through Recursion",
+                  0.741
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "recursion versus iteration",
+              "candidates": [
+                [
+                  "Execution Order in Recursion",
+                  0.794
+                ],
+                [
+                  "Factorial Through Recursion",
+                  0.773
+                ],
+                [
+                  "Binary Search Recursive Approach",
+                  0.758
+                ],
+                [
+                  "Recursive Case",
+                  0.754
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            }
+          ],
+          "optional_found": [],
+          "map_size": 12,
+          "precision": null,
+          "off_aim": [],
+          "oracles": {
+            "rubric": 12
+          }
+        },
+        {
+          "id": "compound-interest",
+          "aim": "How compound interest works",
+          "status": "ready",
+          "seconds": 415.4,
+          "notes": [
+            "consensus kept 6 of 8 clusters",
+            "connected 4 after 3",
+            "connected 5 after 4"
+          ],
+          "calls_by_model": {
+            "replayed": 2,
+            "ollama_chat/qwen3:4b-instruct-2507-q4_K_M": 17
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 6,
+          "failure_modes": [
+            "Confusing simple and compound interest",
+            "Misapplying compounding period",
+            "Ignoring principal in calculations",
+            "Using annual rate without adjusting for period",
+            "Assuming interest is added only once",
+            "Confusing interest rate with annual rate",
+            "Misunderstanding compounding period as annual",
+            "Incorrectly applying formula without principal"
+          ],
+          "labels": [
+            "Interest Rate",
+            "Principal Amount",
+            "Compounding Period",
+            "Compound Interest Formula",
+            "Final Amount",
+            "Growth Over Time"
+          ],
+          "sources": [
+            "Compound interest"
+          ],
+          "source_concepts": [],
+          "recall": 0.4,
+          "recall_without_source_concepts": 0.4,
+          "missing": [
+            "principal",
+            "exponential growth",
+            "simple interest"
+          ],
+          "matched": {
+            "interest rate": [
+              "contains",
+              "Interest Rate",
+              1.0
+            ],
+            "compounding period": [
+              "contains",
+              "Compounding Period",
+              1.0
+            ]
+          },
+          "judged": [
+            {
+              "concept": "principal",
+              "candidates": [
+                [
+                  "Principal Amount",
+                  0.896
+                ],
+                [
+                  "Final Amount",
+                  0.791
+                ],
+                [
+                  "Compounding Period",
+                  0.67
+                ],
+                [
+                  "Interest Rate",
+                  0.667
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "exponential growth",
+              "candidates": [
+                [
+                  "Compounding Period",
+                  0.847
+                ],
+                [
+                  "Growth Over Time",
+                  0.806
+                ],
+                [
+                  "Interest Rate",
+                  0.785
+                ],
+                [
+                  "Compound Interest Formula",
+                  0.712
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "simple interest",
+              "candidates": [
+                [
+                  "Interest Rate",
+                  0.735
+                ],
+                [
+                  "Compound Interest Formula",
+                  0.712
+                ],
+                [
+                  "Principal Amount",
+                  0.604
+                ],
+                [
+                  "Compounding Period",
+                  0.604
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            }
+          ],
+          "optional_found": [],
+          "map_size": 6,
+          "precision": null,
+          "off_aim": [],
+          "oracles": {
+            "kernel": 2,
+            "rubric": 4
+          }
+        },
+        {
+          "id": "quadratics",
+          "aim": "Solving quadratic equations",
+          "status": "ready",
+          "seconds": 252.5,
+          "notes": [
+            "consensus kept 7 of 9 clusters",
+            "connected 3 after 2",
+            "connected 5 after 4",
+            "connected 6 after 5"
+          ],
+          "calls_by_model": {
+            "replayed": 2,
+            "ollama_chat/qwen3:4b-instruct-2507-q4_K_M": 8
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 7,
+          "failure_modes": [
+            "Misapplying the Discriminant",
+            "Forgetting the ± in Quadratic Formula",
+            "Incorrect Factoring Signs",
+            "Dividing by Zero in Standard Form",
+            "Confusing Coefficients in Formula",
+            "Missing a Root in Factoring",
+            "Misapplying the Quadratic Formula",
+            "Forgetting the Discriminant Sign"
+          ],
+          "labels": [
+            "Quadratic Expression",
+            "Standard Form of Quadratic",
+            "Discriminant",
+            "Factoring Method",
+            "Roots of Equation",
+            "Quadratic Formula",
+            "Completing the Square"
+          ],
+          "sources": [
+            "Quadratic equation"
+          ],
+          "source_concepts": [],
+          "recall": 0.5,
+          "recall_without_source_concepts": 0.5,
+          "missing": [
+            "quadratic equation",
+            "factoring",
+            "roots"
+          ],
+          "matched": {
+            "quadratic formula": [
+              "contains",
+              "Quadratic Formula",
+              1.0
+            ],
+            "discriminant": [
+              "contains",
+              "Discriminant",
+              1.0
+            ],
+            "completing the square": [
+              "contains",
+              "Completing the Square",
+              1.0
+            ]
+          },
+          "judged": [
+            {
+              "concept": "quadratic equation",
+              "candidates": [
+                [
+                  "Quadratic Formula",
+                  0.907
+                ],
+                [
+                  "Quadratic Expression",
+                  0.887
+                ],
+                [
+                  "Standard Form of Quadratic",
+                  0.796
+                ],
+                [
+                  "Roots of Equation",
+                  0.782
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "factoring",
+              "candidates": [
+                [
+                  "Factoring Method",
+                  0.947
+                ],
+                [
+                  "Quadratic Expression",
+                  0.709
+                ],
+                [
+                  "Quadratic Formula",
+                  0.677
+                ],
+                [
+                  "Roots of Equation",
+                  0.671
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "roots",
+              "candidates": [
+                [
+                  "Roots of Equation",
+                  0.845
+                ],
+                [
+                  "Factoring Method",
+                  0.696
+                ],
+                [
+                  "Quadratic Formula",
+                  0.695
+                ],
+                [
+                  "Quadratic Expression",
+                  0.691
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            }
+          ],
+          "optional_found": [],
+          "map_size": 7,
+          "precision": null,
+          "off_aim": [],
+          "oracles": {
+            "kernel": 7
+          }
+        },
+        {
+          "id": "newton-2",
+          "aim": "Newton's second law of motion",
+          "status": "ready",
+          "seconds": 214.1,
+          "notes": [
+            "consensus kept 5 of 5 clusters"
+          ],
+          "calls_by_model": {
+            "replayed": 2,
+            "ollama_chat/qwen3:4b-instruct-2507-q4_K_M": 12
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 5,
+          "failure_modes": [
+            "Confusing mass and weight",
+            "Ignoring net force",
+            "Misunderstanding acceleration as speed",
+            "Assuming constant acceleration without net force",
+            "Believing force causes motion directly",
+            "Misapplying proportionality",
+            "Assuming constant acceleration",
+            "Forgetting units in calculation"
+          ],
+          "labels": [
+            "Force",
+            "Mass",
+            "Acceleration",
+            "Net Force",
+            "Newton's Second Law"
+          ],
+          "sources": [
+            "Newton's laws of motion"
+          ],
+          "source_concepts": [],
+          "recall": 0.667,
+          "recall_without_source_concepts": 0.667,
+          "missing": [
+            "Newton's second law (F = ma)",
+            "free-body diagram"
+          ],
+          "matched": {
+            "force": [
+              "contains",
+              "Force",
+              1.0
+            ],
+            "mass": [
+              "contains",
+              "Mass",
+              1.0
+            ],
+            "acceleration": [
+              "contains",
+              "Acceleration",
+              1.0
+            ],
+            "net force": [
+              "contains",
+              "Net Force",
+              1.0
+            ]
+          },
+          "judged": [
+            {
+              "concept": "Newton's second law (F = ma)",
+              "candidates": [
+                [
+                  "Newton's Second Law",
+                  0.906
+                ],
+                [
+                  "Net Force",
+                  0.82
+                ],
+                [
+                  "Acceleration",
+                  0.815
+                ],
+                [
+                  "Force",
+                  0.78
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "free-body diagram",
+              "candidates": [
+                [
+                  "Force",
+                  0.649
+                ],
+                [
+                  "Net Force",
+                  0.63
+                ],
+                [
+                  "Newton's Second Law",
+                  0.624
+                ],
+                [
+                  "Acceleration",
+                  0.601
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            }
+          ],
+          "optional_found": [],
+          "map_size": 5,
+          "precision": null,
+          "off_aim": [],
+          "oracles": {
+            "rubric": 5
+          }
+        },
+        {
+          "id": "supply-demand",
+          "aim": "Supply and demand",
+          "status": "ready",
+          "seconds": 295.5,
+          "notes": [
+            "consensus kept 7 of 12 clusters",
+            "connected 2 after 1",
+            "connected 3 after 2",
+            "connected 6 after 5"
+          ],
+          "calls_by_model": {
+            "replayed": 2,
+            "ollama_chat/qwen3:4b-instruct-2507-q4_K_M": 17
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 7,
+          "failure_modes": [
+            "Confuses price and quantity changes",
+            "Thinks supply curves slope downward",
+            "Believes demand increases with price",
+            "Ignores shifts in demand or supply",
+            "Mistakes equilibrium for a fixed point",
+            "Confuses supply and demand curves",
+            "Thinks price changes cause shifts in curves",
+            "Believes equilibrium is always stable"
+          ],
+          "labels": [
+            "Market equilibrium",
+            "Demand curve",
+            "Supply curve",
+            "Quantity demanded",
+            "Price mechanism",
+            "Shift in demand",
+            "Shift in supply"
+          ],
+          "sources": [
+            "Supply and demand"
+          ],
+          "source_concepts": [],
+          "recall": 0.8,
+          "recall_without_source_concepts": 0.8,
+          "missing": [
+            "shortage and surplus"
+          ],
+          "matched": {
+            "demand curve": [
+              "contains",
+              "Demand curve",
+              1.0
+            ],
+            "supply curve": [
+              "contains",
+              "Supply curve",
+              1.0
+            ],
+            "market equilibrium": [
+              "contains",
+              "Market equilibrium",
+              1.0
+            ],
+            "shift of a curve versus movement along it": [
+              "embedding",
+              "Shift in demand",
+              0.96
+            ]
+          },
+          "judged": [
+            {
+              "concept": "shortage and surplus",
+              "candidates": [
+                [
+                  "Quantity demanded",
+                  0.797
+                ],
+                [
+                  "Shift in supply",
+                  0.759
+                ],
+                [
+                  "Shift in demand",
+                  0.747
+                ],
+                [
+                  "Market equilibrium",
+                  0.7
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "price elasticity",
+              "candidates": [
+                [
+                  "Price mechanism",
+                  0.791
+                ],
+                [
+                  "Market equilibrium",
+                  0.773
+                ],
+                [
+                  "Demand curve",
+                  0.738
+                ],
+                [
+                  "Shift in demand",
+                  0.724
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            }
+          ],
+          "optional_found": [],
+          "map_size": 7,
+          "precision": null,
+          "off_aim": [],
+          "oracles": {
+            "rubric": 7
+          }
+        },
+        {
+          "id": "photosynthesis",
+          "aim": "How photosynthesis works",
+          "status": "ready",
+          "seconds": 473.2,
+          "notes": [
+            "consensus kept 8 of 10 clusters",
+            "connected 2 after 1",
+            "connected 3 after 2",
+            "connected 4 after 3",
+            "added source concept: Energy Conversion Efficiency"
+          ],
+          "calls_by_model": {
+            "replayed": 2,
+            "ollama_chat/qwen3:4b-instruct-2507-q4_K_M": 22
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 9,
+          "failure_modes": [
+            "Believes oxygen is used in photosynthesis",
+            "Thinks plants produce food without sunlight",
+            "Mistakes chloroplasts for mitochondria",
+            "Ignores water's role in photosynthesis",
+            "Thinks carbon dioxide is released during photosynthesis",
+            "Believes glucose is only made by animals",
+            "Thinks plants only produce glucose",
+            "Mistakes chloroplasts for leaves"
+          ],
+          "labels": [
+            "Photosynthesis Definition",
+            "Sunlight Energy",
+            "Chlorophyll Function",
+            "Carbon Dioxide Intake",
+            "Chloroplast Structure",
+            "Water Uptake",
+            "Glucose Production",
+            "Oxygen Release",
+            "Energy Conversion Efficiency"
+          ],
+          "sources": [
+            "Photosynthesis"
+          ],
+          "source_concepts": [
+            "Energy Conversion Efficiency"
+          ],
+          "recall": 0.167,
+          "recall_without_source_concepts": 0.167,
+          "missing": [
+            "chlorophyll",
+            "light-dependent reactions",
+            "Calvin cycle",
+            "carbon dioxide fixation",
+            "glucose"
+          ],
+          "matched": {
+            "oxygen release": [
+              "contains",
+              "Oxygen Release",
+              1.0
+            ]
+          },
+          "judged": [
+            {
+              "concept": "chlorophyll",
+              "candidates": [
+                [
+                  "Chlorophyll Function",
+                  0.905
+                ],
+                [
+                  "Chloroplast Structure",
+                  0.796
+                ],
+                [
+                  "Photosynthesis Definition",
+                  0.772
+                ],
+                [
+                  "Sunlight Energy",
+                  0.66
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "light-dependent reactions",
+              "candidates": [
+                [
+                  "Sunlight Energy",
+                  0.785
+                ],
+                [
+                  "Energy Conversion Efficiency",
+                  0.709
+                ],
+                [
+                  "Photosynthesis Definition",
+                  0.68
+                ],
+                [
+                  "Chlorophyll Function",
+                  0.664
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "Calvin cycle",
+              "candidates": [
+                [
+                  "Photosynthesis Definition",
+                  0.688
+                ],
+                [
+                  "Sunlight Energy",
+                  0.657
+                ],
+                [
+                  "Chloroplast Structure",
+                  0.651
+                ],
+                [
+                  "Chlorophyll Function",
+                  0.64
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "carbon dioxide fixation",
+              "candidates": [
+                [
+                  "Carbon Dioxide Intake",
+                  0.786
+                ],
+                [
+                  "Oxygen Release",
+                  0.686
+                ],
+                [
+                  "Glucose Production",
+                  0.646
+                ],
+                [
+                  "Photosynthesis Definition",
+                  0.633
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "glucose",
+              "candidates": [
+                [
+                  "Glucose Production",
+                  0.873
+                ],
+                [
+                  "Photosynthesis Definition",
+                  0.706
+                ],
+                [
+                  "Chloroplast Structure",
+                  0.681
+                ],
+                [
+                  "Carbon Dioxide Intake",
+                  0.661
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            }
+          ],
+          "optional_found": [],
+          "map_size": 9,
+          "precision": null,
+          "off_aim": [],
+          "oracles": {
+            "rubric": 9
+          }
+        },
+        {
+          "id": "le-chatelier",
+          "aim": "Chemical equilibrium and Le Chatelier's principle",
+          "status": "ready",
+          "seconds": 314.5,
+          "notes": [
+            "consensus kept 8 of 10 clusters",
+            "connected 4 after 3"
+          ],
+          "calls_by_model": {
+            "replayed": 2,
+            "ollama_chat/qwen3:4b-instruct-2507-q4_K_M": 14
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 8,
+          "failure_modes": [
+            "Confusing forward and reverse reaction rates",
+            "Believing equilibrium means no reactions occur",
+            "Misapplying equilibrium constant to non-equilibrium conditions",
+            "Ignoring temperature effects on exothermic/endothermic reactions",
+            "Thinking pressure changes affect all reactions equally",
+            "Incorrectly assuming Le Chatelier's principle applies to all disturbances",
+            "Misunderstands that pressure affects only gas-phase equilibria",
+            "Thinks adding inert gas shifts equilibrium"
+          ],
+          "labels": [
+            "Forward Reaction Rate",
+            "Reverse Reaction Rate",
+            "Dynamic Equilibrium",
+            "Equilibrium Constant",
+            "Concentration Change",
+            "Temperature Change",
+            "Pressure Change",
+            "Le Chatelier's Principle"
+          ],
+          "sources": [
+            "Le Chatelier's principle"
+          ],
+          "source_concepts": [],
+          "recall": 0.429,
+          "recall_without_source_concepts": 0.429,
+          "missing": [
+            "reversible reaction",
+            "effect of concentration",
+            "effect of temperature",
+            "effect of pressure (gases)"
+          ],
+          "matched": {
+            "dynamic equilibrium": [
+              "contains",
+              "Dynamic Equilibrium",
+              1.0
+            ],
+            "equilibrium constant": [
+              "contains",
+              "Equilibrium Constant",
+              1.0
+            ],
+            "Le Chatelier's principle": [
+              "contains",
+              "Le Chatelier's Principle",
+              1.0
+            ]
+          },
+          "judged": [
+            {
+              "concept": "reversible reaction",
+              "candidates": [
+                [
+                  "Reverse Reaction Rate",
+                  0.81
+                ],
+                [
+                  "Forward Reaction Rate",
+                  0.738
+                ],
+                [
+                  "Dynamic Equilibrium",
+                  0.698
+                ],
+                [
+                  "Equilibrium Constant",
+                  0.654
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "effect of concentration",
+              "candidates": [
+                [
+                  "Concentration Change",
+                  0.902
+                ],
+                [
+                  "Dynamic Equilibrium",
+                  0.675
+                ],
+                [
+                  "Forward Reaction Rate",
+                  0.665
+                ],
+                [
+                  "Reverse Reaction Rate",
+                  0.659
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "effect of temperature",
+              "candidates": [
+                [
+                  "Temperature Change",
+                  0.853
+                ],
+                [
+                  "Concentration Change",
+                  0.691
+                ],
+                [
+                  "Pressure Change",
+                  0.681
+                ],
+                [
+                  "Forward Reaction Rate",
+                  0.663
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "effect of pressure (gases)",
+              "candidates": [
+                [
+                  "Pressure Change",
+                  0.791
+                ],
+                [
+                  "Temperature Change",
+                  0.664
+                ],
+                [
+                  "Dynamic Equilibrium",
+                  0.649
+                ],
+                [
+                  "Concentration Change",
+                  0.649
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            }
+          ],
+          "optional_found": [],
+          "map_size": 8,
+          "precision": null,
+          "off_aim": [],
+          "oracles": {
+            "kernel": 3,
+            "rubric": 5
+          }
+        },
+        {
+          "id": "linear-regression",
+          "aim": "Linear regression",
+          "status": "ready",
+          "seconds": 357.2,
+          "notes": [
+            "consensus kept 9 of 10 clusters",
+            "connected 7 after 6",
+            "connected 8 after 7"
+          ],
+          "calls_by_model": {
+            "replayed": 2,
+            "ollama_chat/qwen3:4b-instruct-2507-q4_K_M": 15
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 9,
+          "failure_modes": [
+            "Misidentifying variables",
+            "Assuming linearity without evidence",
+            "Ignoring outliers in scatter plots",
+            "Misinterpreting slope sign",
+            "Confusing correlation with causation",
+            "Misinterpreting correlation as causation",
+            "Assuming a linear relationship without evidence",
+            "Incorrectly calculating slope from two points"
+          ],
+          "labels": [
+            "Variable",
+            "Dependent Variable",
+            "Independent Variable",
+            "Scatter Plot",
+            "Line of Best Fit",
+            "Slope",
+            "Intercept",
+            "Correlation",
+            "Regression Equation"
+          ],
+          "sources": [
+            "Linear regression"
+          ],
+          "source_concepts": [],
+          "recall": 0.5,
+          "recall_without_source_concepts": 0.5,
+          "missing": [
+            "least squares",
+            "residuals",
+            "coefficient of determination"
+          ],
+          "matched": {
+            "line of best fit": [
+              "contains",
+              "Line of Best Fit",
+              1.0
+            ],
+            "slope": [
+              "contains",
+              "Slope",
+              1.0
+            ],
+            "intercept": [
+              "contains",
+              "Intercept",
+              1.0
+            ]
+          },
+          "judged": [
+            {
+              "concept": "least squares",
+              "candidates": [
+                [
+                  "Regression Equation",
+                  0.744
+                ],
+                [
+                  "Independent Variable",
+                  0.679
+                ],
+                [
+                  "Correlation",
+                  0.66
+                ],
+                [
+                  "Variable",
+                  0.625
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "residuals",
+              "candidates": [
+                [
+                  "Independent Variable",
+                  0.689
+                ],
+                [
+                  "Regression Equation",
+                  0.68
+                ],
+                [
+                  "Dependent Variable",
+                  0.673
+                ],
+                [
+                  "Variable",
+                  0.661
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "coefficient of determination",
+              "candidates": [
+                [
+                  "Regression Equation",
+                  0.728
+                ],
+                [
+                  "Independent Variable",
+                  0.715
+                ],
+                [
+                  "Dependent Variable",
+                  0.694
+                ],
+                [
+                  "Variable",
+                  0.688
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            }
+          ],
+          "optional_found": [],
+          "map_size": 9,
+          "precision": null,
+          "off_aim": [],
+          "oracles": {
+            "kernel": 5,
+            "rubric": 4
+          }
+        },
+        {
+          "id": "big-o",
+          "aim": "Big-O notation",
+          "status": "ready",
+          "seconds": 217.8,
+          "notes": [
+            "consensus kept 6 of 9 clusters",
+            "connected 1 after 0",
+            "connected 2 after 1",
+            "connected 4 after 3"
+          ],
+          "calls_by_model": {
+            "replayed": 2,
+            "ollama_chat/qwen3:4b-instruct-2507-q4_K_M": 7
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 6,
+          "failure_modes": [
+            "Confuses growth rate with actual value",
+            "Thinks constant time means no processing",
+            "Misapplies linear time to all loops",
+            "Believes quadratic time is always slow",
+            "Confuses growth rate with actual runtime",
+            "Misapplies quadratic growth to linear operations",
+            "Thinks exponential functions grow slowly",
+            "Uses Big-O to describe exact runtime"
+          ],
+          "labels": [
+            "Function Growth",
+            "Constant Time",
+            "Linear Time",
+            "Quadratic Time",
+            "Exponential Time",
+            "Big-O Notation"
+          ],
+          "sources": [
+            "Big O notation"
+          ],
+          "source_concepts": [],
+          "recall": 0.333,
+          "recall_without_source_concepts": 0.333,
+          "missing": [
+            "asymptotic growth",
+            "worst case",
+            "dropping constant factors",
+            "logarithmic time"
+          ],
+          "matched": {
+            "linear time": [
+              "contains",
+              "Linear Time",
+              1.0
+            ],
+            "quadratic time": [
+              "contains",
+              "Quadratic Time",
+              1.0
+            ]
+          },
+          "judged": [
+            {
+              "concept": "asymptotic growth",
+              "candidates": [
+                [
+                  "Function Growth",
+                  0.783
+                ],
+                [
+                  "Linear Time",
+                  0.631
+                ],
+                [
+                  "Quadratic Time",
+                  0.623
+                ],
+                [
+                  "Exponential Time",
+                  0.605
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "worst case",
+              "candidates": [
+                [
+                  "Big-O Notation",
+                  0.649
+                ],
+                [
+                  "Linear Time",
+                  0.639
+                ],
+                [
+                  "Constant Time",
+                  0.636
+                ],
+                [
+                  "Function Growth",
+                  0.629
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "dropping constant factors",
+              "candidates": [
+                [
+                  "Constant Time",
+                  0.721
+                ],
+                [
+                  "Quadratic Time",
+                  0.652
+                ],
+                [
+                  "Linear Time",
+                  0.646
+                ],
+                [
+                  "Exponential Time",
+                  0.628
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "logarithmic time",
+              "candidates": [
+                [
+                  "Quadratic Time",
+                  0.788
+                ],
+                [
+                  "Exponential Time",
+                  0.788
+                ],
+                [
+                  "Linear Time",
+                  0.774
+                ],
+                [
+                  "Constant Time",
+                  0.756
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            }
+          ],
+          "optional_found": [],
+          "map_size": 6,
+          "precision": null,
+          "off_aim": [],
+          "oracles": {
+            "kernel": 6
+          }
+        },
+        {
+          "id": "pythagoras",
+          "aim": "The Pythagorean theorem",
+          "status": "ready",
+          "seconds": 151.3,
+          "notes": [
+            "consensus kept 5 of 5 clusters"
+          ],
+          "calls_by_model": {
+            "replayed": 2,
+            "ollama_chat/qwen3:4b-instruct-2507-q4_K_M": 9
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 5,
+          "failure_modes": [
+            "Confusing hypotenuse with a leg",
+            "Using wrong side for square calculation",
+            "Forgetting to square all sides",
+            "Adding instead of squaring",
+            "Applying the theorem to non-right triangles",
+            "Using the theorem for non-right triangles",
+            "Mistaking the sum of squares for a product",
+            "Incorrectly squaring a number"
+          ],
+          "labels": [
+            "Right triangle",
+            "Hypotenuse",
+            "Legs of a triangle",
+            "Square of a number",
+            "Pythagorean theorem"
+          ],
+          "sources": [
+            "Pythagorean theorem"
+          ],
+          "source_concepts": [],
+          "recall": 0.4,
+          "recall_without_source_concepts": 0.4,
+          "missing": [
+            "legs",
+            "a squared plus b squared equals c squared",
+            "distance between two points"
+          ],
+          "matched": {
+            "right triangle": [
+              "contains",
+              "Right triangle",
+              1.0
+            ],
+            "hypotenuse": [
+              "contains",
+              "Hypotenuse",
+              1.0
+            ]
+          },
+          "judged": [
+            {
+              "concept": "legs",
+              "candidates": [
+                [
+                  "Legs of a triangle",
+                  0.814
+                ],
+                [
+                  "Right triangle",
+                  0.695
+                ],
+                [
+                  "Hypotenuse",
+                  0.625
+                ],
+                [
+                  "Pythagorean theorem",
+                  0.605
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "a squared plus b squared equals c squared",
+              "candidates": [
+                [
+                  "Pythagorean theorem",
+                  0.88
+                ],
+                [
+                  "Square of a number",
+                  0.753
+                ],
+                [
+                  "Hypotenuse",
+                  0.677
+                ],
+                [
+                  "Legs of a triangle",
+                  0.667
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "distance between two points",
+              "candidates": [
+                [
+                  "Legs of a triangle",
+                  0.683
+                ],
+                [
+                  "Right triangle",
+                  0.675
+                ],
+                [
+                  "Square of a number",
+                  0.664
+                ],
+                [
+                  "Hypotenuse",
+                  0.66
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            }
+          ],
+          "optional_found": [],
+          "map_size": 5,
+          "precision": null,
+          "off_aim": [],
+          "oracles": {
+            "kernel": 1,
+            "rubric": 4
+          }
+        },
+        {
+          "id": "hash-tables",
+          "aim": "How hash tables work",
+          "status": "ready",
+          "seconds": 512.2,
+          "notes": [
+            "consensus kept 8 of 10 clusters",
+            "connected 3 after 2",
+            "connected 4 after 3",
+            "connected 5 after 4",
+            "connected 6 after 5"
+          ],
+          "calls_by_model": {
+            "replayed": 2,
+            "ollama_chat/qwen3:4b-instruct-2507-q4_K_M": 22
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 8,
+          "failure_modes": [
+            "Confusing hash function with lookup",
+            "Believing collisions are rare",
+            "Thinking chaining uses a separate array",
+            "Mistaking load factor for speed",
+            "Ignoring key-value pairing",
+            "Misunderstands hash function output",
+            "Ignores collision handling",
+            "Confuses chaining with array indexing"
+          ],
+          "labels": [
+            "Hash Function",
+            "Array Index",
+            "Collision",
+            "Key",
+            "Chaining",
+            "Value",
+            "Open Addressing",
+            "Collision Resolution"
+          ],
+          "sources": [
+            "Hash table"
+          ],
+          "source_concepts": [],
+          "recall": 0.333,
+          "recall_without_source_concepts": 0.333,
+          "missing": [
+            "buckets",
+            "separate chaining",
+            "load factor",
+            "average constant-time lookup"
+          ],
+          "matched": {
+            "hash function": [
+              "contains",
+              "Hash Function",
+              1.0
+            ],
+            "collisions": [
+              "contains",
+              "Collision",
+              1.0
+            ]
+          },
+          "judged": [
+            {
+              "concept": "buckets",
+              "candidates": [
+                [
+                  "Open Addressing",
+                  0.678
+                ],
+                [
+                  "Chaining",
+                  0.651
+                ],
+                [
+                  "Value",
+                  0.645
+                ],
+                [
+                  "Key",
+                  0.643
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "separate chaining",
+              "candidates": [
+                [
+                  "Chaining",
+                  0.901
+                ],
+                [
+                  "Collision",
+                  0.651
+                ],
+                [
+                  "Collision Resolution",
+                  0.63
+                ],
+                [
+                  "Open Addressing",
+                  0.628
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "load factor",
+              "candidates": [
+                [
+                  "Collision Resolution",
+                  0.64
+                ],
+                [
+                  "Value",
+                  0.617
+                ],
+                [
+                  "Chaining",
+                  0.603
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "average constant-time lookup",
+              "candidates": [
+                [
+                  "Open Addressing",
+                  0.666
+                ],
+                [
+                  "Value",
+                  0.652
+                ],
+                [
+                  "Array Index",
+                  0.637
+                ],
+                [
+                  "Key",
+                  0.618
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            }
+          ],
+          "optional_found": [],
+          "map_size": 8,
+          "precision": null,
+          "off_aim": [],
+          "oracles": {
+            "rubric": 8
+          }
+        },
+        {
+          "id": "modular-arithmetic",
+          "aim": "Modular arithmetic",
+          "status": "ready",
+          "seconds": 203.8,
+          "notes": [
+            "consensus kept 7 of 14 clusters",
+            "connected 2 after 1",
+            "connected 3 after 2",
+            "connected 4 after 3",
+            "connected 5 after 4",
+            "connected 6 after 5"
+          ],
+          "calls_by_model": {
+            "replayed": 2,
+            "ollama_chat/qwen3:4b-instruct-2507-q4_K_M": 8
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 7,
+          "failure_modes": [
+            "Confusing modulo with division",
+            "Thinking modulo n always gives a positive result",
+            "Believing all numbers are equivalent mod n",
+            "Misapplying addition rules to multiplication",
+            "Ignoring the modulo operation in chained operations",
+            "Assuming modular inverse exists for all numbers",
+            "Using wrong modulus in clock arithmetic",
+            "Confusing remainder with quotient"
+          ],
+          "labels": [
+            "Integer Addition",
+            "Modulo Operation",
+            "Clock Arithmetic",
+            "Modular Equivalence",
+            "Modular Multiplication",
+            "Modular Addition Rule",
+            "Modular Inverse"
+          ],
+          "sources": [
+            "Modular arithmetic"
+          ],
+          "source_concepts": [],
+          "recall": 0.4,
+          "recall_without_source_concepts": 0.4,
+          "missing": [
+            "remainder",
+            "congruence",
+            "modular addition"
+          ],
+          "matched": {
+            "modular multiplication": [
+              "contains",
+              "Modular Multiplication",
+              1.0
+            ],
+            "modular inverse": [
+              "contains",
+              "Modular Inverse",
+              1.0
+            ]
+          },
+          "judged": [
+            {
+              "concept": "remainder",
+              "candidates": [
+                [
+                  "Integer Addition",
+                  0.742
+                ],
+                [
+                  "Modular Addition Rule",
+                  0.721
+                ],
+                [
+                  "Modular Multiplication",
+                  0.714
+                ],
+                [
+                  "Modular Equivalence",
+                  0.699
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "congruence",
+              "candidates": [
+                [
+                  "Modular Equivalence",
+                  0.714
+                ],
+                [
+                  "Modular Addition Rule",
+                  0.664
+                ],
+                [
+                  "Modular Multiplication",
+                  0.642
+                ],
+                [
+                  "Integer Addition",
+                  0.627
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "modular addition",
+              "candidates": [
+                [
+                  "Modular Addition Rule",
+                  0.9
+                ],
+                [
+                  "Modular Multiplication",
+                  0.842
+                ],
+                [
+                  "Modular Equivalence",
+                  0.781
+                ],
+                [
+                  "Integer Addition",
+                  0.776
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            }
+          ],
+          "optional_found": [],
+          "map_size": 7,
+          "precision": null,
+          "off_aim": [],
+          "oracles": {
+            "kernel": 5,
+            "rubric": 2
+          }
+        },
+        {
+          "id": "vaccines",
+          "aim": "How vaccines train the immune system",
+          "status": "ready",
+          "seconds": 242.4,
+          "notes": [
+            "consensus kept 6 of 15 clusters",
+            "connected 1 after 0",
+            "connected 3 after 2",
+            "connected 4 after 3",
+            "connected 5 after 4"
+          ],
+          "calls_by_model": {
+            "replayed": 2,
+            "ollama_chat/qwen3:4b-instruct-2507-q4_K_M": 12
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "concepts": 6,
+          "failure_modes": [
+            "Thinks immune cells attack all cells equally",
+            "Confuses B cells and T cells in function",
+            "Ignores memory cells in immune response",
+            "Believes immunity is only temporary",
+            "Thinks antigens are produced by vaccines",
+            "Believes antibodies attack all pathogens",
+            "Mistakes memory cells for active immune cells",
+            "Thinking immune memory is not real"
+          ],
+          "labels": [
+            "Immune System Overview",
+            "Antigen Presentation",
+            "B Cell Activation",
+            "T Cell Response",
+            "Memory Cells",
+            "Immune Memory Formation"
+          ],
+          "sources": [
+            "Vaccine"
+          ],
+          "source_concepts": [],
+          "recall": 0.167,
+          "recall_without_source_concepts": 0.167,
+          "missing": [
+            "antigen",
+            "antibody",
+            "B cells",
+            "T cells",
+            "herd immunity"
+          ],
+          "matched": {
+            "memory cells": [
+              "contains",
+              "Memory Cells",
+              1.0
+            ]
+          },
+          "judged": [
+            {
+              "concept": "antigen",
+              "candidates": [
+                [
+                  "Antigen Presentation",
+                  0.858
+                ],
+                [
+                  "T Cell Response",
+                  0.732
+                ],
+                [
+                  "B Cell Activation",
+                  0.694
+                ],
+                [
+                  "Immune System Overview",
+                  0.659
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "antibody",
+              "candidates": [
+                [
+                  "Antigen Presentation",
+                  0.763
+                ],
+                [
+                  "T Cell Response",
+                  0.704
+                ],
+                [
+                  "B Cell Activation",
+                  0.703
+                ],
+                [
+                  "Immune System Overview",
+                  0.685
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "B cells",
+              "candidates": [
+                [
+                  "B Cell Activation",
+                  0.862
+                ],
+                [
+                  "T Cell Response",
+                  0.768
+                ],
+                [
+                  "Memory Cells",
+                  0.756
+                ],
+                [
+                  "Immune System Overview",
+                  0.719
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "T cells",
+              "candidates": [
+                [
+                  "T Cell Response",
+                  0.867
+                ],
+                [
+                  "B Cell Activation",
+                  0.743
+                ],
+                [
+                  "Memory Cells",
+                  0.733
+                ],
+                [
+                  "Immune System Overview",
+                  0.723
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            },
+            {
+              "concept": "herd immunity",
+              "candidates": [
+                [
+                  "Immune Memory Formation",
+                  0.718
+                ],
+                [
+                  "T Cell Response",
+                  0.711
+                ],
+                [
+                  "Immune System Overview",
+                  0.706
+                ],
+                [
+                  "Antigen Presentation",
+                  0.693
+                ]
+              ],
+              "chose": null,
+              "reason": "pending",
+              "provider": "pending"
+            }
+          ],
+          "optional_found": [],
+          "map_size": 6,
+          "precision": null,
+          "off_aim": [],
+          "oracles": {
+            "rubric": 6
+          }
+        }
+      ],
+      "wall_seconds": 4757.5,
+      "judge_pending": 162
+    }
+  },
+  "failures": []
+}

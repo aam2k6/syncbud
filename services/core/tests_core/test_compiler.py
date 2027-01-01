@@ -1,18 +1,30 @@
 from __future__ import annotations
 
+import json
 from collections.abc import Sequence
 from typing import Any
 
 import jsonschema
+import pytest
+from pydantic import ValidationError
 from referencing import Registry, Resource
 from syncbud_core.compiler import validate
 from syncbud_core.compiler.cache import InMemoryCompileCache
 from syncbud_core.compiler.consensus import consensus
+from syncbud_core.compiler.kernels import KernelUnavailableError
 from syncbud_core.compiler.pipeline import (
     CompileResult,
     Deps,
+    FillResult,
     canonical_key,
     compile_aim,
+    details_ask,
+    fill_concepts,
+    skeleton_of,
+    tidy_additions,
+    tidy_details,
+    tidy_quiz,
+    tidy_skeleton,
 )
 from syncbud_core.compiler.skeleton import Skeleton
 from syncbud_core.llm import Router
@@ -21,6 +33,7 @@ from syncbud_core.llm.transport import ChatReply, ChatRequest
 from syncbud_core.retrieval.embed import HashEmbedder
 from syncbud_core.testing import LABELS, FakeKernels, FakeLLM, ground
 from syncbud_schemas._schema_files import load_schema
+from syncbud_schemas.compiler.ConceptDetails import ConceptDetails
 
 
 def sk(
@@ -351,11 +364,94 @@ async def test_D_032_timed_out_detail_batches_are_retried_split() -> None:
     llm = _SlowBigBatches()
     res = await compile_aim(deps(llm), "Understand Bayes' theorem")
     assert res.status == "ready" and res.graph is not None
-    assert llm.detail_sizes[0] > 2 and all(n <= 2 for n in llm.detail_sizes[1:])
+    assert llm.detail_sizes[:2] == [3, 3] and all(n <= 2 for n in llm.detail_sizes[2:])
     for c in res.graph["concepts"]:  # every concept kept its own details, not the fallback
         assert not (len(c["relations"]) == 1 and c["relations"][0]["relation"] == "means"), c[
             "node_id"
         ]
+
+
+async def test_D_093_local_details_start_small_and_hosted_ones_stay_at_six() -> None:
+    llm = _SlowBigBatches()
+    await compile_aim(deps(llm), "Understand Bayes' theorem")
+    assert max(llm.detail_sizes) == 3  # local: a full batch would run past its timeout on CPU
+    hosted = _SlowBigBatches()
+    d = deps(hosted)
+    p = Provider("h", "groq/m", hosted=True)
+    d.router = Router(RouterConfig(d.router.config.local, hosted=(p,)), hosted)
+    d.notes_to_hosted = True
+    await compile_aim(d, "Understand Bayes' theorem")
+    assert hosted.detail_sizes[0] == 6  # hosted: fewer requests against the daily quota
+
+
+async def test_D_093_opted_out_notes_use_the_small_local_calls() -> None:
+    llm = _SlowBigBatches()
+    d = Deps(_hosted_router(llm), HashEmbedder(), ground, FakeKernels())
+    await compile_aim(d, "Bayes", ["upload-1"])  # hosted is up, but these notes stay local
+    assert max(llm.detail_sizes) == 3
+
+
+async def test_D_093_a_large_hosted_call_never_falls_back_to_the_cpu() -> None:
+    class HostedDown(_SlowBigBatches):
+        async def complete(self, req: ChatRequest) -> ChatReply:
+            if req.schema_name == "ConceptDetails" and req.model.startswith("groq"):
+                raise ConnectionError("down")
+            return await super().complete(req)
+
+    llm = HostedDown()
+    res = await compile_aim(
+        Deps(_hosted_router(llm), HashEmbedder(), ground, FakeKernels()), "Bayes"
+    )
+    assert res.status == "ready" and max(llm.detail_sizes) == 2  # sizes the local model was sent
+
+
+def _detail(index: int, *marks: bool | None) -> dict[str, Any]:
+    rels = [
+        {"subject": "a", "relation": f"r{k}", "object": "b"}
+        | ({} if m is None else {"essential": m})
+        for k, m in enumerate(marks)
+    ]
+    return {
+        "index": index,
+        "relations": rels,
+        "oracle": "rubric",
+        "math_family": None,
+        "rubric": [],
+    }
+
+
+def test_D_111_without_any_mark_the_first_fact_is_the_essential_one() -> None:
+    out = tidy_details({"concepts": [_detail(0, None, None, None)]}, drop=True)
+    assert [r["essential"] for r in out["concepts"][0]["relations"]] == [True, False, False]
+    ConceptDetails.model_validate(out)
+    # a mark the model did make is never overruled, and nothing is invented for an empty concept
+    for c in (_detail(1, False, False), _detail(2, None, False), _detail(3)):
+        assert tidy_details({"concepts": [c]}, drop=False)["concepts"] == [c]
+    # malformed replies are left for the schema check: an error here would lose the whole call
+    bad: list[Any] = [5, "x", None, [1], [{"essential": []}], [{"essential": {}}, {}], [{}, "x"]]
+    for rels in bad:
+        c = {**_detail(4), "relations": rels}
+        out = tidy_details({"concepts": [c, _detail(5, True)]}, drop=True)
+        assert [x["index"] for x in out["concepts"]] == [5]
+
+
+def test_D_093_usable_concepts_of_a_partly_invalid_reply_are_kept() -> None:
+    reply = {"concepts": [_detail(0, True, None), _detail(1, False, None), _detail(2, True)]}
+    out = tidy_details(reply, drop=True)
+    # 0: an unmarked fact beside a marked one is not essential; 1: one marked as not essential and
+    # none as essential, ask again
+    assert [c["index"] for c in out["concepts"]] == [0, 2]
+    assert [r["essential"] for r in out["concepts"][0]["relations"]] == [True, False]
+    ConceptDetails.model_validate(out)
+    # last round: nothing is dropped silently, so the reply is still invalid and gets repaired
+    last = tidy_details(reply, drop=False)
+    assert [c["index"] for c in last["concepts"]] == [0, 1, 2]
+    with pytest.raises(ValidationError):
+        ConceptDetails.model_validate(last)
+    # no usable concept: the repair call sees the whole reply
+    assert len(tidy_details({"concepts": [_detail(1, False)]}, drop=True)["concepts"]) == 1
+    assert tidy_details([1], drop=True) == [1]
+    assert tidy_details({"concepts": ["x"]}, drop=True) == {"concepts": ["x"]}
 
 
 class _NoDetails(FakeLLM):
@@ -376,12 +472,362 @@ class _NoDetails(FakeLLM):
 async def test_D_032_missing_details_make_the_map_partial_and_uncached() -> None:
     cache = InMemoryCompileCache()
     events: list[str] = []
-    res = await compile_aim(deps(_NoDetails({LABELS[2]}), cache, events), "Understand Bayes")
+    res = await compile_aim(
+        deps(_NoDetails({LABELS[2], LABELS[3]}), cache, events), "Understand Bayes"
+    )
     assert res.status == "partial" and res.graph is not None
-    assert res.preparing == ["c2", "c3"]  # c3 shared the failing retry call
+    assert res.preparing == ["c2", "c3"]  # the two whose calls failed
     assert res.message == "2 of 6 concepts are still being prepared."
     assert res.key_vector is None and events[-1] == "partial"
     assert cache.rows == []  # a partial map never enters the shared cache
     # with every detail present the same aim is "ready" and cacheable
     ok = await compile_aim(deps(FakeLLM(), cache), "Understand Bayes")
     assert ok.status == "ready" and ok.preparing == [] and len(cache.rows) == 1
+
+
+async def test_D_036_fill_rebuilds_only_the_preparing_concepts() -> None:
+    res = await compile_aim(deps(_NoDetails({LABELS[2], LABELS[3]})), "Understand Bayes")
+    assert res.status == "partial" and res.graph is not None
+    graph = res.graph
+    sk = skeleton_of(graph)
+    assert [c[0] for c in sk.concepts] == [
+        n["label"] for n in graph["nodes"] if n["type"] == "Concept"
+    ]
+    # the model has recovered: the fill call is small and returns real details
+    llm = _SlowBigBatches()
+    filled = await fill_concepts(deps(llm), "Understand Bayes", graph, res.preparing, upload_ids=[])
+    assert filled.missing == [] and set(filled.concepts) == {"c2", "c3"}
+    assert all(n <= 2 for n in llm.detail_sizes)  # starts with the small calls
+    for nid, entry in filled.concepts.items():
+        assert not (len(entry["relations"]) == 1 and entry["relations"][0]["relation"] == "means")
+        assert entry["node_id"] == nid and entry["kernel_task"]["kind"] in {
+            "math",
+            "code",
+            "rubric",
+        }
+    patched = {
+        **graph,
+        "concepts": [filled.concepts.get(c["node_id"], c) for c in graph["concepts"]],
+    }
+    _validator().validate(patched)  # still a valid AimGraph
+
+
+async def test_D_036_fill_that_still_fails_reports_the_missing_concepts() -> None:
+    res = await compile_aim(deps(_NoDetails({LABELS[2], LABELS[3]})), "Understand Bayes")
+    assert res.graph is not None
+    filled = await fill_concepts(
+        deps(_NoDetails({LABELS[2]})), "Understand Bayes", res.graph, res.preparing, upload_ids=[]
+    )
+    assert filled.missing == ["c2"] and set(filled.concepts) == {"c3"}
+    assert await fill_concepts(
+        deps(FakeLLM()), "x", res.graph, ["zz"], upload_ids=[]
+    ) == FillResult({}, {}, [])
+
+
+async def test_D_037_exact_phrasing_cache_hit_calls_no_model() -> None:
+    cache = InMemoryCompileCache()
+    await compile_aim(deps(FakeLLM(), cache), "Understand Bayes' theorem")
+    llm = FakeLLM()
+    events: list[str] = []
+    hit = await compile_aim(deps(llm, cache, events), "understand  bayes' theorem!")
+    assert hit.cached and hit.status == "ready" and hit.aim_type is not None
+    assert llm.calls == []  # no safety, no aim type: this exact phrasing passed both before
+    assert events == ["safety", "ready"]  # first progress is still immediate
+
+
+async def test_D_037_another_phrasing_is_safety_checked_then_served() -> None:
+    cache = InMemoryCompileCache()
+    first = await compile_aim(deps(FakeLLM(), cache), "Understand Bayes' theorem")
+    _key, vec, result = cache.rows[0]
+    cache.rows[0] = ("bayes rule", vec, result)  # same topic vector, different phrasing
+    llm = FakeLLM()
+    hit = await compile_aim(deps(llm, cache), "Understand Bayes' theorem")
+    assert hit.cached and hit.graph == first.graph
+    assert llm.calls == ["SafetyVerdict"]  # the aim type comes from the cached map
+    refused = await compile_aim(deps(FakeLLM(safety="refuse"), cache), "Understand Bayes' theorem")
+    assert refused.status == "refused" and not refused.cached
+
+
+class _NoEmbed(HashEmbedder):
+    async def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        raise ConnectionError("retrieval role down")
+
+
+async def test_D_037_embeddings_down_still_runs_the_safety_gate() -> None:
+    d = deps(FakeLLM(safety="refuse"), InMemoryCompileCache())
+    d.embedder = _NoEmbed()
+    res = await compile_aim(d, "harmful")
+    assert res.status == "refused"
+
+
+class LosesOneDraft(FakeLLM):
+    """The first GraphSkeleton call fails twice in a row (first try and repair retry)."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.failures = 2
+        self.seeds: list[int | None] = []
+
+    async def complete(self, req: ChatRequest) -> ChatReply:
+        if req.schema_name == "GraphSkeleton":
+            self.seeds.append(req.seed)
+            if self.failures:
+                self.failures -= 1
+                return ChatReply("{not json")
+        return await super().complete(req)
+
+
+async def test_FR_AIM_4_D_041_a_lost_draft_is_retried_once_with_a_new_seed() -> None:
+    llm = LosesOneDraft()
+    res = await compile_aim(deps(llm), "Understand Bayes' theorem")
+    assert res.status == "ready"
+    # 3 drafts asked; one lost after its repair retry; one more draft on a new seed
+    assert len(llm.seeds) == 3 + 1 + 1
+    assert llm.seeds.count(4) == 1  # the retry draws a seed no first draft used
+
+
+# ---- D-042 map cap ---------------------------------------------------------------------------
+
+
+def test_D_042_truncate_keeps_the_first_concepts_and_their_links() -> None:
+    from syncbud_core.compiler.skeleton import MAP_CAP
+
+    labels = [f"Idea {i}" for i in range(MAP_CAP + 3)]
+    big = sk(
+        labels, [(0, 1), (1, MAP_CAP + 1)], [("Mix-up", [2, MAP_CAP + 2]), ("Late", [MAP_CAP])]
+    )
+    cut = big.truncate(MAP_CAP)
+    assert cut.labels() == labels[:MAP_CAP] and cut.prereqs == [(0, 1)]
+    assert cut.failure_modes == [("Mix-up", [2])]  # "Late" lost its only concept
+    assert big.truncate(100) is big
+
+
+async def test_D_042_consensus_keeps_at_most_the_cap_best_supported_first() -> None:
+    from syncbud_core.compiler.skeleton import MAP_CAP
+
+    shared = [f"Shared idea {chr(65 + i)}" for i in range(MAP_CAP + 2)]
+    a = sk([*shared, "Only in a"], [])
+    b = sk([*shared[: MAP_CAP - 1], "Only in b"], [])
+    c = sk([*shared], [])
+    res = await consensus([a, b, c], HashEmbedder())
+    labels = res.skeleton.labels()
+    assert not res.fallback and len(labels) == MAP_CAP
+    # the clusters all three drafts share beat those only two have
+    assert set(shared[: MAP_CAP - 1]) <= set(labels)
+
+
+async def test_D_042_coverage_adds_only_up_to_the_cap() -> None:
+    from syncbud_core.compiler.coverage import cover_topics
+    from syncbud_core.compiler.skeleton import MAP_CAP
+
+    full = sk([f"Idea {i}" for i in range(MAP_CAP)], [])
+    asked: list[int] = []
+
+    async def ask(concepts: list[str], topics: list[str]) -> Any:
+        asked.append(1)
+        raise AssertionError("no room: the model is never asked")
+
+    out = await cover_topics(full, ["Glaciers", "Volcanic arcs"], "Read a map", HashEmbedder(), ask)
+    assert out is full and asked == []
+
+
+class _TableEmbedder:
+    """Each text maps to a fixed 2-d unit vector; texts given the same angle are identical."""
+
+    def __init__(self, angle: dict[str, float]) -> None:
+        self.angle = angle
+
+    async def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        import math
+
+        return [[math.cos(self.angle[t]), math.sin(self.angle[t])] for t in texts]
+
+
+async def test_D_086_reworded_failure_modes_from_drafts_merge_into_one() -> None:
+    import math
+
+    from syncbud_core.compiler.consensus import SAME_FAILURE_MODE, dedupe_failure_modes
+
+    near = math.acos(SAME_FAILURE_MODE) * 0.9  # just inside the threshold
+    far = math.acos(SAME_FAILURE_MODE) * 1.1  # just outside
+    fms = [
+        ("Confusing P(A|B) with P(B|A)", [0]),
+        ("Ignoring the base rate", [1]),
+        ("Swapping P(A|B) with P(B|A)", [2]),
+        ("Omitting the normalising constant", [3]),
+    ]
+    emb = _TableEmbedder(
+        {
+            "Confusing P(A|B) with P(B|A)": 0.0,
+            "Swapping P(A|B) with P(B|A)": near,
+            "Ignoring the base rate": 1.5,
+            "Omitting the normalising constant": 1.5 + far,
+        }
+    )
+    got = await dedupe_failure_modes(fms, emb)
+    assert got == [
+        ("Confusing P(A|B) with P(B|A)", [0, 2]),  # first label stays, concepts united
+        ("Ignoring the base rate", [1]),
+        ("Omitting the normalising constant", [3]),  # just outside: a distinct mode
+    ]
+
+
+async def test_D_086_labels_differing_by_a_key_word_never_merge_however_similar() -> None:
+    from syncbud_core.compiler.consensus import dedupe_failure_modes, same_wording
+
+    # the reviewer's pairs: the real embedder scores them 0.887-0.994
+    pairs = [
+        ("Confusing P(A|B) with P(A and B)", "Confusing P(A|B) with P(B|A)"),
+        ("Off-by-one in lower bound", "Off-by-one in upper bound"),
+        ("Confusing a demand curve shift", "Confusing a supply curve shift"),
+        ("Treating velocity as a scalar", "Treating acceleration as a scalar"),
+        ("Confusing mass with weight", "Confusing mass with inertia"),
+        # review 2: opposite meanings, an added verb, a changed preposition
+        ("Ignoring friction", "Assuming friction"),
+        ("Forgetting to compound monthly", "Compounding monthly"),
+        ("Omitting units", "Mixing units"),
+        ("Dividing by the sample size", "Dividing in the sample size"),
+    ]
+    for a, b in pairs:
+        assert not same_wording(a, b)
+        emb = _TableEmbedder({a: 0.0, b: 0.0})  # identical vectors: cosine 1.0
+        assert len(await dedupe_failure_modes([(a, [0]), (b, [1])], emb)) == 2
+    # run 2's reworded repeats: only generic words differ
+    assert same_wording("Confusing P(A|B) with P(B|A)", "Swapping P(A|B) with P(B|A)")
+    assert same_wording(
+        "Omitting the effect of compounding frequency",
+        "Ignoring the impact of compounding frequency",
+    )
+    assert same_wording(
+        "Off-by-one errors in midpoint computation", "Off-by-one errors in midpoint calculation"
+    )
+    # conservative: a rewording with other verbs and words stays two modes
+    assert not same_wording(
+        "Applying binary search to unsorted data", "Assuming binary search works on unsorted data"
+    )
+
+
+async def test_D_086_a_merged_mode_keeps_its_own_concepts_first() -> None:
+    from syncbud_core.compiler.consensus import dedupe_failure_modes
+
+    a, b = "Confusing P(A|B) with P(B|A)", "Swapping P(A|B) with P(B|A)"
+    got = await dedupe_failure_modes(
+        [(a, [6, 7, 8, 9, 10]), (b, [0])], _TableEmbedder({a: 0, b: 0})
+    )
+    assert got == [(a, [6, 7, 8, 9, 10])]  # never [0, 6, 7, 8, 9]
+
+
+async def test_D_086_the_built_map_merges_reworded_failure_modes(monkeypatch: Any) -> None:
+    """Wiring: the merge runs when the map is built, on every path (consensus, fallback,
+    single draft), after the prompts that list failure modes."""
+    import syncbud_core.compiler.consensus as cons
+    import syncbud_core.testing as fake
+
+    two = [
+        {"label": "Ignoring the base rate", "concepts": [5, 4]},
+        {"label": "Overlooking the base rate", "concepts": [5, 3]},
+    ]
+    monkeypatch.setitem(fake.SKELETON, "failure_modes", two)
+    monkeypatch.setattr(cons, "SAME_FAILURE_MODE", 0.0)  # HashEmbedder: wording decides
+    res = await compile_aim(deps(FakeLLM()), "Understand Bayes' theorem")
+    assert res.graph is not None
+    fms = [n for n in res.graph["nodes"] if n["type"] == "FailureMode"]
+    assert [n["label"] for n in fms] == ["Ignoring the base rate"]
+    targets = sorted(e["target"] for e in res.graph["edges"] if e["source"] == fms[0]["id"])
+    assert targets == ["c3", "c4", "c5"]
+
+
+def _quiz(n: int) -> dict[str, Any]:
+    return {"prompt": f"Q{n}?", "choices": ["a", "b", "c"], "correct": n % 3, "why": "Because."}
+
+
+def test_D_109_a_wrapped_quiz_is_unwrapped_and_bad_questions_are_left_out() -> None:
+    items = [_quiz(n) for n in range(4)]
+    wrapped = {"type": "object", "properties": {"items": items, "required": ["items"]}}
+    assert tidy_quiz(wrapped) == {"items": items}
+    long = {**_quiz(4), "why": "x" * 2000}
+    assert tidy_quiz({"items": [long, *items]}) == {"items": items}
+    few = {"items": [long, *items[:3]]}
+    assert tidy_quiz(few) == few  # fewer than 4 usable: the repair call is still made
+    assert tidy_quiz({"properties": {"items": {"type": "array"}}}) == {
+        "properties": {"items": {"type": "array"}}
+    }
+    assert tidy_quiz([1]) == [1]
+
+
+def test_D_109_minus_one_means_none_of_these_and_nothing_else_is_lost() -> None:
+    real = {"topic": 1, "label": "Kept", "summary": "x" * 900}  # too long: still a repair call
+    none = {"topic": -1, "label": "x", "summary": "y"}
+    copied = {"topic": -1, "label": "sorted list Requirement", "summary": "y"}
+    twice = {"topic": -1, "label": "Same", "summary": "y"}
+    listed = ["Same", "Kept", "Same", "Sorted List Requirement"]
+    out = tidy_additions({"additions": [none, copied, twice, real]}, listed)
+    assert out == {"additions": [{**copied, "topic": 3}, real]}
+    # source headings are shown bare: only the whole heading is word for word
+    dash = {"topic": -1, "label": "Insertion - deletion", "summary": "y"}
+    part = {"topic": -1, "label": "Trees", "summary": "y"}
+    out = tidy_additions({"additions": [dash, part]}, ["Trees - AVL", "Insertion - deletion"])
+    assert out == {"additions": [{**dash, "topic": 1}]}
+    mode = {"label": "Mixes up a and b", "concepts": [-1, 2]}
+    ok = {"label": "Another", "concepts": [1]}
+    out = tidy_skeleton({"concepts": [], "failure_modes": [mode, {}, ok], "prereqs": []})
+    assert out["failure_modes"] == [{**mode, "concepts": [2]}, ok]
+    bad = [{"concepts": [k]} for k in range(7)]  # seven without a label: ask again, lose none
+    assert len(tidy_skeleton({"failure_modes": [ok, *bad]})["failure_modes"]) == 8
+    assert tidy_skeleton({"failure_modes": [bad[0]]})["failure_modes"] == [bad[0]]
+
+
+def test_D_109_a_local_concept_without_a_real_family_becomes_a_quiz() -> None:
+    c = _detail(0, True) | {"oracle": "math", "math_family": "prob.convergence"}
+    del c["rubric"]
+    out = tidy_details({"concepts": [c]}, drop=True)["concepts"][0]
+    assert (out["oracle"], out["math_family"], out["rubric"]) == ("rubric", None, [])
+    good = _detail(0, True) | {"oracle": "math", "math_family": "prob.bayes"}
+    assert tidy_details({"concepts": [good]}, drop=True)["concepts"][0] == good
+
+
+@pytest.mark.parametrize("down", [False, True])
+async def test_D_109_a_first_code_draft_that_fails_its_own_cases_is_the_last(down: bool) -> None:
+    class Failing(FakeKernels):
+        async def _run(self, kernel: str, op: str, payload: dict[str, Any]) -> dict[str, Any]:
+            if op == "differential":
+                if down:
+                    raise KernelUnavailableError("down")
+                return {"agree": False, "reason": "case 0 raised an error"}
+            return await super()._run(kernel, op, payload)
+
+    normal, llm = FakeLLM(), FakeLLM()
+    await compile_aim(deps(normal), "Bayes")
+    d = deps(llm)
+    d.kernels = Failing()
+    res = await compile_aim(d, "Bayes")
+    drafts = normal.calls.count("CodeDraft")
+    assert drafts >= 2 and llm.calls.count("CodeDraft") == drafts // 2
+    assert res.status == ("partial" if down else "ready")
+
+
+async def test_D_109_only_the_local_details_call_leaves_out_the_rubric() -> None:
+    schema, msgs = details_ask("Bayes", "0: Prior - belief")
+    item = schema["properties"]["concepts"]["items"]
+    assert "rubric" not in item["properties"] and "rubric" not in item["required"]
+    assert "criteria" not in msgs[0]["content"]
+    whole = load_schema("compiler/ConceptDetails.json")["properties"]["concepts"]["items"]
+    assert "rubric" in whole["properties"]
+
+
+async def test_D_109_a_local_map_without_rubric_criteria_builds_them_from_its_relations() -> None:
+    class Short(FakeLLM):
+        async def complete(self, req: Any) -> Any:
+            reply = await super().complete(req)
+            if req.schema_name != "ConceptDetails":
+                return reply
+            body = json.loads(reply.text)
+            for c in body["concepts"]:
+                c.pop("rubric")
+            return ChatReply(json.dumps(body))
+
+    res = await compile_aim(deps(Short()), "Bayes")
+    assert res.status == "ready" and res.graph is not None
+    rubrics = [c["kernel_task"] for c in res.graph["concepts"]]
+    rubrics = [t["rubric"] for t in rubrics if t["kind"] == "rubric"]
+    assert rubrics and all(r[0].startswith("Explains that ") for r in rubrics)

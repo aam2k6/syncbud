@@ -359,3 +359,122 @@ def test_answer_key_comes_from_the_kernel_and_is_owner_only(
         }
         res = c.post("/v1/actions", json=body, headers=auth(token)).json()
     assert res["verdict"]["correct"] is True
+
+
+def test_D_036_preparing_concepts_show_on_the_map_and_cannot_be_opened(
+    client: TestClient, token: str, ready_aim: dict[str, Any], store: InMemoryLearningStore
+) -> None:
+    aim_id = uuid.UUID(ready_aim["aim_id"])
+    a = store.aims[aim_id]
+    a.status, a.message = "partial", "1 of 6 concepts are still being prepared."
+    rows = {c.node_id: c for c in store.concept_rows.values() if c.aim_id == aim_id}
+    rows["c0"].preparing = True  # the first concept: start must move past it
+    m = client.get(f"/v1/aims/{aim_id}/map", headers=auth(token)).json()
+    assert wire_errors("api/AimMap.json", m) == []
+    assert m["aim"]["status"] == "partial" and m["aim"]["message"].startswith("1 of 6")
+    states = {c["node_id"]: c["state"] for c in m["concepts"]}
+    assert states["c0"] == "preparing"
+    assert m["start_concept_id"] != str(rows["c0"].id)
+    graph = m["a2ui"][1]["updateComponents"]["components"][0]
+    assert {n["id"]: n["state"] for n in graph["nodes"]}["c0"] == "pending"
+    for r in (
+        client.get(f"/v1/concepts/{rows['c0'].id}", headers=auth(token)),
+        client.post(f"/v1/concepts/{rows['c0'].id}/start", headers=auth(token)),
+    ):
+        assert r.status_code == 409 and "still being prepared" in r.json()["detail"]
+    # once the fill saves it, it opens normally
+    assert client.portal is not None
+    entry = {
+        "node_id": "c0",
+        "relations": [{"id": "c0r1", "subject": "A", "relation": "is", "object": "B", "order": 1}],
+        "essential_relation_ids": ["c0r1"],
+        "oracle_binding": {"kind": "rubric", "kernel_id": None},
+        "kernel_task": {"kind": "rubric", "rubric": ["Explains A"]},
+    }
+    assert client.portal.call(store.fill_concepts, aim_id, {"c0": entry}, {}) == (0, 6)
+    assert client.get(f"/v1/concepts/{rows['c0'].id}", headers=auth(token)).status_code == 200
+    m = client.get(f"/v1/aims/{aim_id}/map", headers=auth(token)).json()
+    assert m["aim"]["status"] == "ready" and m["aim"].get("message") is None
+
+
+def test_D_036_test_route_marks_a_concept_preparing_owner_only(
+    monkeypatch: pytest.MonkeyPatch,
+    client: TestClient,
+    token: str,
+    ready_aim: dict[str, Any],
+    settings: Settings,
+    store: InMemoryLearningStore,
+    users: Any,
+) -> None:
+    assert client.post(f"/v1/test/concepts/{uuid.uuid4()}/preparing").status_code in (401, 404)
+    monkeypatch.setenv("SYNCBUD_E2E_ANSWER_KEY", "1")
+    m = client.get(f"/v1/aims/{ready_aim['aim_id']}/map", headers=auth(token)).json()
+    cid = m["concepts"][1]["concept_id"]
+    with make(settings, store, users) as c:
+        other = c.post("/v1/sessions").json()["token"]
+        assert c.post(f"/v1/test/concepts/{cid}/preparing", headers=auth(other)).status_code == 404
+        assert c.post(f"/v1/test/concepts/{cid}/preparing", headers=auth(token)).status_code == 204
+        m = c.get(f"/v1/aims/{ready_aim['aim_id']}/map", headers=auth(token)).json()
+    assert m["aim"]["status"] == "partial"
+    assert m["aim"]["message"] == "1 of 6 concepts are still being prepared."
+    assert m["concepts"][1]["state"] == "preparing"
+
+
+def test_D_102_a_checker_that_is_down_is_503_not_500(
+    client: TestClient, token: str, store: InMemoryLearningStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from syncbud_core.compiler.kernels import KernelUnavailableError
+
+    aim_id = client.post("/v1/aims", json={"text": "Bayes"}, headers=auth(token)).json()["aim_id"]
+    assert client.portal is not None
+    client.portal.call(compile_now, store, uuid.UUID(aim_id))
+    concepts = client.get(f"/v1/aims/{aim_id}/map", headers=auth(token)).json()["concepts"]
+    maths = next(c for c in store.concept_rows.values() if c.oracle == "math")
+    assert str(maths.id) in [c["concept_id"] for c in concepts]
+
+    async def down(*_: Any, **__: Any) -> dict[str, Any]:
+        raise KernelUnavailableError("ConnectError")
+
+    monkeypatch.setattr(FakeKernels, "run", down)
+    r = client.post(f"/v1/concepts/{maths.id}/start", headers=auth(token))
+    assert r.status_code == 503 and "try again" in r.json()["detail"]
+
+
+def test_D_102_a_small_clock_step_does_not_refuse_a_token() -> None:
+    import time
+
+    import jwt
+    from syncbud_api.auth import issue_token, verify_token
+
+    user, secret = uuid.uuid4(), "s" * 40
+    token = issue_token(user, secret, 30).token
+    claims = jwt.decode(token, options={"verify_signature": False})
+    for ahead, ok in ((30, True), (600, False)):
+        t = jwt.encode({**claims, "iat": int(time.time()) + ahead}, secret, algorithm="HS256")
+        if ok:
+            assert verify_token(t, secret) == user
+        else:
+            with pytest.raises(jwt.InvalidTokenError):
+                verify_token(t, secret)
+
+
+def test_D_103_an_unreadable_answer_gets_a_hint_not_a_mark(
+    client: TestClient, token: str, store: InMemoryLearningStore
+) -> None:
+    aim_id = client.post("/v1/aims", json={"text": "Bayes"}, headers=auth(token)).json()["aim_id"]
+    assert client.portal is not None
+    client.portal.call(compile_now, store, uuid.UUID(aim_id))
+    maths = next(c for c in store.concept_rows.values() if c.oracle == "math")
+    view = client.post(f"/v1/concepts/{maths.id}/start", headers=auth(token)).json()
+    card = item_card(view)
+    body = {
+        "surface_id": view["surface_id"],
+        "component_id": "root",
+        "name": "submit_answer",
+        "item_id": card["item_id"],
+        "answer": "abc",
+    }
+    r = client.post("/v1/actions", json=body, headers=auth(token))
+    assert r.status_code == 422 and r.json()["detail"].startswith("Type a")
+    after = client.get(f"/v1/concepts/{maths.id}", headers=auth(token)).json()
+    assert after["surface_id"] == view["surface_id"] and after["progress"]["answered"] == 0

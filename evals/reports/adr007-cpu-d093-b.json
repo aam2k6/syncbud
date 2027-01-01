@@ -1,0 +1,16 @@
+{
+  "machine": {
+    "cpu": "x86_64",
+    "note": "CPU-only stack"
+  },
+  "runs": [
+    {
+      "aim": "How binary search works",
+      "status": "ready",
+      "concepts": 15,
+      "message": null,
+      "first_progress_s": 0.52,
+      "done_s": 1255.9
+    }
+  ]
+}

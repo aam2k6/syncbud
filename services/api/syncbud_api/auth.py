@@ -30,6 +30,11 @@ def issue_token(user_id: uuid.UUID, secret: str, ttl_days: int) -> IssuedToken:
     return IssuedToken(jwt.encode(claims, secret, algorithm=ALGORITHM), exp)
 
 
+# A clock that steps back a little must not refuse a fresh token: the web app answers a 401
+# with a new guest, and the learner would lose everything (D-102).
+LEEWAY_S = 60
+
+
 def verify_token(token: str, secret: str) -> uuid.UUID:
     """Return the user id in a valid token; raise ``jwt.InvalidTokenError`` otherwise."""
     claims = jwt.decode(
@@ -37,6 +42,7 @@ def verify_token(token: str, secret: str) -> uuid.UUID:
         secret,
         algorithms=[ALGORITHM],
         audience=AUDIENCE,
+        leeway=LEEWAY_S,
         options={"require": ["sub", "exp", "iat", "aud", "typ"]},
     )
     if claims.get("typ") != TOKEN_TYPE:

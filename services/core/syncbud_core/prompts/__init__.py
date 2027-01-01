@@ -18,9 +18,14 @@ VERSIONS: dict[str, int] = {
     "aim_type": 1,
     "skeleton": 1,
     "concept_details": 1,
+    "concept_details_local": 2,
     "code_draft": 1,
     "rubric_items": 1,
+    "rubric_items_long": 1,
+    "rubric_items_batch": 1,
+    "quiz_review": 1,
     "coverage": 1,
+    "recover": 1,
 }
 _VAR = re.compile(r"\{\{([a-z_]+)\}\}")
 _CLOSE = re.compile(r"</\s*data", re.IGNORECASE)
