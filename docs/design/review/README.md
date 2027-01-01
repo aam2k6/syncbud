@@ -1,4 +1,4 @@
-# Design review screenshots (M2; re-shot 2026-12-24 after Akul's review)
+# Design review screenshots (M2; re-shot 2027-01-01 after the delegated look review, D-116)
 
 Captured from the running app by `apps/web/e2e/screens.spec.ts` (viewport shots, after
 animations settle), against `docs/design/DESIGN.md`, on the e2e stack (recorded model and
@@ -15,6 +15,7 @@ theme `light` or `dark`.
 | 1-aim | Onboarding step 1: the aim |
 | 2-categories | Step 2: category cards (two picked) |
 | 3-favourites | Step 3: suggestion chips, L2 parts, loadout bar filling |
+| 3-favourites-search | Step 3: search results with descriptions (fixed example results) |
 | 4-versus | Step 4: versus cards in each hobby's skin |
 | 5-preview | Step 5: top hobby's skin, what happens after Start, a label-free map placeholder |
 | 6-aim-waiting | Aim page while the map is built: step checklist and skeleton map |
@@ -26,3 +27,6 @@ Known and not yet built: the concept map on the aim page is still the M1 view; t
 verified, hobby-mapped teaser comes with M3 (FR-HOB-7); no visible theme switch (D-040, M8).
 6-aim-waiting is staged (map status and one progress event are routed in the spec), because
 recorded replies finish the map before a shot can be taken.
+
+`6-aim-map-preparing` is the map with its last concept still being made, after tapping it. That state and
+`6-aim-waiting` are staged: the recorded replies finish a map at once.
