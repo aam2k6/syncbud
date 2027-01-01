@@ -100,7 +100,10 @@ export const ConceptGraphView = createComponentImplementation(ConceptGraphApi, (
       <figcaption id={titleId} className="mb-3 text-base font-bold">
         {props.title ?? "Concept map"}
       </figcaption>
-      <p className="mb-2 text-sm text-fg-muted sm:hidden">Swipe the map sideways to see all of it, or use the list below.</p>
+      {/* on a laptop only a wide map is cut off */}
+      <p className={`mb-2 text-sm text-fg-muted ${vbW > 900 ? "" : "sm:hidden"}`}>
+        Swipe or scroll the map sideways to see all of it, or use the list below.
+      </p>
       <div className="overflow-x-auto" aria-hidden="true">
         <svg viewBox={`0 0 ${vbW} ${vbH}`} width={vbW} height={vbH} className="max-w-none" data-testid="concept-graph-svg">
           <defs>
