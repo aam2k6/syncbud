@@ -32,7 +32,7 @@ test.describe("FR-HOB-1 onboarding", () => {
       await page.getByTestId("step-versus").getByRole("button").first().click();
     }
     await expect(page.getByTestId("step-preview")).toBeVisible();
-    await expect(page.getByTestId("preview")).toContainText("Ready to learn through");
+    await expect(page.getByTestId("preview")).toContainText("until we have a checked match for");
     await expectNoAxeViolations(page);
 
     await page.getByRole("button", { name: "Start" }).click();

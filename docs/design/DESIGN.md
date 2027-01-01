@@ -150,6 +150,6 @@ Edges are `line-strong` with arrowheads. Colour is never the only signal: the wo
 
 ## Writing
 Sentence case; no all-caps labels; no "→" glued to buttons. Name things as the learner sees
-them ("Add hobby", not "Create profile entry"). Empty drawer: "No hobbies yet. Add one to
-learn through it." Not found: "We couldn't find that hobby. Try another spelling, or add it
+them ("Add hobby", not "Create profile entry"). Empty drawer: "No hobbies yet. Add the
+things you love." Not found: "We couldn't find that hobby. Try another spelling, or add it
 as you'd describe it."

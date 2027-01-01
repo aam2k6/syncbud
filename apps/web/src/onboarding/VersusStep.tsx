@@ -94,7 +94,7 @@ function VersusCard({ hobby, dir, onPick }: { hobby: Hobby; dir: "left" | "right
           <span className="line-clamp-2 text-sm text-fg-muted">{hobby.description}</span>
         ) : null}
         <span className="mt-auto text-sm text-fg">
-          You&rsquo;ll learn through <span className="font-semibold text-skin">{learnThrough(hobby.category)}</span>
+          Think of <span className="font-semibold text-skin">{learnThrough(hobby.category)}</span>
         </span>
         <span className="hidden pt-1 sm:block">
           <Keycap dir={dir} />

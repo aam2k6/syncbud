@@ -29,9 +29,11 @@ for (const scheme of ["light", "dark"] as const) {
         await shot("2-categories");
         await next(page);
         for (const h of ["Among Us", "Badminton", "Minecraft"]) await page.getByRole("button", { name: h }).click();
+        await page.evaluate(() => window.scrollTo(0, 0));
         await shot("3-favourites");
         await page.getByLabel("Search for any hobby").fill("kite");
         await expect(page.getByTestId("search-results").getByText("Kitesurfing")).toBeVisible();
+        await page.evaluate(() => window.scrollTo(0, 0));
         await shot("3-favourites-search");
         await page.getByLabel("Search for any hobby").fill("");
         await next(page);

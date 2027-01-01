@@ -24,7 +24,7 @@ describe("design review 2026-12-24", () => {
     const text = container.textContent ?? "";
     for (const fake of ["Prior", "Likelihood", "Evidence", "Posterior", "example concepts"]) expect(text).not.toContain(fake);
     expect(text).toContain("Your aim: Bayes' theorem");
-    expect(text).toContain("show only the matches we have checked");
+    expect(text).toContain("plain examples until we have a checked match for");
     expect(container.querySelector("svg text")).toBeNull(); // the skeleton map has no labels
   });
 
@@ -57,8 +57,8 @@ describe("design review 2026-12-24", () => {
     );
     const text = container.textContent ?? "";
     expect(text).toContain("2018 video game");
-    expect(text).toContain(`learn through ${learnThrough("games")}`);
-    expect(text).toContain(`learn through ${learnThrough("sports")}`);
+    expect(text).toContain(`Think of ${learnThrough("games")}`);
+    expect(text).toContain(`Think of ${learnThrough("sports")}`);
     expect(container.querySelectorAll("kbd svg").length).toBeGreaterThan(0); // keycap icons
     expect(text.replace(/(Left|Right) arrow key/g, "")).not.toMatch(/Left arrow|Right arrow/);
   });

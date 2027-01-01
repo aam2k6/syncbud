@@ -117,7 +117,7 @@ export function HobbyDrawer({ open, onClose, addCap }: { open: boolean; onClose:
 
             {hobbies.length === 0 ? (
               <p className="mt-6 rounded-panel border-2 border-dashed border-line-strong bg-sunken p-4 text-sm text-fg">
-                No hobbies yet. Add one to learn through it.
+                No hobbies yet. Add the things you love.
               </p>
             ) : (
               <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>

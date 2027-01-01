@@ -2270,6 +2270,11 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Kept:** the notes setting keeps its SRS label; only the notice above it changed (ADR-008).
 - **Recheck (second fresh agent):** my fix made "Still looking up…" appear forever for a typed
   name the server already had; fixed, and the guest-to-account merge follows the same rule.
+- **Final look check (third fresh agent, all 44 new images): approve after fixes.** The preview
+  and versus screens promised lessons matched to the hobby, which starts in M3; they now promise
+  only what happens ("plain examples until we have a checked match"). The no-aim preview no
+  longer says a map opens. Not changed, to watch in the usability test: on desktop, Next can be
+  below the fold on the category and favourites steps (D-068).
 - **Open:** with several categories chosen, a Wikidata result is filed under "Something else".
   After a page reload, and only until the first hobby is looked up, a look-alike with the same
   name shows as already picked (the picked item is not stored before the lookup).

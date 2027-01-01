@@ -69,7 +69,7 @@ export function AimComposer({ compact = false }: { compact?: boolean }) {
           value={text}
           maxLength={500}
           onChange={(e) => setText(e.target.value)}
-          placeholder="For example: Bayes' theorem, or how binary search works"
+          placeholder="e.g. Bayes' theorem"
           className="min-h-11 min-w-0 flex-1 rounded-[10px] border border-line-strong bg-surface px-3 text-fg placeholder:text-fg-muted"
           data-testid="aim-input"
         />
