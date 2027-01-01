@@ -176,6 +176,7 @@ class Report:
     failures: list[str] = field(default_factory=list)
     prompts: dict[str, int] = field(default_factory=dict)  # prompt versions used
     effort: str | None = None  # gpt-oss reasoning effort of a strong hosted run
+    recover: bool = False  # with the recovery step, which learners do not get (D-113)
 
 
 def pin_prompts(pins: list[str]) -> dict[str, int]:
@@ -343,6 +344,7 @@ async def suite_aims(
     judge: Any,
     aims_file: str = "aims.jsonl",
     hosted_only: bool = False,
+    recover: bool = False,
 ) -> dict[str, Any]:
     import httpx
     from syncbud_core.compiler.kernels import HttpKernelClient
@@ -417,7 +419,12 @@ async def suite_aims(
                 )
 
             deps = Deps(
-                router=router, embedder=embedder, grounder=grounder, kernels=kernels, cache=None
+                router=router,
+                embedder=embedder,
+                grounder=grounder,
+                kernels=kernels,
+                cache=None,
+                recover=recover,
             )
             t0 = time.perf_counter()
             if counter is not None:
@@ -476,6 +483,11 @@ async def suite_aims(
                     if n_concepts
                     else 0.0,
                     "preparing": preparing,
+                    # D-108: quiz concepts with no written question (the loop builds a simple one)
+                    "no_quiz": sum(
+                        c["kernel_task"]["kind"] == "rubric" and not res.items.get(c["node_id"])
+                        for c in graph["concepts"]
+                    ),
                     "concepts": len(labels),
                     "failure_modes": failure_modes,
                     "labels": labels,
@@ -497,7 +509,7 @@ async def suite_aims(
         beat.cancel()
         await http.aclose()
         await kernels.aclose()
-    return summarise_aims(results, total=len(load(aims_file)))
+    return summarise_aims(results, total=len(load(aims_file)), replay=mode == "replay")
 
 
 def judge_usage(router: Any, hosted: Any) -> Any:
@@ -537,7 +549,9 @@ def precision_summary(ready: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def summarise_aims(results: list[dict[str, Any]], total: int | None = None) -> dict[str, Any]:
+def summarise_aims(
+    results: list[dict[str, Any]], total: int | None = None, replay: bool = False
+) -> dict[str, Any]:
     """`total`: aims in the file; a run over fewer (--aims, --limit) is partial too."""
     not_run = [x for x in results if x["status"] == "not_run"]
     results_run = [x for x in results if x["status"] != "not_run"]
@@ -557,10 +571,14 @@ def summarise_aims(results: list[dict[str, Any]], total: int | None = None) -> d
         "ready": len(ready),
         # A "partial" map is not "ready", so it fails the suite; completeness is reported (and
         # gated at 100% for the recorded aims) separately so the cause is visible (D-032).
-        "passed": len(ready) == len(results) and completeness == DETAILS_COMPLETE_GATE,
+        "passed": len(ready) == len(results)
+        and completeness == DETAILS_COMPLETE_GATE
+        # D-108: in a replay, a quiz that is missing means a recording that is missing
+        and not (replay and any(x.get("no_quiz") for x in compiled)),
         "not_run": len(not_run),  # hosted runs stop when the day's quota is spent (D-039)
         "run": len(results_run),
         "details_complete": completeness,
+        "no_quiz": sum(x.get("no_quiz", 0) for x in compiled),
         "details_complete_gate": DETAILS_COMPLETE_GATE,
         "mean_recall": round(sum(recalls) / len(recalls), 3) if recalls else 0.0,
         "recall_target": RECALL_TARGET,
@@ -641,6 +659,11 @@ async def main(argv: list[str] | None = None) -> int:
         "calls; scores stay pending, then score the report with evals.rescore --mode record",
     )
     ap.add_argument(
+        "--recover",
+        action="store_true",
+        help="with the recovery step (D-092), which learners do not get (D-113)",
+    )
+    ap.add_argument(
         "--env-file",
         default="",
         help="read keys from this .env (python-dotenv, as compose does); never printed",
@@ -664,6 +687,7 @@ async def main(argv: list[str] | None = None) -> int:
     rep = Report(a.model + (" + hosted" if a.hosted else ""), a.mode)
     rep.prompts = pin_prompts(a.prompt)
     rep.effort = a.effort if a.hosted == "strong" else None
+    rep.recover = a.recover
     suites = ["types", "red", "matcher", "aims"] if a.suite == "all" else [a.suite]
     try:
         for s in suites:
@@ -677,7 +701,15 @@ async def main(argv: list[str] | None = None) -> int:
             else:
                 ids = [x for x in a.aims.split(",") if x] or None
                 rep.suites[s] = await suite_aims(
-                    router, a.model, a.mode, a.limit, ids, judge, a.aims_file, a.hosted == "strong"
+                    router,
+                    a.model,
+                    a.mode,
+                    a.limit,
+                    ids,
+                    judge,
+                    a.aims_file,
+                    a.hosted == "strong",
+                    a.recover,
                 )
             rep.suites[s]["wall_seconds"] = round(time.perf_counter() - t0, 1)
             if judge_mode == "collect":  # scores are provisional: nothing was judged
@@ -720,6 +752,7 @@ async def main(argv: list[str] | None = None) -> int:
                 "not_ready",
                 "mean_recall",
                 "details_complete",
+                "no_quiz",
                 "recall_met",
                 "passed",
                 "wall_seconds",

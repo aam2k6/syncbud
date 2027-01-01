@@ -18,6 +18,7 @@ from typing import Any
 
 from ..llm.router import Router, StructuredResult
 from ..prompts import VERSIONS
+from .families import RULES
 
 SYSTEM_USER_ID = "00000000-0000-4000-8000-00000000a1e5"  # migration 0004; kind = 'system'
 TIER_RANK = {"local": 0, "mixed": 1, "hosted": 2}
@@ -109,6 +110,7 @@ def provenance(seed: AimSeed, providers: Sequence[str], router: Router) -> dict[
         "providers": sorted(set(providers)),
         "local_model": router.config.local.model,
         "prompts": dict(VERSIONS),
+        "rules": RULES,
         "phrasings": list(seed.phrasings),
         "compiled_at": datetime.now(UTC).isoformat(timespec="seconds"),
     }
@@ -120,6 +122,8 @@ def needs_compile(seed: AimSeed, prov: dict[str, Any] | None, available: str) ->
         return "missing"
     if prov.get("prompts") != dict(VERSIONS):
         return "prompts changed"
+    if prov.get("rules") != RULES:
+        return "rules changed"
     if prov.get("phrasings") != list(seed.phrasings):
         return "seed text changed"
     if TIER_RANK.get(available, 0) > TIER_RANK.get(str(prov.get("tier")), 0):

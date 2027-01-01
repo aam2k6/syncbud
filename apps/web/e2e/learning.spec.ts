@@ -60,7 +60,6 @@ test("M1: aim to concept map to UNDERSTOOD with checked Transfer items", async (
   await expect.poll(() => view !== null).toBe(true);
   await expectNoAxeViolations(page);
 
-  let askedAgain = false;
   for (let i = 0; i < 12; i++) {
     if (await page.getByTestId("understood").isVisible()) break;
     const card = openCard(view!);
@@ -72,18 +71,7 @@ test("M1: aim to concept map to UNDERSTOOD with checked Transfer items", async (
     const { answer } = (await res.json()) as { answer: string };
     const active = page.getByTestId("scenario-card").last();
     if (card!.answer.kind === "choice") await active.locator(`input[type=radio][value="${answer}"]`).check();
-    else {
-      if (!askedAgain) {
-        // D-103: text that is not an answer gets a hint in view, and the question stays open
-        await active.getByRole("textbox").fill("not an answer");
-        await active.getByRole("button", { name: "Check" }).click();
-        await expect(page.getByTestId("answer-error")).toContainText("Type a");
-        await expect(page.getByTestId("answer-error")).toBeInViewport();
-        await expectNoAxeViolations(page);
-        askedAgain = true;
-      }
-      await active.getByRole("textbox").fill(answer);
-    }
+    else await active.getByRole("textbox").fill(answer);
     const before = view;
     await active.getByRole("button", { name: "Check" }).click();
     await expect.poll(() => view !== before).toBe(true);
@@ -96,6 +84,44 @@ test("M1: aim to concept map to UNDERSTOOD with checked Transfer items", async (
   // Back on the map, the concept shows as understood.
   await page.getByRole("link", { name: "Back to the map for the next concept" }).click();
   await expect(page.getByTestId("concept-list")).toContainText("Understood");
+});
+
+// D-103: text that is not an answer gets a hint in view, and the question stays open. The binary
+// search map has only multiple-choice questions, so this uses the Bayes map from onboarding.
+test("D-103: a typed answer that is no answer gets a hint, and the question stays open", async ({ page }) => {
+  test.setTimeout(6 * 60_000);
+  await finishOnboardingPlain(page);
+  await page.getByTestId("aim-input").fill("Bayes' theorem");
+  await page.getByRole("button", { name: "Build my map" }).click();
+  await page.waitForURL("**/aims/**");
+  await expect(page.getByTestId("start-here")).toBeVisible({ timeout: 5 * 60_000 });
+
+  const token = await page.evaluate(() => window.localStorage.getItem("syncbud.guestToken"));
+  const headers = { Authorization: `Bearer ${token}` };
+  const aimId = page.url().split("/aims/")[1]!.split(/[?#]/)[0]!;
+  const map = (await (await page.request.get(`${API}/v1/aims/${aimId}/map`, { headers })).json()) as {
+    concepts: { concept_id: string; oracle: string }[];
+  };
+  const typed = map.concepts.find((c) => c.oracle !== "rubric");
+  expect(typed, "the recorded Bayes map has a maths or code concept").toBeTruthy();
+
+  const started = page.waitForResponse((r) => r.url().endsWith("/start") && r.request().method() === "POST");
+  await page.goto(`/concepts/${typed!.concept_id}`);
+  const card = openCard((await (await started).json()) as { a2ui: unknown[] });
+  expect(card?.answer.kind, "a question with a typed answer").not.toBe("choice");
+  const active = page.getByTestId("scenario-card").last();
+  await active.getByRole("textbox").fill("not an answer");
+  await active.getByRole("button", { name: "Check" }).click();
+  await expect(page.getByTestId("answer-error")).toContainText("Type a");
+  await expect(page.getByTestId("answer-error")).toBeInViewport();
+  await expectNoAxeViolations(page);
+
+  const res = await page.request.get(`${API}/v1/test/answer/${card!.item_id}`, { headers });
+  expect(res.ok()).toBe(true);
+  await active.getByRole("textbox").fill(((await res.json()) as { answer: string }).answer);
+  await active.getByRole("button", { name: "Check" }).click();
+  await expect(page.getByText("Correct").first()).toBeVisible();
+  await expect(page.getByTestId("answer-error")).toBeEmpty();
 });
 
 // D-036 (ADR-007 condition): a concept whose details are still being filled in is shown as

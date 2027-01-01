@@ -1,0 +1,32 @@
+{
+  "machine": {
+    "cpu": "x86_64",
+    "note": "CPU-only stack"
+  },
+  "runs": [
+    {
+      "aim": "How binary search works",
+      "status": "ready",
+      "concepts": 15,
+      "message": null,
+      "first_progress_s": 1.33,
+      "done_s": 1550.6
+    },
+    {
+      "aim": "Big-O notation",
+      "status": "ready",
+      "concepts": 15,
+      "message": null,
+      "first_progress_s": 0.54,
+      "done_s": 1527.9
+    },
+    {
+      "aim": "Linear regression",
+      "status": "ready",
+      "concepts": 15,
+      "message": null,
+      "first_progress_s": 0.29,
+      "done_s": 1547.0
+    }
+  ]
+}

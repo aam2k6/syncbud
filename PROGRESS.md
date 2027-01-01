@@ -2,6 +2,17 @@
 
 Updated after every working step, so work can resume from here.
 
+## M1.5 now (2026-12-30): the recovery step is off
+- **Recall as it will ship: hosted 0.546, local 0.755; target 0.90, not met.** The step reached 0.653 and 0.790 but added too many repeats and
+  doubtful ideas (4 clear, 8 unsure of 45): precision 0.864, limit 0.888
+  (ADR-011 C, D-113; an AI reviewer's marks, all 12 planted bad ideas caught). Figures below that include the step are history.
+- **Limits of the 0.546:** the 15 tuning aims, compiled on older code (f0a41b9), and the judge contradicts itself: 0.490 without five disputed credits, 0.479 with every
+  twice-answered link refused. The judge also fails its own pair check (110 of 113, 3 false matches, D-114), so every score here can be too high:
+  about 0.491 hosted and 0.728 local by a reviewer's reading. **Until the judge is repaired these scores decide nothing (ADR-012).** The repair comes right after the PR.
+- **"M1.5 part 1" PR (2027-01-01):** all three browser maps recorded again without the step; browser tests 12 of 12 with the new typed-answer test (D-103), database, sandbox and golden
+  sets pass; matcher pair check by ADR-012. Left: the final reviewer's recheck, then push and open the PR (text: `docs/plans/M1.5-pr-guide.md`). After it: the judge repair (D-115).
+- **Route to 0.90:** v3 key terms (D-096), with a repeat filter, and the same blind check of its added ideas before anything ships.
+
 ## Active branch (Akul, 2026-12-23: M2 in parallel while M1.5 waits on hosted quota)
 - Active: `m2-hobbies` again since 00:35 UTC 2026-12-24 (earlier 21:10-00:00 UTC 2026-12-23):
   M1.5 spent today's hosted quota by 00:28 UTC (D-061 on m1.5) and resumes 00:30 UTC
@@ -112,9 +123,9 @@ Plan: [docs/plans/M2.md](docs/plans/M2.md). Local model and cassettes only.
   The reviewer doubts that 0.90 is reachable this way (guess for v3: 0.80 to 0.85).
 - **Order of work after that run (written 2026-12-28 evening):** (1) judge v3 by D-096's rule; (2) on `m1.5-fixes`, the quiz checker's bar
   (D-104 there): `evals.quiz_check --hosted strong` with `--seed 100` and `--seed 101` (about 18 requests); (3) merge `m1.5-fixes`
-  (D-102 to D-106; only `docs/DECISIONS.md` conflicts, tried 12-28) once the unit has ended; (4) record the e2e replies again and run the browser tests: 10 of 11 passed on
+  (D-102 to D-108; only `docs/DECISIONS.md` conflicts, tried 12-28) once the unit has ended; (4) record the e2e replies again and run the browser tests: 10 of 11 passed on
   12-28, D-036 fails on recordings from 12-23. The new D-103 browser step has not run yet. Stopping Akul's app needs a yes each time.
-- **Running job (armed 2026-12-28, code pinned at 7feb151):** unit `syncbud-m15-v3`, starts Tue 2026-12-29 5:35 AM IST when
+- **Finished job, result in D-096 (was armed 2026-12-28, code pinned at 7feb151):** unit `syncbud-m15-v3`, starts Tue 2026-12-29 5:35 AM IST when
   the quota is back: v3 twice, the same-size control, then the judge. Expected finish 6:30 to 8:00 AM IST; if the judge
   runs out of quota it fails loudly and the answers so far are kept. Check: `cat ~/.local/state/syncbud/m15-v3.status`.
   Until it ends: no changes to `services`, `packages`, `evals/*.py` or `evals/golden` in this checkout.
@@ -207,8 +218,15 @@ Plan: [docs/plans/M1.5.md](docs/plans/M1.5.md). Autopilot (Akul); hard stops onl
   Code only after the `syncbud-m15-adr011` job. Never a golden or held-out aim (Akul saw its output).
 
 ### Running jobs (CLAUDE.md rule 6; read the log first when past the expected finish)
+- **CPU timing after D-111: MET**, worst 17.8 min (Big-O), limit 22 (29 Dec, 10:04-10:54 PM IST). Browser recordings made again, 11 of 11 browser tests pass.
+- **Key-terms v3 (D-096), done 29 Dec:** 0.784 and 0.802 against 0.653 now and 0.631 for the fair control: rule met in a simulation, not adopted; own later PR.
+- **Local recall after D-109:** 0.790 (0.777 without one doubtful credit); target 0.90 not met.
+- **Next:** judge the 26 hosted "before" answers (ADR-011 C), validate the precision judge or do the human check, final CI checks and review, then the PR.
 - **CPU timing (ADR-011 D), run 1: FAILED** (20.8 min at 13 concepts, 22.3 at 15, Big-O timed out; D-093).
 - **CPU timing, run 2 (after D-093): PASSED narrowly**, worst 20.9 min at 15 concepts, limit 22 (ADR-011 D).
+- **CPU timing after D-108: MISSED**, worst 25.8 min, limit 22 (28 Dec, 9:32-10:49 PM IST). Speed-up D-109 is built; new timing needs the app off.
+- **Browser recordings made again after D-108:** 11 of 11 browser tests pass (28 Dec, 10:52 PM IST).
+- **To do:** "Recursion" and "Bayes' theorem" have old browser recordings and end incomplete; the tests do not check them. All 30 seed maps are also made again: about 10 h on CPU.
 - **NOW (1:55 PM IST 2026-12-27):** attempts 1-2 done: 13 of 15 aims complete in report a1 (a2 found no quota). The unit
   is re-armed with `m15-adr011-last2.sh` for **modular-arithmetic and vaccines only**: 5:35 AM IST 12-28 (expected
   5-20 min), again 1:45 PM; report a3. Reason: Cloudflare-recorded replies miss when Groq is tried first, so a full

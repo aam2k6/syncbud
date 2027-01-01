@@ -1817,6 +1817,23 @@ special cases (linear/quadratic/logarithmic time).
   other words ("Slope" / "How to Calculate Slope"), and that the aim's own name could be added. Both are now excluded in
   `spike3.py`; the copy from before is `spike3-before-review.py`. The adoption rule is unchanged. The saved local v3 results are
   from an older script and must not be quoted.
+- **Hosted v3 run (2026-12-29), simulation on saved drafts, not real compiles.** Now 0.653, first control 0.628, v3 0.784 and 0.802; precision 0.911, 0.910,
+  0.971, 0.972; largest map 15; `dups.py` pairs 1, 1, 0, 0; nothing pending. Strict (six doubtful credits removed from all sets, reviewer): 0.617, 0.593,
+  0.773, 0.788. **The numbers are met, but v3 is not adopted, and "beats a same-size control" may not be claimed yet:** see the next point. 0.90 is not met.
+- **The first control was unfair (reviewer):** it started from the maps after the source step (130 concepts), v3 from the voted maps (107), so it had 47 places
+  and v3 used 70 and 73. **Corrected control, fixed before its run:** `control2.py`, same start as v3, candidates are all draft ideas and source headings,
+  `recover.v1`'s prompt, up to the larger size of v3's two runs per map. One run. v3's lower run (0.784, strict 0.773) must beat it, raw and strict. If not, v3 is dropped.
+  Strict, also fixed before the run: the same six credits are removed everywhere, and a fresh reviewer lists the doubtful new credits before seeing any
+  total. Known small handicap: the control may waste a place on a repeat or the aim's own name, which v3 filters out; such picks are reported.
+- **Fair control, result (2026-12-29, one run, 15 of 15 maps, nothing pending):** recall 0.631, precision 0.954, mean size 11.3. It filled 62 of its 74 places; one pick is
+  the aim in other words ("Solving the quadratic equation", and it earned a credit) and about six repeat an idea (reviewer). Strict 0.606 (0.595 without that pick's credit). v3's lower run is 0.784 raw and 0.773 strict, so **v3 meets the adoption rule**, against this one run and in a
+  simulation. The steps before adoption above still hold. **The strict check was not blind as promised:** the total was saved, and given to the reviewer, before the
+  doubtful credits were listed. The gap (0.17) is far larger than the credits in doubt.
+- **Also found:** about 8 of 70 added ideas are too advanced for a beginner and 6 to 8 are repeats that `dups.py` misses, so the judge's precision is too high. On the
+  113 known pairs the judge has 2 false matches and 1 miss; the two feed no score here. v3 adds up to 6 ideas, mostly not from drafts: ADR-011 allows neither.
+- **Before adoption, in order:** fair control; ADR-011 amendment; real hosted compiles on all 15; new development aims with a person reading the added ideas;
+  blocked or fixed on the local fallback; CPU timing; Akul's yes; held-out aims once, last. Reviewer's guess for this route: 0.83 to 0.87, not 0.90.
+- The scripts are in `evals/trials/keyterms-v3/` (text copies of what ran, local path replaced; `control2.py` before its run).
 
 ## D-097 Ten development aims from other subjects (2026-12-28)
 - **Why:** the 15 tuning aims are used up (hosted scores 0.829 on the 7 aims a fix was developed on, 0.499 on the rest).
@@ -1983,3 +2000,249 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   batches per map are measured (batching saves requests, but few output tokens). Needs quota, after D-104's test.
 - **Rejected:** checking several concepts per call (the D-104 bar is fixed at 7 questions a call); 4 or more concepts a call (over 3,000 tokens
   of output, and one failure costs more).
+
+## D-107 Merge M1.5 in two parts; what the merge still needs (2026-12-28, plan approved by an independent reviewer)
+- **Changed 2026-12-30: the PR goes without the recovery step (D-113).**
+- **Decision:** open a PR "M1.5 part 1, target not met" with the recovery step and the audit fixes as soon as ADR-011's A to E hold. **Why:**
+  finished work waits behind a score with no date, and the M2 branch drifts (13 files conflict). **Not a lower target:** 0.90 stays,
+  `recall_met` stays false, M1.5 stays open.
+- **Rejected:** waiting for 0.90 (no date); merging the audit fixes alone (they are built on the recovery code); putting key-terms v3 in the
+  same PR (it needs new compiles, CPU timing and its own amendment).
+- **C, before and after on the same 15 recorded hosted drafts:** `eval-hosted-norecover15.json` holds each map just before the recovery step (all 15
+  "after" label sets equal the scored report). Judged from recorded answers only: before between 0.434 and 0.727 (26 answers pending on
+  8 aims), after 0.653. On the 7 aims fully judged, recall rose on 6 and stayed at 1.0 on one, but
+  **those 7 are the aims the step was developed on** (0.552 to 0.829). All 26 pending answers are on the other 8 (before 0.331 to 0.879, after
+  0.499). **So C is not shown yet:** the top of the before range is above "after". **No "before" score may be quoted until the 26 are
+  judged** (3 requests). Precision 0.908 to 0.911, but its judge has not passed its own check.
+- **C on the hosted maps, the 26 answers judged (2026-12-29, 0 pending):** raw recall before 0.546, after 0.653; precision 0.908 to 0.911; largest map 15.
+  `eval-hosted-norecover15.rescored.json`. **The raw figures contradict themselves:** the step only adds ideas, yet linear regression falls from 0.833 to 0.333
+  and Big-O from 0.5 to 0.333. The judge credited broad headings on the smaller maps ("Simple Linear Model" for slope and intercept) and refused the same
+  headings on the larger ones, 5 credits in all. Treated the same on both sides (a correction made after seeing the result): without the five 0.490 to 0.653, with them 0.546 to 0.708.
+  **On the 8 aims the step was not developed on:** raw 0.54 to 0.499 (a fall, caused by those five), 0.436 to 0.499 without them, 0.54 to 0.603 with them.
+  **C hosted: recall, size and 0 pending are met; precision is not shown yet**, because its judge has not passed its check (reviewer). The gain outside the development aims
+  is small and uncertain: 3 new credits there. The two sides were not judged alike: Cloudflare answered 34 of 62 "before" and 10 of 61 "after" questions, and the five
+  disputed credits came from it, so the map size is not proven to be the cause. Every link that ever got both answers (11 of 68 asked more than once), refused on both
+  sides: 0.479 to 0.617 (8 aims 0.436 to 0.478); accepted on both: 0.546 to 0.722 (0.540 to 0.603). Differences under about 0.07 should not be trusted.
+- **Precision for C, rule fixed before anyone fills in the sheet (2026-12-29):** a person marks the 45 added hosted ideas (`docs/review/recovered-ideas-hand-check.md`). An added idea
+  counts as good if it is on topic and not a repeat. Ideas that were on the map before keep the judge's mark on both sides. C's own limit applies: mean precision
+  after the step at least 0.888 (0.908 less 0.02). H's stricter 95% stays, for the SRS change. If it fails, the step is switched off before the merge.
+- **Who marks the 45 ideas (Akul, 2026-12-30: "ask the reviewer to reply"):** a fresh reviewer agent, not a person. So this is an AI check and is always reported as one; it
+  does not count as H's check by a person. Fixed before it ran: 12 known-bad ideas (repeats and off-topic) are mixed in, unannounced. The marks are used only if at least
+  10 of the 12 are called bad. "Unsure" counts as bad. One run, first answer stands. The 0.888 limit above is unchanged.
+- **C on the local model, current code (2026-12-29):** the step added 16 ideas on 4 of the 15 maps. Without them recall 0.755, with them 0.790; precision 0.973 to 0.975 (same
+  unproven judge); no credit is lost anywhere. `local-d111-norecover.rescored.json`, `local-d111.rescored.json`. No new compile: the ideas were taken out of the same maps.
+- **For every comparison from now on:** raw score first, then with all twice-answered links refused, and accepted. v3 against its fair control survives both (0.764 to 0.608, 0.795 to 0.699).
+- **D: no longer valid since D-108, timed again and met on 2026-12-29 (D-111).** The argument was: carries over to `m1.5-fixes`: timed at d484e81, worst 20.9 of 22 min. Since then no local model call was added while
+  `quiz_check` and `quiz_batch` are off (both hosted only). New local calls or v3 need a new timing.
+- **C on the local model:** measured in D-092 (0.702 to 0.777). D-108 changed only exercises, but **D-109 can change
+  which concepts are in a local map, so this must be measured again** before the PR.
+- **The matcher pair check fails (3 of 105 wrong, 8 answers pending), so CI would fail. Diagnosis only, nothing changed yet:**
+  1. "Calvin cycle" / "Light-Independent Reactions": the check calls the matcher without the golden aliases that scoring passes. With them
+     it is right without asking the judge.
+  2. "exponential growth" / "Continuous compounding concept" and "quadratic formula" / "Derivation of quadratic formula": the judge links them, but
+     both are `scoring_override` pairs, which scoring always refuses. So no score is affected. The check tests the bare judge instead.
+  - **Option 1, as first written, is rejected (reviewer):** sending all pairs through the scoring path would make the 19 refused pairs pass by
+    definition. They are 30% of the 64 false pairs and the hardest ones, so that loosens the gate. Scoring only blocks the same words on the
+    same aim, so a similar new label could still be credited wrongly.
+  - **Option 1b (proposed):** pass the golden aliases for every pair, as scoring does (37 questions, about 4 requests). Take the 19 refused
+    pairs out of the pass count and gate the bare judge on them separately, with its own fixed limit. Known costs: the main gate covers 94
+    pairs, not 113; 8 pairs are then decided by alias wording alone and no longer test the judge; today's 2 misses are already known, so any
+    limit is set after seeing them, and the PR must say so.
+  - **Option 2:** a new judge prompt: every saved answer is asked again, days of quota.
+  - **Option 3:** delete or relabel pairs: rejected, the labels are right.
+  - Option 1b was **rejected** by the fresh reviewer on 2026-12-30; see D-114. (Its counts were off: at most 35 new questions, and 7 gated pairs decided by an alias.)
+
+## D-108 A maths exercise only for an idea it is about (2026-12-28, found by the review of the browser recordings)
+- **Defect:** the model picks a math family for a concept, and the compile only checked that the family's exercise can be generated. The local model picks
+  one far too often. In the maps saved on the dev machine there are 59 different family and concept pairs, and the new rule keeps 3 (one of them from a
+  test fixture). "Mantle Convection" was tested with a linear equation, "Exponential Growth Pattern" with a derivative. The kernel then proves the
+  answer, so a learner could reach "Understood" without one question about the idea. Hosted maps: 4 of 175 concepts use a kernel, maths and code
+  together (`eval-hosted-recover15-all.json`).
+- **Decision:** `compiler/families.py`: a family counts only when the concept's **whole** name is its topic. The rest get quiz questions or, if none could be
+  written, a simple question built from the map; their rubric comes from the essential relations (FR-KER-5). Strict on purpose: a wrong exercise is
+  worse than a quiz. The first version searched for one word in the name; the reviewer showed it accepted "Plant Roots" and "Cell Differentiation".
+- **Saved maps:** a misfit exercise is never asked again: an open one is closed, an answer sent from an old page does not count, and only quiz answers count
+  towards "Understood" (`learning.oracle_of`). What a learner already understood stays.
+  - **Maps served from the cache** (someone types a topic made before) show these concepts as "being prepared" while the background fill writes their
+    quizzes. If the fill gives up, or cannot write a quiz, they open with a simple question built from the map instead of staying closed.
+  - **Maps learners already have:** 105 of 105 such concepts on the dev machine have no quiz, so they ask that simple question, mostly the same one each
+    time: a learner can reach "Understood" on one fact whose answer is shown after the first try (79 of the 105 have one essential relation).
+    **To settle before public learners arrive**, with the seed job run once before any release (14 of 30 seed maps are affected until then). Typing the topic again gives a repaired copy. An automatic repair job was built, reviewed and **removed**: it could strand working maps and
+    slow down new ones, and there are no public learners yet.
+- **Seed maps are all made again** (`RULES` in their provenance): 30 seeds, about 20 min each on CPU, so about 10 hours or three nights.
+- **Known limits of the name rule:** a bare "Derivatives", "Differentiation" or "Determinants" is taken as maths in any subject; "Mean of a Function" gets the
+  average of a list. The reviewer tried 299 new labels: none that clearly names another subject was accepted. Some that fit are refused ("Bayes' Law",
+  "Solving Two-Step Equations") and get a quiz.
+- **Rejected:** asking the model again (it made the mistake, and costs a call per concept); matching the summary too (a passing mention fools it); a list of
+  forbidden words (cannot keep up); a similarity threshold (not explainable, needs tuning); fixing only the missing `math_family` key (3 of 4 cases).
+- **A replay now fails when a quiz is missing** (`no_quiz`), and the compile logs `quiz_missing`. Before, a missing recording passed unseen.
+- **CPU time: ADR-011 D is not shown any more, and will probably be missed.** Each refused exercise is one more local quiz call, about 21 to 31 s. Estimate for the three
+  timed maps: 21.5 to 23.3 min against 22 (they took 18.4 to 20.9). Two ways to speed up, to be measured: (1) write the quizzes of later concepts in the
+  existing background fill, shown as "being prepared" (about half a day); (2) two concepts in one local call (about half a day, may lower
+  quality). **Corrected in D-109:** (1) helps the learner, but cannot meet D, whose limit is for the full map.
+- **Rule for the new CPU timing, fixed before it runs (2026-12-28):** one run of binary search, Big-O and linear regression; the worst time counts; no rerun
+  to get a better number. Over 22 min, or a map that is not ready: D is missed. Fewer than 3 maps with 14 or more concepts: D is not shown.
+- **Also seen (open):** new local quiz questions with wrong keys ("Middle Index": 1 to 5 keyed 4, its own explanation says 3), three versions of one question
+  ("Compare Target"), and keys that repeat the question ("Search Range").
+
+## D-109 Local compile over the limit after D-108: less wasted model time first (2026-12-28)
+
+- **Measured (rule fixed before the run, D-108):** CPU only, 15 concepts each: binary search 25.8 min, Big-O 25.5, linear regression 25.8; the limit
+  is 22. **ADR-011 D is missed.** `evals/reports/cpu-timing-d108.json`. The estimate in D-108 (21.5 to 23.3) was too low.
+- **Consequence:** ADR-011 says the recovery step (D-092) may be merged only if A to E all hold. While D is missed, that step blocks the pull request.
+- **Not all of the rise since D-093 comes from D-108 (reviewer):** refused maths exercises explain about 70 of 295, 245 of 350 and 315 of 445 s. The rest is
+  not explained (other replies, more repairs, other commits, machine speed); the D-093 worker log was not kept. This laptop has 8 cores; a
+  4-core machine, which ADR-007 names, would probably be slower.
+- **The timing tool stopped at "partial"**; it now goes on until the map is ready and reports both times.
+- **Where time was wasted:** repair calls after rejected replies took about 261, 194 and 174 s per map (from the gaps between log lines, so approximate).
+  Code drafts took 205 and 213 s on two maps and gave no exercise.
+- **Change 1:** `tidy_quiz`, `tidy_additions` and `tidy_skeleton` keep the right content of a local reply that is wrapped as a schema or points to
+  "-1" for "none". The normal schema check still decides, and `compile.tidied` / `llm.invalid why=` are logged. All saved replies, hosted ones included:
+  39 of 52 rejected but readable ones are saved, no valid one changes. Only local replies are tidied: 37 of 45 (reviewer's count).
+  A quiz drops bad questions only while 4 remain; failure modes lose at most one entry besides empty ones, else the model is asked again.
+- **Change 2:** the first code draft runs against its own cases before the second is written. If it fails there, the pair could never be accepted
+  (48 of 52 valid local drafts fail there, reviewer).
+- **Changes 1 and 2 are not enough (reviewer):** best case 22.7, 22.2 and 22.2 min. So three more, for the local model only:
+- **Change 3:** the local details call no longer asks for rubric criteria (about 14% of its text; no learner sees them; `kernel_tasks` builds them
+  from the essential relations). Own prompt `concept_details_local`; the hosted request is unchanged, so strong hosted recordings stay valid
+  (28 local details replies inside older mixed recordings do not).
+- **Change 4:** no repair call for a local code draft; the concept becomes a quiz. All 12 repaired first drafts in the recordings would fail their own
+  cases (reviewer, by reading), so nothing recorded is lost. Later: 32 of 73 local drafts copy "(...)" as their signature from our own prompt.
+- **Change 5:** a maths family that does not exist makes the concept a quiz instead of failing the whole details reply.
+- **Expected now:** 20 to 22.5 min (reviewer's estimate, not measured): likely 21.4, 22.1 (Big-O) and 21.3. The worst map decides, so about an even chance.
+- **These changes can alter which ideas a local map holds** (a tidied draft replaces a repaired one), so "C on the local model" in D-107 must be shown
+  again: recall and precision on the 15 aims, compared with 0.777 and 0.98.
+- **Known, not new:** about half of the valid local quizzes have only 3 questions while a round needs 4, so one repeats.
+- **New timing:** same rule as in D-108. One run, same three aims, worst time counts. Not before the recall check.
+- **Not chosen now:** showing the map before its quizzes are written. ADR-007 sets the 22 minutes for the "full map", so counting only the time to a
+  partial map would change the target: Akul's decision, with an ADR.
+- **Recorded again after these changes (2026-12-29), all 15 tuning aims, local model:** 15 of 15 ready, none without a quiz, all replays identical.
+  `evals/reports/local-d109-unscored.json`. **Recall and precision are not measured yet:** 6 aims have unscored ideas (5 for recall, Le Chatelier for
+  precision), 26 judge answers in all. Possible recall 0.710 to 0.828, probably about 0.777 (reviewer); even the best case is below 0.90. This is
+  no evidence that ADR-011 C or D holds, and its seconds are no speed evidence (the app was running).
+- **Fewer refused replies (43 to 10) does not mean a better model:** 24 more were tidied, so about 34 faults in 350 calls against 43 in 394.
+  Exercises checked by a kernel fell from 5 to 3, failure modes from 122 to 120.
+- **Quiz quality: no change seen** (30 questions before and after, one reader). Wrong keys remain: 6 numeric ones in modular arithmetic (7 before)
+  and 2 in binary search; 77 of 159 quizzes have fewer than 4 questions.
+- **Found by the reviewer:** `tidy_additions` dropped "Sorted List Requirement" although it is word for word one of the listed topics; the model had
+  written -1 beside it, and the old repair call had corrected that.
+  **Fixed:** a pick with -1 whose label is word for word one listed topic keeps that topic's number. Among all recorded replies this changes only
+  that one, so binary search must be recorded again. Not chosen: matching similar wording (a guess), or always asking again (about 20 s).
+- **One-line JSON for the drafts, tried and rejected:** same requests, one line instead of indented. Six drafts of Big-O and binary search used 480 to 700
+  tokens instead of 680 to 1,060, but the Big-O drafts named 10, 10 and 14 ideas instead of 15 each. That could cost recall.
+- **Expected CPU time, new estimate:** 21.5 to 23 min for the worst map (Big-O), at best an even chance. The one timing run is not used yet.
+- **Scored (2026-12-29), 15 of 15, nothing pending:** local recall 0.790 (0.777 before), precision 0.975 (0.98 before), mean size 10.8. `evals/reports/local-d109.rescored.json`.
+  The rise is one credit, "Compound Growth" as exponential growth, which is doubtful: without it 0.777. So **recall held, no gain claimed**; 0.90 is not met.
+  Binary search was recorded again with its listed idea kept, and its case was put into the report by hand; the totals were then recomputed.
+
+## D-110 A background fill that is stopped does not strand its concepts (2026-12-29)
+
+- **Problem:** a fill job (D-036) ended by its 30-minute timeout or a worker restart left its concepts at "Being prepared" for ever, because jobs run once.
+  Compile jobs got the same protection in D-093.
+- **Decision:** a fill that is stopped, or whose save fails, queues its next attempt. After the last attempt it ends like any fill that gives up: maths
+  misfits open with a simple question (D-108) and the map says how many concepts could not be prepared. A fill that was already saved is not
+  repeated, and a stop while waiting for the exercise runner uses up no attempt (D-102).
+- **Not chosen:** letting ARQ repeat the job by itself (`max_tries` above 1): it would run again beside our own attempts and their waiting times.
+- **Still open (reviewer):** a worker killed outright (power cut, out of memory) runs no clean-up. Redis keeps nothing on disk, so `make down` or a Redis
+  restart loses a queued attempt. If the database is still away during the clean-up, nothing is queued either. A sweep that queues forgotten
+  partial maps again would cover all three. A fill saves only at its end, so one that needs more than 30 minutes starts from zero each time. A second stop during
+  the clean-up queues nothing.
+
+## D-111 Local details: two to four facts, and the first fact is the essential one when none is marked (2026-12-29)
+
+- **Why:** the CPU limit (D-109). Big-O notation, the slowest map, writes six facts for most ideas; most other local maps have two or three.
+- **Change 1 (corrects a rejection in D-093):** a local concept with no mark at all gets its first fact marked essential, instead of being asked again. D-093 called
+  this a guess, but `_relations` already did the same for a concept whose facts are all marked "not essential" (7 of 637 usable ones). Only a mix of "not
+  essential" and unmarked is still asked again. It saves 54 of 84 rejected concepts in 234 recorded replies.
+- **How good is the first fact?** The reviewer read all 56 unmarked concepts: about 48 first facts are fine, in 5 a later one matters more, 1 is trivial, 2 are wrong.
+  That the first fact is marked in 630 of 637 usable concepts is weak evidence: it shows a habit of the model, in other concepts. Good enough for a fallback.
+- **Change 2:** the local details prompt asks for 2 to 4 facts, not 1 to 6 (`concept_details_local.v2`). Hosted requests are unchanged.
+- **Measured before adopting (28 recorded requests, 6 aims, 73 concepts, same model):** usable 67 before, 68 with change 1, 72 with both; output tokens 12,685 to
+  9,841 (-22%). At 9 tokens/s: Big-O about 1.4 min less, binary search 0.5, linear regression 0.1. Worst map now 20.5 to 22.5 min (reviewer's estimate, not measured).
+- **Cost:** essential facts per usable concept 1.40 to 1.19 (Big-O 1.9 to 1.6); all facts 237 to 183, so later hobby mapping has less to work with. 59 of 72 concepts now
+  have one essential fact (46 of 67 before): their "Key ideas" list is empty while a fallback question (built from the map) asks that fact. The first-fact rule is needed for 10 of 73 concepts, not 1.
+  Some content is lost (O(1) "independent of input size", y = mx + b, memory B cells), some is clearer (O(n), O(2^n)), and two new facts are wrong. No blocker (reviewer).
+- **The 73 are 68 different concepts:** five were asked twice, because retry calls are among the 28.
+- **Change 2 without change 1 is not acceptable:** usable concepts fell from 67 to 62.
+- **Also measured, no gain:** 4 or 6 CPU threads instead of the default (8.7 tokens/s against 9.4). One-line JSON for the details: 83 of 129 concepts usable against 112
+  (stopped after 50 of 70 replies), so rejected, as in D-093.
+- **Recorded again (2026-12-29), all 15 aims:** 15 of 15 ready, none without a quiz, all replays identical, the same labels in every map, so recall 0.790 (0.777 without one
+  doubtful credit) and precision 0.975 as before. `evals/reports/local-d111.json`. Exercises checked by a kernel 3 to 4; unfair quiz questions found 6 to 2.
+- **Output tokens of the three timed aims:** binary search 9,786 to 8,930, Big-O 10,004 to 8,877, linear regression 8,251 to 8,193. The maps timed at 25.5 to 25.8 min
+  (D-108) wrote 14,662, 11,676 and 10,830. Scaled by tokens only: 15.7, 19.4 and 19.5 min. This is no measurement: a new compile draws other drafts.
+- **CPU timing, the one run (2026-12-29, 10:04-10:54 PM IST, code 5663926, rule fixed in D-108): MET.** CPU only, live Wikipedia, 15 concepts each, none without a quiz:
+  binary search 15.7 min, Big-O 17.8, linear regression 16.4; the limit is 22 and the worst map counts. `evals/reports/cpu-timing-d111.json`. Before D-109 and D-111:
+  25.8, 25.5, 25.8. The estimates (20 to 23) were too high. One run on one 8-core laptop, and no statistical p95. ADR-007 names a
+  4-core-class CPU: that speed is not shown. "Without a quiz" means no stored question at all, not that the questions are good.
+- **Before the run (reviewer):** the job's verdict now counts a map with a missing quiz as missed; it did not before.
+- **Browser recordings made again:** 19 new, none changed; 11 of 11 browser tests, sandbox and database tests pass, golden sets pass in replay.
+- **Open: wrong quiz keys (reviewer, mostly older than this change):** all four "Middle Index" keys; the slope of (2,3) to (6,9) keyed 2 (it is 1.5); a "misconception" about
+  O(n) that is true; "Adding two numbers" also right for constant time; many quizzes ask one question three times. See D-101, D-104.
+
+## D-112 Code, not the model, decides plain calculations in quizzes (2026-12-29)
+
+- **Finding:** in 2,035 recorded local quiz questions, 50-odd are plain calculations ("What is 10 mod 3?", a middle index, a slope between two points), and in about half of
+  them the wrong choice is marked right (10 mod 3 as 2, a middle index of 4.5). A learner with the right answer is told it is wrong. One recorded quiz offers only the
+  letters "A", "B", "C" (reviewer), and several offer one number twice ("5" and "5.0").
+- **Decision:** code works out whole questions of these known forms. If the right number is offered, it becomes the right choice and the explanation shows the sum; if not,
+  the question is dropped. Letter-only questions are dropped; a repeated number is offered once. Everything else is left alone. No model call, so no time cost.
+- **Middle index:** rounded down to a whole index, as the usual definition of binary search does.
+- **Review fixes (same day):** the first version read any two numbers as a start and an end and searched for a slope anywhere in the text, so "starts at index 2 and has
+  9 elements" or "rounding up" would have made a right key wrong. Now only fixed whole wordings count, a negative left side of mod is left alone, a rounded answer (0.33)
+  is left as written, and equal numbers are merged only in these calculations ("5" and "5.0" differ in a Python question). The reviewer checked by hand all 29 recorded
+  questions the first version changed: all correct. A real question with exactly the choices A, B, C (vitamins) is dropped too; accepted, as such questions are rare.
+- **Not covered:** other wrong keys (D-101, D-104), other kinds of sum (Pythagoras, load factor, probabilities), and calculations inside a longer question.
+- **Rejected:** dropping every such question (half are right, and quizzes are short already); asking the model again (it makes the same mistake).
+
+## D-113 The recovery step is switched off: ADR-011 C failed on precision (2026-12-30)
+
+- **Check:** the 45 ideas the step added to the 15 hosted maps, marked by a fresh reviewer agent (Akul: "ask the reviewer to reply"), by the rule in D-107, committed before the
+  run. An AI check, not one by a person; from the titles only. It called all 12 planted bad ideas bad, so its marks are used.
+- **Result:** 12 of 45 are bad: 4 clear (3 repeats of what the map has, and "Determinants of Supply", which the reviewer called a close call) and 8 unsure. Mean precision
+  0.908 without the step, **0.864 with it; the limit is 0.888. C fails.** Counting only the 4 clear ones it would be 0.911 and pass, so the result rests on the 8 unsure
+  ideas. The rule said before the run that unsure counts as bad, so it stands. Files: `evals/reports/idea-check/`.
+- **Decision (ADR-011: "if C fails, the step is switched off before the merge"):** `Deps.recover` is off. Learners do not get it; evals can turn it on (`--recover`).
+- **What this costs:** the numbers without it are the ones to report: hosted recall 0.546, local 0.755 (0.653 and 0.790 with it). The 0.90 target is unchanged and still open.
+  Compiles make one call less, so D's time limit is not made worse. FR-AIM-4 is no longer broken by this step.
+- **Review (2026-12-30): switching off is right, numbers reproduced.** C fails if 5 or more of the 8 unsure ideas are bad and passes with 3 or fewer. The planted ideas were easy: they
+  show the marker is not too lenient, not that it is not too strict. Maps already stored keep recovered ideas (only this laptop has any; `main` never had the step);
+  `RULES` is raised, so seed maps are made again. Eval reports now say whether the step was on.
+- **Next:** v3 key terms (D-096) stays the main route. Its added ideas must pass the same kind of check, with a repeat filter first.
+- **Rejected:** a second reviewer or a softer reading of "unsure" (a rule changed after its result); removing the code (a better filter may make it worth another trial).
+
+## D-114 The matcher pair check stays at zero errors; a known failure passes only by name (2026-12-30, decided by a fresh reviewer)
+
+- **Why not option 1b (D-107):** any limit above zero on the 19 overruled pairs, set after seeing 2 failures, loosens the gate.
+- **Rule, fixed before the new questions are asked:** (1) all 113 pairs in one gate, now with the golden aliases, as scoring calls the matcher; 0 wrong, 0 pending.
+  (2) A pair that an alias decides no longer tests the judge, so the judge is asked again without the alias; 0 wrong. (3) The first answers stand: no asking again,
+  no relabelling. (4) `evals/golden/matcher_known_failures.json` lists wrong answers accepted by exact gate, aim, concept and label. **It was empty, and only Akul could
+  add to it; a reviewer to whom Akul delegated the question then added four (ADR-012, below).** Any other wrong answer fails, and so does an accepted one that comes right, until it is taken off the list.
+- **Expected:** "quadratic formula" / "Derivation of quadratic formula" stays wrong in gate 1 and "Calvin cycle" / "Light-Independent Reactions" in gate 2, so the check stays red
+  until Akul decides or the judge is repaired (a new judge prompt means judging every score again).
+- **What a report must say:** "X of 113 right; known failures: names", never just "passed". Both false matches are real judge errors: scoring blocks those exact links, but
+  a similar new label could still be credited and raise recall. CI replays recorded answers, so it sees a worse judge only after a new recording.
+- **Result (2026-12-30, 33 new questions, 3 requests, first answers): 110 of 113, still red.** "Continuous compounding concept" is now refused, but two new false matches came: "shift of a curve
+  versus movement along it" / "Shifts in Demand" and "oxygen release" / "Water splitting (photolysis)". All 3 false matches are overruled pairs. Judge alone: 6 of 7, "Calvin cycle" missed.
+- **Repair or not (fresh reviewer, 2026-12-30): no repair before the "part 1" PR.** Keep judge.v4, ask Akul to accept the four wrong answers by name; a no means the repair comes first. A real
+  repair (one candidate per question, one provider, 3 votes, 120 new pairs labelled without the judge's model family, two drafts at most, one unseen run) takes 195 to 235 requests,
+  3 days or more. **It must happen before any score decides something** (v3, the 0.90 target). The gate asks one candidate per question while scoring shows up to 5, so it does not test the scoring format.
+- **Accepted for this PR by a fresh reviewer (2026-12-30; Akul delegated: "ask reviewer"): ADR-012.** Exactly four names; Akul confirms at the merge. Until the judge is repaired
+  the recall scores decide nothing, v3 included.
+- **Also known, not in CI:** v4 misses at least "Killing of the King" and "Camel Caravans" in the story pairs (`matcher_pairs_stories.jsonl`).
+
+## D-115 Repairing the recall judge: the procedure, fixed before any call (2026-12-30, designed by a fresh reviewer; starts after the part 1 PR)
+
+- **Why:** judge.v4 fails its pair check (D-114) and credits similar mistakes in scores; ADR-012 says its scores decide nothing until this is done.
+- **judge.v5:** one candidate label per question, the same format in the pair check and in scoring; general rules only, nothing taken from failing pairs or golden aims. A concept with
+  two parts is asked as whole, part A and part B; code combines the answers. Groq only, temperature 0, low effort, no other provider.
+- **Votes:** three, in differently shuffled batches; 2 of 3 wins; a missing answer counts as "no". The saved answer's key holds the vote, the provider and the format.
+- **Development pairs:** all 166 existing ones; none of them is unseen any more. At most two drafts of the prompt.
+- **Unseen pairs:** 120 new ones, 60 same and 60 not, embedding score 0.60 to 0.95, from the development maps and new subjects, never from held-out or unseen aims. Two labellers from
+  different model families, neither gpt-oss nor the author of v5. A fresh reviewer agent, not Akul (Akul, 2026-12-30: "ask the reviewer"), marks 30 without seeing any answer; it is reported as an AI check,
+  so no person has checked these labels. Disagreements are close calls, reported. Frozen by hash.
+- **One unseen run, first answers stand. Pass:** at most 2 of 60 false matches, 4 of 60 misses, 5% split votes, and no more errors in all than v4 on the same pairs.
+- **Stop:** the unseen run fails, or draft two is no better than v4 on the development pairs. Then v4 stays and its scores keep deciding nothing; no v6 on these pairs.
+- **After a pass:** score the hosted, local, v3 and fair-control maps again. A v4 score and a v5 score are never compared as progress; both are shown for the same maps, and v5 is
+  published even if it is lower. The zero-error gate of D-114 stays, and ADR-012's list is emptied.
+- **Cost:** 195 to 235 requests, 3 days or more of free quota. **Main risk:** fitting to known pairs; only the unseen pairs guard against it.
+- **Open:** the free, non-gpt-oss second labeller is not chosen yet.

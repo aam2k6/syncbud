@@ -1,0 +1,558 @@
+{
+ "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M + hosted",
+ "mode": "simulated",
+ "note": "SIMULATED on recorded maps, not a compile",
+ "suites": {
+  "aims": {
+   "n": 15,
+   "cases": [
+    {
+     "id": "bayes",
+     "aim": "Understand Bayes' theorem",
+     "status": "ready",
+     "labels": [
+      "Basic Probability",
+      "Conditional probability",
+      "Joint probability",
+      "Prior probability",
+      "Bayes' theorem formula",
+      "Common Applications",
+      "Likelihood",
+      "Prior vs Posterior",
+      "Normalization Constant",
+      "Statement of theorem",
+      "In odds form",
+      "Inference rules"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Bayes' theorem"
+     ],
+     "picks": [
+      "Likelihood",
+      "Prior vs Posterior",
+      "Normalization Constant",
+      "Statement of theorem",
+      "In odds form",
+      "Inference rules"
+     ],
+     "terms": [],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "binary-search",
+     "aim": "How binary search works",
+     "status": "ready",
+     "labels": [
+      "Binary Search Overview",
+      "Sorted Data Requirement",
+      "Midpoint Calculation",
+      "Termination Conditions",
+      "Time Complexity Analysis",
+      "Interval Update Logic",
+      "Iterative Implementation Steps",
+      "Search Interval Halving",
+      "Comparison Logic"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Binary search"
+     ],
+     "picks": [
+      "Interval Update Logic",
+      "Iterative Implementation Steps",
+      "Search Interval Halving",
+      "Comparison Logic"
+     ],
+     "terms": [],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "recursion",
+     "aim": "Recursion in Python",
+     "status": "ready",
+     "labels": [
+      "What is Recursion",
+      "Base Case Importance",
+      "Recursive Case Structure",
+      "Call Stack Mechanics",
+      "Common Recursive Patterns",
+      "Debugging Recursive Functions",
+      "Tail Recursion and Optimization",
+      "Recursion vs Iteration",
+      "Python Recursion Limits",
+      "Factorial",
+      "Binary search",
+      "Linked lists"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Recursion (computer science)"
+     ],
+     "picks": [
+      "Python Recursion Limits",
+      "Factorial",
+      "Binary search",
+      "Linked lists"
+     ],
+     "terms": [],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "compound-interest",
+     "aim": "How compound interest works",
+     "status": "ready",
+     "labels": [
+      "Simple interest basics",
+      "Compound interest formula",
+      "Compounding frequency impact",
+      "Future value calculations",
+      "Continuous compounding concept",
+      "Real‑world applications",
+      "Key variables: principal, rate, time",
+      "Effective annual rate (EAR)",
+      "Accumulation function"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Compound interest"
+     ],
+     "picks": [
+      "Key variables: principal, rate, time",
+      "Effective annual rate (EAR)",
+      "Accumulation function"
+     ],
+     "terms": [],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "quadratics",
+     "aim": "Solving quadratic equations",
+     "status": "ready",
+     "labels": [
+      "Quadratic Standard Form",
+      "Discriminant and Root Types",
+      "Quadratic Formula",
+      "Factoring Quadratics",
+      "Completing the Square",
+      "Verification of Solutions",
+      "Graphical Interpretation",
+      "Solving the quadratic equation"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Quadratic equation"
+     ],
+     "picks": [
+      "Graphical Interpretation",
+      "Solving the quadratic equation"
+     ],
+     "terms": [],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "newton-2",
+     "aim": "Newton's second law of motion",
+     "status": "ready",
+     "labels": [
+      "Force definition",
+      "Mass and inertia",
+      "Acceleration",
+      "Newton's second law statement",
+      "Vector nature of F and a",
+      "Applying F = ma",
+      "Limits and extensions",
+      "Units and Dimensional Consistency",
+      "Net Force and Resultant Acceleration",
+      "Problem‑Solving Procedure",
+      "One‑Dimensional Application",
+      "Multi‑Dimensional (Vector) Form"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Newton's laws of motion"
+     ],
+     "picks": [
+      "Units and Dimensional Consistency",
+      "Net Force and Resultant Acceleration",
+      "Problem‑Solving Procedure",
+      "One‑Dimensional Application",
+      "Multi‑Dimensional (Vector) Form"
+     ],
+     "terms": [],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "supply-demand",
+     "aim": "Supply and demand",
+     "status": "ready",
+     "labels": [
+      "Definition of Supply",
+      "Definition of Demand",
+      "Law of Demand",
+      "Law of Supply",
+      "Market Equilibrium",
+      "Demand Shifts",
+      "Supply Shifts",
+      "Price Elasticity of Demand",
+      "Consumer Surplus",
+      "Producer Surplus",
+      "Market Basics",
+      "Determinants of Supply",
+      "Shifts vs. Movements",
+      "Supply schedule",
+      "Demand schedule"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Supply and demand"
+     ],
+     "picks": [
+      "Market Basics",
+      "Determinants of Supply",
+      "Shifts vs. Movements",
+      "Supply schedule",
+      "Demand schedule"
+     ],
+     "terms": [],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "photosynthesis",
+     "aim": "How photosynthesis works",
+     "status": "ready",
+     "labels": [
+      "Basic Cell Structure",
+      "Light-dependent reactions overview",
+      "Water splitting (photolysis)",
+      "Electron transport chain and proton gradient",
+      "ATP synthesis via chemiosmosis",
+      "NADPH formation",
+      "Calvin cycle (light‑independent reactions)",
+      "Carbon Fixation Steps",
+      "Chlorophyll and pigment absorption",
+      "Photosystems I and II",
+      "Chloroplast Anatomy",
+      "Overall Photosynthetic Equation",
+      "Factors Influencing Rate"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Photosynthesis"
+     ],
+     "picks": [
+      "Chlorophyll and pigment absorption",
+      "Photosystems I and II",
+      "Chloroplast Anatomy",
+      "Overall Photosynthetic Equation",
+      "Factors Influencing Rate"
+     ],
+     "terms": [],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "le-chatelier",
+     "aim": "Chemical equilibrium and Le Chatelier's principle",
+     "status": "ready",
+     "labels": [
+      "Dynamic equilibrium definition",
+      "Equilibrium constant (K)",
+      "Reaction quotient (Q) vs K",
+      "Le Chatelier’s principle statement",
+      "Effect of concentration changes",
+      "Effect of pressure and volume (gases)",
+      "Effect of temperature",
+      "Catalyst influence",
+      "Quantitative prediction using K",
+      "Common equilibrium calculations",
+      "ΔG° and K relationship"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Le Chatelier's principle"
+     ],
+     "picks": [
+      "Catalyst influence",
+      "Quantitative prediction using K",
+      "Common equilibrium calculations",
+      "ΔG° and K relationship"
+     ],
+     "terms": [],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "linear-regression",
+     "aim": "Linear regression",
+     "status": "ready",
+     "labels": [
+      "Simple Linear Model",
+      "Assumptions of Linear Regression",
+      "Least Squares Estimation",
+      "Interpretation of Coefficients",
+      "Model Evaluation Metrics",
+      "Multiple Linear Regression",
+      "Prediction & Confidence Intervals",
+      "Regression Problem Definition",
+      "Dependent and independent variables",
+      "Matrix Formulation & OLS Solution",
+      "Goodness‑of‑Fit Metrics",
+      "Model Diagnostics",
+      "Diagnosing Violations"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Linear regression"
+     ],
+     "picks": [
+      "Regression Problem Definition",
+      "Dependent and independent variables",
+      "Matrix Formulation & OLS Solution",
+      "Goodness‑of‑Fit Metrics",
+      "Model Diagnostics",
+      "Diagnosing Violations"
+     ],
+     "terms": [],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "big-o",
+     "aim": "Big-O notation",
+     "status": "ready",
+     "labels": [
+      "Algorithm running time",
+      "Input size (n)",
+      "Asymptotic Growth",
+      "Big‑O definition",
+      "Common Big‑O classes",
+      "Upper bound vs tight bound",
+      "Analyzing loops",
+      "Recurrence relations",
+      "Worst‑case, average‑case, best‑case",
+      "Big‑O vs Θ vs Ω",
+      "Simplifying expressions"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Big O notation"
+     ],
+     "picks": [
+      "Worst‑case, average‑case, best‑case",
+      "Big‑O vs Θ vs Ω",
+      "Simplifying expressions"
+     ],
+     "terms": [],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "pythagoras",
+     "aim": "The Pythagorean theorem",
+     "status": "ready",
+     "labels": [
+      "Right Triangle Definition",
+      "Square of a Length",
+      "Statement of Pythagorean Theorem",
+      "Algebraic Proof Using Similar Triangles",
+      "Geometric Proof by Rearrangement",
+      "Converse of the Theorem",
+      "Distance formula in the plane",
+      "Pythagorean Triples",
+      "Solving for missing sides",
+      "Applications to Distance Calculation"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Pythagorean theorem"
+     ],
+     "picks": [
+      "Pythagorean Triples",
+      "Solving for missing sides",
+      "Applications to Distance Calculation"
+     ],
+     "terms": [],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "hash-tables",
+     "aim": "How hash tables work",
+     "status": "ready",
+     "labels": [
+      "Hash functions",
+      "Collisions",
+      "Collision resolution strategies",
+      "Hash table definition",
+      "Separate Chaining Collision handling",
+      "Open addressing techniques",
+      "Load factor and resizing",
+      "Time‑complexity analysis",
+      "Practical considerations",
+      "Array Backing Store",
+      "Integer universe assumption",
+      "Hashing by division",
+      "String hashing"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Hash table"
+     ],
+     "picks": [
+      "Array Backing Store",
+      "Integer universe assumption",
+      "Hashing by division",
+      "String hashing"
+     ],
+     "terms": [],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "modular-arithmetic",
+     "aim": "Modular arithmetic",
+     "status": "ready",
+     "labels": [
+      "Congruence Classes",
+      "Equivalence Classes (Residue Classes)",
+      "Division in Modular Arithmetic",
+      "Arithmetic Operations Modulo n",
+      "Modular Inverses",
+      "Fermat’s Little Theorem",
+      "Chinese Remainder Theorem",
+      "Definition of Modulo",
+      "Basic Properties",
+      "Integers modulo m"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Modular arithmetic"
+     ],
+     "picks": [
+      "Definition of Modulo",
+      "Basic Properties",
+      "Integers modulo m"
+     ],
+     "terms": [],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    },
+    {
+     "id": "vaccines",
+     "aim": "How vaccines train the immune system",
+     "status": "ready",
+     "labels": [
+      "Innate Immune Basics",
+      "Adaptive Immunity Overview",
+      "Primary Immune Response",
+      "Antigen Presentation",
+      "Immunological Memory",
+      "Vaccine Types",
+      "Antigen recognition by B cells",
+      "Adjuvants and Their Role",
+      "Booster Doses",
+      "Correlates of Protection",
+      "Memory cell formation after vaccination"
+     ],
+     "source_concepts": [],
+     "sources": [
+      "Vaccine"
+     ],
+     "picks": [
+      "Antigen recognition by B cells",
+      "Adjuvants and Their Role",
+      "Booster Doses",
+      "Correlates of Protection",
+      "Memory cell formation after vaccination"
+     ],
+     "terms": [],
+     "recall": null,
+     "missing": [],
+     "judged": [
+      {
+       "provider": "pending"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -105,56 +105,105 @@ async def rescore_report(embedder: Any, judge: LLMJudge, path: pathlib.Path) -> 
     }
 
 
-async def check_pairs(
-    embedder: Any, judge: LLMJudge, name: str = "matcher_pairs.jsonl"
-) -> dict[str, Any]:
-    """The labelled pairs, each with its aim (the judge always sees the aim, as in scoring).
-    The matcher must accept every true pair and reject every false one; pairs marked
-    `"same": null` are close calls, reported but not gated."""
-    rows = [json.loads(x) for x in (ROOT / "golden" / name).read_text().splitlines() if x.strip()]
-    aims = {k: v["aim"] for k, v in golden_aims().items()}
-    aims |= {r["aim"]: r["aim_text"] for r in rows if "aim_text" in r}  # D-095: not golden aims
-    got: dict[int, Match] = {}
+async def _pair_matches(
+    embedder: Any, judge: LLMJudge, rows: list[dict[str, Any]], aims: dict[str, Any], aliased: bool
+) -> tuple[list[Match], set[int]]:
+    """The bare matcher and judge on each pair, before any scoring override, and the pairs whose
+    answer is still pending. `aliased`: with the golden aliases, as scoring calls them."""
+    got: list[Match] = []
     unknown: set[int] = set()  # a decision still pending is neither a match nor a reject
-    pending: dict[str, list[tuple[int, JudgeItem]]] = {}
+    ask: dict[str, list[tuple[int, JudgeItem]]] = {}
     for i, r in enumerate(rows):
-        m = (await match_concepts(embedder, aims[r["aim"]], [r["concept"]], [r["label"]]))[0]
-        got[i] = m
+        aim, c = aims[r["aim"]], r["concept"]
+        names = {c: (aim.get("aliases") or {}).get(c, [])} if aliased else {}
+        m = (await match_concepts(embedder, aim["aim"], [c], [r["label"]], names))[0]
+        got.append(m)
         if not m.found and m.score >= JUDGE_FLOOR:
-            item = JudgeItem(r["concept"], [], [(r["label"], m.score)])
-            pending.setdefault(r["aim"], []).append((i, item))
-    for aim_id, items in pending.items():
+            item = JudgeItem(c, names.get(c, []), [(r["label"], m.score)])
+            ask.setdefault(r["aim"], []).append((i, item))
+    for aim_id, items in ask.items():
         for k in range(0, len(items), PAIR_BATCH):
             chunk = items[k : k + PAIR_BATCH]
-            decisions, _ = await judge(aims[aim_id], [it for _, it in chunk])
+            decisions, _ = await judge(aims[aim_id]["aim"], [it for _, it in chunk])
             for (i, _), (label, reason) in zip(chunk, decisions, strict=True):
                 if label is None and reason == PENDING:
                     unknown.add(i)
                 elif label is not None:
                     got[i].found, got[i].how, got[i].label = True, "judge", label
-    rows_out = [
+    return got, unknown
+
+
+def known_failures() -> list[dict[str, str]]:
+    """Wrong answers accepted by name for the "part 1" pull request (ADR-012). None may be added."""
+    path = ROOT / "golden" / "matcher_known_failures.json"
+    return list(json.loads(path.read_text()))
+
+
+async def check_pairs(
+    embedder: Any,
+    judge: LLMJudge,
+    name: str = "matcher_pairs.jsonl",
+    known: list[dict[str, str]] | None = None,
+) -> dict[str, Any]:
+    """The labelled pairs, each with its aim and golden aliases, as in scoring. Gate "pairs": the
+    matcher must accept every true pair and reject every false one. Gate "judge_only": a pair an
+    alias decides no longer tests the judge, so the judge is asked again without aliases. No
+    limit above zero: a wrong answer passes only if that very one was accepted (ADR-012), and an
+    accepted one that comes right fails until it is taken off the list (D-114). Pairs marked
+    `"same": null` are close calls, reported but not gated."""
+    rows = [json.loads(x) for x in (ROOT / "golden" / name).read_text().splitlines() if x.strip()]
+    aims: dict[str, Any] = dict(golden_aims())
+    aims |= {r["aim"]: {"aim": r["aim_text"]} for r in rows if "aim_text" in r}  # D-095
+    got, unknown = await _pair_matches(embedder, judge, rows, aims, aliased=True)
+    bare, bare_unknown = await _pair_matches(embedder, judge, rows, aims, aliased=False)
+    by_rule = {"contains", "embedding"}
+    by_alias = {i for i, m in enumerate(got) if m.how in by_rule and bare[i].how not in by_rule}
+    cases = [
         {
+            "gate": gate,
+            "aim": r["aim"],
             "concept": r["concept"],
             "label": r["label"],
             "same": r["same"],
-            "found": got[i].found,
-            "how": got[i].how,
+            "found": ms[i].found,
+            "how": ms[i].how,
+            "pending": i in open_,
         }
+        for gate, ms, open_, only in (
+            ("pairs", got, unknown, set(range(len(rows)))),
+            ("judge_only", bare, bare_unknown, by_alias),
+        )
         for i, r in enumerate(rows)
+        if i in only
     ]
-    gated = [x for i, x in enumerate(rows_out) if x["same"] is not None and i not in unknown]
-    wrong = [x for x in gated if x["found"] != x["same"]]
-    n_pending = sum(1 for i in unknown if rows[i]["same"] is not None)
-    false_pos = [w for w in wrong if not w["same"]]
+
+    def key(x: dict[str, Any]) -> tuple[str, ...]:
+        return (x["gate"], x["aim"], x["concept"], x["label"])
+
+    gated = [x for x in cases if x["same"] is not None]
+    answered = [x for x in gated if not x["pending"]]
+    wrong = [x for x in answered if x["found"] != x["same"]]
+    main = [x for x in answered if x["gate"] == "pairs"]
+    main_wrong = [x for x in wrong if x["gate"] == "pairs"]
+    if known is None:
+        known = known_failures() if name == "matcher_pairs.jsonl" else []
+    accepted = {key(x) for x in known}
+    unexpected = [x for x in wrong if key(x) not in accepted]
+    n_pending = len(gated) - len(answered)
+    now_right = sorted(accepted - {key(x) for x in wrong}) if not n_pending else []
     return {
-        "n": len(gated),
-        "correct": len(gated) - len(wrong),
-        "false_matches": len(false_pos),
-        "missed_true": len(wrong) - len(false_pos),
+        "n": len(main),
+        "correct": len(main) - len(main_wrong),
+        "false_matches": sum(not x["same"] for x in main_wrong),
+        "missed_true": sum(bool(x["same"]) for x in main_wrong),
+        "judge_only_n": len(answered) - len(main),
+        "judge_only_wrong": len(wrong) - len(main_wrong),
         "pending": n_pending,
-        "passed": not wrong and not n_pending,
+        "passed": not unexpected and not now_right and not n_pending,
         "wrong": wrong,
-        "close_calls": [x for x in rows_out if x["same"] is None],
+        "known_failures": [x for x in wrong if key(x) in accepted],
+        "known_but_right_now": [list(x) for x in now_right],
+        "close_calls": [x for x in cases if x["same"] is None and x["gate"] == "pairs"],
     }
 
 

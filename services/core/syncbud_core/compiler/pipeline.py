@@ -10,6 +10,7 @@ disagree falls back to a rubric oracle.
 from __future__ import annotations
 
 import asyncio
+import copy
 import hashlib
 import re
 from collections.abc import Awaitable, Callable, Sequence
@@ -23,8 +24,9 @@ from syncbud_schemas.AimGraph import AimGraph
 from syncbud_schemas.compiler.CodeDraft import CodeDraft
 from syncbud_schemas.compiler.ConceptDetails import ConceptDetails
 from syncbud_schemas.compiler.CoverageAdditions import CoverageAdditions
-from syncbud_schemas.compiler.GraphSkeleton import GraphSkeleton
+from syncbud_schemas.compiler.GraphSkeleton import FailureMode, GraphSkeleton
 from syncbud_schemas.compiler.QuizReview import QuizReview
+from syncbud_schemas.compiler.RubricItems import Item as QuizItem
 from syncbud_schemas.compiler.RubricItems import RubricItems
 from syncbud_schemas.compiler.RubricItemsBatch import RubricItemsBatch
 from syncbud_schemas.compiler.RubricItemsLong import RubricItemsLong
@@ -36,7 +38,17 @@ from ..retrieval.search import Passage
 from . import gates, quiz_check, validate
 from .consensus import consensus, dedupe_failure_modes
 from .coverage import MAX_ADDITIONS, cover_topics, recover_drafted
-from .items import also_right, catch_all, names_a_position, stands_out, unlabelled
+from .families import family_fits
+from .items import (
+    also_right,
+    catch_all,
+    names_a_position,
+    only_letters,
+    right_choice,
+    same_number_once,
+    stands_out,
+    unlabelled,
+)
 from .kernels import KernelCallError, KernelClient, KernelUnavailableError
 from .skeleton import MAX_CONCEPTS, Skeleton, clean_text
 
@@ -109,6 +121,9 @@ class Deps:
     # D-106: write the check questions of up to 3 concepts in one hosted call instead of one call
     # each (half of a map's calls). Off (1) until its questions are compared with single calls.
     quiz_batch: int = 1
+    # D-092: bring back ideas that only one draft named. Off: too many of them were repeats or too
+    # advanced (ADR-011 C failed on precision, D-113). On only in evals.
+    recover: bool = False
 
 
 @dataclass(slots=True)
@@ -186,20 +201,23 @@ def tidy_details(reply: Any, drop: bool) -> Any:
     """Keep the usable concepts of a local details reply; the rest are asked again (D-093).
 
     The prompt says to mark essential relations, and the model often leaves the mark off the
-    others: no mark means not essential, but only when the concept has a marked relation.
+    others: no mark means not essential. Without any mark in the concept, the first relation is
+    the essential one: they are listed as they should be taught, and `_relations` does the same
+    when all are marked "not essential" (D-111).
     Without `drop` (the last round, nobody asks again) or without one usable concept, every
     concept stays, so an invalid reply still gets its repair call."""
     concepts = reply.get("concepts") if isinstance(reply, dict) else None
     if not isinstance(concepts, list):
         return reply
     kept, tidy = [], []
-    for c in concepts:
+    for c in map(_with_exercise, concepts):
         rels = c.get("relations") if isinstance(c, dict) else None
-        if isinstance(rels, list) and any(
-            isinstance(r, dict) and r.get("essential") is True for r in rels
-        ):
-            tidied = [{"essential": False, **r} if isinstance(r, dict) else r for r in rels]
-            c = {**c, "relations": tidied}
+        if isinstance(rels, list) and all(isinstance(r, dict) for r in rels):
+            marked = any(r.get("essential") is True for r in rels)
+            unmarked = not any("essential" in r for r in rels)
+            if marked or unmarked:
+                rels = [{"essential": k == 0 and unmarked, **r} for k, r in enumerate(rels)]
+                c = {**c, "relations": rels}
         tidy.append(c)
         try:
             ConceptDetails.model_validate({"concepts": [c]})
@@ -207,6 +225,113 @@ def tidy_details(reply: Any, drop: bool) -> Any:
             continue
         kept.append(c)
     return {**reply, "concepts": kept if drop and kept else tidy}
+
+
+def tidy_quiz(reply: Any) -> Any:
+    """D-109: a local quiz with the right content in the wrong wrapping, without a repair call.
+
+    The small model copies the schema it was shown, so the questions sit under "properties", next
+    to "type" and "required". Invalid questions are left out while 4 remain (a learner needs 4);
+    every other fault stays in the reply, and it gets its repair call as before."""
+    if not isinstance(reply, dict):
+        return reply
+    inner = reply.get("properties")
+    if "items" not in reply and isinstance(inner, dict) and isinstance(inner.get("items"), list):
+        reply = {"items": inner["items"]}
+    items = reply.get("items")
+    if not isinstance(items, list):
+        return reply
+    good = [q for q in items if _valid(QuizItem, q)]
+    return {**reply, "items": good} if len(good) >= 4 else reply
+
+
+def _tidied(fix: Callable[[Any], Any], schema: str) -> Callable[[Any], Any]:
+    """`fix`, with a log line when it changed a reply: the model's fault stays visible (D-109)."""
+
+    def run(reply: Any) -> Any:
+        out = fix(reply)
+        if out != reply:
+            log.info("compile.tidied", schema=schema)
+        return out
+
+    return run
+
+
+def _valid(model: Any, value: Any) -> bool:
+    try:
+        model.model_validate(value)
+    except ValidationError:
+        return False
+    return True
+
+
+def _negative(value: Any) -> bool:
+    return isinstance(value, int) and value < 0
+
+
+def tidy_additions(reply: Any, labels: Sequence[str]) -> Any:
+    """ "topic: -1" is the model's way to say that no topic fits. It also writes it beside a
+    label copied word for word from the list: then the list decides, and the pick stays (D-109).
+    `labels`: the listed ones, in the order the model saw them."""
+    found = reply.get("additions") if isinstance(reply, dict) else None
+    if not isinstance(found, list):
+        return reply
+    listed = [x.strip().casefold() for x in labels]
+    keep = []
+    for a in found:
+        if isinstance(a, dict) and _negative(a.get("topic")):
+            label = str(a.get("label", "")).strip().casefold()
+            if not label or listed.count(label) != 1:
+                continue
+            a = {**a, "topic": listed.index(label)}
+        keep.append(a)
+    return {**reply, "additions": keep}
+
+
+def tidy_skeleton(reply: Any) -> Any:
+    """A failure mode may point to concept -1, "none of these": that pointer goes, and so does an
+    empty entry. At most one other entry may be lost; more, and the model is asked again, because
+    failure modes must not vanish unseen (ADR-011 B, D-109)."""
+    modes = reply.get("failure_modes") if isinstance(reply, dict) else None
+    if not isinstance(modes, list):
+        return reply
+    tidy = [
+        {**m, "concepts": [i for i in m["concepts"] if not _negative(i)]}
+        if isinstance(m, dict) and isinstance(m.get("concepts"), list)
+        else m
+        for m in modes
+        if m != {}
+    ]
+    good = [m for m in tidy if _valid(FailureMode, m)]
+    return {**reply, "failure_modes": good if len(good) >= max(1, len(tidy) - 1) else tidy}
+
+
+def details_ask(aim: str, listing: str) -> tuple[dict[str, Any], list[dict[str, str]]]:
+    """The details call for the local model, without rubric criteria: writing them took about 14%
+    of the reply, no learner sees them, and `kernel_tasks` builds them from the essential
+    relations (D-109)."""
+    schema = copy.deepcopy(_schema("compiler/ConceptDetails.json"))
+    item = schema["properties"]["concepts"]["items"]
+    del item["properties"]["rubric"]
+    item["required"].remove("rubric")
+    return schema, prompts.render(
+        "concept_details_local",
+        math_families=", ".join(MATH_FAMILIES),
+        data={"aim": aim, "concepts": listing},
+    )
+
+
+def _with_exercise(c: Any) -> Any:
+    """A local concept without rubric criteria (not asked for), or with a maths family that does
+    not exist: it becomes a quiz concept instead of a failed reply (D-109)."""
+    if not isinstance(c, dict):
+        return c
+    c = {"rubric": [], **c}
+    if c.get("math_family") not in (None, *MATH_FAMILIES) or "math_family" not in c:
+        c["math_family"] = None
+    if c.get("oracle") == "math" and c["math_family"] is None:
+        c["oracle"] = "rubric"
+    return c
 
 
 def _relations(
@@ -261,13 +386,24 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
             ).value
 
     def served(hit: dict[str, Any]) -> CompileResult:
+        labels = {n["id"]: n["label"] for n in hit["graph"]["nodes"]}
+        # D-108: a map made before the rule may hold maths exercises about something else;
+        # the background fill writes their quizzes
+        redo = [
+            c["node_id"]
+            for c in hit["graph"]["concepts"]
+            if (c.get("kernel_task") or {}).get("kind") == "math"
+            and not family_fits(str(c["kernel_task"].get("family")), labels[c["node_id"]])
+        ]
+        total = len(hit["graph"]["concepts"])
         return CompileResult(
-            "ready",
-            None,
+            "partial" if redo else "ready",
+            f"{len(redo)} of {total} concepts are still being prepared." if redo else None,
             hit["graph"],
             hit.get("items") or {},
             hit.get("aim_type"),
             cached=True,
+            preparing=redo,
         )
 
     async def safety(state: State) -> State:
@@ -348,6 +484,7 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                     seed=seed,
                     temperature=0.7,
                     max_tokens=2048,
+                    local_fix=_tidied(tidy_skeleton, "GraphSkeleton"),
                 )
             except LLMError as exc:
                 log.warning("compile.candidate_failed", seed=seed, error=str(exc)[:200])
@@ -400,6 +537,7 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                 ),
                 temperature=0.0,
                 max_tokens=768,
+                local_fix=_tidied(lambda r: tidy_additions(r, topics), "CoverageAdditions"),
             )
 
         try:  # ADR-002 option 3 (D-023): best effort; the map stands without it
@@ -408,6 +546,7 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
             log.warning("compile.coverage_failed", error=str(exc)[:200])
 
         async def review(concepts: list[str], dropped: list[str]) -> Any:
+            labels = [t.split(" - ", 1)[0] for t in dropped]  # shown as "label - summary"
             return await llm(
                 CoverageAdditions,
                 "compiler/CoverageAdditions.json",
@@ -422,10 +561,12 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                 ),
                 temperature=0.0,
                 max_tokens=1200,
+                local_fix=_tidied(lambda r: tidy_additions(r, labels), "CoverageAdditions"),
             )
 
         try:  # D-092: ideas the drafts named but consensus dropped; best effort, like above
-            sk = await recover_drafted(sk, state["candidates"], deps.embedder, review)
+            if deps.recover:
+                sk = await recover_drafted(sk, state["candidates"], deps.embedder, review)
         except LLMError as exc:
             log.warning("compile.recover_failed", error=str(exc)[:200])
         sk = validate.repair(sk)
@@ -466,6 +607,7 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                     # hosted is down: ask again in small calls, not this one on the CPU
                     allow_local=len(idx) <= DETAIL_LOCAL_BATCH,
                     local_fix=lambda reply: tidy_details(reply, drop=not last),
+                    local_ask=details_ask(state["aim"], listing),
                 )
             except LLMError:
                 return
@@ -496,8 +638,10 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
         async def one(i: int) -> None:
             d = det.get(i)
             label, summary = sk.concepts[i]
-            if d is not None and d.oracle == "math" and d.math_family is not None:
-                family = str(d.math_family)
+            family = str(d.math_family) if d is not None and d.oracle == "math" else ""
+            if family and not family_fits(family, label):  # D-108: quiz questions instead
+                log.info("compile.math_family_misfit", concept=i, family=family)
+            elif family:
                 try:
                     await deps.kernels.run(
                         "math", "generate", {"family": family, "seed": 0, "surface": 0}
@@ -517,6 +661,12 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                     tasks[i] = {"kind": "code", "spec": spec}
                     return
             rubric = [str(r.root) for r in d.rubric] if d is not None and d.rubric else []
+            if not rubric and d is not None:  # FR-KER-5: from the graph (a refused math family)
+                rubric = [
+                    clean_text(f"Explains that {r.subject} {r.relation} {r.object}", 200)
+                    for r in d.relations
+                    if r.essential
+                ]
             tasks[i] = {"kind": "rubric", "rubric": (rubric or [f"Explains {label} correctly"])[:6]}
 
         async def _code_spec(i: int, label: str, summary: str) -> dict[str, Any] | None:
@@ -535,7 +685,41 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                         data={"concept": concept},
                     ),
                     seed=11,
+                    local_repair=False,  # it cost 25-60 s and hardly ever gave an exercise (D-109)
                 )
+            except LLMError:
+                return None
+            code_a = code_text(a.code)
+            cases = [list(c.root) for c in a.cases]
+            checks = [str(p.root) for p in a.property_checks]
+
+            async def agree(code_b: str) -> bool:
+                try:
+                    res = await deps.kernels.run(
+                        "code",
+                        "differential",
+                        {
+                            "code_a": code_a,
+                            "code_b": code_b,
+                            "function": a.function_name,
+                            "signature": a.signature,
+                            "cases": cases,
+                            "checks": checks,
+                        },
+                    )
+                except (KernelCallError, OSError) as exc:
+                    if isinstance(exc, KernelUnavailableError):
+                        down.add(i)  # D-102: prepared again later, never quietly made a quiz
+                    log.warning("compile.differential_error", concept=i, error=str(exc)[:200])
+                    return False
+                if not res.get("agree"):
+                    log.info("compile.differential_blocked", concept=i, reason=res.get("reason"))
+                return bool(res.get("agree"))
+
+            # D-109: a first draft that fails its own cases can never pass: no second model call
+            if not await agree(code_a):
+                return None
+            try:
                 b: CodeDraft = await llm(
                     CodeDraft,
                     "compiler/CodeDraft.json",
@@ -547,33 +731,12 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                         data={"concept": concept},
                     ),
                     seed=29,
+                    local_repair=False,  # it cost 25-60 s and hardly ever gave an exercise (D-109)
                     temperature=0.5,
                 )
             except LLMError:
                 return None
-            code_a, code_b = code_text(a.code), code_text(b.code)
-            cases = [list(c.root) for c in a.cases]
-            checks = [str(p.root) for p in a.property_checks]
-            try:
-                res = await deps.kernels.run(
-                    "code",
-                    "differential",
-                    {
-                        "code_a": code_a,
-                        "code_b": code_b,
-                        "function": a.function_name,
-                        "signature": a.signature,
-                        "cases": cases,
-                        "checks": checks,
-                    },
-                )
-            except (KernelCallError, OSError) as exc:
-                if isinstance(exc, KernelUnavailableError):
-                    down.add(i)  # D-102: prepared again later, never quietly turned into a quiz
-                log.warning("compile.differential_error", concept=i, error=str(exc)[:200])
-                return None
-            if not res.get("agree"):
-                log.info("compile.differential_blocked", concept=i, reason=res.get("reason"))
+            if not await agree(code_text(b.code)):
                 return None
             return {
                 "function_name": a.function_name,
@@ -682,8 +845,10 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                         RubricItems,
                         "compiler/RubricItems.json",
                         prompts.render("rubric_items", data=data),
+                        local_fix=_tidied(tidy_quiz, "RubricItems"),
                     )
-            except LLMError:
+            except LLMError as exc:
+                log.warning("compile.quiz_missing", concept=i, error=str(exc)[:200])
                 return
             good: list[dict[str, Any]] = [
                 {
@@ -697,7 +862,22 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
                 and len({c.root.strip().lower() for c in it.choices}) == len(it.choices)
                 and not any(catch_all(c.root) for c in it.choices)  # D-100
                 and not names_a_position(it.prompt, [c.root for c in it.choices], it.why)
+                and not only_letters(it.prompt, [c.root for c in it.choices])  # D-112
             ]
+            for q in list(good):  # D-112: code, not the model, decides a plain calculation
+                sure = right_choice(q["prompt"], q["choices"])
+                if sure is None:
+                    continue
+                if sure[0] is None:
+                    log.info("compile.wrong_key", concept=i, offered=False)
+                    good.remove(q)
+                    continue
+                if sure[0] != q["correct"]:
+                    log.info("compile.wrong_key", concept=i, offered=True)
+                    q["correct"], q["why"] = sure
+                q["choices"], q["correct"] = same_number_once(q["choices"], q["correct"])
+                if len(q["choices"]) < 3:
+                    good.remove(q)
             facts = [(r.subject, r.relation, r.object) for r in d.relations] if d else []
             for q in list(good):  # D-094: one right choice per question
                 if other := also_right(q["prompt"], q["choices"], q["correct"], facts):
@@ -713,6 +893,8 @@ def build(deps: Deps, fill: bool = False, local_only: bool = False) -> Any:
             if good:
                 # asked in this order, 4 to a round: those that give themselves away come last
                 items[i] = sorted(good, key=lambda q: stands_out(q["choices"], q["correct"]))
+            else:
+                log.warning("compile.quiz_missing", concept=i, error="no usable question")
 
         todo = [i for i, t in sorted(tasks.items()) if t["kind"] == "rubric" and i not in down]
         size = min(deps.quiz_batch, 3) if hosted else 1

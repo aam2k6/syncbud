@@ -51,6 +51,16 @@ def _repair_message(errors: str, echoed: bool = True) -> dict[str, str]:
     }
 
 
+def _why(exc: ValidationError | ValueError) -> str:
+    """Kind and place of the first fault, for the log; never the reply's own text."""
+    if not isinstance(exc, ValidationError):
+        return "not json"
+    e = exc.errors()[0]
+    # an unexpected field is named by the model, maybe with words from a learner's notes
+    loc = (*e["loc"][:-1], "?") if e["type"] == "extra_forbidden" else e["loc"]
+    return f"{e['type']} at {'.'.join('*' if isinstance(x, int) else x for x in loc)}"[:120]
+
+
 def _errors(exc: ValidationError | ValueError) -> str:
     if isinstance(exc, ValidationError):
         return "\n".join(f"- {'.'.join(map(str, e['loc']))}: {e['msg']}" for e in exc.errors()[:20])
@@ -230,6 +240,8 @@ class Router:
         local_fix: Callable[[Any], Any] | None = None,
         allow_local: bool = True,
         repair: bool = True,
+        local_repair: bool = True,
+        local_ask: tuple[dict[str, Any], list[dict[str, str]]] | None = None,
     ) -> StructuredResult[T]:
         """`quota_wait_s` (background work such as compiles): wait up to this long for a hosted
         provider's minute window, or a short 429 retry-after, instead of falling back to the
@@ -237,7 +249,9 @@ class Router:
         `local_fix` may tidy a local reply's parsed JSON before validation (D-093); the result
         still has to pass the full schema. `allow_local=False`: raise LLMError
         instead of falling back, for a call too large for the local model.
-        `repair=False`: no second try with the reply and its errors, for a call too large for that."""
+        `repair=False`: no second try with the reply and its errors, for a call too large for that;
+        `local_repair=False`: none for the local model only. `local_ask`: a shorter (schema,
+        messages) for the local model; `local_fix` then fills in what was not asked (D-109)."""
         attempts: list[str] = []
         hosted: list[Provider] = []
         waited = 0.0
@@ -259,6 +273,9 @@ class Router:
                     continue
             else:  # a long background call may ask for more (D-076)
                 left = local_timeout_s or self.config.local_timeout_s
+                repair = repair and local_repair
+                if local_ask is not None:
+                    json_schema, messages = local_ask
             try:
                 result = await self._run(
                     p,
@@ -299,6 +316,8 @@ class Router:
                             allow_local=allow_local,
                             repair=repair,
                             local_timeout_s=local_timeout_s,
+                            local_repair=local_repair,
+                            local_ask=local_ask,
                         )
                     continue
                 retry_after = _retry_after(exc) if p.hosted else None
@@ -438,7 +457,13 @@ class Router:
                     parsed = local_fix(parsed)
                 return model.model_validate(parsed), attempt == 1
             except (ValidationError, ValueError) as exc:
-                log.info("llm.invalid", provider=p.name, schema=schema_name, attempt=attempt)
+                log.info(
+                    "llm.invalid",
+                    provider=p.name,
+                    schema=schema_name,
+                    attempt=attempt,
+                    why=_why(exc),
+                )
                 if p.hosted or len(reply.text) <= REPAIR_ECHO_MAX:
                     msgs = [
                         *msgs,

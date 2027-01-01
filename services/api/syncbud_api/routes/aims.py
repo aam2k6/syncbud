@@ -15,7 +15,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 from syncbud_core.a2ui import builders
 from syncbud_core.compiler.kernels import KernelCallError, UnreadableAnswerError
-from syncbud_core.learning import Loop, LoopError, node_states, start_concept
+from syncbud_core.learning import Loop, LoopError, node_states, oracle_of, start_concept
 from syncbud_core.retrieval.documents import MAX_UPLOAD_BYTES, UploadError, parse_upload, sniff
 from syncbud_core.store import Aim, Concept, LearningStore
 from syncbud_schemas.api.ActionRequest import ActionRequest
@@ -179,7 +179,7 @@ async def aim_map(
             "label": builders.plain(c.label, 120) or "Concept",
             "summary": builders.plain(c.summary, 280),
             "state": ns[c.node_id],
-            "oracle": c.oracle,
+            "oracle": oracle_of(c),
             "score": round(min(max(states[c.id].score if c.id in states else 0.0, 0.0), 1.0), 4),
         }
         for c in concepts

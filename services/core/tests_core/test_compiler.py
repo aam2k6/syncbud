@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from collections.abc import Sequence
 from typing import Any
 
@@ -10,15 +11,20 @@ from referencing import Registry, Resource
 from syncbud_core.compiler import validate
 from syncbud_core.compiler.cache import InMemoryCompileCache
 from syncbud_core.compiler.consensus import consensus
+from syncbud_core.compiler.kernels import KernelUnavailableError
 from syncbud_core.compiler.pipeline import (
     CompileResult,
     Deps,
     FillResult,
     canonical_key,
     compile_aim,
+    details_ask,
     fill_concepts,
     skeleton_of,
+    tidy_additions,
     tidy_details,
+    tidy_quiz,
+    tidy_skeleton,
 )
 from syncbud_core.compiler.skeleton import Skeleton
 from syncbud_core.llm import Router
@@ -414,10 +420,26 @@ def _detail(index: int, *marks: bool | None) -> dict[str, Any]:
     }
 
 
+def test_D_111_without_any_mark_the_first_fact_is_the_essential_one() -> None:
+    out = tidy_details({"concepts": [_detail(0, None, None, None)]}, drop=True)
+    assert [r["essential"] for r in out["concepts"][0]["relations"]] == [True, False, False]
+    ConceptDetails.model_validate(out)
+    # a mark the model did make is never overruled, and nothing is invented for an empty concept
+    for c in (_detail(1, False, False), _detail(2, None, False), _detail(3)):
+        assert tidy_details({"concepts": [c]}, drop=False)["concepts"] == [c]
+    # malformed replies are left for the schema check: an error here would lose the whole call
+    bad: list[Any] = [5, "x", None, [1], [{"essential": []}], [{"essential": {}}, {}], [{}, "x"]]
+    for rels in bad:
+        c = {**_detail(4), "relations": rels}
+        out = tidy_details({"concepts": [c, _detail(5, True)]}, drop=True)
+        assert [x["index"] for x in out["concepts"]] == [5]
+
+
 def test_D_093_usable_concepts_of_a_partly_invalid_reply_are_kept() -> None:
-    reply = {"concepts": [_detail(0, True, None), _detail(1, None, None), _detail(2, True)]}
+    reply = {"concepts": [_detail(0, True, None), _detail(1, False, None), _detail(2, True)]}
     out = tidy_details(reply, drop=True)
-    # 0: an unmarked fact beside a marked one is not essential; 1: nothing marked, ask again
+    # 0: an unmarked fact beside a marked one is not essential; 1: one marked as not essential and
+    # none as essential, ask again
     assert [c["index"] for c in out["concepts"]] == [0, 2]
     assert [r["essential"] for r in out["concepts"][0]["relations"]] == [True, False]
     ConceptDetails.model_validate(out)
@@ -427,7 +449,7 @@ def test_D_093_usable_concepts_of_a_partly_invalid_reply_are_kept() -> None:
     with pytest.raises(ValidationError):
         ConceptDetails.model_validate(last)
     # no usable concept: the repair call sees the whole reply
-    assert len(tidy_details({"concepts": [_detail(1, None)]}, drop=True)["concepts"]) == 1
+    assert len(tidy_details({"concepts": [_detail(1, False)]}, drop=True)["concepts"]) == 1
     assert tidy_details([1], drop=True) == [1]
     assert tidy_details({"concepts": ["x"]}, drop=True) == {"concepts": ["x"]}
 
@@ -713,3 +735,99 @@ async def test_D_086_the_built_map_merges_reworded_failure_modes(monkeypatch: An
     assert [n["label"] for n in fms] == ["Ignoring the base rate"]
     targets = sorted(e["target"] for e in res.graph["edges"] if e["source"] == fms[0]["id"])
     assert targets == ["c3", "c4", "c5"]
+
+
+def _quiz(n: int) -> dict[str, Any]:
+    return {"prompt": f"Q{n}?", "choices": ["a", "b", "c"], "correct": n % 3, "why": "Because."}
+
+
+def test_D_109_a_wrapped_quiz_is_unwrapped_and_bad_questions_are_left_out() -> None:
+    items = [_quiz(n) for n in range(4)]
+    wrapped = {"type": "object", "properties": {"items": items, "required": ["items"]}}
+    assert tidy_quiz(wrapped) == {"items": items}
+    long = {**_quiz(4), "why": "x" * 2000}
+    assert tidy_quiz({"items": [long, *items]}) == {"items": items}
+    few = {"items": [long, *items[:3]]}
+    assert tidy_quiz(few) == few  # fewer than 4 usable: the repair call is still made
+    assert tidy_quiz({"properties": {"items": {"type": "array"}}}) == {
+        "properties": {"items": {"type": "array"}}
+    }
+    assert tidy_quiz([1]) == [1]
+
+
+def test_D_109_minus_one_means_none_of_these_and_nothing_else_is_lost() -> None:
+    real = {"topic": 1, "label": "Kept", "summary": "x" * 900}  # too long: still a repair call
+    none = {"topic": -1, "label": "x", "summary": "y"}
+    copied = {"topic": -1, "label": "sorted list Requirement", "summary": "y"}
+    twice = {"topic": -1, "label": "Same", "summary": "y"}
+    listed = ["Same", "Kept", "Same", "Sorted List Requirement"]
+    out = tidy_additions({"additions": [none, copied, twice, real]}, listed)
+    assert out == {"additions": [{**copied, "topic": 3}, real]}
+    # source headings are shown bare: only the whole heading is word for word
+    dash = {"topic": -1, "label": "Insertion - deletion", "summary": "y"}
+    part = {"topic": -1, "label": "Trees", "summary": "y"}
+    out = tidy_additions({"additions": [dash, part]}, ["Trees - AVL", "Insertion - deletion"])
+    assert out == {"additions": [{**dash, "topic": 1}]}
+    mode = {"label": "Mixes up a and b", "concepts": [-1, 2]}
+    ok = {"label": "Another", "concepts": [1]}
+    out = tidy_skeleton({"concepts": [], "failure_modes": [mode, {}, ok], "prereqs": []})
+    assert out["failure_modes"] == [{**mode, "concepts": [2]}, ok]
+    bad = [{"concepts": [k]} for k in range(7)]  # seven without a label: ask again, lose none
+    assert len(tidy_skeleton({"failure_modes": [ok, *bad]})["failure_modes"]) == 8
+    assert tidy_skeleton({"failure_modes": [bad[0]]})["failure_modes"] == [bad[0]]
+
+
+def test_D_109_a_local_concept_without_a_real_family_becomes_a_quiz() -> None:
+    c = _detail(0, True) | {"oracle": "math", "math_family": "prob.convergence"}
+    del c["rubric"]
+    out = tidy_details({"concepts": [c]}, drop=True)["concepts"][0]
+    assert (out["oracle"], out["math_family"], out["rubric"]) == ("rubric", None, [])
+    good = _detail(0, True) | {"oracle": "math", "math_family": "prob.bayes"}
+    assert tidy_details({"concepts": [good]}, drop=True)["concepts"][0] == good
+
+
+@pytest.mark.parametrize("down", [False, True])
+async def test_D_109_a_first_code_draft_that_fails_its_own_cases_is_the_last(down: bool) -> None:
+    class Failing(FakeKernels):
+        async def _run(self, kernel: str, op: str, payload: dict[str, Any]) -> dict[str, Any]:
+            if op == "differential":
+                if down:
+                    raise KernelUnavailableError("down")
+                return {"agree": False, "reason": "case 0 raised an error"}
+            return await super()._run(kernel, op, payload)
+
+    normal, llm = FakeLLM(), FakeLLM()
+    await compile_aim(deps(normal), "Bayes")
+    d = deps(llm)
+    d.kernels = Failing()
+    res = await compile_aim(d, "Bayes")
+    drafts = normal.calls.count("CodeDraft")
+    assert drafts >= 2 and llm.calls.count("CodeDraft") == drafts // 2
+    assert res.status == ("partial" if down else "ready")
+
+
+async def test_D_109_only_the_local_details_call_leaves_out_the_rubric() -> None:
+    schema, msgs = details_ask("Bayes", "0: Prior - belief")
+    item = schema["properties"]["concepts"]["items"]
+    assert "rubric" not in item["properties"] and "rubric" not in item["required"]
+    assert "criteria" not in msgs[0]["content"]
+    whole = load_schema("compiler/ConceptDetails.json")["properties"]["concepts"]["items"]
+    assert "rubric" in whole["properties"]
+
+
+async def test_D_109_a_local_map_without_rubric_criteria_builds_them_from_its_relations() -> None:
+    class Short(FakeLLM):
+        async def complete(self, req: Any) -> Any:
+            reply = await super().complete(req)
+            if req.schema_name != "ConceptDetails":
+                return reply
+            body = json.loads(reply.text)
+            for c in body["concepts"]:
+                c.pop("rubric")
+            return ChatReply(json.dumps(body))
+
+    res = await compile_aim(deps(Short()), "Bayes")
+    assert res.status == "ready" and res.graph is not None
+    rubrics = [c["kernel_task"] for c in res.graph["concepts"]]
+    rubrics = [t["rubric"] for t in rubrics if t["kind"] == "rubric"]
+    assert rubrics and all(r[0].startswith("Explains that ") for r in rubrics)

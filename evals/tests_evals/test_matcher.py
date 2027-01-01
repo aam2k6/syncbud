@@ -3,10 +3,13 @@
 
 from __future__ import annotations
 
+import json
 import math
 import pathlib as _pathlib
 from dataclasses import dataclass
 from typing import Any
+
+import pytest
 
 from evals.matcher import (
     AUTO_MATCH,
@@ -516,3 +519,106 @@ async def test_D_095_story_pairs_reach_the_judge_with_their_own_aim_text() -> No
     out = await check_pairs(Emb(), judge, "matcher_pairs_stories.jsonl")  # type: ignore[arg-type]
     assert "Tell me the story of Macbeth" in seen
     assert out["missed_true"] > 0 and out["false_matches"] == 0 and out["passed"] is False
+
+
+class _Oracle:
+    """A judge that knows every label's answer, except where told to be wrong."""
+
+    def __init__(self, wrong: set[tuple[str, str]] | None = None, pending: str = "") -> None:
+        self.wrong, self.pending = wrong or set(), pending
+        self.seen: list[JudgeItem] = []
+        rows = _pair_rows()
+        self.same = {(r["concept"], r["label"]): bool(r["same"]) for r in rows}
+
+    async def __call__(self, aim: str, items: list[JudgeItem]) -> Any:
+        self.seen += items
+        out: list[tuple[str | None, str]] = []
+        for it in items:
+            pair = (it.concept, it.candidates[0][0])
+            yes = self.same[pair] != (pair in self.wrong)
+            if it.concept == self.pending:
+                out.append((None, "pending"))
+            else:
+                out.append((pair[1] if yes else None, "x"))
+        return out, "fake"
+
+
+class _Near:
+    """Every text is close enough to be asked about, never close enough to match by itself."""
+
+    async def embed(self, texts: list[str]) -> list[list[float]]:
+        return [[1.0, 0.0]] * (len(texts) - 1) + [[0.8, 0.6]]
+
+
+def _pair_rows() -> list[dict[str, Any]]:
+    path = _pathlib.Path(__file__).resolve().parents[1] / "golden" / "matcher_pairs.jsonl"
+    return [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
+
+
+CALVIN = ("Calvin cycle", "Light-Independent Reactions")
+OVERRULED = ("quadratic formula", "Derivation of quadratic formula")
+
+
+async def _pairs(judge: _Oracle, known: list[dict[str, str]] | None = None) -> dict[str, Any]:
+    from evals.rescore import check_pairs
+
+    return await check_pairs(_Near(), judge, known=known or [])  # type: ignore[arg-type]
+
+
+def _ordinary(same: bool) -> tuple[str, str]:
+    from evals.matcher import contains
+
+    return next(
+        (r["concept"], r["label"])
+        for r in _pair_rows()
+        if r["same"] is same
+        and not r.get("scoring_override")
+        and not contains(r["concept"], r["label"])
+        and (r["concept"], r["label"]) != CALVIN
+    )
+
+
+async def test_D_114_a_perfect_judge_passes_and_no_pair_is_left_out() -> None:
+    judge = _Oracle()
+    out = await _pairs(judge)
+    assert out["passed"] is True and out["n"] == out["correct"] == 113
+    assert sum(1 for r in _pair_rows() if r.get("scoring_override") and r["same"] is False) == 19
+    assert any(it.aliases for it in judge.seen)  # asked as scoring asks
+    assert CALVIN in {(it.concept, it.candidates[0][0]) for it in judge.seen}  # without aliases
+
+
+@pytest.mark.parametrize("pair", [OVERRULED, _ordinary(True), _ordinary(False), CALVIN])
+async def test_D_114_one_wrong_answer_fails_the_gate(pair: tuple[str, str]) -> None:
+    out = await _pairs(_Oracle({pair}))
+    assert out["passed"] is False
+    assert {(w["concept"], w["label"]) for w in out["wrong"]} == {pair}
+    if pair == CALVIN:  # an alias decides it in scoring; the judge alone is still tested
+        assert out["correct"] == 113 and out["judge_only_wrong"] == 1
+
+
+async def test_D_114_a_pending_answer_fails_the_gate() -> None:
+    out = await _pairs(_Oracle(pending=OVERRULED[0]))
+    assert out["passed"] is False and out["pending"] > 0
+
+
+async def test_D_114_only_the_accepted_failure_itself_passes() -> None:
+    row = next(r for r in _pair_rows() if (r["concept"], r["label"]) == OVERRULED)
+    known = [{"gate": "pairs", "aim": row["aim"], "concept": OVERRULED[0], "label": OVERRULED[1]}]
+    accepted = await _pairs(_Oracle({OVERRULED}), known)
+    assert accepted["passed"] is True and len(accepted["known_failures"]) == 1
+    assert accepted["correct"] == 112  # still counted as wrong
+    other = await _pairs(_Oracle({_ordinary(False)}), known)  # as many wrong, but another one
+    assert other["passed"] is False
+    assert (await _pairs(_Oracle(), known))["passed"] is False  # right now: take it off the list
+
+
+def test_ADR_012_exactly_four_failures_are_accepted_and_no_fifth() -> None:
+    from evals.rescore import known_failures
+
+    names = {(x["gate"], x["concept"], x["label"]) for x in known_failures()}
+    assert names <= {
+        ("pairs", "shift of a curve versus movement along it", "Shifts in Demand"),
+        ("pairs", *OVERRULED),
+        ("pairs", "oxygen release", "Water splitting (photolysis)"),
+        ("judge_only", *CALVIN),
+    }

@@ -15,6 +15,7 @@ import httpx
 import structlog
 from arq import Retry, cron, func
 from syncbud_core import events
+from syncbud_core.compiler.families import family_fits
 from syncbud_core.compiler.kernels import HttpKernelClient, KernelCallError, KernelUnavailableError
 from syncbud_core.compiler.pipeline import CompileResult, Deps, compile_aim, fill_concepts
 from syncbud_core.llm import Router
@@ -66,7 +67,7 @@ async def run_compile(
         last["stage"] = stage
         await events.publish(redis, aim.user_id, events.compile_progress(aim.id, stage, message, n))
 
-    running: set[uuid.UUID] = ctx.setdefault("compiling", set())
+    running: set[uuid.UUID] = ctx.setdefault("compiling", set())  # made in startup
     running.add(aim.id)  # the sweep leaves these alone, however long the laptop slept
     try:
         result = await _compile_and_save(ctx, store, deps_for, aim, progress, last)
@@ -194,6 +195,15 @@ async def kernels_down(kernels: Any) -> bool:
     return False
 
 
+async def _wait_needed(kernels: Any, at: dict[str, str]) -> bool:
+    """A job stopped during this check, or right after it, waits too: it costs no attempt."""
+    at["step"] = "waiting"
+    if await kernels_down(kernels):
+        return True
+    at["step"] = "filling"
+    return False
+
+
 async def run_fill(
     ctx: dict[str, Any],
     store: LearningStore,
@@ -204,6 +214,95 @@ async def run_fill(
     waiting: bool = False,
 ) -> tuple[int, int] | None:
     """D-036: fill the "preparing" concepts of a partial map; (left, total) or None if not due."""
+    at = {"step": "waiting" if waiting else "filling"}
+    try:
+        return await _run_fill(ctx, store, deps_for, aim_id, attempt, waits, waiting, at)
+    except (asyncio.CancelledError, Exception) as exc:
+        # A job timeout, a worker restart, or a failed save. Jobs run once (max_tries), so
+        # without this the concepts would say "Being prepared" for ever (D-110).
+        log.error(
+            "compile.fill_stopped",
+            aim_id=str(aim_id),
+            attempt=attempt,
+            step=at["step"],
+            error=type(exc).__name__,
+        )
+        try:
+            if at["step"] != "decided":  # else what follows is already queued or saved
+                await _end_stopped_fill(ctx, store, aim_id, attempt, waits, at["step"])
+        except Exception:
+            log.exception("compile.fill_stop_not_saved", aim_id=str(aim_id))
+        raise
+
+
+async def _end_stopped_fill(
+    ctx: dict[str, Any],
+    store: LearningStore,
+    aim_id: uuid.UUID,
+    attempt: int,
+    waits: int,
+    step: str,
+) -> None:
+    """The next attempt, or after the last one the same end as any fill that gives up."""
+    aim = await store.get_aim(aim_id)
+    if aim is None or aim.status != "partial":
+        return  # deleted, or the fill was saved before the job stopped
+    if step == "waiting" and waits < KERNEL_WAITS:  # D-102: waiting uses up no attempt
+        await enqueue_fill(ctx, aim_id, attempt, waits + 1, waiting=True)
+        return
+    if attempt < FILL_ATTEMPTS:
+        await enqueue_fill(ctx, aim_id, attempt + 1, waits)
+        return
+    concepts = await store.concepts(aim_id)
+    left, total = sum(c.preparing for c in concepts), len(concepts)
+    graph = await store.aim_graph(aim_id)
+    if graph is not None:
+        left, total = await _release_misfits(
+            store, aim_id, graph, {c.node_id for c in concepts if c.preparing}, (left, total)
+        )
+    msg, stage = await _give_up(store, aim_id, left, total)
+    await events.publish(
+        ctx["redis"], aim.user_id, events.compile_progress(aim_id, stage, msg, total)
+    )
+
+
+async def _release_misfits(
+    store: LearningStore,
+    aim_id: uuid.UUID,
+    graph: dict[str, Any],
+    node_ids: set[str],
+    counts: tuple[int, int],
+) -> tuple[int, int]:
+    """D-108: the lesson of these is complete, only their exercise was wrong: a simple question
+    from the map is better than a concept that stays closed. Returns the new (left, total)."""
+    plain = plain_quiz(graph, node_ids)
+    if not plain:
+        return counts
+    log.warning("compile.misfit_without_quiz", aim_id=str(aim_id), concepts=sorted(plain))
+    return await store.fill_concepts(aim_id, plain, {})
+
+
+async def _give_up(
+    store: LearningStore, aim_id: uuid.UUID, left: int, total: int
+) -> tuple[str, str]:
+    if left == 0:
+        return "Your concept map is ready", "ready"
+    log.error("compile.fill_gave_up", aim_id=str(aim_id), left=left, total=total)
+    msg = f"{left} of {total} concepts could not be prepared yet."
+    await store.set_aim_status(aim_id, "partial", msg)
+    return msg, "partial"
+
+
+async def _run_fill(
+    ctx: dict[str, Any],
+    store: LearningStore,
+    deps_for: Any,
+    aim_id: uuid.UUID,
+    attempt: int,
+    waits: int,
+    waiting: bool,
+    at: dict[str, str],
+) -> tuple[int, int] | None:
     aim = await store.get_aim(aim_id)
     if aim is None or aim.status != "partial":
         return None  # deleted, recompiled or already complete
@@ -216,7 +315,9 @@ async def run_fill(
     if waiting and waits < KERNEL_WAITS and await kernels_down(deps.kernels):
         log.warning("compile.fill_waits_for_kernels", aim_id=str(aim.id), waits=waits + 1)
         await enqueue_fill(ctx, aim.id, attempt, waits + 1, waiting=True)
+        at["step"] = "decided"
         return None
+    at["step"] = "filling"
     try:
         filled = await fill_concepts(deps, aim.text, graph, todo, upload_ids=aim.upload_ids)
     except Exception:
@@ -225,6 +326,10 @@ async def run_fill(
     entries = filled.concepts if filled else {}
     left, total = await store.fill_concepts(aim.id, entries, filled.items if filled else {})
     log.info("compile.fill", aim_id=str(aim.id), attempt=attempt, filled=len(entries), left=left)
+    if left and attempt >= FILL_ATTEMPTS:
+        left, total = await _release_misfits(
+            store, aim.id, graph, {*todo} - {*entries}, (left, total)
+        )
     redis = ctx["redis"]
     if left == 0:
         msg, stage = "Your concept map is ready", "ready"
@@ -235,7 +340,7 @@ async def run_fill(
         and (left == len(filled.blocked) or attempt >= FILL_ATTEMPTS)
         # a runner that answers but fails on one concept is no outage: normal attempts, or each
         # wait would run a full fill again and spend the model quota
-        and await kernels_down(deps.kernels)
+        and await _wait_needed(deps.kernels, at)
     ):
         # D-102: an outage uses up no attempt, and concepts that need only the model do not wait
         # for it: they get their normal attempts first
@@ -246,11 +351,29 @@ async def run_fill(
         msg, stage = f"{left} of {total} concepts are still being prepared.", "partial"
         await enqueue_fill(ctx, aim.id, attempt + 1, waits)
     else:
-        log.error("compile.fill_gave_up", aim_id=str(aim.id), left=left, total=total)
-        msg, stage = f"{left} of {total} concepts could not be prepared yet.", "partial"
-        await store.set_aim_status(aim.id, "partial", msg)
+        msg, stage = await _give_up(store, aim.id, left, total)
+    at["step"] = "decided"
     await events.publish(redis, aim.user_id, events.compile_progress(aim.id, stage, msg, total))
     return left, total
+
+
+def plain_quiz(graph: dict[str, Any], node_ids: set[str]) -> dict[str, dict[str, Any]]:
+    """D-108: of these concepts, those with a maths exercise about something else, as quizzes."""
+    labels = {n["id"]: n["label"] for n in graph["nodes"]}
+    out = {}
+    for c in graph["concepts"]:
+        nid, task = c["node_id"], c.get("kernel_task") or {}
+        if nid not in node_ids or task.get("kind") != "math":
+            continue
+        if family_fits(str(task.get("family")), labels[nid]):
+            continue
+        quiz = {"kind": "rubric", "rubric": [f"Explains {labels[nid]} correctly"]}
+        out[nid] = {
+            **c,
+            "kernel_task": quiz,
+            "oracle_binding": {"kind": "rubric", "kernel_id": None},
+        }
+    return out
 
 
 async def fill_aim_job(
@@ -374,6 +497,8 @@ async def deepen_hobby_job(ctx: dict[str, Any], user_id: str, hobby_id: str, nod
 
 
 async def startup(ctx: dict[str, Any]) -> None:
+    # ARQ hands every job its own copy of ctx: only a set made here is shared with the sweep.
+    ctx["compiling"] = set()
     config = from_env()
     ctx["store"] = PostgresLearningStore.from_url(
         os.environ.get(

@@ -1,0 +1,713 @@
+{
+  "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+  "mode": "record",
+  "suites": {
+    "aims": {
+      "n": 3,
+      "ready": 3,
+      "passed": true,
+      "not_run": 0,
+      "run": 3,
+      "details_complete": 1.0,
+      "no_quiz": 0,
+      "details_complete_gate": 1.0,
+      "mean_recall": null,
+      "recall_target": 0.9,
+      "recall_met": null,
+      "not_ready": [],
+      "mean_recall_without_source_concepts": null,
+      "precision_judge": "precision.v2",
+      "precision_reliable": false,
+      "precision_conflicts": 0,
+      "mean_map_size": 9.3,
+      "max_map_size": 11,
+      "map_cap": 15,
+      "mean_precision": 1.0,
+      "median_seconds": 68.8,
+      "cases": [
+        {
+          "id": "binary-search",
+          "aim": "How binary search works",
+          "status": "ready",
+          "seconds": 68.8,
+          "notes": [],
+          "calls_by_model": {
+            "replayed": 20,
+            "ollama_chat/qwen3:4b-instruct-2507-q4_K_M": 3
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "no_quiz": 0,
+          "concepts": 11,
+          "failure_modes": [
+            "Misunderstands Array Order",
+            "Ignores Middle Index Calculation",
+            "Confuses Left and Right Subarrays",
+            "Fails to Update Search Range",
+            "Applies Binary Search to Unordered Data",
+            "Doesn't Recognize Base Case"
+          ],
+          "labels": [
+            "Array Structure",
+            "Ordered List",
+            "Search Target",
+            "Middle Index",
+            "Compare Value",
+            "Left Subarray",
+            "Right Subarray",
+            "Search Range",
+            "Iterative Process",
+            "Base Case",
+            "Recursive Step"
+          ],
+          "sources": [
+            "Binary search"
+          ],
+          "source_concepts": [],
+          "recall": 0.4,
+          "recall_without_source_concepts": 0.4,
+          "recall_pending": [],
+          "missing": [
+            "halving the search interval",
+            "logarithmic time",
+            "boundary updates"
+          ],
+          "matched": {
+            "sorted input": [
+              "judge",
+              "Ordered List",
+              0.705
+            ],
+            "middle element": [
+              "judge",
+              "Middle Index",
+              0.783
+            ]
+          },
+          "judged": [
+            {
+              "concept": "sorted input",
+              "candidates": [
+                [
+                  "Ordered List",
+                  0.705
+                ],
+                [
+                  "Compare Value",
+                  0.689
+                ],
+                [
+                  "Recursive Step",
+                  0.674
+                ],
+                [
+                  "Array Structure",
+                  0.67
+                ]
+              ],
+              "chose": "Ordered List",
+              "reason": "Ordered List is a synonym for sorted input",
+              "provider": "groq-oss120",
+              "pending": false
+            },
+            {
+              "concept": "middle element",
+              "candidates": [
+                [
+                  "Middle Index",
+                  0.783
+                ],
+                [
+                  "Left Subarray",
+                  0.645
+                ],
+                [
+                  "Array Structure",
+                  0.631
+                ],
+                [
+                  "Right Subarray",
+                  0.622
+                ]
+              ],
+              "chose": "Middle Index",
+              "reason": "Middle Index names the middle element",
+              "provider": "groq-oss120",
+              "pending": false
+            },
+            {
+              "concept": "halving the search interval",
+              "candidates": [
+                [
+                  "Search Range",
+                  0.803
+                ],
+                [
+                  "Search Target",
+                  0.734
+                ],
+                [
+                  "Left Subarray",
+                  0.68
+                ],
+                [
+                  "Middle Index",
+                  0.674
+                ]
+              ],
+              "chose": null,
+              "reason": "No candidate directly describes halving the search interval",
+              "provider": "groq-oss120",
+              "pending": false
+            },
+            {
+              "concept": "logarithmic time",
+              "candidates": [
+                [
+                  "Iterative Process",
+                  0.617
+                ],
+                [
+                  "Compare Value",
+                  0.607
+                ]
+              ],
+              "chose": null,
+              "reason": "No candidate names logarithmic time",
+              "provider": "groq-oss120",
+              "pending": false
+            },
+            {
+              "concept": "boundary updates",
+              "candidates": [
+                [
+                  "Middle Index",
+                  0.755
+                ],
+                [
+                  "Search Target",
+                  0.747
+                ],
+                [
+                  "Search Range",
+                  0.695
+                ],
+                [
+                  "Right Subarray",
+                  0.671
+                ]
+              ],
+              "chose": null,
+              "reason": "Boundary updates are not explicitly named by any candidate",
+              "provider": "groq-oss120",
+              "pending": false
+            },
+            {
+              "concept": "loop invariant",
+              "candidates": [
+                [
+                  "Array Structure",
+                  0.707
+                ],
+                [
+                  "Right Subarray",
+                  0.689
+                ],
+                [
+                  "Recursive Step",
+                  0.68
+                ],
+                [
+                  "Left Subarray",
+                  0.664
+                ]
+              ],
+              "chose": null,
+              "reason": "Loop invariant is not covered by any candidate",
+              "provider": "groq-oss120",
+              "pending": false
+            }
+          ],
+          "relinked_after_rejection": [],
+          "judged_without_source_concepts": [],
+          "optional_found": [],
+          "map_size": 11,
+          "precision": 1.0,
+          "off_aim": [],
+          "precision_conflicts": [],
+          "oracles": {
+            "rubric": 11
+          }
+        },
+        {
+          "id": "photosynthesis",
+          "aim": "How photosynthesis works",
+          "status": "ready",
+          "seconds": 42.4,
+          "notes": [
+            "consensus kept 7 of 24 clusters",
+            "connected 3 after 2",
+            "connected 4 after 3",
+            "connected 5 after 4"
+          ],
+          "calls_by_model": {
+            "replayed": 14,
+            "ollama_chat/qwen3:4b-instruct-2507-q4_K_M": 2
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "no_quiz": 0,
+          "concepts": 7,
+          "failure_modes": [
+            "Misunderstanding Light as Direct Fuel",
+            "Thinking Carbon Dioxide is Stored",
+            "Confusing Calvin Cycle with Light Reactions",
+            "Ignoring Oxygen as a Byproduct",
+            "Confusing Light and Dark Reactions",
+            "Believing Water is Produced",
+            "Thinking CO2 is Released",
+            "Ignoring Role of Chlorophyll"
+          ],
+          "labels": [
+            "Light Energy",
+            "Chlorophyll Function",
+            "Carbon Dioxide Uptake",
+            "Electron Transport Chain",
+            "Calvin Cycle Process",
+            "Oxygen Release",
+            "ATP and NADPH Use"
+          ],
+          "sources": [
+            "Photosynthesis"
+          ],
+          "source_concepts": [],
+          "recall": 0.5,
+          "recall_without_source_concepts": 0.5,
+          "recall_pending": [],
+          "missing": [
+            "light-dependent reactions",
+            "carbon dioxide fixation",
+            "glucose"
+          ],
+          "matched": {
+            "chlorophyll": [
+              "judge",
+              "Chlorophyll Function",
+              0.905
+            ],
+            "Calvin cycle": [
+              "judge",
+              "Calvin Cycle Process",
+              0.935
+            ],
+            "oxygen release": [
+              "contains",
+              "Oxygen Release",
+              1.0
+            ]
+          },
+          "judged": [
+            {
+              "concept": "chlorophyll",
+              "candidates": [
+                [
+                  "Chlorophyll Function",
+                  0.905
+                ],
+                [
+                  "Light Energy",
+                  0.667
+                ],
+                [
+                  "Electron Transport Chain",
+                  0.642
+                ],
+                [
+                  "Oxygen Release",
+                  0.627
+                ]
+              ],
+              "chose": "Chlorophyll Function",
+              "reason": "Candidate 1 refers to chlorophyll (function qualifier acceptable).",
+              "provider": "groq-oss120",
+              "pending": false
+            },
+            {
+              "concept": "light-dependent reactions",
+              "candidates": [
+                [
+                  "Light Energy",
+                  0.86
+                ],
+                [
+                  "Carbon Dioxide Uptake",
+                  0.665
+                ],
+                [
+                  "Chlorophyll Function",
+                  0.664
+                ],
+                [
+                  "Oxygen Release",
+                  0.664
+                ]
+              ],
+              "chose": null,
+              "reason": "No candidate directly names light‑dependent reactions.",
+              "provider": "groq-oss120",
+              "pending": false
+            },
+            {
+              "concept": "Calvin cycle",
+              "candidates": [
+                [
+                  "Calvin Cycle Process",
+                  0.935
+                ],
+                [
+                  "Light Energy",
+                  0.758
+                ],
+                [
+                  "Electron Transport Chain",
+                  0.645
+                ],
+                [
+                  "Chlorophyll Function",
+                  0.64
+                ]
+              ],
+              "chose": "Calvin Cycle Process",
+              "reason": "Candidate 1 names the Calvin cycle.",
+              "provider": "groq-oss120",
+              "pending": false
+            },
+            {
+              "concept": "carbon dioxide fixation",
+              "candidates": [
+                [
+                  "Oxygen Release",
+                  0.686
+                ],
+                [
+                  "Light Energy",
+                  0.614
+                ],
+                [
+                  "ATP and NADPH Use",
+                  0.607
+                ],
+                [
+                  "Chlorophyll Function",
+                  0.605
+                ]
+              ],
+              "chose": null,
+              "reason": "No candidate refers to carbon dioxide fixation.",
+              "provider": "cf-oss120",
+              "pending": false,
+              "rejected_link": "Carbon Dioxide Uptake"
+            },
+            {
+              "concept": "glucose",
+              "candidates": [
+                [
+                  "Carbon Dioxide Uptake",
+                  0.695
+                ],
+                [
+                  "Calvin Cycle Process",
+                  0.685
+                ],
+                [
+                  "ATP and NADPH Use",
+                  0.664
+                ],
+                [
+                  "Electron Transport Chain",
+                  0.658
+                ]
+              ],
+              "chose": null,
+              "reason": "No candidate refers to glucose or its synonyms.",
+              "provider": "groq-oss120",
+              "pending": false
+            }
+          ],
+          "relinked_after_rejection": [
+            {
+              "concept": "carbon dioxide fixation",
+              "rejected": "Carbon Dioxide Uptake",
+              "now": null
+            }
+          ],
+          "judged_without_source_concepts": [],
+          "optional_found": [],
+          "map_size": 7,
+          "precision": 1.0,
+          "off_aim": [],
+          "precision_conflicts": [],
+          "oracles": {
+            "rubric": 7
+          }
+        },
+        {
+          "id": "linear-regression",
+          "aim": "Linear regression",
+          "status": "ready",
+          "seconds": 74.6,
+          "notes": [
+            "consensus kept 10 of 20 clusters",
+            "connected 5 after 4",
+            "connected 8 after 7",
+            "connected 9 after 8"
+          ],
+          "calls_by_model": {
+            "replayed": 19,
+            "ollama_chat/qwen3:4b-instruct-2507-q4_K_M": 2
+          },
+          "leakage": [],
+          "unlisted_sources": [],
+          "details_complete": 1.0,
+          "preparing": [],
+          "no_quiz": 0,
+          "concepts": 10,
+          "failure_modes": [
+            "Confusing Independent and Dependent Variables",
+            "Assuming All Data Points Lie on the Line",
+            "Ignoring Residuals in Model Evaluation",
+            "Using Linear Model for Nonlinear Data",
+            "Misinterpreting R-Squared Value",
+            "Confusing Trend with Causation",
+            "Misunderstanding Slope as Absolute Value",
+            "Interpreting R-Squared as Perfect Fit"
+          ],
+          "labels": [
+            "What is a Line",
+            "What is a Scatter Plot",
+            "What is a Trend",
+            "What is a Dependent Variable",
+            "What is an Independent Variable",
+            "How to Calculate Slope",
+            "What is Residual Error",
+            "How to Calculate Intercept",
+            "Least Squares Method",
+            "R-Squared Value"
+          ],
+          "sources": [
+            "Linear regression"
+          ],
+          "source_concepts": [],
+          "recall": 0.833,
+          "recall_without_source_concepts": 0.833,
+          "recall_pending": [],
+          "missing": [
+            "line of best fit"
+          ],
+          "matched": {
+            "least squares": [
+              "judge",
+              "Least Squares Method",
+              0.924
+            ],
+            "slope": [
+              "judge",
+              "How to Calculate Slope",
+              0.854
+            ],
+            "intercept": [
+              "judge",
+              "How to Calculate Intercept",
+              0.868
+            ],
+            "residuals": [
+              "judge",
+              "What is Residual Error",
+              0.861
+            ],
+            "coefficient of determination": [
+              "judge",
+              "R-Squared Value",
+              0.944
+            ]
+          },
+          "judged": [
+            {
+              "concept": "line of best fit",
+              "candidates": [
+                [
+                  "What is a Line",
+                  0.759
+                ],
+                [
+                  "Least Squares Method",
+                  0.713
+                ],
+                [
+                  "What is Residual Error",
+                  0.653
+                ],
+                [
+                  "How to Calculate Slope",
+                  0.65
+                ]
+              ],
+              "chose": null,
+              "reason": "No candidate names the line of best fit; method only.",
+              "provider": "groq-oss120",
+              "pending": false
+            },
+            {
+              "concept": "least squares",
+              "candidates": [
+                [
+                  "Least Squares Method",
+                  0.924
+                ],
+                [
+                  "R-Squared Value",
+                  0.734
+                ],
+                [
+                  "What is Residual Error",
+                  0.647
+                ],
+                [
+                  "How to Calculate Slope",
+                  0.632
+                ]
+              ],
+              "chose": "Least Squares Method",
+              "reason": "Candidate 1 is the least squares method, the required concept.",
+              "provider": "groq-oss120",
+              "pending": false
+            },
+            {
+              "concept": "slope",
+              "candidates": [
+                [
+                  "How to Calculate Slope",
+                  0.854
+                ],
+                [
+                  "What is a Line",
+                  0.654
+                ],
+                [
+                  "How to Calculate Intercept",
+                  0.61
+                ]
+              ],
+              "chose": "How to Calculate Slope",
+              "reason": "Candidate 1 covers the slope concept (calculation of slope).",
+              "provider": "groq-oss120",
+              "pending": false
+            },
+            {
+              "concept": "intercept",
+              "candidates": [
+                [
+                  "How to Calculate Intercept",
+                  0.868
+                ],
+                [
+                  "What is a Line",
+                  0.613
+                ]
+              ],
+              "chose": "How to Calculate Intercept",
+              "reason": "Candidate 1 covers the intercept concept (calculation of intercept).",
+              "provider": "groq-oss120",
+              "pending": false
+            },
+            {
+              "concept": "residuals",
+              "candidates": [
+                [
+                  "What is Residual Error",
+                  0.861
+                ],
+                [
+                  "Least Squares Method",
+                  0.687
+                ],
+                [
+                  "R-Squared Value",
+                  0.662
+                ],
+                [
+                  "What is a Dependent Variable",
+                  0.604
+                ]
+              ],
+              "chose": "What is Residual Error",
+              "reason": "Candidate 1 defines residual error, i.e., residuals.",
+              "provider": "groq-oss120",
+              "pending": false
+            },
+            {
+              "concept": "coefficient of determination",
+              "candidates": [
+                [
+                  "R-Squared Value",
+                  0.944
+                ],
+                [
+                  "Least Squares Method",
+                  0.734
+                ],
+                [
+                  "What is an Independent Variable",
+                  0.668
+                ],
+                [
+                  "What is a Dependent Variable",
+                  0.661
+                ]
+              ],
+              "chose": "R-Squared Value",
+              "reason": "Candidate 1 is the R‑squared value, the coefficient of determination.",
+              "provider": "groq-oss120",
+              "pending": false
+            }
+          ],
+          "relinked_after_rejection": [],
+          "judged_without_source_concepts": [],
+          "optional_found": [],
+          "map_size": 10,
+          "precision": 1.0,
+          "off_aim": [],
+          "precision_conflicts": [],
+          "oracles": {
+            "rubric": 10
+          }
+        }
+      ],
+      "partial": "partial (3/15 aims)",
+      "partial_mean_recall": null,
+      "partial_mean_recall_without_source_concepts": null,
+      "wall_seconds": 188.8,
+      "judge_pending": 0
+    }
+  },
+  "failures": [],
+  "prompts": {
+    "safety_gate": 2,
+    "aim_type": 1,
+    "skeleton": 1,
+    "concept_details": 1,
+    "concept_details_local": 2,
+    "code_draft": 1,
+    "rubric_items": 1,
+    "rubric_items_long": 1,
+    "rubric_items_batch": 1,
+    "quiz_review": 1,
+    "coverage": 1,
+    "recover": 1
+  },
+  "effort": null
+}

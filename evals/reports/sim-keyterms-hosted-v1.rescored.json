@@ -2,7 +2,7 @@
   "report": "evals/reports/sim-keyterms-hosted-v1.json",
   "partial": null,
   "pending": 0,
-  "mean_recall_without_source_concepts_after": 0.81,
+  "mean_recall_without_source_concepts_after": 0.777,
   "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M + hosted",
   "matcher": {
     "auto_match": 0.95,
@@ -11,7 +11,7 @@
   "n": 15,
   "ready": 15,
   "mean_recall_before": null,
-  "mean_recall_after": 0.81,
+  "mean_recall_after": 0.777,
   "precision_judge": "precision.v2",
   "precision_reliable": false,
   "precision_conflicts": 1,
@@ -338,12 +338,10 @@
         "note": "had pending decisions"
       },
       "after": {
-        "recall": 0.8,
-        "recall_without_source_concepts": 0.8,
+        "recall": 1.0,
+        "recall_without_source_concepts": 1.0,
         "recall_pending": [],
-        "missing": [
-          "stack overflow (non-terminating recursion)"
-        ],
+        "missing": [],
         "matched": {
           "base case": [
             "judge",
@@ -359,6 +357,11 @@
             "judge",
             "Call Stack Mechanics",
             0.928
+          ],
+          "stack overflow (non-terminating recursion)": [
+            "judge",
+            "stack overflow",
+            0.774
           ],
           "recursion versus iteration": [
             "contains",
@@ -448,10 +451,14 @@
               [
                 "Implementation considerations for recursion",
                 0.787
+              ],
+              [
+                "stack overflow",
+                0.774
               ]
             ],
-            "chose": null,
-            "reason": "No candidate directly names stack overflow from non‑terminating recursion",
+            "chose": "stack overflow",
+            "reason": "Exact term present among candidates",
             "provider": "groq-oss120",
             "pending": false
           }
@@ -918,10 +925,11 @@
         "note": "had pending decisions"
       },
       "after": {
-        "recall": 0.8,
-        "recall_without_source_concepts": 0.8,
+        "recall": 0.6,
+        "recall_without_source_concepts": 0.6,
         "recall_pending": [],
         "missing": [
+          "shift of a curve versus movement along it",
           "shortage and surplus"
         ],
         "matched": {
@@ -939,21 +947,12 @@
             "contains",
             "Market Equilibrium",
             1.0
-          ],
-          "shift of a curve versus movement along it": [
-            "judge",
-            "Demand Shifts",
-            0.845
           ]
         },
         "judged": [
           {
             "concept": "shift of a curve versus movement along it",
             "candidates": [
-              [
-                "Demand Shifts",
-                0.845
-              ],
               [
                 "Law of Demand",
                 0.824
@@ -965,12 +964,17 @@
               [
                 "Demand curve",
                 0.8
+              ],
+              [
+                "Price Elasticity of Demand",
+                0.79
               ]
             ],
-            "chose": "Demand Shifts",
-            "reason": "Candidate 1 addresses demand shifts.",
+            "chose": null,
+            "reason": "No candidate addresses curve shift vs movement",
             "provider": "groq-oss120",
-            "pending": false
+            "pending": false,
+            "rejected_link": "Demand Shifts"
           },
           {
             "concept": "shortage and surplus",
@@ -1023,7 +1027,13 @@
             "pending": false
           }
         ],
-        "relinked_after_rejection": [],
+        "relinked_after_rejection": [
+          {
+            "concept": "shift of a curve versus movement along it",
+            "rejected": "Demand Shifts",
+            "now": null
+          }
+        ],
         "judged_without_source_concepts": [],
         "optional_found": [
           "price elasticity"
@@ -1053,12 +1063,13 @@
         "note": "had pending decisions"
       },
       "after": {
-        "recall": 0.667,
-        "recall_without_source_concepts": 0.667,
+        "recall": 0.5,
+        "recall_without_source_concepts": 0.5,
         "recall_pending": [],
         "missing": [
           "chlorophyll",
-          "glucose"
+          "glucose",
+          "oxygen release"
         ],
         "matched": {
           "light-dependent reactions": [
@@ -1075,11 +1086,6 @@
             "judge",
             "Carbon Fixation Steps",
             0.88
-          ],
-          "oxygen release": [
-            "judge",
-            "Water splitting (photolysis)",
-            0.824
           ]
         },
         "judged": [
@@ -1187,10 +1193,6 @@
             "concept": "oxygen release",
             "candidates": [
               [
-                "Water splitting (photolysis)",
-                0.824
-              ],
-              [
                 "water (H₂O)",
                 0.708
               ],
@@ -1201,15 +1203,26 @@
               [
                 "carbon dioxide",
                 0.662
+              ],
+              [
+                "Calvin cycle (light‑independent reactions)",
+                0.654
               ]
             ],
-            "chose": "Water splitting (photolysis)",
-            "reason": "Candidate 1 names the process that releases oxygen",
+            "chose": null,
+            "reason": "No candidate names oxygen release",
             "provider": "groq-oss120",
-            "pending": false
+            "pending": false,
+            "rejected_link": "Water splitting (photolysis)"
           }
         ],
-        "relinked_after_rejection": [],
+        "relinked_after_rejection": [
+          {
+            "concept": "oxygen release",
+            "rejected": "Water splitting (photolysis)",
+            "now": null
+          }
+        ],
         "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 15,
@@ -1990,19 +2003,16 @@
         "note": "had pending decisions"
       },
       "after": {
-        "recall": 0.667,
-        "recall_without_source_concepts": 0.667,
+        "recall": 0.333,
+        "recall_without_source_concepts": 0.333,
         "recall_pending": [],
         "missing": [
+          "antigen",
           "antibody",
-          "T cells"
+          "T cells",
+          "herd immunity"
         ],
         "matched": {
-          "antigen": [
-            "judge",
-            "Antigen Presentation",
-            0.858
-          ],
           "B cells": [
             "judge",
             "memory B cell",
@@ -2012,21 +2022,12 @@
             "contains",
             "Immunological Memory",
             1.0
-          ],
-          "herd immunity": [
-            "judge",
-            "protective immunity",
-            0.811
           ]
         },
         "judged": [
           {
             "concept": "antigen",
             "candidates": [
-              [
-                "Antigen Presentation",
-                0.858
-              ],
               [
                 "protective immunity",
                 0.731
@@ -2038,12 +2039,17 @@
               [
                 "Subunit vaccines",
                 0.719
+              ],
+              [
+                "DNA vaccines",
+                0.715
               ]
             ],
-            "chose": "Antigen Presentation",
-            "reason": "Candidate 1 includes the word antigen and describes its presentation, matching the concept.",
+            "chose": null,
+            "reason": "No candidate directly names antigen",
             "provider": "groq-oss120",
-            "pending": false
+            "pending": false,
+            "rejected_link": "Antigen Presentation"
           },
           {
             "concept": "antibody",
@@ -2124,10 +2130,6 @@
             "concept": "herd immunity",
             "candidates": [
               [
-                "protective immunity",
-                0.811
-              ],
-              [
                 "Adaptive Immunity Overview",
                 0.775
               ],
@@ -2138,15 +2140,31 @@
               [
                 "How Vaccines Mimic Infection",
                 0.703
+              ],
+              [
+                "Immunological Memory",
+                0.702
               ]
             ],
-            "chose": "protective immunity",
-            "reason": "Candidate 1 (protective immunity) refers to herd immunity as a form of protective immunity.",
+            "chose": null,
+            "reason": "No candidate names herd immunity or its synonym community immunity.",
             "provider": "groq-oss120",
-            "pending": false
+            "pending": false,
+            "rejected_link": "protective immunity"
           }
         ],
-        "relinked_after_rejection": [],
+        "relinked_after_rejection": [
+          {
+            "concept": "antigen",
+            "rejected": "Antigen Presentation",
+            "now": null
+          },
+          {
+            "concept": "herd immunity",
+            "rejected": "protective immunity",
+            "now": null
+          }
+        ],
         "judged_without_source_concepts": [],
         "optional_found": [],
         "map_size": 15,

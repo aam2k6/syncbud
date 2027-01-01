@@ -75,12 +75,13 @@ describe("FR-UI-3 the gate knows every M1 component", () => {
     expect(rejections).toHaveLength(3);
   });
 
-  it("treats Object.prototype names as unknown components (D-066)", () => {
-    const names = ["constructor", "toString", "__proto__", "hasOwnProperty", "valueOf"];
-    const { messages, rejections } = validateMessages([update(names.map((component, i) => ({ id: `p${i}`, component })))]);
-    expect(rejections).toHaveLength(names.length);
-    const comps = (messages[0] as { updateComponents: { components: { component: string }[] } }).updateComponents.components;
-    expect(comps.every((c) => c.component === "FallbackCard")).toBe(true);
+  it("treats inherited names such as __proto__ as unknown components (fuzz finding)", () => {
+    for (const component of ["__proto__", "constructor", "toString", "hasOwnProperty", "valueOf"]) {
+      const { messages, rejections } = validateMessages([update([{ id: "root", component }])]);
+      expect(rejections).toHaveLength(1);
+      const comps = (messages[0] as { updateComponents: { components: { component: string }[] } }).updateComponents.components;
+      expect(comps[0]!.component).toBe("FallbackCard");
+    }
   });
 
   it("never throws and never lets an unknown component through (fuzz)", () => {

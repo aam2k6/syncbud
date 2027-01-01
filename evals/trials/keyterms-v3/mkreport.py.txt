@@ -1,0 +1,7 @@
+"""Simulated maps -> a report evals.rescore can score. usage: mkreport.py spike.json base-report.json out.json"""
+import json,sys
+sp={r["id"]:r for r in json.load(open(sys.argv[1]))}; b=json.load(open(sys.argv[2])); cs=[]
+for c in b["suites"]["aims"]["cases"]:
+    s=sp[c["id"]]
+    cs.append({"id":c["id"],"aim":c["aim"],"status":"ready","labels":s["labels"],"source_concepts":[x for x in c.get("source_concepts",[]) if x in s["before"]],"sources":c.get("sources",[]),"picks":s["picks"],"terms":s["terms"],"recall":None,"missing":[],"judged":[{"provider":"pending"}]})
+json.dump({"model":b["model"],"mode":"simulated","note":"SIMULATED on recorded maps, not a compile","suites":{"aims":{"n":len(cs),"cases":cs}}},open(sys.argv[3],"w"),indent=1,ensure_ascii=False)

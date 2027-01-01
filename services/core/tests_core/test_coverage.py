@@ -175,11 +175,19 @@ class OneOddDraft(FakeLLM):
 async def test_D_092_compile_recovers_a_single_draft_idea_and_survives_a_failure() -> None:
     for down in (False, True):
         # no source headings: only the recovery step can bring "Base rate" back
-        only_drafts = replace(deps(OneOddDraft(down)), grounder=ground)
+        only_drafts = replace(deps(OneOddDraft(down)), grounder=ground, recover=True)
         res = await compile_aim(only_drafts, "Understand Bayes' theorem")
         assert res.status == "ready" and res.graph is not None
         labels = [n["label"] for n in res.graph["nodes"]]
         assert ("Base rate" in labels) is not down
+
+
+async def test_D_113_the_recovery_step_is_off_unless_an_eval_asks_for_it() -> None:
+    llm = OneOddDraft()
+    res = await compile_aim(replace(deps(llm), grounder=ground), "Understand Bayes' theorem")
+    assert res.status == "ready" and res.graph is not None
+    assert "Base rate" not in [n["label"] for n in res.graph["nodes"]]
+    assert "CoverageAdditions" not in [schema for schema, _ in llm.routed]
 
 
 async def test_D_092_a_recovered_basic_comes_before_what_needs_it_with_its_failure_mode() -> None:
@@ -208,7 +216,7 @@ async def test_D_092_notes_stay_local_in_the_recovery_call() -> None:
         llm = OneOddDraft()
         config = RouterConfig(local=Provider("local", "m", hosted=False), hosted=(cloud,))
         d = Deps(Router(config, llm), HashEmbedder(), ground, FakeKernels())
-        d.notes_to_hosted = opted_in
+        d.notes_to_hosted, d.recover = opted_in, True
         assert (await compile_aim(d, "Bayes", ["upload-1"])).status == "ready"
         # `ground` has no source headings, so this is the recovery call
         used = [model for schema, model in llm.routed if schema == "CoverageAdditions"]

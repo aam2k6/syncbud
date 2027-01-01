@@ -23,6 +23,8 @@ from syncbud_worker.main import (
     compile_aim_job,
     run_compile,
     run_fill,
+    shutdown,
+    startup,
     sweep_stale_compiles,
 )
 from syncbud_worker.retrieval import RetrievalWorkerSettings, embed_texts, ground_aim
@@ -140,6 +142,44 @@ async def test_D_093_a_job_stopped_after_saving_keeps_its_map() -> None:
     assert store.aims[aim.id].status == "ready"
 
 
+class FakeQueue:
+    def __init__(self) -> None:
+        self.jobs: list[tuple[Any, ...]] = []
+
+    async def enqueue_job(self, *args: Any, **_: Any) -> None:
+        self.jobs.append(args)
+
+
+async def test_D_108_a_cached_map_with_a_misfit_is_filled() -> None:
+    store, queue, user = InMemoryLearningStore(), FakeQueue(), uuid.uuid4()
+    redis = fakeredis.FakeAsyncRedis()
+    redis.enqueue_job = queue.enqueue_job  # type: ignore[attr-defined]
+    deps_for = _deps_for(FakeLLM(), store)
+    first = await store.create_aim(user, "Understand Bayes' theorem", [])
+    res = await run_compile({"redis": redis}, store, deps_for, first.id)
+    assert res is not None and res.graph is not None and queue.jobs == []
+    for *_, hit in store.cache.rows:
+        for n in hit["graph"]["nodes"]:
+            if n["id"] == "c4":
+                n["label"] = "Mantle Convection"
+    again = await store.create_aim(user, "understand bayes' theorem", [])
+    out = await run_compile({"redis": redis}, store, deps_for, again.id)
+    assert out is not None and out.cached and out.status == "partial" and out.preparing == ["c4"]
+    assert queue.jobs == [("fill_aim_job", str(again.id), 1)]
+
+    class Down(FakeLLM):
+        async def complete(self, req: Any) -> Any:
+            raise ConnectionError("model down")
+
+    down = _deps_for(Down(), store)
+    for attempt in (1, 2, 3):  # the model never answers: the map must not stay closed
+        left = await run_fill({"redis": redis}, store, down, again.id, attempt)
+    now = await store.get_aim(again.id)
+    assert left == (0, 6) and now is not None and now.status == "ready"
+    c4 = next(c for c in await store.concepts(again.id) if c.node_id == "c4")
+    assert c4.oracle == "rubric" and not c4.preparing
+
+
 async def test_D_093_the_sweep_ends_only_stale_compiles() -> None:
     store = InMemoryLearningStore()
     old, new, done = [await store.create_aim(uuid.uuid4(), x, []) for x in ("a", "b", "c")]
@@ -154,19 +194,22 @@ async def test_D_093_the_sweep_ends_only_stale_compiles() -> None:
 async def test_D_093_the_sweep_leaves_a_running_job_alone_after_the_laptop_slept() -> None:
     redis, store = fakeredis.FakeAsyncRedis(), InMemoryLearningStore()
     aim = await store.create_aim(uuid.uuid4(), "Bayes", [])
-    ctx: dict[str, Any] = {"redis": redis, "store": store}
+    shared: dict[str, Any] = {"redis": redis}
+    await startup(shared)
+    await shutdown(shared)  # its real database client is not used here
+    shared["store"] = store
     swept: list[int] = []
 
     class SleepsMidway(FakeLLM):
         async def complete(self, req: Any) -> Any:
             if not swept:
                 store.compiling_since[aim.id] -= timedelta(seconds=STALE_COMPILE_S + 1)
-                swept.append(await sweep_stale_compiles(ctx))
+                swept.append(await sweep_stale_compiles({**shared}))  # as ARQ does
             return await super().complete(req)
 
-    result = await run_compile(ctx, store, _deps_for(SleepsMidway(), store), aim.id)
+    result = await run_compile({**shared}, store, _deps_for(SleepsMidway(), store), aim.id)
     assert swept == [0] and result is not None and result.status == "ready"
-    assert ctx["compiling"] == set()  # a job that ended is swept again like any other
+    assert shared["compiling"] == set()  # a job that ended is swept again like any other
 
 
 async def test_compile_job_entry_uses_context() -> None:
@@ -398,6 +441,140 @@ async def test_D_036_fill_retries_then_gives_up_loudly() -> None:
     assert saved.message == "1 of 6 concepts could not be prepared yet."
 
 
+async def test_D_110_a_stopped_fill_queues_the_next_attempt_then_gives_up_loudly() -> None:
+    redis, store = _ArqLikeRedis(), InMemoryLearningStore()
+    aim = await _partial_aim(redis, store)
+    pubsub = await _listen(redis, aim.user_id)
+    ctx: dict[str, Any] = {"redis": redis}
+
+    class Hangs(FakeLLM):
+        async def complete(self, req: Any) -> Any:
+            await asyncio.sleep(60)
+
+    async def stopped(attempt: int) -> None:
+        with pytest.raises(TimeoutError):  # how arq ends a job that ran out of time
+            await asyncio.wait_for(
+                run_fill(ctx, store, _deps_for(Hangs(), store), aim.id, attempt), 0.2
+            )
+
+    await stopped(1)
+    await stopped(2)
+    assert [a for _, a, _ in redis.enqueued] == [(str(aim.id), n) for n in (1, 2, 3)]
+    await stopped(3)
+    assert len(redis.enqueued) == 3  # no attempt after the last
+    now = await store.get_aim(aim.id)
+    assert now is not None and now.status == "partial"
+    assert now.message == "2 of 6 concepts could not be prepared yet."
+    assert (await _drain(pubsub))[-1]["value"]["stage"] == "partial"
+
+
+async def test_D_110_a_fill_stopped_after_saving_everything_is_not_repeated() -> None:
+    redis, store = _ArqLikeRedis(), InMemoryLearningStore()
+    aim = await _partial_aim(redis, store)
+    save = store.fill_concepts
+
+    async def saves_then_stops(*a: Any) -> Any:
+        await save(*a)
+        raise asyncio.CancelledError
+
+    store.fill_concepts = saves_then_stops  # type: ignore[assignment]
+    with pytest.raises(asyncio.CancelledError):
+        await run_fill({"redis": redis}, store, _deps_for(FakeLLM(), store), aim.id, 1)
+    now = await store.get_aim(aim.id)
+    assert now is not None and now.status == "ready" and len(redis.enqueued) == 1
+
+
+async def test_D_110_a_failed_save_queues_the_next_attempt() -> None:
+    redis, store = _ArqLikeRedis(), InMemoryLearningStore()
+    aim = await _partial_aim(redis, store)
+
+    async def database_gone(*a: Any) -> Any:
+        raise ConnectionError
+
+    store.fill_concepts = database_gone  # type: ignore[assignment]
+    with pytest.raises(ConnectionError):
+        await run_fill({"redis": redis}, store, _deps_for(FakeLLM(), store), aim.id, 1)
+    assert redis.enqueued[-1][1] == (str(aim.id), 2)
+    assert redis.enqueued[-1][2] == {"_job_id": f"fill:{aim.id}:2", "_defer_by": 120}
+
+
+async def test_D_110_a_stopped_last_attempt_still_opens_maths_misfits(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    redis, store = _ArqLikeRedis(), InMemoryLearningStore()
+    aim = await _partial_aim(redis, store)
+    graph = await store.aim_graph(aim.id)
+    assert graph is not None
+    todo = {c.node_id for c in await store.concepts(aim.id) if c.preparing}
+    for c in graph["concepts"]:
+        if c["node_id"] in todo:
+            c["kernel_task"] = {"kind": "math", "family": "no.such_family"}
+
+    async def stops(*a: Any, **kw: Any) -> Any:
+        raise asyncio.CancelledError
+
+    monkeypatch.setattr("syncbud_worker.main.fill_concepts", stops)
+    with pytest.raises(asyncio.CancelledError):
+        await run_fill({"redis": redis}, store, _deps_for(FakeLLM(), store), aim.id, 3)
+    now = await store.get_aim(aim.id)
+    assert now is not None and now.status == "ready" and len(redis.enqueued) == 1
+
+
+async def test_D_110_a_stop_while_waiting_for_the_kernels_uses_up_no_attempt(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    redis, store = _ArqLikeRedis(), InMemoryLearningStore()
+    aim = await _partial_aim(redis, store)
+
+    async def stops(*a: Any) -> Any:
+        raise asyncio.CancelledError
+
+    monkeypatch.setattr("syncbud_worker.main.kernels_down", stops)
+    with pytest.raises(asyncio.CancelledError):
+        await run_fill(
+            {"redis": redis}, store, _deps_for(FakeLLM(), store), aim.id, 3, 5, waiting=True
+        )
+    assert redis.enqueued[-1][1] == (str(aim.id), 3, 6, True)
+
+
+@pytest.mark.parametrize("attempt", [1, 3])
+@pytest.mark.parametrize("stopped_in", ["kernels_down", "events.publish"])
+async def test_D_110_a_stop_around_a_kernel_wait_leaves_only_the_wait(
+    monkeypatch: pytest.MonkeyPatch, stopped_in: str, attempt: int
+) -> None:
+    from syncbud_core.compiler.kernels import KernelUnavailableError
+
+    class Down(FakeKernels):
+        async def run(self, kernel: str, op: str, payload: dict[str, Any]) -> dict[str, Any]:
+            raise KernelUnavailableError("ConnectError")
+
+    redis, store = _ArqLikeRedis(), InMemoryLearningStore()
+
+    def with_down(llm: FakeLLM) -> Any:
+        def deps(a: Any, progress: Any) -> Any:
+            d = _deps_for(llm, store)(a, progress)
+            d.kernels = Down()
+            return d
+
+        return deps
+
+    aim = await store.create_aim(uuid.uuid4(), "Understand Bayes' theorem", [])
+    await run_compile({"redis": redis}, store, with_down(_NoDetailsFor()), aim.id)
+    redis.enqueued.clear()
+
+    async def stops(*a: Any) -> Any:
+        raise asyncio.CancelledError
+
+    monkeypatch.setattr(f"syncbud_worker.main.{stopped_in}", stops)
+    with pytest.raises(asyncio.CancelledError):
+        await run_fill({"redis": redis}, store, with_down(FakeLLM()), aim.id, attempt)
+    ((_, args, kw),) = redis.enqueued  # the wait, and no second chain or lost attempt
+    assert args == (str(aim.id), attempt, 1, True)
+    assert kw["_job_id"] == f"fill:{aim.id}:{attempt}:w1"
+    now = await store.get_aim(aim.id)
+    assert now is not None and now.message is not None and "could not" not in now.message
+
+
 async def test_D_036_fill_job_is_registered_with_a_timeout() -> None:
     names = {getattr(f, "name", getattr(f, "__name__", "")) for f in WorkerSettings.functions}
     assert "fill_aim_job" in names
@@ -558,3 +735,14 @@ async def test_D_102_one_failing_check_is_not_an_outage() -> None:
         jobs += 1
         await run_fill({"redis": redis}, store, deps, aim.id, *args[1:])
     assert jobs == FILL_ATTEMPTS
+
+
+def test_D_113_the_worker_never_turns_the_recovery_step_on() -> None:
+    from types import SimpleNamespace
+
+    from syncbud_worker.main import compile_deps
+
+    ctx = {"redis": None, "kernels": FakeKernels(), "store": InMemoryLearningStore()}
+    aim = SimpleNamespace(id=uuid.uuid4(), user_id=uuid.uuid4())
+    router = Router(RouterConfig(local=Provider("local", "m", hosted=False)), FakeLLM())
+    assert compile_deps(ctx)(router, aim).recover is False

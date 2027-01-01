@@ -10,6 +10,7 @@
   },
   "n": 15,
   "ready": 15,
+  "not_ready": [],
   "mean_recall_before": null,
   "mean_recall_after": 0.653,
   "precision_judge": "precision.v2",
