@@ -18,15 +18,16 @@ class Limit:
     name: str
     limit: int
     window_s: int
+    noun: str  # what the learner reads
 
 
-AIMS = Limit("aims", AIMS_PER_DAY, 86_400)
-LLM = Limit("llm", LLM_CALLS_PER_HOUR, 3_600)
-UPLOADS = Limit("uploads", UPLOADS_PER_DAY, 86_400)
+AIMS = Limit("aims", AIMS_PER_DAY, 86_400, "aims")
+LLM = Limit("llm", LLM_CALLS_PER_HOUR, 3_600, "requests")
+UPLOADS = Limit("uploads", UPLOADS_PER_DAY, 86_400, "uploads")
 # each added hobby queues profiling (model calls): 10 in a profile, generous for edits
-HOBBIES = Limit("hobbies", 30, 3_600)
+HOBBIES = Limit("hobbies", 30, 3_600, "added hobbies")
 # typeahead: the web app debounces at 250 ms; this only stops scripted floods
-SEARCH = Limit("hobby_search", 600, 3_600)
+SEARCH = Limit("hobby_search", 600, 3_600, "searches")
 
 
 def client_ip(request: Request) -> str:
@@ -53,6 +54,7 @@ async def enforce(request: Request, user_id: object, *limits: Limit) -> None:
                 retry = lim.window_s - window_now % lim.window_s
                 raise HTTPException(
                     status.HTTP_429_TOO_MANY_REQUESTS,
-                    f"Limit reached: {lim.limit} {lim.name} per {'day' if lim.window_s >= 86_400 else 'hour'}.",
+                    f"Limit reached: {lim.limit} {lim.noun} per "
+                    f"{'day' if lim.window_s >= 86_400 else 'hour'}. Please try again later.",
                     headers={"Retry-After": str(retry)},
                 )

@@ -118,7 +118,7 @@ export function FavouritesStep({
       <HobbyPicker
         categories={categories}
         onlyCategories={selected}
-        chosen={hobbies.flatMap((h) => (h.qid ? [h.label, h.qid] : [h.label]))}
+        chosen={hobbies}
         disabled={full}
         onPick={(p) => {
           onTeachPlain(false);

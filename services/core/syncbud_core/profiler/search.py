@@ -25,6 +25,7 @@ from .linking import WIKIDATA_API, _params
 log = structlog.get_logger()
 
 LIMIT = 8
+MAX_LABEL = 80  # HobbyCreate.label: every result must be addable
 MAX_QUERY = 80
 MIN_QUERY = 2
 WIKIDATA_BUDGET_S = 1.0
@@ -76,11 +77,14 @@ def _clean(x: dict[str, Any]) -> Hit | None:
         return None
     if desc and _URL.search(desc):
         desc = None
-    return Hit(qid, seeds.chip(label)[:120], desc[:280] if desc else None, False)
+    label = seeds.chip(label)
+    if len(label) > MAX_LABEL:
+        label = label[: MAX_LABEL - 1].rstrip() + "…"
+    return Hit(qid, label, desc[:280] if desc else None, False)
 
 
 async def wikidata_hits(http: httpx.AsyncClient, redis: Any, q: str) -> list[Hit]:
-    key = f"syncbud:hobby-search:v1:{q.casefold()}"
+    key = f"syncbud:hobby-search:v2:{q.casefold()}"
     cached = await redis.get(key)
     if cached is not None:
         return [Hit(**h) for h in json.loads(cached)]

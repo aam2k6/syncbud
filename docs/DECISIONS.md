@@ -2262,3 +2262,10 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Kept:** desktop step actions stay unpinned (D-068: pinned, they covered chips).
 - **Rejected:** replacing the built-in match by the server's (slower, and nothing when offline);
   a recorded Wikidata reply inside the API for the browser tests (more code for the same check).
+- **Code review (fresh agent):** 4 must-fix, 5 should-fix, all acted on. Two items may share a
+  name: the same hobby now means the same Wikidata item when both are known, else the same name
+  (page and server). While the first one is still being looked up, the page asks to try again.
+  Results are cut to 80 characters, the most a hobby name may have. Limits and errors use plain
+  words. The map notice goes away once the concept is ready, or with OK.
+- **Kept:** the notes setting keeps its SRS label; only the notice above it changed (ADR-008).
+- **Open:** with several categories chosen, a Wikidata result is filed under "Something else".

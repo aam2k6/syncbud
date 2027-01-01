@@ -5,6 +5,7 @@
 import type { OnboardingCategoriesType } from "@syncbud/schemas";
 import { useId, useMemo, useState } from "react";
 import { chip as chipCls } from "@/design/ui";
+import { sameHobby } from "@/lib/profile-store";
 import { useHobbySearch, type HobbyHit } from "@/lib/hobby-search";
 
 type Category = OnboardingCategoriesType["categories"][number];
@@ -30,8 +31,8 @@ export function HobbyPicker({
 }: {
   categories: Category[];
   onlyCategories?: string[];
-  /** Labels and QIDs already in the profile. */
-  chosen: string[];
+  /** The hobbies already in the profile. */
+  chosen: { qid?: string; label: string }[];
   onPick: (p: Picked) => void;
   disabled?: boolean;
 }) {
@@ -58,9 +59,8 @@ export function HobbyPicker({
   /** A built-in hobby found under another name keeps its own category. */
   const home = (h: HobbyHit) =>
     categories.find((c) => c.suggestions.some((s) => s.id === h.qid || s.follow_ups?.some((f) => f.id === h.qid)));
-  const lower = chosen.map((x) => x.toLowerCase());
-
-  const isPicked = (s: Chip) => lower.includes(s.label.toLowerCase()) || chosen.includes(s.id);
+  const has = (qid: string, label: string) => chosen.some((x) => sameHobby(x, { qid, label }));
+  const isPicked = (s: Chip) => has(s.id, s.label);
   const chip = (c: Category, s: Chip, key: string) => {
     const { label } = s;
     const description = s.description ?? undefined;
@@ -96,7 +96,7 @@ export function HobbyPicker({
           />
         </div>
         {query.length >= 2 ? (
-          <div className="mt-3 flex flex-wrap gap-2" aria-live="polite">
+          <div className="mt-3 flex flex-wrap gap-2">
             {matches.map(({ c, s }) => chip(c, s, `m-${c.id}-${s.id}`))}
             {!matches.some(({ s }) => s.label.toLowerCase() === query) ? (
               <button
@@ -126,13 +126,14 @@ export function HobbyPicker({
                       ? "Nothing found. You can still add your hobby by name."
                       : found && more.length > 0
                         ? "More results: pick the one you mean."
-                        : ""}
+                        : "Pick a match above, or add your own."}
             </p>
             {more.length > 0 ? (
               <ul className="mt-2 grid gap-2 sm:grid-cols-2">
                 {more.map((h) => {
-                  const picked = lower.includes(h.label.toLowerCase()) || chosen.includes(h.qid);
-                  const c = home(h);
+                  const picked = has(h.qid, h.label);
+                  // with one category open, a result most likely belongs to it
+                  const c = home(h) ?? (shown.length === 1 ? shown[0] : undefined);
                   return (
                     <li key={h.qid}>
                       <button

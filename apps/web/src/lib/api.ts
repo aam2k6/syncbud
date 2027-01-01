@@ -44,13 +44,14 @@ async function request<T>(path: string, schema: ZodType<T> | null, init: Request
     headers: { "Content-Type": "application/json", ...(init.headers ?? {}) },
     credentials: "omit",
   });
-  if (!res.ok) throw new ApiError(res.status, await errorMessage(res, `${init.method ?? "GET"} ${path} -> ${res.status}`));
+  if (!res.ok) throw new ApiError(res.status, await errorMessage(res));
   if (schema === null) return undefined as T;
   return schema.parse(await res.json());
 }
 
 /** The API's `detail` text is safe, learner-facing copy (for example a rate-limit message). */
-async function errorMessage(res: Response, fallback: string): Promise<string> {
+async function errorMessage(res: Response): Promise<string> {
+  const fallback = "Something went wrong. Please try again.";
   try {
     const body = (await res.json()) as { detail?: unknown };
     return typeof body.detail === "string" ? body.detail : fallback;
@@ -166,7 +167,7 @@ export async function uploadFile(token: string, file: File) {
     body: file,
     credentials: "omit",
   });
-  if (!res.ok) throw new ApiError(res.status, await errorMessage(res, "Upload failed"));
+  if (!res.ok) throw new ApiError(res.status, await errorMessage(res));
   return UploadCreated.parse(await res.json());
 }
 

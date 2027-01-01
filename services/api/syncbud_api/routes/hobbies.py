@@ -97,6 +97,7 @@ async def add_hobby(
     svc = _service(request)
     active = await svc.active(user.id)
     before = {h.id for h in active}
+    other_items: set[uuid.UUID] = set()
     if body.qid is not None:  # D-067: the same item picked from another card (Pokémon) is one hobby
         cache = request.app.state.hobby_cache
         for h in active:
@@ -104,8 +105,16 @@ async def add_hobby(
             if node is not None and node.qid == body.qid.root:
                 response.status_code = status.HTTP_200_OK
                 return await _hobby(request, h)
+            if node is not None and node.qid:
+                other_items.add(h.id)
     try:
-        h = await svc.add(user.id, body.label, [category_node_id(body.category)], body.source)
+        h = await svc.add(
+            user.id,
+            body.label,
+            [category_node_id(body.category)],
+            body.source,
+            other_items=other_items,
+        )
     except ProfileFullError as exc:
         raise HTTPException(
             status.HTTP_409_CONFLICT,

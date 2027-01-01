@@ -6,7 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 import uuid
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 
 from .bradley_terry import SOURCE_WEIGHT, Choice, fit, reorder_choices
 from .models import SOURCES, STATUSES, ProfileHobby, StoredChoice, now
@@ -59,9 +59,12 @@ class ProfileService:
         node_path: Sequence[uuid.UUID],
         source: str,
         status: str = "resolving",
+        other_items: Collection[uuid.UUID] = (),
     ) -> ProfileHobby:
         """Add a hobby at the end of the learner's order. The same hobby (same L1 node, or the
-        same label for an unlinked one) is not added twice: the existing row is returned."""
+        same label for an unlinked one) is not added twice: the existing row is returned.
+        `other_items`: hobbies known to be a different item, so a shared label is no match
+        (chess the game, Chess the musical; FR-HOB-3)."""
         if source not in SOURCES or status not in STATUSES:
             raise ValueError(f"bad source or status: {source!r}, {status!r}")
         label = " ".join(label.split())[:MAX_LABEL]
@@ -73,7 +76,8 @@ class ProfileService:
             same_node = (
                 len(h.node_path) > 1 and len(node_path) > 1 and h.node_path[1] == node_path[1]
             )
-            if same_node or h.label.casefold() == label.casefold():
+            same_label = h.label.casefold() == label.casefold() and h.id not in other_items
+            if same_node or same_label:
                 return h
         if len(rows) >= MAX_ACTIVE:
             raise ProfileFullError(f"at most {MAX_ACTIVE} hobbies")

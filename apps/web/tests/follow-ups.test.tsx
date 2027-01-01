@@ -6,6 +6,8 @@ import { describe, expect, it, vi } from "vitest";
 import { HobbyPicker } from "@/components/HobbyPicker";
 import { canAdd, type Hobby } from "@/lib/profile-store";
 
+vi.mock("@/lib/session", () => ({ useSession: () => ({ session: { status: "loading" } }) }));
+
 const cats: OnboardingCategoriesType["categories"] = [
   {
     id: "science_nature",
@@ -29,7 +31,7 @@ describe("D-067 follow-up chips", () => {
     expect(screen.queryByText("Amateur astronomy")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Astronomy" }));
     expect(onPick.mock.calls[0]?.[0]).toMatchObject({ qid: "Q333", label: "Astronomy", seed: true });
-    rerender(<HobbyPicker categories={cats} chosen={["Astronomy", "Q333"]} onPick={onPick} />);
+    rerender(<HobbyPicker categories={cats} chosen={[{ qid: "Q333", label: "Astronomy" }]} onPick={onPick} />);
     expect(screen.getByTestId("follow-ups").textContent).toContain("More specific than Astronomy");
     fireEvent.click(screen.getByRole("button", { name: "Amateur astronomy" }));
     expect(onPick.mock.calls[1]?.[0]).toMatchObject({ qid: "Q1640824" });
@@ -47,5 +49,7 @@ describe("D-067 one hobby per item", () => {
     const one: Hobby = { id: "a", qid: "Q864", label: "Pokémon", path: ["Games", "Pokémon"], status: "ready", source: "onboarding" };
     expect(canAdd([], { qid: "Q864", label: "Pokémon" }, 5).ok).toBe(true);
     expect(canAdd([one], { qid: "Q864", label: "Pokemon" }, 5).ok).toBe(false);
+    expect(canAdd([one], { qid: "Q9", label: "Pokémon" }, 5).ok).toBe(true); // another item, same name
+    expect(canAdd([one], { label: "pokémon" }, 5).ok).toBe(false); // typed name: the name decides
   });
 });

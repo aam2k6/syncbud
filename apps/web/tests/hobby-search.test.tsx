@@ -6,9 +6,10 @@ import { HobbyPicker } from "@/components/HobbyPicker";
 import { ApiError } from "@/lib/api";
 
 const search = vi.hoisted(() => vi.fn());
+const session = vi.hoisted(() => ({ current: { status: "ready", token: "tok" } as { status: string; token?: string } }));
+vi.mock("@/lib/session", () => ({ useSession: () => ({ session: session.current }) }));
 vi.mock("@/lib/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/api")>()),
-  storedToken: () => "tok",
   searchHobbies: search,
 }));
 
@@ -22,6 +23,7 @@ const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 beforeEach(() => {
   vi.useFakeTimers();
   search.mockReset();
+  session.current = { status: "ready", token: "tok" };
 });
 afterEach(() => vi.useRealTimers());
 
@@ -80,10 +82,48 @@ describe("FR-HOB-3 hobby search", () => {
   });
 
   it("shows the server's words when there were too many searches", async () => {
-    search.mockRejectedValue(new ApiError(429, "Too many searches. Wait a minute."));
+    search.mockRejectedValue(new ApiError(429, "Limit reached: 600 searches per hour. Please try again later."));
     render(<HobbyPicker categories={cats} chosen={[]} onPick={vi.fn()} />);
     type("kite");
     await wait(250);
-    expect(screen.getByText("Too many searches. Wait a minute.")).toBeTruthy();
+    expect(screen.getByText("Limit reached: 600 searches per hour. Please try again later.")).toBeTruthy();
+  });
+
+  it("keeps a look-alike pickable when its namesake is already chosen", async () => {
+    search.mockResolvedValue({ query: "chess", partial: false, results: [hit("Q2", "Chess", "1984 musical")] });
+    const onPick = vi.fn();
+    render(<HobbyPicker categories={cats} onlyCategories={["games"]} chosen={[{ qid: "Q1", label: "Chess" }]} onPick={onPick} />);
+    type("chess");
+    await wait(250);
+    const row = screen.getByText("1984 musical").closest("button")!;
+    expect(row.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(row);
+    expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ qid: "Q2", category: "games" })); // the one open category
+  });
+
+  it("gives a built-in hobby found under another name its own category", async () => {
+    search.mockResolvedValue({ query: "schach", partial: true, results: [hit("Q1", "Chess", "board game", true)] });
+    const onPick = vi.fn();
+    render(<HobbyPicker categories={cats} chosen={[]} onPick={onPick} />);
+    type("schach");
+    await wait(250);
+    expect(screen.getByText(/not answering right now/)).toBeTruthy(); // partial: says so, still lists what it has
+    fireEvent.click(screen.getByText("board game"));
+    expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ qid: "Q1", category: "games", seed: true }));
+  });
+
+  it("searches once the session arrives, and says so when it has ended", async () => {
+    session.current = { status: "loading" };
+    search.mockRejectedValue(new ApiError(401, "x"));
+    const ui = () => <HobbyPicker categories={cats} chosen={[]} onPick={vi.fn()} />;
+    const { rerender } = render(ui());
+    type("kite");
+    await wait(500);
+    expect(search).not.toHaveBeenCalled();
+    session.current = { status: "ready", token: "tok" };
+    rerender(ui());
+    await wait(250);
+    expect(search).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("You have been signed out. Reload the page to go on.")).toBeTruthy();
   });
 });

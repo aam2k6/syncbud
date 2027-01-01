@@ -131,7 +131,7 @@ export function AimComposer({ compact = false }: { compact?: boolean }) {
           className="h-4 w-4 accent-primary"
           data-testid="notes-opt-in"
         />
-        Also send parts of my notes to an outside AI service, for better results
+        Use my uploaded notes with the online AI for better results
       </label>
       <p role="alert" className="text-sm text-bad">
         {error}

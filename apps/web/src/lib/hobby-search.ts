@@ -4,7 +4,8 @@
 // server (Wikidata, cached there) 250 ms after the last key.
 import type { HobbySearchType } from "@syncbud/schemas";
 import { useEffect, useState } from "react";
-import { ApiError, searchHobbies, storedToken } from "./api";
+import { ApiError, searchHobbies } from "./api";
+import { useSession } from "./session";
 
 export const SEARCH_DELAY_MS = 250;
 export type HobbyHit = HobbySearchType["results"][number];
@@ -20,12 +21,12 @@ export interface SearchState {
 }
 
 export function useHobbySearch(query: string): SearchState | "searching" | null {
+  const { session } = useSession();
+  const token = session.status === "ready" ? session.token : null;
   const [state, setState] = useState<SearchState | null>(null);
   const active = query.length >= 2;
   useEffect(() => {
-    if (!active) return;
-    const token = storedToken();
-    if (!token) return;
+    if (!active || !token) return; // runs again once the session is there
     const abort = new AbortController();
     const timer = setTimeout(() => {
       searchHobbies(token, query, abort.signal).then(
@@ -34,7 +35,13 @@ export function useHobbySearch(query: string): SearchState | "searching" | null 
         },
         (err: unknown) => {
           if (abort.signal.aborted) return; // a newer key press replaced this search
-          const error = err instanceof ApiError && err.status === 429 ? err.message : undefined;
+          const status = err instanceof ApiError ? err.status : 0;
+          const error =
+            status === 429 && err instanceof Error
+              ? err.message
+              : status === 401
+                ? "You have been signed out. Reload the page to go on."
+                : undefined;
           setState({ query, hits: [], incomplete: true, error });
         },
       );
@@ -43,7 +50,8 @@ export function useHobbySearch(query: string): SearchState | "searching" | null 
       clearTimeout(timer);
       abort.abort();
     };
-  }, [active, query]);
+  }, [active, query, token]);
   if (!active) return null;
+  if (session.status === "error") return { query, hits: [], incomplete: true };
   return state?.query === query ? state : "searching";
 }

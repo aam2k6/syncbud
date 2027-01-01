@@ -211,3 +211,38 @@ def test_D_072_hobbies_carry_their_category_labels_and_item_for_the_ui(
         "/v1/me/hobbies", json={**body, "label": "go", "qid": None}, headers=bearer(token)
     )
     assert "description" not in created.json()
+
+
+def test_FR_HOB_3_look_alikes_are_two_hobbies(
+    client: TestClient, token: str, hobby_cache: InMemoryHobbyCache, profiles: Any
+) -> None:
+    import asyncio
+
+    def pick(qid: str) -> Any:
+        body = {"label": "Chess", "category": "games", "qid": qid, "source": "drawer"}
+        return client.post("/v1/me/hobbies", json=body, headers=bearer(token))
+
+    first = pick("Q718").json()
+    (row,) = profiles.rows.values()
+
+    async def resolved() -> None:
+        l1 = await hobby_cache.put_node(HobbyNode(uuid.uuid4(), "Chess", 1, "Q718"))
+        await profiles.update_hobby(row.id, node_path=[row.node_path[0], l1.id], status="ready")
+
+    asyncio.run(resolved())
+    musical = pick("Q1070890")
+    assert musical.status_code == 201 and musical.json()["id"] != first["id"]
+    assert pick("Q718").json()["id"] == first["id"]  # the same item is still one hobby
+
+
+def test_NFR_SEC_4_search_limit_is_plain_language(
+    client: TestClient, token: str, monkeypatch: Any
+) -> None:
+    import dataclasses
+
+    from syncbud_api import ratelimit
+
+    monkeypatch.setattr(ratelimit, "SEARCH", dataclasses.replace(ratelimit.SEARCH, limit=0))
+    r = client.get("/v1/hobbies/search?q=a", headers=bearer(token))
+    assert r.status_code == 429
+    assert r.json()["detail"] == "Limit reached: 0 searches per hour. Please try again later."

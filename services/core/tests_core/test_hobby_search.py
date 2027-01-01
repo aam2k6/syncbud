@@ -61,3 +61,8 @@ async def test_FR_HOB_3_short_queries_return_nothing_without_a_call() -> None:
     async with wikidata(calls) as http:
         assert await search.search(http, fakeredis.FakeAsyncRedis(), " c ") == ([], False)
     assert calls == []
+
+
+def test_FR_HOB_3_every_result_is_short_enough_to_add() -> None:
+    hit = search._clean({"id": "Q5", "label": "word " * 30})
+    assert hit is not None and len(hit.label) <= 80 and hit.label.endswith("…")

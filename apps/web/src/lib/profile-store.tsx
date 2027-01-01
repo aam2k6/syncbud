@@ -54,10 +54,15 @@ interface ProfileApi {
   choose: (winner: string, loser: string) => void;
 }
 
+/** The same hobby: the same item when both are known (two things can share a name), else the
+ * same name. */
+export const sameHobby = (a: { qid?: string; label: string }, b: { qid?: string; label: string }) =>
+  a.qid && b.qid ? a.qid === b.qid : a.label.toLowerCase() === b.label.toLowerCase();
+
 /** Local checks before asking the server (cap, the same item or name twice). */
 export function canAdd(list: Hobby[], h: { qid?: string; label: string }, cap: number): AddResult {
   if (list.length >= cap) return { ok: false, reason: `You can have at most ${cap} hobbies here.` };
-  if (list.some((x) => (h.qid && x.qid === h.qid) || x.label.toLowerCase() === h.label.toLowerCase()))
+  if (list.some((x) => sameHobby(x, h)))
     return { ok: false, reason: `${h.label} is already in your hobbies.` };
   return { ok: true };
 }
@@ -174,6 +179,13 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
             source: h.source,
             qid: h.qid ?? null,
           });
+          // Same name, another item, while the server is still looking up the first one: it
+          // cannot tell them apart yet and answers with the first.
+          const first = list.current.find((x) => x.id === row.id);
+          if (first && !sameHobby(first, h)) {
+            change((prev) => prev.filter((x) => x.id !== tmp.id));
+            return { ok: false, reason: `Still looking up your other “${h.label}”. Try again in a moment.` };
+          }
           // 200 means it was already there (the same item from another card): one row
           change((prev) => {
             const rest = prev.filter((x) => x.id !== tmp.id && x.id !== row.id);

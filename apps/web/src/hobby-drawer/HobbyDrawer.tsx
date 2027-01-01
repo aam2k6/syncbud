@@ -145,7 +145,7 @@ export function HobbyDrawer({ open, onClose, addCap }: { open: boolean; onClose:
               ) : categories ? (
                 <HobbyPicker
                   categories={categories}
-                  chosen={hobbies.flatMap((h) => (h.qid ? [h.label, h.qid] : [h.label]))}
+                  chosen={hobbies}
                   disabled={hobbies.length >= cap}
                   onPick={(p) => {
                     void add({ qid: p.qid, label: p.label, source: "drawer", category: p.category, description: p.description }, cap).then((res) =>

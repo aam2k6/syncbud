@@ -23,7 +23,7 @@ export default function AimPage() {
   const { byAim } = useCompileProgress();
   const [map, setMap] = useState<AimMapType | null>(null);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [tapped, setTapped] = useState(""); // a concept tapped while it was being prepared
   const token = session.status === "ready" ? session.token : null;
   const live = byAim[aimId];
   const status = map?.aim.status ?? "queued";
@@ -52,11 +52,21 @@ export default function AimPage() {
     (a: LearningAction) => {
       if (a.name !== "open_concept" || !map) return;
       const c = map.concepts.find((x) => x.node_id === a.context.node_id);
-      if (c?.state === "preparing") setNotice(`${c.label} is still being prepared. Pick another concept for now.`);
+      if (c?.state === "preparing") setTapped(c.node_id);
       else if (c) router.push(`/concepts/${c.concept_id}`);
     },
     [map, router],
   );
+
+  // gone by itself once that concept is ready
+  const waiting = map?.concepts.find((c) => c.node_id === tapped && c.state === "preparing");
+  const shown = Boolean(waiting);
+  useEffect(() => {
+    if (!shown) return;
+    const root = document.documentElement; // a focused control scrolls clear of the notice
+    root.style.scrollPaddingBottom = "8rem";
+    return () => void root.style.removeProperty("scroll-padding-bottom");
+  }, [shown]);
 
   const start = map?.concepts.find((c) => c.concept_id === map.start_concept_id);
   return (
@@ -114,10 +124,15 @@ export default function AimPage() {
             <A2uiView key={map.aim.aim_id} messages={map.a2ui} onAction={onAction} />
             {/* stays in view at the bottom: the tapped concept can be far below the top (D-036) */}
             <div role="status" className="sticky bottom-4 z-10">
-              {notice ? (
-                <p className="rounded-panel border border-line-strong bg-warn-soft p-4 font-semibold text-warn" data-testid="preparing-notice">
-                  {notice}
-                </p>
+              {waiting ? (
+                <div className="flex items-center justify-between gap-3 rounded-panel border border-line-strong bg-warn-soft p-4 text-warn">
+                  <p className="font-semibold" data-testid="preparing-notice">
+                    {waiting.label} is still being prepared. Pick another concept for now.
+                  </p>
+                  <button type="button" className={button.secondary} onClick={() => setTapped("")}>
+                    OK
+                  </button>
+                </div>
               ) : null}
             </div>
             {map.sources.length > 0 ? (

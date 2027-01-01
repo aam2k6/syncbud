@@ -223,7 +223,7 @@ describe("ADR-008 notes opt-in", () => {
     const { default: HomePage } = await import("@/app/home/page");
     wrap(<HomePage />);
     const box = (await screen.findByLabelText(
-      "Also send parts of my notes to an outside AI service, for better results",
+      "Use my uploaded notes with the online AI for better results",
     )) as HTMLInputElement;
     expect(screen.getByTestId("notes-privacy").textContent).toMatch(/unless you turn on/);
     await waitFor(() => expect(box.disabled).toBe(false));
@@ -308,6 +308,8 @@ describe("Aim page", () => {
     expect(await screen.findAllByText("Being prepared")).not.toHaveLength(0);
     fireEvent.click(await screen.findByRole("button", { name: /Posterior/ }));
     expect((await screen.findByTestId("preparing-notice")).textContent).toContain("Posterior is still being prepared");
+    fireEvent.click(screen.getByRole("button", { name: "OK" }));
+    expect(screen.queryByTestId("preparing-notice")).toBeNull();
     expect(push).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: /Prior/ }));
     await waitFor(() => expect(push).toHaveBeenCalledWith(`/concepts/${C0}`));
