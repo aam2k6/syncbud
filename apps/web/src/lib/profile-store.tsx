@@ -206,7 +206,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
             change((prev) => [...prev.filter((x) => x.id !== tmp.id), fromServer(row)]);
             return {
               ok: false,
-              reason: `A hobby called “${h.label}” is already in your hobbies${row.qid ? "" : " and is still being looked up"}. If it is a different one, remove it first.`,
+              reason: `A hobby called “${h.label}” is already in your hobbies${row.status === "resolving" ? " and is still being looked up" : ""}. If it is a different one, remove it first.`,
             };
           }
           change((prev) => {
