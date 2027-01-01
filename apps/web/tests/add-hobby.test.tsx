@@ -21,25 +21,51 @@ async function profile(rows: object[]) {
   return result;
 }
 
-beforeEach(() => api.createHobby.mockReset());
+beforeEach(() => {
+  api.createHobby.mockReset(); // braces: a returned mock would run as the clean-up
+});
 
 describe("D-116 adding a hobby that is already there", () => {
   it("a typed name the server knows under another title is 'already in your hobbies'", async () => {
     const known = row({ status: "ready", qid: "Q2736", labels: ["Association football"], node_path: ["n0", "n1"] });
     const r = await profile([known]);
-    api.createHobby.mockResolvedValue(known);
+    api.createHobby.mockResolvedValue({ row: known, created: false });
     const res = await act(() => r.current.add({ ...pick, label: "football" }));
     expect(res).toEqual({ ok: false, reason: "Association football is already in your hobbies." });
     expect(r.current.hobbies).toHaveLength(1);
   });
 
-  it("a look-alike picked while the first is being looked up asks to try again", async () => {
+  it("says so when a look-alike is picked while the first is being looked up", async () => {
     const r = await profile([]);
-    api.createHobby.mockResolvedValue(row({ label: "Chess" }));
+    api.createHobby.mockResolvedValueOnce({ row: row({ label: "Chess" }), created: true });
+    api.createHobby.mockResolvedValueOnce({ row: row({ label: "Chess" }), created: false });
     expect(await act(() => r.current.add({ ...pick, label: "Chess", qid: "Q718" }))).toEqual({ ok: true });
     const res = await act(() => r.current.add({ ...pick, label: "Chess", qid: "Q2" }));
-    expect(res).toMatchObject({ ok: false, reason: expect.stringContaining("Still looking up your other “Chess”") });
+    expect(res).toMatchObject({ ok: false, reason: expect.stringContaining("Your other “Chess” is still being looked up") });
     expect(r.current.hobbies).toHaveLength(1);
+  });
+
+  it("two quick picks sharing a name never turn the first into the second", async () => {
+    const r = await profile([]);
+    const answers: ((v: unknown) => void)[] = [];
+    api.createHobby.mockImplementation(() => new Promise((ok) => answers.push(ok)));
+    let game: unknown, musical: unknown;
+    await act(async () => {
+      void r.current.add({ ...pick, label: "Chess", qid: "Q718" }).then((x) => (game = x));
+      void r.current.add({ ...pick, label: "Chess", qid: "Q2" }).then((x) => (musical = x));
+    });
+    await act(async () => answers[1]!({ row: row({ label: "Chess" }), created: false })); // the second answer first
+    await act(async () => answers[0]!({ row: row({ label: "Chess" }), created: true }));
+    expect(game).toEqual({ ok: true });
+    expect(musical).toMatchObject({ ok: false });
+    expect(r.current.hobbies.map((h) => h.qid)).toEqual(["Q718"]);
+  });
+
+  it("shows a hobby whose first answer was lost", async () => {
+    const r = await profile([]);
+    api.createHobby.mockResolvedValue({ row: row({ label: "Go" }), created: false });
+    expect(await act(() => r.current.add({ ...pick, label: "Go" }))).toEqual({ ok: true });
+    expect(r.current.hobbies.map((h) => h.id)).toEqual([A]);
   });
 
   it("shows plain words, never a technical error", async () => {

@@ -10,10 +10,17 @@ Updated after every working step, so work can resume from here.
   twice-answered link refused. The judge also fails its own pair check (110 of 113, 3 false matches, D-114), so every score here can be too high:
   about 0.491 hosted and 0.728 local by a reviewer's reading. **Until the judge is repaired these scores decide nothing (ADR-012).** The repair comes right after the PR.
 - **"M1.5 part 1" PR (2027-01-01):** all three browser maps recorded again without the step; browser tests 12 of 12 with the new typed-answer test (D-103), database, sandbox and golden
-  sets pass; matcher pair check by ADR-012. Left: the final reviewer's recheck, then push and open the PR (text: `docs/plans/M1.5-pr-guide.md`). After it: the judge repair (D-115).
+  sets pass; matcher pair check by ADR-012. Merged on 1 Jan 2027 (PR #5). Now: the judge repair (D-115).
 - **Route to 0.90:** v3 key terms (D-096), with a repeat filter, and the same blind check of its added ideas before anything ships.
 
-## Active branch (Akul, 2026-12-23: M2 in parallel while M1.5 waits on hosted quota)
+## M2 now (1 Jan 2027): brought up to date with main, screens reviewed
+- M1.5 part 1 is merged (PR #5, `7f7d7af`; all 15 checks on main green). M2 has it, and adds migration 0007 after M1.5's 0006.
+- Look review, delegated by Akul to fresh reviewer agents (AI checks, D-116): approved after fixes. Main finds: the picker's search never asked the server (FR-HOB-3), two
+  hobbies sharing a name blocked each other, and two screens promised hobby-matched lessons before M3. All fixed.
+- **Left for M2:** the 5-person usability test (Akul; `docs/usability/M2-test-script.md`), then Akul merges PR #4. Real sign-in apps wait for the deploy.
+- **M1.5 part 2** goes on next to it, on its own branch (`m1.5-judge`): the judge repair (D-115).
+
+## M2 history, 23-24 December 2026
 - Active: `m2-hobbies` again since 00:35 UTC 2026-12-24 (earlier 21:10-00:00 UTC 2026-12-23):
   M1.5 spent today's hosted quota by 00:28 UTC (D-061 on m1.5) and resumes 00:30 UTC
   2026-12-25. Own Compose project `syncbud-m2`; the worker image is tagged `:m2` via a local

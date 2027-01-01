@@ -38,13 +38,18 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, schema: ZodType<T> | null, init: RequestInit = {}): Promise<T> {
+async function send(path: string, init: RequestInit = {}): Promise<Response> {
   const res = await fetch(`${API_URL}${path}`, {
     ...init,
     headers: { "Content-Type": "application/json", ...(init.headers ?? {}) },
     credentials: "omit",
   });
   if (!res.ok) throw new ApiError(res.status, await errorMessage(res));
+  return res;
+}
+
+async function request<T>(path: string, schema: ZodType<T> | null, init: RequestInit = {}): Promise<T> {
+  const res = await send(path, init);
   if (schema === null) return undefined as T;
   return schema.parse(await res.json());
 }
@@ -175,8 +180,11 @@ export async function uploadFile(token: string, file: File) {
 // ---- hobby profile (FR-PROF, FR-INT-5, D-072) ----
 export const getHobbies = (token: string) => request("/v1/me/hobbies", HobbyProfile, { headers: auth(token) });
 
-export const createHobby = (token: string, body: HobbyCreateType) =>
-  request("/v1/me/hobbies", UserHobby, { method: "POST", headers: auth(token), body: JSON.stringify(body) });
+/** `created`: false when the server answered with a hobby the learner already has (200, not 201). */
+export async function createHobby(token: string, body: HobbyCreateType) {
+  const res = await send("/v1/me/hobbies", { method: "POST", headers: auth(token), body: JSON.stringify(body) });
+  return { row: UserHobby.parse(await res.json()), created: res.status === 201 };
+}
 
 export const deleteHobby = (token: string, id: string, purgeHistory: boolean) =>
   request(`/v1/me/hobbies/${encodeURIComponent(id)}?purge_history=${purgeHistory}`, null, {

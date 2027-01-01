@@ -66,7 +66,7 @@ class FakeEventSource {
 }
 
 // A tiny in-memory /v1/me/hobbies (D-072): linked at once, with two parts per hobby.
-type Row = Awaited<ReturnType<typeof api.createHobby>>;
+type Row = Awaited<ReturnType<typeof api.createHobby>>["row"];
 let rows: Row[] = [];
 const L0 = "00000000-0000-4000-8000-000000000000";
 function fakeHobbyServer() {
@@ -80,7 +80,7 @@ function fakeHobbyServer() {
       removed_at: null, category: body.category, labels: [body.label], qid: body.qid ?? null,
     };
     rows = [...rows, row];
-    return row;
+    return { row, created: true };
   });
   mocked(api.deleteHobby).mockImplementation(async (_t, hid) => {
     rows = rows.filter((r) => r.id !== hid);

@@ -19,7 +19,7 @@ you. I'll mostly stay quiet."
 | # | Task (read aloud) | Time it? | What to watch |
 |---|---|---|---|
 | 1 | "Something you'd like to learn, or are learning at school or work: set the app up to teach you that." | Yes: aim box shown → Start pressed | Where they hesitate; whether they type an aim straight away; any step they go back to |
-| 2 | (during 1, no prompt) | | Do they find their hobbies among the cards and chips, or use search? Do they understand the versus round (tap, swipe or arrow keys)? Do they read the "You'll learn through…" line? |
+| 2 | (during 1, no prompt) | | Do they find their hobbies among the cards and chips, or use search? Do they understand the versus round (tap, swipe or arrow keys)? Do they find Next without help (on a laptop it can be below the screen)? Do they use the search and understand its results? |
 | 3 | "You also like a hobby you didn't pick. Add it." | Yes: task read → hobby shown in the list | Do they find the Hobbies button in the header? Mobile: do they notice the tray scrolls? |
 | 4 | "Now remove one hobby you don't care about much." | No | Is ✕ clear? Do they expect a confirm? |
 | 5 | "What is the app doing right now? How long will it take?" (on the waiting page) | No | Do they read the checklist? Do they think the page is stuck? Would they leave and come back? |
@@ -28,7 +28,7 @@ If someone is stuck for 60 s, give one hint and mark the task "assisted". If sti
 move on.
 
 ## Questions afterwards (4 min)
-1. "In one sentence, what does this app do?" (Did they get "learning through hobbies"?)
+1. "In one sentence, what does this app do?" (Did they get "learning through hobbies"? Lessons matched to a hobby come with M3: until then they are plain, and the app says so.)
 2. "Was anything confusing or slow?"
 3. "Did the hobby step feel like a game or like a form?" (1 = form, 5 = game)
 4. "Did anything seem made up or wrong for your hobby?"

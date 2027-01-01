@@ -54,10 +54,12 @@ interface ProfileApi {
   choose: (winner: string, loser: string) => void;
 }
 
+const sameName = (a: { label: string }, b: { label: string }) => a.label.toLowerCase() === b.label.toLowerCase();
+
 /** The same hobby: the same item when both are known (two things can share a name), else the
  * same name. */
 export const sameHobby = (a: { qid?: string; label: string }, b: { qid?: string; label: string }) =>
-  a.qid && b.qid ? a.qid === b.qid : a.label.toLowerCase() === b.label.toLowerCase();
+  a.qid && b.qid ? a.qid === b.qid : sameName(a, b);
 
 /** Local checks before asking the server (cap, the same item or name twice). */
 export function canAdd(list: Hobby[], h: { qid?: string; label: string }, cap: number): AddResult {
@@ -165,7 +167,6 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         if (!token) return { ok: false, reason: "Still connecting. Try again in a moment." };
         const check = canAdd(list.current, h, cap);
         if (!check.ok) return check;
-        const before = list.current;
         const tmp: Hobby = {
           ...h,
           id: `pending-${crypto.randomUUID()}`,
@@ -174,14 +175,17 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         };
         change((prev) => [...prev, tmp]);
         try {
-          const row = await createHobby(token, {
+          const { row, created } = await createHobby(token, {
             label: h.label,
             category: h.category as never,
             source: h.source,
             qid: h.qid ?? null,
           });
-          // the answer is a hobby that was already there: nothing was added
-          const first = before.find((x) => x.id === row.id);
+          // An entry for the hobby that was already there: this row, or one whose own add is
+          // still on its way (two quick picks). None: an earlier answer was lost, so show it now.
+          const first = created
+            ? undefined
+            : list.current.find((x) => x.id !== tmp.id && (x.id === row.id || sameName(x, h)));
           if (first) {
             change((prev) => prev.filter((x) => x.id !== tmp.id));
             // Two items sharing a name: until the first is looked up, the server cannot tell
@@ -190,7 +194,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
             return {
               ok: false,
               reason: lookAlike
-                ? `Still looking up your other “${h.label}”. Try again in a moment.`
+                ? `Your other “${h.label}” is still being looked up, so the two cannot be told apart yet. Add this one later, or remove the other first.`
                 : `${first.label} is already in your hobbies.`,
             };
           }
