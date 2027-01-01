@@ -200,11 +200,14 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
                 : `${first.label} is already in your hobbies.`,
             };
           }
-          // No entry, so an earlier answer was lost: show the row, unless it may be another item.
+          // No entry, so an earlier answer was lost: show the row. Before it is looked up it may be
+          // this item or another one with the same name: shown as the server has it, and said so.
           if (!created && h.qid && row.qid !== h.qid) {
-            change((prev) => prev.filter((x) => x.id !== tmp.id));
-            await reload().catch(() => {});
-            return { ok: false, reason: `You already have a hobby called “${h.label}”. To add this one, remove the other first.` };
+            change((prev) => [...prev.filter((x) => x.id !== tmp.id), fromServer(row)]);
+            return {
+              ok: false,
+              reason: `A hobby called “${h.label}” is already in your hobbies${row.qid ? "" : " and is still being looked up"}. If it is a different one, remove it first.`,
+            };
           }
           change((prev) => {
             const rest = prev.filter((x) => x.id !== tmp.id && x.id !== row.id);

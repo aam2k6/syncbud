@@ -76,14 +76,25 @@ describe("D-116 adding a hobby that is already there", () => {
     expect(r.current.hobbies.map((h) => h.qid)).toEqual(["Q718", "Q2"]);
   });
 
-  it("never shows an unknown first hobby as the one just picked", async () => {
+  it("a retry before the look-up says what is known, and shows the hobby", async () => {
+    // the same item or another with its name: the server cannot say yet
     const r = await profile([]);
-    const first = row({ label: "Chess" }); // added earlier, its answer lost, not looked up yet
-    api.getHobbies.mockResolvedValue({ hobbies: [first] });
-    api.createHobby.mockResolvedValue({ row: first, created: false });
-    const res = await act(() => r.current.add({ ...pick, label: "Chess", qid: "Q2" }));
-    expect(res).toMatchObject({ ok: false, reason: expect.stringContaining("already have a hobby called") });
+    api.createHobby.mockResolvedValue({ row: row({ label: "Chess", qid: null }), created: false });
+    const res = await act(() => r.current.add({ ...pick, label: "Chess", qid: "Q718" }));
+    expect(res).toEqual({
+      ok: false,
+      reason: "A hobby called “Chess” is already in your hobbies and is still being looked up. If it is a different one, remove it first.",
+    });
     expect(r.current.hobbies.map((h) => [h.id, h.qid])).toEqual([[A, undefined]]);
+  });
+
+  it("the same for a retried look-alike next to a settled first hobby", async () => {
+    const r = await profile([row({ label: "Chess", qid: "Q718", status: "ready", labels: ["Chess"], node_path: ["n0", "n1"] })]);
+    const second = "7c9e6679-7425-40de-944b-e07fc1f90ae8";
+    api.createHobby.mockResolvedValue({ row: row({ id: second, label: "Chess", qid: null }), created: false });
+    const res = await act(() => r.current.add({ ...pick, label: "Chess", qid: "Q2" }));
+    expect(res).toMatchObject({ ok: false, reason: expect.stringContaining("is still being looked up") });
+    expect(r.current.hobbies.map((h) => h.id)).toEqual([A, second]);
   });
 
   it("shows plain words, never a technical error", async () => {
