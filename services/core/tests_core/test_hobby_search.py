@@ -160,5 +160,8 @@ async def test_FR_HOB_3_lookups_are_shared_capped_and_stopped(
         assert len(search._late) == search.MAX_LOOKUPS
         await asyncio.sleep(0.5)  # the calls themselves go out a moment later
         assert len(calls) == search.MAX_LOOKUPS
+        monkeypatch.setattr(search, "WIKIDATA_BUDGET_S", 1.0)
+        await redis.set(search._cache_key("zzz known"), "[]")
+        assert await search.search(http, redis, "zzz known") == ([], False)  # not held up
         await search.stop_lookups()
     assert not search._late

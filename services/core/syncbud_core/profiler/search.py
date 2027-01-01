@@ -104,11 +104,11 @@ async def _pause(redis: Any, retry_after: str = "") -> None:
     await redis.set(PAUSE_KEY, "1", ex=min(max(wait, 1), PAUSE_MAX_S))
 
 
+def _cache_key(q: str) -> str:
+    return f"syncbud:hobby-search:v2:{q.casefold()}"
+
+
 async def wikidata_hits(http: httpx.AsyncClient, redis: Any, q: str) -> list[Hit]:
-    key = f"syncbud:hobby-search:v2:{q.casefold()}"
-    cached = await redis.get(key)
-    if cached is not None:
-        return [Hit(**h) for h in json.loads(cached)]
     if await redis.get(PAUSE_KEY) is not None:
         raise WikipediaAPIError("paused")
     params = _params(
@@ -135,7 +135,7 @@ async def wikidata_hits(http: httpx.AsyncClient, redis: Any, q: str) -> list[Hit
     if not isinstance(rows, list):
         raise WikipediaAPIError("unexpected-shape")
     hits = [h for x in rows if isinstance(x, dict) and (h := _clean(x))]
-    await redis.set(key, json.dumps([asdict(h) for h in hits]), ex=CACHE_TTL_S)
+    await redis.set(_cache_key(q), json.dumps([asdict(h) for h in hits]), ex=CACHE_TTL_S)
     return hits
 
 
@@ -162,6 +162,14 @@ def _shared_lookup(http: httpx.AsyncClient, redis: Any, q: str) -> asyncio.Task[
     return task
 
 
+async def _cached_or_lookup(http: httpx.AsyncClient, redis: Any, q: str) -> list[Hit]:
+    cached = await redis.get(_cache_key(q))  # first: a known answer never waits for the cap
+    if cached is not None:
+        return [Hit(**h) for h in json.loads(cached)]
+    # a late reply still counts: it fills the cache for the next try, or sets the pause
+    return await asyncio.shield(_shared_lookup(http, redis, q))
+
+
 async def stop_lookups() -> None:
     """Before the http and redis clients close."""
     tasks = list(_late.values())
@@ -181,9 +189,7 @@ async def search(
     if len(hits) >= LIMIT:
         return hits, False
     try:
-        # a late reply still counts: it fills the cache for the next try, or sets the pause
-        task = _shared_lookup(http, redis, q)
-        more = await asyncio.wait_for(asyncio.shield(task), WIKIDATA_BUDGET_S)
+        more = await asyncio.wait_for(_cached_or_lookup(http, redis, q), WIKIDATA_BUDGET_S)
     except (TimeoutError, httpx.HTTPError, WikipediaAPIError) as exc:
         log.info("hobby_search.partial", error=type(exc).__name__)
         return hits, True
