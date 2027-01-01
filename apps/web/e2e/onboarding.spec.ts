@@ -32,7 +32,7 @@ test.describe("FR-HOB-1 onboarding", () => {
       await page.getByTestId("step-versus").getByRole("button").first().click();
     }
     await expect(page.getByTestId("step-preview")).toBeVisible();
-    await expect(page.getByTestId("preview")).toContainText("Ready to learn through");
+    await expect(page.getByTestId("preview")).toContainText("until we have a checked match for");
     await expectNoAxeViolations(page);
 
     await page.getByRole("button", { name: "Start" }).click();
@@ -43,7 +43,7 @@ test.describe("FR-HOB-1 onboarding", () => {
     await page.waitForURL("**/home");
     await expect(page.getByTestId("home-hobbies")).toContainText("Among Us");
     await expect(page.getByTestId("aim-list")).toContainText("Bayes' theorem");
-    await expect(page.getByTestId("stream-status")).toContainText("live");
+    await expect(page.getByTestId("stream-status")).toHaveAttribute("data-stream", "live");
     await expectNoAxeViolations(page);
   });
 
@@ -55,7 +55,7 @@ test.describe("FR-HOB-1 onboarding", () => {
     await expect(page.getByRole("button", { name: "Skip", exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Next", exact: true })).toBeDisabled();
     await page.getByRole("button", { name: "Among Us" }).click();
-    await page.getByRole("button", { name: "Football" }).click();
+    await page.getByRole("button", { name: "Basketball", exact: true }).click();
     await next(page);
     await expect(page.getByTestId("step-versus")).toBeVisible();
     await skip(page); // versus
@@ -91,6 +91,19 @@ test.describe("FR-HOB-1 onboarding", () => {
     expect(await remaining.count()).toBeGreaterThan(0);
   });
 
+  test("FR-HOB-3: search shows results with descriptions; picking one fills a slot", async ({ page }) => {
+    await startFresh(page);
+    await page.getByRole("button", { name: "Decide later" }).click();
+    await page.getByRole("button", { name: /Games/ }).click();
+    await next(page);
+    await page.getByLabel("Search for any hobby").fill("kites");
+    const results = page.getByTestId("search-results");
+    await expect(results.getByText("water sport using a kite and a board")).toBeVisible();
+    await expectNoAxeViolations(page);
+    await results.getByRole("button", { name: /Kitesurfing/ }).click();
+    await expect(page.getByTestId("loadout-bar").getByText("1 of 5 hobby slots filled")).toBeAttached();
+  });
+
   test("keyboard only: whole flow without a mouse, versus by arrow keys", async ({ page }) => {
     await startFresh(page);
     // The aim field takes focus on load; typing before hydration focuses it is lost.
@@ -102,7 +115,7 @@ test.describe("FR-HOB-1 onboarding", () => {
       for (let i = 0; i < 80; i++) {
         await page.keyboard.press("Tab");
         const focused = await page.evaluate(() => document.activeElement?.textContent?.trim() ?? "");
-        if (focused.includes(name)) return page.keyboard.press("Enter");
+        if (focused === name) return page.keyboard.press("Enter");
       }
       throw new Error(`could not reach "${name}" by Tab`);
     };

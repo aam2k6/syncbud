@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/api/HobbyChildren.json",
+  "title": "HobbyChildren",
+  "description": "L2 or L3 chips for a hobby node (GET /v1/hobbies/{node_id}/children, FR-HOB-4).",
+  "type": "object",
+  "properties": {
+    "node_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "children": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "node_id",
+          "label",
+          "depth"
+        ],
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+          },
+          "depth": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 3
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "node_id",
+    "children"
+  ],
+  "additionalProperties": false
+}

@@ -1,17 +1,27 @@
 // Typed client for the SyncBud API. Every response is validated with the generated
 // zod schemas (SRS 9.2). Auth is a guest bearer token kept in localStorage (FR-ONB-2).
 import {
+  AccountSession,
   ActionResult,
+  AuthProviders,
+  AuthStart,
   AimList,
   AimMap,
   AimSummary,
   ConceptView,
+  HobbyChildren,
+  HobbyProfile,
+  HobbySearch,
   Me,
   OnboardingCategories,
   SessionCreated,
   StreamTicket,
   UploadCreated,
+  UserHobby,
   type ActionRequestType,
+  type HobbyCreateType,
+  type PairwiseRequestType,
+  type AuthProvidersType,
   type OnboardingProgressType,
 } from "@syncbud/schemas";
 import type { ZodType } from "zod/v4";
@@ -28,19 +38,26 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, schema: ZodType<T> | null, init: RequestInit = {}): Promise<T> {
+async function send(path: string, init: RequestInit = {}): Promise<Response> {
   const res = await fetch(`${API_URL}${path}`, {
     ...init,
     headers: { "Content-Type": "application/json", ...(init.headers ?? {}) },
     credentials: "omit",
   });
-  if (!res.ok) throw new ApiError(res.status, await errorMessage(res, `${init.method ?? "GET"} ${path} -> ${res.status}`));
+  if (!res.ok) throw new ApiError(res.status, await errorMessage(res));
+  return res;
+}
+
+async function request<T>(path: string, schema: ZodType<T> | null, init: RequestInit = {}): Promise<T> {
+  const res = await send(path, init);
   if (schema === null) return undefined as T;
   return schema.parse(await res.json());
 }
 
 /** The API's `detail` text is safe, learner-facing copy (for example a rate-limit message). */
-async function errorMessage(res: Response, fallback: string): Promise<string> {
+async function errorMessage(res: Response): Promise<string> {
+  if (res.status === 401) return "You have been signed out. Reload the page to go on.";
+  const fallback = "Something went wrong. Please try again.";
   try {
     const body = (await res.json()) as { detail?: unknown };
     return typeof body.detail === "string" ? body.detail : fallback;
@@ -85,7 +102,29 @@ export async function ensureSession(): Promise<{ token: string; me: Me }> {
   return { token: created.token, me: await getMe(created.token) };
 }
 
+// FR-ONB-3 sign-in (D-065): the account token replaces the guest token in localStorage.
+export type ProviderName = AuthProvidersType["providers"][number];
+
+export const getAuthProviders = () => request("/v1/auth/providers", AuthProviders);
+
+export const startSignIn = (token: string, provider: ProviderName) =>
+  request(`/v1/auth/${provider}/start`, AuthStart, { method: "POST", headers: auth(token) });
+
+export async function finishSignIn(token: string, provider: ProviderName, code: string, state: string) {
+  const account = await request(`/v1/auth/${provider}/callback`, AccountSession, {
+    method: "POST",
+    headers: auth(token),
+    body: JSON.stringify({ code, state }),
+  });
+  window.localStorage.setItem(TOKEN_KEY, account.token);
+  return account;
+}
+
 export const getCategories = () => request("/v1/onboarding/categories", OnboardingCategories);
+
+/** FR-HOB-3: built-in hobbies first, then Wikidata, each with a short description. */
+export const searchHobbies = (token: string, q: string, signal?: AbortSignal) =>
+  request(`/v1/hobbies/search?q=${encodeURIComponent(q)}`, HobbySearch, { headers: auth(token), signal });
 
 export const postProgress = (token: string, body: OnboardingProgressType) =>
   request("/v1/onboarding/progress", null, {
@@ -134,6 +173,34 @@ export async function uploadFile(token: string, file: File) {
     body: file,
     credentials: "omit",
   });
-  if (!res.ok) throw new ApiError(res.status, await errorMessage(res, "Upload failed"));
+  if (!res.ok) throw new ApiError(res.status, await errorMessage(res));
   return UploadCreated.parse(await res.json());
 }
+
+// ---- hobby profile (FR-PROF, FR-INT-5, D-072) ----
+export const getHobbies = (token: string) => request("/v1/me/hobbies", HobbyProfile, { headers: auth(token) });
+
+/** `created`: false when the server answered with a hobby the learner already has (200, not 201). */
+export async function createHobby(token: string, body: HobbyCreateType) {
+  const res = await send("/v1/me/hobbies", { method: "POST", headers: auth(token), body: JSON.stringify(body) });
+  return { row: UserHobby.parse(await res.json()), created: res.status === 201 };
+}
+
+export const deleteHobby = (token: string, id: string, purgeHistory: boolean) =>
+  request(`/v1/me/hobbies/${encodeURIComponent(id)}?purge_history=${purgeHistory}`, null, {
+    method: "DELETE",
+    headers: auth(token),
+  });
+
+export const goDeeper = (token: string, id: string, nodeId: string) =>
+  request(`/v1/me/hobbies/${encodeURIComponent(id)}`, UserHobby, {
+    method: "PATCH",
+    headers: auth(token),
+    body: JSON.stringify({ node_id: nodeId }),
+  });
+
+export const sendPairwise = (token: string, body: PairwiseRequestType) =>
+  request("/v1/me/hobbies/pairwise", HobbyProfile, { method: "POST", headers: auth(token), body: JSON.stringify(body) });
+
+export const getHobbyChildren = (token: string, nodeId: string) =>
+  request(`/v1/hobbies/${encodeURIComponent(nodeId)}/children`, HobbyChildren, { headers: auth(token) });

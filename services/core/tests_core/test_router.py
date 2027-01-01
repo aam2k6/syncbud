@@ -453,6 +453,16 @@ async def test_D_031_queued_local_calls_do_not_time_out_while_waiting() -> None:
     assert [x.provider for x in res] == ["local"] * 3 and not t.overlap
 
 
+async def test_D_076_a_long_background_call_can_ask_for_more_local_time() -> None:
+    r = Router(RouterConfig(LOCAL, local_timeout_s=0.1), SlowLocal(0.3))
+    with pytest.raises(LLMError):
+        await r.structured(SafetyVerdict, "S", SCHEMA, MSGS, allow_hosted=False)
+    res = await r.structured(
+        SafetyVerdict, "S", SCHEMA, MSGS, allow_hosted=False, local_timeout_s=1.0
+    )
+    assert res.provider == "local"
+
+
 async def test_D_041_hosted_gpt_oss_gets_room_for_reasoning_tokens() -> None:
     from syncbud_core.llm.router import REASONING_ALLOWANCE
 

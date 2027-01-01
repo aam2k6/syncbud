@@ -1,0 +1,18 @@
+{
+ "query": "climb",
+ "partial": false,
+ "results": [
+  {
+   "qid": "Q852989",
+   "label": "Bouldering",
+   "description": "form of rock climbing",
+   "seed": true
+  },
+  {
+   "qid": "Q1427951",
+   "label": "Climbing wall",
+   "description": null,
+   "seed": false
+  }
+ ]
+}

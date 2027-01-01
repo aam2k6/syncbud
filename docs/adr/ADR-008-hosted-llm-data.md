@@ -25,8 +25,9 @@ logging off. Source: https://console.groq.com/docs/your-data (checked 2026-12-21
    better results". Only when it is on may upload excerpts (and text derived from them) go to
    the hosted model. Stored as `users.hosted_notes_opt_in` (migration 0003), changed with
    `PATCH /v1/me/settings`, returned by `GET /v1/me`.
-3. **The upload UI shows a one-line notice**: "Your notes are read only by SyncBud's own model
-   unless you turn on the setting below", with the toggle under it.
+3. **The upload UI shows a one-line notice**: "Your notes stay inside SyncBud unless you turn on
+   the setting below" (D-116; first "read only by SyncBud's own model", a term learners
+   should not meet), with the toggle under it.
 4. **Enforcement in the compiler:**
    - When an aim has uploads and the learner has not opted in, every LLM call after grounding
      is local-only (`allow_hosted=False`).

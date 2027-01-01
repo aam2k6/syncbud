@@ -1,0 +1,380 @@
+{
+ "sport": {
+  "hobby_node_id": "83c3f0fe-2875-51df-9f6f-fcb0a5f29393",
+  "depth": 1,
+  "label": "Sport",
+  "elements": [
+   {
+    "id": "e1",
+    "kind": "entity",
+    "name": "goalpost",
+    "description": "A physical structure marking the boundary of a playing area.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Sport",
+      "passage_hash": "2d15ce9b5091623bfc6aa9ae1af57dd024b44684cbeb479c7256e0e43f57de95"
+     }
+    ]
+   },
+   {
+    "id": "e2",
+    "kind": "role",
+    "name": "player",
+    "description": "An individual who participates in a sport.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Sport",
+      "passage_hash": "3288bc22c289be89f44ba04da2e3a7e3840422debcfef7247a76090d15a47490"
+     }
+    ]
+   },
+   {
+    "id": "e3",
+    "kind": "action",
+    "name": "scoring",
+    "description": "An action that contributes to winning a match.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Sport",
+      "passage_hash": "be5bdfa4b09aec359d014c15a16d02db4ece08621aa4f1afe979e13151e43303"
+     }
+    ]
+   },
+   {
+    "id": "e4",
+    "kind": "rule",
+    "name": "fair play",
+    "description": "A principle ensuring competition is conducted justly.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Sport",
+      "passage_hash": "be5bdfa4b09aec359d014c15a16d02db4ece08621aa4f1afe979e13151e43303"
+     }
+    ]
+   },
+   {
+    "id": "e5",
+    "kind": "tension_mechanic",
+    "name": "tie-breaker",
+    "description": "A method used to determine a winner when a match ends in a draw.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Sport",
+      "passage_hash": "2d15ce9b5091623bfc6aa9ae1af57dd024b44684cbeb479c7256e0e43f57de95"
+     }
+    ]
+   }
+  ],
+  "relations": [],
+  "fetched_at": "2026-12-23T21:39:19.856732Z"
+ },
+ "story": {
+  "hobby_node_id": "17fd0f74-7e19-5a02-937d-660557767237",
+  "depth": 1,
+  "label": "Narrative",
+  "elements": [
+   {
+    "id": "e1",
+    "kind": "entity",
+    "name": "story",
+    "description": "A sequence of connected events told in a narrative form.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Narrative",
+      "passage_hash": "2444a959d947c586fa0652a53ba86f7704edf1a97a4ed274adfca112ca4b31f9"
+     }
+    ]
+   },
+   {
+    "id": "e2",
+    "kind": "role",
+    "name": "narrator",
+    "description": "A person who tells a story to an audience.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Narrative",
+      "passage_hash": "a13a7cb8faecab4b5c03d927600516f7a76f2ef9626d99a40af384c50d1f3594"
+     }
+    ]
+   },
+   {
+    "id": "e3",
+    "kind": "action",
+    "name": "telling",
+    "description": "The act of conveying a story to an audience.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Narrative",
+      "passage_hash": "ff2815b0301cb87686757ffd98dc157a12ef947f37c807dabbe41eaa458f19f6"
+     }
+    ]
+   }
+  ],
+  "relations": [],
+  "fetched_at": "2026-12-23T21:40:01.198544Z"
+ },
+ "music": {
+  "hobby_node_id": "e57450aa-0359-5003-b413-2a7288184995",
+  "depth": 1,
+  "label": "Music",
+  "elements": [
+   {
+    "id": "e1",
+    "kind": "role",
+    "name": "composer",
+    "description": "A person who creates music pieces.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Music",
+      "passage_hash": "9a43849fdab1a3f5a3d01afd0f078205a892ad3807e085b616a0f0f4e643f600"
+     }
+    ]
+   },
+   {
+    "id": "e2",
+    "kind": "action",
+    "name": "composing",
+    "description": "Creating music from scratch, either in mind or with notation.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Music",
+      "passage_hash": "9a43849fdab1a3f5a3d01afd0f078205a892ad3807e085b616a0f0f4e643f600"
+     }
+    ]
+   },
+   {
+    "id": "e3",
+    "kind": "rule",
+    "name": "cultural transmission",
+    "description": "Music techniques are passed down through cultural traditions.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Music",
+      "passage_hash": "40f12c1d0d28a87fd796725a6dc2037473cf7572e724e6c0c9225af17f7e90d1"
+     }
+    ]
+   },
+   {
+    "id": "e4",
+    "kind": "tension_mechanic",
+    "name": "performance vs. notation",
+    "description": "Composers may choose to create music in memory or with written scores.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Music",
+      "passage_hash": "9a43849fdab1a3f5a3d01afd0f078205a892ad3807e085b616a0f0f4e643f600"
+     }
+    ]
+   }
+  ],
+  "relations": [],
+  "fetched_at": "2026-12-23T21:40:45.886927Z"
+ },
+ "game": {
+  "hobby_node_id": "5c75bfbe-16b5-5668-b3a6-5061aec0c2d6",
+  "depth": 1,
+  "label": "Game",
+  "elements": [
+   {
+    "id": "e1",
+    "kind": "entity",
+    "name": "ball",
+    "description": "A physical object used in many sports and games.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Game",
+      "passage_hash": "44f918c69cc086446f0b2a33569bd1108d2ceacdd1aca2ed750b0a2929fb4a42"
+     }
+    ]
+   },
+   {
+    "id": "e2",
+    "kind": "role",
+    "name": "player",
+    "description": "A person who participates in a game with defined actions and goals.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Game",
+      "passage_hash": "6aa38915ae463fe7c60fd728891464270601a9903c9854a8ee1da793d98854d2"
+     }
+    ]
+   },
+   {
+    "id": "e3",
+    "kind": "action",
+    "name": "checkmate",
+    "description": "A move in chess that ends the game by capturing the opponent's king.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Game",
+      "passage_hash": "b53bebb782798174061c3a3f0d569538ad9a0517e17591b8ee245a349ea93cf8"
+     }
+    ]
+   },
+   {
+    "id": "e4",
+    "kind": "rule",
+    "name": "win condition",
+    "description": "A condition that determines when a player wins a game.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Game",
+      "passage_hash": "b53bebb782798174061c3a3f0d569538ad9a0517e17591b8ee245a349ea93cf8"
+     }
+    ]
+   },
+   {
+    "id": "e5",
+    "kind": "tension_mechanic",
+    "name": "rule changes",
+    "description": "Players can propose and vote on altering game rules during play.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Game",
+      "passage_hash": "d06407e1f2e32bd5eef5768bdea959d1a8515692234fb04bcf75990d612d0fcd"
+     }
+    ]
+   }
+  ],
+  "relations": [],
+  "fetched_at": "2026-12-23T21:41:44.319254Z"
+ },
+ "craft": {
+  "hobby_node_id": "cb66ae1b-b425-5dd2-aae2-4ea572fa231f",
+  "depth": 1,
+  "label": "Handicraft",
+  "elements": [
+   {
+    "id": "e1",
+    "kind": "entity",
+    "name": "Dhokra",
+    "description": "An ancient Indian metal casting technique still in use.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Handicraft",
+      "passage_hash": "0e7474ab25a82f27e73b10d076d14d5b2603f972c68dac41aaea5f4c94aa2474"
+     }
+    ]
+   },
+   {
+    "id": "e2",
+    "kind": "role",
+    "name": "handicrafts apprentice",
+    "description": "A young person trained under a master craftsman.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Handicraft",
+      "passage_hash": "594895e28bbc1484d7aeee1fb3e2720d07bfdde497258c4a014b0375841a8b7b"
+     }
+    ]
+   },
+   {
+    "id": "e3",
+    "kind": "action",
+    "name": "metal casting",
+    "description": "A process of shaping metal into objects by pouring molten metal into molds.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Handicraft",
+      "passage_hash": "0e7474ab25a82f27e73b10d076d14d5b2603f972c68dac41aaea5f4c94aa2474"
+     }
+    ]
+   },
+   {
+    "id": "e4",
+    "kind": "rule",
+    "name": "handcrafted uniqueness",
+    "description": "Each item must be individually made, not mass-produced.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Handicraft",
+      "passage_hash": "16279c589b0466dc00bcfc877f88763a04ee2f8006901301580aba6f7fe71d72"
+     }
+    ]
+   },
+   {
+    "id": "e5",
+    "kind": "tension_mechanic",
+    "name": "popularity surge",
+    "description": "A craft becomes trendy quickly, then fades, creating a cycle of interest.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Handicraft",
+      "passage_hash": "2b6aee9002d623ed00f603347ca38f87f3591b84c11547a5edd7063a74aab895"
+     }
+    ]
+   }
+  ],
+  "relations": [],
+  "fetched_at": "2026-12-23T21:42:30.146595Z"
+ },
+ "collection": {
+  "hobby_node_id": "04dd330e-7df3-5aaa-90d4-8f68f4699f96",
+  "depth": 1,
+  "label": "Collecting",
+  "elements": [
+   {
+    "id": "e1",
+    "kind": "entity",
+    "name": "antique",
+    "description": "A manufactured item over 100 years old.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Collecting",
+      "passage_hash": "f9200bdf79f29d804ec189e149fe2b6da6f0f680565341826198fa523d7cbe8c"
+     }
+    ]
+   },
+   {
+    "id": "e2",
+    "kind": "role",
+    "name": "completer",
+    "description": "A collector who aims to acquire all items in a defined set.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Collecting",
+      "passage_hash": "c82ec4415af5adb6197d8770cf80ed2e91949f644bb5385e6e8eeb5db640e67f"
+     }
+    ]
+   },
+   {
+    "id": "e3",
+    "kind": "action",
+    "name": "acquire",
+    "description": "Purchasing an item to add to a collection.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Collecting",
+      "passage_hash": "5c12088afd64dacc75b40ff4784d673df360bab1b11707d1566b04946bd7f52d"
+     }
+    ]
+   },
+   {
+    "id": "e4",
+    "kind": "rule",
+    "name": "value-based",
+    "description": "An item's value is determined by market demand and supply.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Collecting",
+      "passage_hash": "a0afc21f4333223604e345b0f2813f7df84cd24c6a57ab33374b2325b8bbe016"
+     }
+    ]
+   },
+   {
+    "id": "e5",
+    "kind": "tension_mechanic",
+    "name": "rarity",
+    "description": "Limited edition items create demand and value due to scarcity.",
+    "citations": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Collecting",
+      "passage_hash": "a0afc21f4333223604e345b0f2813f7df84cd24c6a57ab33374b2325b8bbe016"
+     }
+    ]
+   }
+  ],
+  "relations": [],
+  "fetched_at": "2026-12-23T21:43:14.692100Z"
+ }
+}

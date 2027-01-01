@@ -15,7 +15,21 @@ export async function expectNoAxeViolations(page: Page) {
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(" ")} (${n.failureSummary ?? ""})`).join("; ")}`)).toEqual([]);
 }
 
+/** FR-HOB-3 in the browser tests: fixed results, so no test calls Wikidata. The server's own
+ * search is covered by the API tests. */
+export async function stubHobbySearch(page: Page) {
+  await page.route("**/v1/hobbies/search?*", (route) => {
+    const query = new URL(route.request().url()).searchParams.get("q") ?? "";
+    const kites = [
+      { qid: "Q900000001", label: "Kite flying", description: "flying a kite for fun or sport", seed: false },
+      { qid: "Q900000002", label: "Kitesurfing", description: "water sport using a kite and a board", seed: false },
+    ];
+    return route.fulfill({ json: { query, partial: false, results: query.toLowerCase().startsWith("kite") ? kites : [] } });
+  });
+}
+
 export async function startFresh(page: Page) {
+  await stubHobbySearch(page);
   await page.goto("/");
   await page.waitForURL("**/onboarding");
   await expect(page.getByTestId("step-aim")).toBeVisible();

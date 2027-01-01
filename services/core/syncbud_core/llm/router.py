@@ -236,6 +236,7 @@ class Router:
         max_tokens: int = 2048,
         quota_wait_s: float = 0.0,
         hosted_budget_s: float | None = None,
+        local_timeout_s: float | None = None,
         local_fix: Callable[[Any], Any] | None = None,
         allow_local: bool = True,
         repair: bool = True,
@@ -270,8 +271,8 @@ class Router:
                 if left <= 0.05:
                     attempts.append(f"{p.name}:skipped(budget)")
                     continue
-            else:
-                left = self.config.local_timeout_s
+            else:  # a long background call may ask for more (D-076)
+                left = local_timeout_s or self.config.local_timeout_s
                 repair = repair and local_repair
                 if local_ask is not None:
                     json_schema, messages = local_ask
@@ -314,6 +315,7 @@ class Router:
                             local_fix=local_fix,
                             allow_local=allow_local,
                             repair=repair,
+                            local_timeout_s=local_timeout_s,
                             local_repair=local_repair,
                             local_ask=local_ask,
                         )

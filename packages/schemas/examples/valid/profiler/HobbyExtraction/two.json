@@ -1,0 +1,18 @@
+{
+ "elements": [
+  {
+   "kind": "rule",
+   "name": "Three strikes",
+   "description": "a batter is out after three strikes",
+   "passage": "P2",
+   "quote": "three strikes"
+  },
+  {
+   "kind": "role",
+   "name": "Pitcher",
+   "description": "throws the ball to the batter",
+   "passage": "1",
+   "quote": "the pitcher throws"
+  }
+ ]
+}

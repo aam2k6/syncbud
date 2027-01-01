@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canAdvance, canSkip, flowReducer, initialFlow, type FlowState } from "@/onboarding/flow";
+import { SAVED_TTL_MS, canAdvance, canSkip, flowReducer, initialFlow, readSaved, saveFlow, type FlowState } from "@/onboarding/flow";
 
 const go = (s: FlowState, type: "next" | "skip", hobbyCount: number, now = 1000) =>
   flowReducer(s, { type, now, hobbyCount });
@@ -51,5 +51,38 @@ describe("FR-HOB-1 onboarding flow", () => {
     expect(s.categories).toEqual(["a", "b", "c", "d", "e"]);
     s = flowReducer(s, { type: "toggleCategory", id: "a" });
     expect(s.categories).toEqual(["b", "c", "d", "e"]);
+  });
+});
+
+describe("D-068 the flow survives a sign-in round trip", () => {
+  it("restores step, aim and picks; counts time before leaving, not time away", () => {
+    let s = initialFlow(0);
+    s = flowReducer(s, { type: "setAim", aim: "Bayes" });
+    s = flowReducer(s, { type: "next", now: 5000, hobbyCount: 0 });
+    const saved = saveFlow(s, 8000, 1_000_000);
+    const back = readSaved(JSON.stringify(saved), 1_000_000 + 60_000);
+    expect(back).not.toBeNull();
+    const r = flowReducer(initialFlow(0), {
+      type: "restore",
+      saved: back!,
+      now: 100,
+    });
+    expect(r.step).toBe("categories");
+    expect(r.aim).toBe("Bayes");
+    expect(r.timings).toEqual({ aim: 5000, categories: 3000 });
+    expect(r.enteredAt).toBe(100);
+  });
+
+  it("ignores stale or malformed saves", () => {
+    const saved = saveFlow(initialFlow(0), 0, 0);
+    expect(readSaved(JSON.stringify(saved), SAVED_TTL_MS + 1)).toBeNull();
+    expect(readSaved("{not json", 0)).toBeNull();
+    expect(
+      readSaved(
+        JSON.stringify({ ...saved, state: { ...saved.state, step: "hack" } }),
+        0,
+      ),
+    ).toBeNull();
+    expect(readSaved(null, 0)).toBeNull();
   });
 });

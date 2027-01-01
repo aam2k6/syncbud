@@ -452,7 +452,7 @@ def test_D_102_a_small_clock_step_does_not_refuse_a_token() -> None:
     for ahead, ok in ((30, True), (600, False)):
         t = jwt.encode({**claims, "iat": int(time.time()) + ahead}, secret, algorithm="HS256")
         if ok:
-            assert verify_token(t, secret) == user
+            assert verify_token(t, secret)[0] == user
         else:
             with pytest.raises(jwt.InvalidTokenError):
                 verify_token(t, secret)

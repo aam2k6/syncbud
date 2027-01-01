@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/profiler/HobbyExtraction.json",
+  "title": "HobbyExtraction",
+  "description": "Model output for a cited Hobby Schema (FR-INT-3). passage: the number of the source passage (the model may write it as P3); quote: words copied from it. Code keeps an element only when the quote is found in that passage, and computes the citation.",
+  "type": "object",
+  "properties": {
+    "elements": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "entity",
+              "role",
+              "action",
+              "rule",
+              "phase",
+              "tension_mechanic",
+              "iconic_moment"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 280
+          },
+          "passage": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "description",
+          "passage",
+          "quote"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "elements"
+  ],
+  "additionalProperties": false
+}

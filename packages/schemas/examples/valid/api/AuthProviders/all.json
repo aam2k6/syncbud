@@ -1,0 +1,6 @@
+{
+ "providers": [
+  "github",
+  "google"
+ ]
+}

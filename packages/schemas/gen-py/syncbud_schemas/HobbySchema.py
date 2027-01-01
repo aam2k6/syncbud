@@ -14,6 +14,15 @@ class Citation(BaseModel):
     )
     url: Annotated[str, Field(max_length=2048, pattern='^https?://')]
     passage_hash: Annotated[str, Field(pattern='^[0-9a-f]{64}$')]
+    quote: Annotated[
+        str | None,
+        Field(
+            description="The exact source text from the cited passage (D-084): cut from the passage at the matched words, never the model's version of the quote. Absent in schemas built before D-084.",
+            max_length=400,
+            min_length=1,
+            pattern='^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$',
+        ),
+    ] = None
 
 
 class Element(BaseModel):

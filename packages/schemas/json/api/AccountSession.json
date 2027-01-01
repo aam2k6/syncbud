@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/api/AccountSession.json",
+  "title": "AccountSession",
+  "description": "Response of POST /v1/auth/{provider}/callback (FR-ONB-3): the account's token. merged is true when the guest's data joined an existing account.",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "token": {
+      "type": "string",
+      "minLength": 20
+    },
+    "token_type": {
+      "const": "bearer"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "merged": {
+      "type": "boolean"
+    },
+    "onboarding_completed": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "user_id",
+    "token",
+    "token_type",
+    "expires_at",
+    "merged",
+    "onboarding_completed"
+  ],
+  "additionalProperties": false
+}

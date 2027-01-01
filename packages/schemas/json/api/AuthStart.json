@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/api/AuthStart.json",
+  "title": "AuthStart",
+  "description": "Response of POST /v1/auth/{provider}/start (FR-ONB-3): where to send the learner.",
+  "type": "object",
+  "properties": {
+    "authorize_url": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 2048
+    }
+  },
+  "required": [
+    "authorize_url"
+  ],
+  "additionalProperties": false
+}

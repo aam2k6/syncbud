@@ -51,7 +51,7 @@ You are the lead engineer building **SyncBud**, a web app that teaches any conce
 The learner journey:
 
 0. **Onboarding (60–90 s)**: enter an aim, pick 1–5 hobbies through visual cards, pickers and quick "versus" match-ups, then see a preview. Hobbies can be edited later from a drawer on every screen.
-1. **Hobby selection**: for each concept, the **Best-Fit Hobby Selector** picks the profile hobby whose structure carries that concept most cleanly (and passes verification). A "Using: {hobby} · Change" chip lets the learner switch.
+1. **Hobby selection**: for each concept, the **Best-Fit Hobby Selector** picks the profile hobby whose structure carries that concept most cleanly (and passes verification). A "Using: {hobby} · Try another hobby" chip lets the learner switch, and a reason label says why the hobby was picked. A setting chooses between "Best fit for each topic" (default) and "My favourites first" (5.11).
 2. **Teach**: an interactive, kernel-verified analogy built from the selected hobby.
 3. **Build**: the learner explains, repairs or builds their own analogy by **text, voice or graph editing**. The same verifier grades it (green / amber / red / novel edges).
 4. **Probe**: counterexample questions generated from flaws in the learner's own analogy.
@@ -124,7 +124,7 @@ Ask Akul first before:
 - **Background work starts immediately.** Submitting the aim starts compilation; confirming each hobby starts an Interest Profiler job. Seed hobbies are pre-warmed nightly, so popular picks are Ready instantly.
 - **Multi-hobby profile.** Each learner has 1–10 hobbies, each with an L0–L3 path, a Bradley-Terry preference weight and a status (Resolving, Ready, Thin sources, Not found).
 - **Always-available "+ Add / Edit Hobbies" drawer** on every screen: add, go deeper, reorder, remove. New hobbies are profiled asynchronously and join selection the moment they are Ready.
-- **Best-Fit Hobby Selector.** On each concept start, it scores every Ready hobby (coverage, systematicity, verifier result, preference), verifies the top candidates in order, and uses the first that passes. A subtle "Using: {hobby} · Change" chip opens a switcher with fit bands (Great / Good / Stretch) and an "Add a new hobby" field. Overrides are verified before use and feed preference weights.
+- **Best-Fit Hobby Selector.** On each concept start, it scores every Ready hobby (coverage, systematicity, verifier result, preference), verifies the top candidates in order, and uses the first that passes. A subtle "Using: {hobby} · Try another hobby" chip opens a switcher with fit bands (Great / Good / Stretch) and an "Add a new hobby" field. Overrides are verified before use and feed preference weights.
 - **Structurally correct analogies.** Mappings come from a CP-SAT structure-mapping solver and pass a verifier backed by truth kernels. Failing mappings are never shown — not in Teach, not in the onboarding preview.
 - **Text and voice are equal.** Every Build and Speed-Teach task offers typing or speaking; voice is transcribed in the browser, the transcript is editable, and grading depends only on the final text.
 - **Honest Understanding Report** with every piece of evidence one click away.
@@ -184,7 +184,7 @@ syncbud/
 │     ├─ app/  a2ui/  components/catalog/  lib/  voice/
 │     ├─ onboarding/              (Aim, Categories, Favourites, Versus, Preview, LoadoutBar)
 │     ├─ hobby-drawer/            (drawer, hobby rows, picker reused from onboarding)
-│     └─ hobby-switcher/          ("Using: … · Change" chip + switcher panel)
+│     └─ hobby-switcher/          ("Using: … · Try another hobby" chip, reason label + switcher panel)
 ├─ services/core/syncbud_core/   (Python package)
 │  ├─ compiler/  profiler/  mapper/  verifier/  extractor/
 │  ├─ profile/      (hobby profile CRUD, Bradley-Terry weights, profile hash)
@@ -421,16 +421,22 @@ V = 1 if fully verified, 0 if verification failed, else prior
     (historical pass rate for hobby archetype × aim domain; 0.5 if none)
 P = BT weight of h / max BT weight in the profile
 fit_band: great ≥ 0.75, good ≥ 0.55, stretch < 0.55
+
+Hobby choice mode (users.hobby_choice_mode; FR-SEL-12 to 14; built in M6):
+  favourites: Fit as above (the M3 behaviour)
+  best_fit (default): weight of P = 0, C/S/V weights renormalised to sum to 1
+    Fit_best = (0.35*C + 0.30*S + 0.20*V) / 0.85
+  P only breaks ties within 0.03 (after the variety rule) in best_fit
 ```
 
 Procedure:
 1. **Eligible**: status `ready`, not removed, and `C ≥ 0.5` after the cheap pass.
 2. **Cheap pass**: for each Ready hobby, reuse the cached mapping or run generate mode with a 250 ms limit; compute C, S, V, P, Fit. Run hobbies concurrently but keep total solver workers ≤ 2.
-3. **Rank** by Fit. If two are within 0.03, prefer the hobby not used in the learner's last two concepts, then higher P.
+3. **Rank** by Fit for the learner's hobby choice mode. If two are within 0.03, prefer the hobby not used in the learner's last two concepts, then higher P (in best_fit mode the only place P counts).
 4. **Verify in order**: full verifier on the top candidate; on failure set V = 0, re-rank, verify the next. At most 3 full verifications.
 5. **Fallback**: none passes → `chosen_hobby_id = None`, `fallback_plain = True`, with a `reason` naming the essential relation no hobby could carry. No Ready hobby at all → plain mode and "Your hobbies are still loading".
-6. **Cache** by `(concept_key, profile_hash)`. **Log** every selection to `hobby_selections` and emit `hobby_selected`.
-7. **Switcher**: "Using: {hobby} · Change" chip in Teach, Build and Probe. The panel lists all other profile hobbies with fit band, plus "Add a new hobby". Choosing one calls `override_hobby` → full verification first; on failure show which essential relation it cannot carry and the next suggestion. Record the override as a pairwise choice (weight 0.5) either way; emit `hobby_overridden`.
+6. **Cache** by `(concept_key, profile_hash, mode)`. **Log** every selection (with mode and weights) to `hobby_selections` and emit `hobby_selected`.
+7. **Switcher**: "Using: {hobby} · Try another hobby" chip in Teach, Build and Probe, with a reason label: "Picked: best fit for this topic", "Picked: one of your favourites that fits" or "Picked by you". The panel lists all other profile hobbies with fit band, plus "Add a new hobby". Choosing one calls `override_hobby` → full verification first; on failure show which essential relation it cannot carry and the next suggestion. Record the override as a pairwise choice (weight 0.5) either way; emit `hobby_overridden`.
 8. A hobby added from the switcher is profiled in the background; when Ready, the panel shows "New: {hobby} is ready". Never switch automatically mid-concept.
 9. Transfer and re-check items are always skin-off, whichever hobby is selected.
 10. Latency: cheap pass ≤ 1.5 s p95 for 5 Ready hobbies with cached schemas (excluding the final verification). Benchmark it.
@@ -522,12 +528,13 @@ Each milestone ends with: acceptance suite green in CI, `docs/demos/M<n>.md`, `P
 - **Accept**: parity test (same final text → identical grading); report numbers match hand-computed fixtures; storage audit shows no audio persisted.
 
 ### M6 — Selector quality and onboarding tuning
+- **Hobby choice mode** (SRS 4.4.3, FR-SEL-12 to 14; D-085): setting "How we pick your hobby" in the hobby drawer, stored per user (`users.hobby_choice_mode`, default `best_fit`, guests too, kept on merge), `GET/PATCH /v1/me/settings`; best-fit ranking (P weight 0, C/S/V renormalised, P only as a tie-break within 0.03); favourites mode = the M3 formula; "Try another hobby" in both modes, overrides still 0.5 pairwise choices; reason label on the lesson; mode in the selection cache key, `hobby_selections` and `hobby_selected`. Tests: best fit picks the highest-fit hobby even when least preferred; favourites mode reproduces the M3 choices on the golden selection cases.
 - `make replay`: offline replay harness over logged `hobby_selections` (and golden selection cases), reporting top-1 agreement, override rate and fit-band calibration to MLflow.
 - Fit-weight sensitivity analysis; tune the variety tie-break.
 - Optional learned re-ranker behind a flag (5.11 step 11).
 - Onboarding experiments with deterministic assignment (e.g., 2 vs 4 versus rounds; Favourites before vs after Versus), analysed in dbt.
 - Seed-list expansion from search logs (new seeds DRAFT until Akul approves).
-- **Accept**: replay report in MLflow; re-ranker enabled only if it beats hand weights; override rate ≤ 25% on replays; each experiment's analysis documented.
+- **Accept**: replay report in MLflow; re-ranker enabled only if it beats hand weights; override rate ≤ 25% on replays (reported per hobby choice mode); best-fit mode picks an approved hobby in ≥ 80% of golden selection cases and favourites mode keeps its M3 result; each experiment's analysis documented.
 
 ### M7 — Mechanics (all solo)
 - Speed-Teach (text and voice, scoring in 5.8), Break the Analogy, Probe Combo (IRT targeting ~70%, 20 s micro-teach "continue"), Pair-Map (AI leaves the keystone, plants one wrong edge), Analogy Evolution (replay + collection + PNG export).

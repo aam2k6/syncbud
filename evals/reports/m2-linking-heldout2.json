@@ -1,0 +1,327 @@
+{
+ "model": "ollama_chat/qwen3:4b-instruct-2507-q4_K_M",
+ "summary": {
+  "cases": 24,
+  "top1": 0.792,
+  "target": 0.85,
+  "median_s": 9.3,
+  "p95_s": 14.0,
+  "by_category": {
+   "anime_manga": "1/2",
+   "art_craft": "1/2",
+   "books_stories": "1/2",
+   "cooking_food": "2/2",
+   "fitness_outdoors": "2/2",
+   "games": "1/1",
+   "music": "2/2",
+   "science_nature": "2/2",
+   "something_else": "1/2",
+   "sports": "3/3",
+   "tech_making": "2/2",
+   "tv_film": "1/2"
+  },
+  "misses": [
+   {
+    "id": "held2-07",
+    "text": "naruto shippuden",
+    "want": "Q25929253",
+    "got": "Q12500134",
+    "got_label": "Naruto: Shippūden"
+   },
+   {
+    "id": "held2-10",
+    "text": "star wars films",
+    "want": "Q462",
+    "got": "Q17738",
+    "got_label": "Star Wars: Episode IV – A New Hope"
+   },
+   {
+    "id": "held2-12",
+    "text": "sherlock holmes stories",
+    "want": "Q4653",
+    "got": "Q392147",
+    "got_label": "The Adventures of Sherlock Holmes"
+   },
+   {
+    "id": "held2-17",
+    "text": "pencil drawing",
+    "want": "Q93184",
+    "got": "Q6791777",
+    "got_label": "pencil drawing"
+   },
+   {
+    "id": "held2-22",
+    "text": "card magic",
+    "want": "Q599568",
+    "got": "Q207302",
+    "got_label": "Magic: The Gathering"
+   }
+  ]
+ },
+ "rows": [
+  {
+   "id": "held2-01",
+   "text": "halo",
+   "category": "games",
+   "want": "Q1747150",
+   "got": "Q1747150",
+   "got_label": "Halo",
+   "confidence": "linked",
+   "correct": true,
+   "seconds": 14.29
+  },
+  {
+   "id": "held2-02",
+   "text": "knitting socks",
+   "category": "art_craft",
+   "want": "Q193188",
+   "got": "Q193188",
+   "got_label": "knitting",
+   "confidence": "linked",
+   "correct": true,
+   "seconds": 8.29
+  },
+  {
+   "id": "held2-03",
+   "text": "wimbledon",
+   "category": "sports",
+   "want": "Q41520",
+   "got": "Q41520",
+   "got_label": "Wimbledon Championships",
+   "confidence": "linked",
+   "correct": true,
+   "seconds": 8.04
+  },
+  {
+   "id": "held2-04",
+   "text": "ufc",
+   "category": "sports",
+   "want": "Q186471",
+   "got": "Q186471",
+   "got_label": "Ultimate Fighting Championship",
+   "confidence": "linked",
+   "correct": true,
+   "seconds": 8.93
+  },
+  {
+   "id": "held2-05",
+   "text": "mozart",
+   "category": "music",
+   "want": "Q254",
+   "got": "Q254",
+   "got_label": "Wolfgang Amadeus Mozart",
+   "confidence": "linked",
+   "correct": true,
+   "seconds": 9.23
+  },
+  {
+   "id": "held2-06",
+   "text": "jazz piano",
+   "category": "music",
+   "want": "Q13403364",
+   "got": "Q13403364",
+   "got_label": "jazz piano",
+   "confidence": "linked",
+   "correct": true,
+   "seconds": 10.21
+  },
+  {
+   "id": "held2-07",
+   "text": "naruto shippuden",
+   "category": "anime_manga",
+   "want": "Q25929253",
+   "got": "Q12500134",
+   "got_label": "Naruto: Shippūden",
+   "confidence": "linked",
+   "correct": false,
+   "seconds": 10.36
+  },
+  {
+   "id": "held2-08",
+   "text": "cosplay",
+   "category": "anime_manga",
+   "want": "Q142554",
+   "got": "Q142554",
+   "got_label": "cosplay",
+   "confidence": "linked",
+   "correct": true,
+   "seconds": 7.77
+  },
+  {
+   "id": "held2-09",
+   "text": "the sopranos",
+   "category": "tv_film",
+   "want": "Q23628",
+   "got": "Q23628",
+   "got_label": "The Sopranos",
+   "confidence": "linked",
+   "correct": true,
+   "seconds": 8.88
+  },
+  {
+   "id": "held2-10",
+   "text": "star wars films",
+   "category": "tv_film",
+   "want": "Q462",
+   "got": "Q17738",
+   "got_label": "Star Wars: Episode IV – A New Hope",
+   "confidence": "linked",
+   "correct": false,
+   "seconds": 9.47
+  },
+  {
+   "id": "held2-11",
+   "text": "discworld novels",
+   "category": "books_stories",
+   "want": "Q3257270",
+   "got": "Q3257270",
+   "got_label": "Discworld",
+   "confidence": "linked",
+   "correct": true,
+   "seconds": 9.63
+  },
+  {
+   "id": "held2-12",
+   "text": "sherlock holmes stories",
+   "category": "books_stories",
+   "want": "Q4653",
+   "got": "Q392147",
+   "got_label": "The Adventures of Sherlock Holmes",
+   "confidence": "linked",
+   "correct": false,
+   "seconds": 10.63
+  },
+  {
+   "id": "held2-13",
+   "text": "croissants",
+   "category": "cooking_food",
+   "want": "Q207832",
+   "got": "Q207832",
+   "got_label": "croissant",
+   "confidence": "linked",
+   "correct": true,
+   "seconds": 8.82
+  },
+  {
+   "id": "held2-14",
+   "text": "bubble tea",
+   "category": "cooking_food",
+   "want": "Q715858",
+   "got": "Q715858",
+   "got_label": "bubble tea",
+   "confidence": "linked",
+   "correct": true,
+   "seconds": 7.93
+  },
+  {
+   "id": "held2-15",
+   "text": "kettlebells",
+   "category": "fitness_outdoors",
+   "want": "Q376762",
+   "got": "Q376762",
+   "got_label": "kettlebell",
+   "confidence": "linked",
+   "correct": true,
+   "seconds": 10.05
+  },
+  {
+   "id": "held2-16",
+   "text": "snorkeling",
+   "category": "fitness_outdoors",
+   "want": "Q2471422",
+   "got": "Q2471422",
+   "got_label": "snorkeling",
+   "confidence": "linked",
+   "correct": true,
+   "seconds": 6.87
+  },
+  {
+   "id": "held2-17",
+   "text": "pencil drawing",
+   "category": "art_craft",
+   "want": "Q93184",
+   "got": "Q6791777",
+   "got_label": "pencil drawing",
+   "confidence": "linked",
+   "correct": false,
+   "seconds": 8.96
+  },
+  {
+   "id": "held2-18",
+   "text": "raspberry pi projects",
+   "category": "tech_making",
+   "want": "Q245",
+   "got": "Q245",
+   "got_label": "Raspberry Pi",
+   "confidence": "linked",
+   "correct": true,
+   "seconds": 9.54
+  },
+  {
+   "id": "held2-19",
+   "text": "c++",
+   "category": "tech_making",
+   "want": "Q2407",
+   "got": "Q2407",
+   "got_label": "C++",
+   "confidence": "linked",
+   "correct": true,
+   "seconds": 14.49
+  },
+  {
+   "id": "held2-20",
+   "text": "volcanoes",
+   "category": "science_nature",
+   "want": "Q8072",
+   "got": "Q8072",
+   "got_label": "volcano",
+   "confidence": "linked",
+   "correct": true,
+   "seconds": 9.37
+  },
+  {
+   "id": "held2-21",
+   "text": "butterflies",
+   "category": "science_nature",
+   "want": "Q11946202",
+   "got": "Q11946202",
+   "got_label": "butterfly",
+   "confidence": "linked",
+   "correct": true,
+   "seconds": 9.92
+  },
+  {
+   "id": "held2-22",
+   "text": "card magic",
+   "category": "something_else",
+   "want": "Q599568",
+   "got": "Q207302",
+   "got_label": "Magic: The Gathering",
+   "confidence": "linked",
+   "correct": false,
+   "seconds": 8.5
+  },
+  {
+   "id": "held2-23",
+   "text": "coin collecting",
+   "category": "something_else",
+   "want": "Q1437510",
+   "got": "Q1437510",
+   "got_label": "coin collecting",
+   "confidence": "linked",
+   "correct": true,
+   "seconds": 14.01
+  },
+  {
+   "id": "held2-24",
+   "text": "blorvax qin",
+   "category": "sports",
+   "want": null,
+   "got": null,
+   "got_label": "blorvax qin",
+   "confidence": "low",
+   "correct": true,
+   "seconds": 7.16
+  }
+ ]
+}

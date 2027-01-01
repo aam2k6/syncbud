@@ -25,6 +25,8 @@ VERSIONS: dict[str, int] = {
     "rubric_items_batch": 1,
     "quiz_review": 1,
     "coverage": 1,
+    "hobby_link": 4,
+    "hobby_extract": 1,
     "recover": 1,
 }
 _VAR = re.compile(r"\{\{([a-z_]+)\}\}")

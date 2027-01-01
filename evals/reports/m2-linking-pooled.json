@@ -1,0 +1,2419 @@
+{
+ "pooled": {
+  "right": 103,
+  "cases": 120,
+  "top1": 0.858,
+  "ci95": [
+   0.785,
+   0.91
+  ],
+  "top1_strict": 0.808,
+  "target": 0.85,
+  "met": true
+ },
+ "per_set": {
+  "hobby_linking_heldout": {
+   "right": 23,
+   "cases": 24,
+   "top1": 0.958,
+   "ci95": [
+    0.798,
+    0.993
+   ],
+   "top1_strict": 0.917
+  },
+  "hobby_linking_heldout2": {
+   "right": 22,
+   "cases": 24,
+   "top1": 0.917,
+   "ci95": [
+    0.742,
+    0.977
+   ],
+   "top1_strict": 0.833
+  },
+  "hobby_linking_heldout3": {
+   "right": 20,
+   "cases": 24,
+   "top1": 0.833,
+   "ci95": [
+    0.641,
+    0.933
+   ],
+   "top1_strict": 0.792
+  },
+  "hobby_linking_heldout4": {
+   "right": 16,
+   "cases": 24,
+   "top1": 0.667,
+   "ci95": [
+    0.467,
+    0.82
+   ],
+   "top1_strict": 0.583
+  },
+  "hobby_linking_heldout5": {
+   "right": 22,
+   "cases": 24,
+   "top1": 0.917,
+   "ci95": [
+    0.742,
+    0.977
+   ],
+   "top1_strict": 0.917
+  }
+ },
+ "rows": {
+  "hobby_linking_heldout": [
+   {
+    "id": "held-01",
+    "text": "the witcher",
+    "category": "games",
+    "want": "Q11835640",
+    "got": null,
+    "got_label": "error: WikipediaAPIError",
+    "confidence": "error",
+    "correct": false,
+    "candidates": [],
+    "want_in_candidates": false,
+    "seconds": 7.82
+   },
+   {
+    "id": "held-02",
+    "text": "pottery wheel",
+    "category": "art_craft",
+    "want": "Q11642",
+    "got": "Q11642",
+    "got_label": "pottery",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q1128390",
+     "Q30907279",
+     "Q11642",
+     "Q5639938",
+     "Q137260597"
+    ],
+    "want_in_candidates": true,
+    "seconds": 23.24
+   },
+   {
+    "id": "held-03",
+    "text": "nfl",
+    "category": "sports",
+    "want": "Q1215884",
+    "got": "Q1215884",
+    "got_label": "National Football League",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q1215884",
+     "Q6953707",
+     "Q6953767",
+     "Q16266784",
+     "Q3334358"
+    ],
+    "want_in_candidates": true,
+    "seconds": 9.54
+   },
+   {
+    "id": "held-04",
+    "text": "tour de france",
+    "category": "sports",
+    "want": "Q33881",
+    "got": "Q33881",
+    "got_label": "Tour de France",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q126721429",
+     "Q33881",
+     "Q130729306",
+     "Q655118",
+     "Q1542952"
+    ],
+    "want_in_candidates": true,
+    "seconds": 10.17
+   },
+   {
+    "id": "held-05",
+    "text": "vinyl records",
+    "category": "music",
+    "want": "Q16629185",
+    "got": "Q16629185",
+    "got_label": "phonograph record",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q16629185",
+     "Q17162024",
+     "Q7772741",
+     "Q841983",
+     "Q2996526"
+    ],
+    "want_in_candidates": true,
+    "seconds": 10.69
+   },
+   {
+    "id": "held-06",
+    "text": "beethoven",
+    "category": "music",
+    "want": "Q255",
+    "got": "Q255",
+    "got_label": "Ludwig van Beethoven",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q255",
+     "Q318084",
+     "Q188709",
+     "Q11989",
+     "Q1156413"
+    ],
+    "want_in_candidates": true,
+    "seconds": 9.99
+   },
+   {
+    "id": "held-07",
+    "text": "one punch man",
+    "category": "anime_manga",
+    "want": "Q5102879",
+    "got": "Q5102879",
+    "got_label": "One-Punch Man",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q11237288",
+     "Q5102879",
+     "Q22341674",
+     "Q62397809",
+     "Q1370780"
+    ],
+    "want_in_candidates": true,
+    "seconds": 9.12
+   },
+   {
+    "id": "held-08",
+    "text": "ghibli films",
+    "category": "anime_manga",
+    "want": "Q182950",
+    "got": "Q182950",
+    "got_label": "Studio Ghibli",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q95047",
+     "Q182950",
+     "Q131632470",
+     "Q285578",
+     "Q180372"
+    ],
+    "want_in_candidates": true,
+    "seconds": 11.57
+   },
+   {
+    "id": "held-09",
+    "text": "the wire",
+    "category": "tv_film",
+    "want": "Q478360",
+    "got": "Q478360",
+    "got_label": "The Wire",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q478360",
+     "Q125185497",
+     "Q141503831",
+     "Q122155720",
+     "Q7876052"
+    ],
+    "want_in_candidates": true,
+    "seconds": 10.77
+   },
+   {
+    "id": "held-10",
+    "text": "pixar movies",
+    "category": "tv_film",
+    "want": "Q127552",
+    "got": "Q127552",
+    "got_label": "Pixar",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q2732470",
+     "Q127552",
+     "Q51317914",
+     "Q855971",
+     "Q113879962"
+    ],
+    "want_in_candidates": true,
+    "seconds": 12.82
+   },
+   {
+    "id": "held-11",
+    "text": "agatha christie novels",
+    "category": "books_stories",
+    "want": "Q35064",
+    "got": "Q35064",
+    "got_label": "Agatha Christie",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q391056",
+     "Q35064",
+     "Q1170245",
+     "Q391042",
+     "Q97708383"
+    ],
+    "want_in_candidates": true,
+    "seconds": 11.41
+   },
+   {
+    "id": "held-12",
+    "text": "manga",
+    "category": "anime_manga",
+    "want": "Q8274",
+    "got": "Q8274",
+    "got_label": "manga",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q1653233",
+     "Q37045846",
+     "Q22127735",
+     "Q8274",
+     "Q18558978"
+    ],
+    "want_in_candidates": true,
+    "seconds": 14.91
+   },
+   {
+    "id": "held-13",
+    "text": "espresso",
+    "category": "cooking_food",
+    "want": "Q180289",
+    "got": "Q180289",
+    "got_label": "espresso",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q28683512",
+     "Q125450571",
+     "Q180289",
+     "Q4243624",
+     "Q719867"
+    ],
+    "want_in_candidates": true,
+    "seconds": 9.23
+   },
+   {
+    "id": "held-14",
+    "text": "dim sum",
+    "category": "cooking_food",
+    "want": "Q339836",
+    "got": "Q339836",
+    "got_label": "dim sum",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q339836",
+     "Q4205938",
+     "Q5277123",
+     "Q23461491",
+     "Q5277124"
+    ],
+    "want_in_candidates": true,
+    "seconds": 9.55
+   },
+   {
+    "id": "held-15",
+    "text": "trail running",
+    "category": "fitness_outdoors",
+    "want": "Q2093999",
+    "got": "Q2093999",
+    "got_label": "trail running",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q105674",
+     "Q2093999",
+     "Q917206",
+     "Q1934817",
+     "Q443006"
+    ],
+    "want_in_candidates": true,
+    "seconds": 17.8
+   },
+   {
+    "id": "held-16",
+    "text": "free diving",
+    "category": "fitness_outdoors",
+    "want": "Q392409",
+    "got": "Q392409",
+    "got_label": "freediving",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q392409",
+     "Q309162",
+     "Q98959563",
+     "Q632190"
+    ],
+    "want_in_candidates": true,
+    "seconds": 9.4
+   },
+   {
+    "id": "held-17",
+    "text": "watercolour",
+    "category": "art_craft",
+    "want": "Q50030",
+    "got": "Q50030",
+    "got_label": "watercolor",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q64562687",
+     "Q50030",
+     "Q623102",
+     "Q7409526",
+     "Q1353505"
+    ],
+    "want_in_candidates": true,
+    "seconds": 9.45
+   },
+   {
+    "id": "held-18",
+    "text": "arduino projects",
+    "category": "tech_making",
+    "want": "Q175957",
+    "got": "Q175957",
+    "got_label": "Arduino",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q175957",
+     "Q19729219",
+     "Q1068473",
+     "Q15726709",
+     "Q55080330"
+    ],
+    "want_in_candidates": true,
+    "seconds": 11.47
+   },
+   {
+    "id": "held-19",
+    "text": "javascript",
+    "category": "tech_making",
+    "want": "Q2005",
+    "got": "Q2005",
+    "got_label": "JavaScript",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q2005",
+     "Q2063",
+     "Q136702559",
+     "Q783866",
+     "Q1633849"
+    ],
+    "want_in_candidates": true,
+    "seconds": 10.02
+   },
+   {
+    "id": "held-20",
+    "text": "telescopes",
+    "category": "science_nature",
+    "want": "Q4213",
+    "got": "Q4213",
+    "got_label": "telescope",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q4213",
+     "Q7998593",
+     "Q7696807",
+     "Q186447",
+     "Q148578"
+    ],
+    "want_in_candidates": true,
+    "seconds": 13.33
+   },
+   {
+    "id": "held-21",
+    "text": "dinosaurs",
+    "category": "science_nature",
+    "want": "Q430",
+    "got": "Q430",
+    "got_label": "dinosaur",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q430",
+     "Q1211977",
+     "Q590756",
+     "Q743334",
+     "Q905761"
+    ],
+    "want_in_candidates": true,
+    "seconds": 10.66
+   },
+   {
+    "id": "held-22",
+    "text": "magic tricks",
+    "category": "something_else",
+    "want": "Q148442",
+    "got": "Q148442",
+    "got_label": "stage magic",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q81741",
+     "Q16596856",
+     "Q259745",
+     "Q148442",
+     "Q207302"
+    ],
+    "want_in_candidates": true,
+    "seconds": 12.21
+   },
+   {
+    "id": "held-23",
+    "text": "stamp collecting",
+    "category": "something_else",
+    "want": "Q131026",
+    "got": "Q856075",
+    "got_label": "stamp collecting",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": true,
+    "candidates": [
+     "Q7597442",
+     "Q856075",
+     "Q77298",
+     "Q131026",
+     "Q28457560"
+    ],
+    "want_in_candidates": true,
+    "seconds": 12.48
+   },
+   {
+    "id": "held-24",
+    "text": "zxcvb plork",
+    "category": "games",
+    "want": null,
+    "got": null,
+    "got_label": "zxcvb plork",
+    "confidence": "low",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [],
+    "want_in_candidates": false,
+    "seconds": 7.5
+   }
+  ],
+  "hobby_linking_heldout2": [
+   {
+    "id": "held2-01",
+    "text": "halo",
+    "category": "games",
+    "want": "Q1747150",
+    "got": "Q1747150",
+    "got_label": "Halo",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q1747150",
+     "Q32921",
+     "Q276217",
+     "Q54913666",
+     "Q55279915"
+    ],
+    "want_in_candidates": true,
+    "seconds": 15.27
+   },
+   {
+    "id": "held2-02",
+    "text": "knitting socks",
+    "category": "art_craft",
+    "want": "Q193188",
+    "got": "Q193188",
+    "got_label": "knitting",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q2159475",
+     "Q193188",
+     "Q3973962",
+     "Q1281606"
+    ],
+    "want_in_candidates": true,
+    "seconds": 8.63
+   },
+   {
+    "id": "held2-03",
+    "text": "wimbledon",
+    "category": "sports",
+    "want": "Q41520",
+    "got": "Q41520",
+    "got_label": "Wimbledon Championships",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q48851",
+     "Q736742",
+     "Q41520",
+     "Q135443559",
+     "Q552359"
+    ],
+    "want_in_candidates": true,
+    "seconds": 10.11
+   },
+   {
+    "id": "held2-04",
+    "text": "ufc",
+    "category": "sports",
+    "want": "Q186471",
+    "got": "Q186471",
+    "got_label": "Ultimate Fighting Championship",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q142082396",
+     "Q186471",
+     "Q135447378",
+     "Q244595",
+     "Q2749558"
+    ],
+    "want_in_candidates": true,
+    "seconds": 11.99
+   },
+   {
+    "id": "held2-05",
+    "text": "mozart",
+    "category": "music",
+    "want": "Q254",
+    "got": "Q254",
+    "got_label": "Wolfgang Amadeus Mozart",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q254",
+     "Q262038",
+     "Q84464",
+     "Q17042577",
+     "Q937120"
+    ],
+    "want_in_candidates": true,
+    "seconds": 11.48
+   },
+   {
+    "id": "held2-06",
+    "text": "jazz piano",
+    "category": "music",
+    "want": "Q13403364",
+    "got": "Q13403364",
+    "got_label": "jazz piano",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q13403364",
+     "Q181897",
+     "Q3291227",
+     "Q30594886",
+     "Q8341"
+    ],
+    "want_in_candidates": true,
+    "seconds": 10.76
+   },
+   {
+    "id": "held2-07",
+    "text": "naruto shippuden",
+    "category": "anime_manga",
+    "want": "Q25929253",
+    "got": "Q12500134",
+    "got_label": "Naruto: Shippūden",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": true,
+    "candidates": [
+     "Q25929253",
+     "Q12500134",
+     "Q18655006",
+     "Q2623040",
+     "Q2074440"
+    ],
+    "want_in_candidates": true,
+    "seconds": 12.49
+   },
+   {
+    "id": "held2-08",
+    "text": "cosplay",
+    "category": "anime_manga",
+    "want": "Q142554",
+    "got": "Q142554",
+    "got_label": "cosplay",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q548126",
+     "Q142554",
+     "Q4765168",
+     "Q18810049",
+     "Q97312290"
+    ],
+    "want_in_candidates": true,
+    "seconds": 14.94
+   },
+   {
+    "id": "held2-09",
+    "text": "the sopranos",
+    "category": "tv_film",
+    "want": "Q23628",
+    "got": "Q23628",
+    "got_label": "The Sopranos",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q23628",
+     "Q187718",
+     "Q1434187",
+     "Q2422019",
+     "Q3989380"
+    ],
+    "want_in_candidates": true,
+    "seconds": 10.05
+   },
+   {
+    "id": "held2-10",
+    "text": "star wars films",
+    "category": "tv_film",
+    "want": "Q462",
+    "got": "Q462",
+    "got_label": "Star Wars",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q462",
+     "Q19786052",
+     "Q382289",
+     "Q54317",
+     "Q104153367"
+    ],
+    "want_in_candidates": true,
+    "seconds": 13.94
+   },
+   {
+    "id": "held2-11",
+    "text": "discworld novels",
+    "category": "books_stories",
+    "want": "Q3257270",
+    "got": "Q3257270",
+    "got_label": "Discworld",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q3257270",
+     "Q1228607",
+     "Q2410203",
+     "Q2624734",
+     "Q253295"
+    ],
+    "want_in_candidates": true,
+    "seconds": 11.71
+   },
+   {
+    "id": "held2-12",
+    "text": "sherlock holmes stories",
+    "category": "books_stories",
+    "want": "Q4653",
+    "got": "Q2316684",
+    "got_label": "canon of Sherlock Holmes",
+    "confidence": "linked",
+    "correct": false,
+    "exact_name": false,
+    "candidates": [
+     "Q1129378",
+     "Q4653",
+     "Q3234888",
+     "Q200396",
+     "Q2316684"
+    ],
+    "want_in_candidates": true,
+    "seconds": 14.17
+   },
+   {
+    "id": "held2-13",
+    "text": "croissants",
+    "category": "cooking_food",
+    "want": "Q207832",
+    "got": "Q207832",
+    "got_label": "croissant",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q207832",
+     "Q12621461",
+     "Q116871093",
+     "Q106041083",
+     "Q1190838"
+    ],
+    "want_in_candidates": true,
+    "seconds": 10.04
+   },
+   {
+    "id": "held2-14",
+    "text": "bubble tea",
+    "category": "cooking_food",
+    "want": "Q715858",
+    "got": "Q715858",
+    "got_label": "bubble tea",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q715858",
+     "Q107406476",
+     "Q126456355",
+     "Q66196395"
+    ],
+    "want_in_candidates": true,
+    "seconds": 9.4
+   },
+   {
+    "id": "held2-15",
+    "text": "kettlebells",
+    "category": "fitness_outdoors",
+    "want": "Q376762",
+    "got": "Q376762",
+    "got_label": "kettlebell",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q376762",
+     "Q60741956",
+     "Q3372565",
+     "Q2485448",
+     "Q1755746"
+    ],
+    "want_in_candidates": true,
+    "seconds": 11.16
+   },
+   {
+    "id": "held2-16",
+    "text": "snorkeling",
+    "category": "fitness_outdoors",
+    "want": "Q2471422",
+    "got": "Q2471422",
+    "got_label": "snorkeling",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q2471422",
+     "Q309162",
+     "Q968907",
+     "Q6388"
+    ],
+    "want_in_candidates": true,
+    "seconds": 7.68
+   },
+   {
+    "id": "held2-17",
+    "text": "pencil drawing",
+    "category": "art_craft",
+    "want": "Q93184",
+    "got": "Q6791777",
+    "got_label": "pencil drawing",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": true,
+    "candidates": [
+     "Q5078274",
+     "Q6791777",
+     "Q93184",
+     "Q17098559",
+     "Q1153051"
+    ],
+    "want_in_candidates": true,
+    "seconds": 11.1
+   },
+   {
+    "id": "held2-18",
+    "text": "raspberry pi projects",
+    "category": "tech_making",
+    "want": "Q245",
+    "got": "Q245",
+    "got_label": "Raspberry Pi",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q245",
+     "Q7295195",
+     "Q890474",
+     "Q129710524",
+     "Q16837517"
+    ],
+    "want_in_candidates": true,
+    "seconds": 17.03
+   },
+   {
+    "id": "held2-19",
+    "text": "c++",
+    "category": "tech_making",
+    "want": "Q2407",
+    "got": "Q2407",
+    "got_label": "C++",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q7392916",
+     "Q2407",
+     "Q11016",
+     "Q1022268",
+     "Q8006408"
+    ],
+    "want_in_candidates": true,
+    "seconds": 9.88
+   },
+   {
+    "id": "held2-20",
+    "text": "volcanoes",
+    "category": "science_nature",
+    "want": "Q8072",
+    "got": "Q8072",
+    "got_label": "volcano",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q169358",
+     "Q7404019",
+     "Q102904",
+     "Q205952",
+     "Q8072"
+    ],
+    "want_in_candidates": true,
+    "seconds": 11.21
+   },
+   {
+    "id": "held2-21",
+    "text": "butterflies",
+    "category": "science_nature",
+    "want": "Q11946202",
+    "got": "Q11946202",
+    "got_label": "butterfly",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q11946202",
+     "Q30122446",
+     "Q22128575",
+     "Q18148122",
+     "Q310836"
+    ],
+    "want_in_candidates": true,
+    "seconds": 18.0
+   },
+   {
+    "id": "held2-22",
+    "text": "card magic",
+    "category": "something_else",
+    "want": "Q599568",
+    "got": "Q207302",
+    "got_label": "Magic: The Gathering",
+    "confidence": "linked",
+    "correct": false,
+    "exact_name": false,
+    "candidates": [
+     "Q599568",
+     "Q207302",
+     "Q350834",
+     "Q734698"
+    ],
+    "want_in_candidates": true,
+    "seconds": 11.29
+   },
+   {
+    "id": "held2-23",
+    "text": "coin collecting",
+    "category": "something_else",
+    "want": "Q1437510",
+    "got": "Q1437510",
+    "got_label": "coin collecting",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q41207",
+     "Q1437510",
+     "Q631286",
+     "Q25114838",
+     "Q819874"
+    ],
+    "want_in_candidates": true,
+    "seconds": 12.09
+   },
+   {
+    "id": "held2-24",
+    "text": "blorvax qin",
+    "category": "sports",
+    "want": null,
+    "got": null,
+    "got_label": "blorvax qin",
+    "confidence": "low",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [],
+    "want_in_candidates": false,
+    "seconds": 1.87
+   }
+  ],
+  "hobby_linking_heldout3": [
+   {
+    "id": "held3-01",
+    "text": "dark souls",
+    "category": "games",
+    "want": "Q99431276",
+    "got": "Q1166232",
+    "got_label": "Dark Souls",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": true,
+    "candidates": [
+     "Q1166232",
+     "Q99431276",
+     "Q20112508",
+     "Q3702740",
+     "Q28127226"
+    ],
+    "want_in_candidates": true,
+    "seconds": 12.24
+   },
+   {
+    "id": "held3-02",
+    "text": "minecraft redstone",
+    "category": "games",
+    "want": "Q49740",
+    "got": "Q24834829",
+    "got_label": "redstone",
+    "confidence": "linked",
+    "correct": false,
+    "exact_name": false,
+    "candidates": [
+     "Q136479492",
+     "Q24834829",
+     "Q49740",
+     "Q112430705",
+     "Q85851440"
+    ],
+    "want_in_candidates": true,
+    "seconds": 11.52
+   },
+   {
+    "id": "held3-03",
+    "text": "premier league",
+    "category": "sports",
+    "want": "Q9448",
+    "got": "Q9448",
+    "got_label": "Premier League",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q18691281",
+     "Q9448",
+     "Q123384338",
+     "Q206073",
+     "Q19346732"
+    ],
+    "want_in_candidates": true,
+    "seconds": 11.78
+   },
+   {
+    "id": "held3-04",
+    "text": "rock climbing trips",
+    "category": "fitness_outdoors",
+    "want": "Q1154336",
+    "got": "Q1154336",
+    "got_label": "rock climbing",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q827331",
+     "Q1154336",
+     "Q968907",
+     "Q731838",
+     "Q1699583"
+    ],
+    "want_in_candidates": true,
+    "seconds": 12.2
+   },
+   {
+    "id": "held3-05",
+    "text": "chopin",
+    "category": "music",
+    "want": "Q1268",
+    "got": "Q1268",
+    "got_label": "Frédéric Chopin",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q1268",
+     "Q15917350",
+     "Q1340262",
+     "Q10353577",
+     "Q130200"
+    ],
+    "want_in_candidates": true,
+    "seconds": 16.69
+   },
+   {
+    "id": "held3-06",
+    "text": "bass guitar lessons",
+    "category": "music",
+    "want": "Q46185",
+    "got": "Q46185",
+    "got_label": "bass guitar",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q424017",
+     "Q46185",
+     "Q1364980",
+     "Q6607",
+     "Q4867919"
+    ],
+    "want_in_candidates": true,
+    "seconds": 12.07
+   },
+   {
+    "id": "held3-07",
+    "text": "death note anime",
+    "category": "anime_manga",
+    "want": "Q1834",
+    "got": "Q1834",
+    "got_label": "Death Note",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q718624",
+     "Q1834",
+     "Q4765168",
+     "Q1963679",
+     "Q142563886"
+    ],
+    "want_in_candidates": true,
+    "seconds": 19.26
+   },
+   {
+    "id": "held3-08",
+    "text": "demon slayer",
+    "category": "anime_manga",
+    "want": "Q24862683",
+    "got": "Q24862683",
+    "got_label": "Demon Slayer: Kimetsu no Yaiba",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q24862683",
+     "Q63350570",
+     "Q58795262",
+     "Q126948105",
+     "Q24211279"
+    ],
+    "want_in_candidates": true,
+    "seconds": 17.78
+   },
+   {
+    "id": "held3-09",
+    "text": "marvel movies",
+    "category": "tv_film",
+    "want": "Q642878",
+    "got": "Q642878",
+    "got_label": "Marvel Cinematic Universe",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q111382701",
+     "Q173496",
+     "Q120262324",
+     "Q105553928",
+     "Q642878"
+    ],
+    "want_in_candidates": true,
+    "seconds": 18.35
+   },
+   {
+    "id": "held3-10",
+    "text": "breaking bad",
+    "category": "tv_film",
+    "want": "Q1079",
+    "got": "Q1079",
+    "got_label": "Breaking Bad",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q1079",
+     "Q113461786",
+     "Q113390660",
+     "Q61741521",
+     "Q122155720"
+    ],
+    "want_in_candidates": true,
+    "seconds": 10.36
+   },
+   {
+    "id": "held3-11",
+    "text": "terry pratchett books",
+    "category": "books_stories",
+    "want": "Q46248",
+    "got": "Q46248",
+    "got_label": "Terry Pratchett",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q2410203",
+     "Q46248",
+     "Q2999009",
+     "Q1890400",
+     "Q2624734"
+    ],
+    "want_in_candidates": true,
+    "seconds": 13.2
+   },
+   {
+    "id": "held3-12",
+    "text": "greek myths",
+    "category": "books_stories",
+    "want": "Q34726",
+    "got": "Q34726",
+    "got_label": "Greek mythology",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q64590884",
+     "Q34726",
+     "Q139962471",
+     "Q1195350",
+     "Q1059553"
+    ],
+    "want_in_candidates": true,
+    "seconds": 9.35
+   },
+   {
+    "id": "held3-13",
+    "text": "ramen",
+    "category": "cooking_food",
+    "want": "Q234646",
+    "got": "Q234646",
+    "got_label": "ramen",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q53293",
+     "Q234646",
+     "Q16726460",
+     "Q4699761",
+     "Q12044"
+    ],
+    "want_in_candidates": true,
+    "seconds": 10.3
+   },
+   {
+    "id": "held3-14",
+    "text": "homemade pasta",
+    "category": "cooking_food",
+    "want": "Q178",
+    "got": "Q178",
+    "got_label": "pasta",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q20063",
+     "Q106041083",
+     "Q178",
+     "Q98289895",
+     "Q2625877"
+    ],
+    "want_in_candidates": true,
+    "seconds": 11.45
+   },
+   {
+    "id": "held3-15",
+    "text": "half marathons",
+    "category": "fitness_outdoors",
+    "want": "Q215677",
+    "got": "Q40244",
+    "got_label": "marathon",
+    "confidence": "linked",
+    "correct": false,
+    "exact_name": false,
+    "candidates": [
+     "Q40244",
+     "Q219067",
+     "Q472094",
+     "Q632190"
+    ],
+    "want_in_candidates": false,
+    "seconds": 10.83
+   },
+   {
+    "id": "held3-16",
+    "text": "table tennis",
+    "category": "sports",
+    "want": "Q3930",
+    "got": "Q3930",
+    "got_label": "table tennis",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q661379",
+     "Q3930",
+     "Q97276586",
+     "Q282770",
+     "Q2337354"
+    ],
+    "want_in_candidates": true,
+    "seconds": 21.05
+   },
+   {
+    "id": "held3-17",
+    "text": "embroidery",
+    "category": "art_craft",
+    "want": "Q18281",
+    "got": "Q18281",
+    "got_label": "embroidery",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q18281",
+     "Q6365402",
+     "Q10950828",
+     "Q25349839",
+     "Q5370194"
+    ],
+    "want_in_candidates": true,
+    "seconds": 9.19
+   },
+   {
+    "id": "held3-18",
+    "text": "lino printing",
+    "category": "art_craft",
+    "want": "Q752633",
+    "got": "Q644099",
+    "got_label": "rubber stamp",
+    "confidence": "linked",
+    "correct": false,
+    "exact_name": false,
+    "candidates": [
+     "Q5588733",
+     "Q137196008",
+     "Q644099",
+     "Q65046537",
+     "Q3645490"
+    ],
+    "want_in_candidates": false,
+    "seconds": 11.32
+   },
+   {
+    "id": "held3-19",
+    "text": "rust programming",
+    "category": "tech_making",
+    "want": "Q575650",
+    "got": "Q575650",
+    "got_label": "Rust",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q575650",
+     "Q76657",
+     "Q37093688",
+     "Q136564595",
+     "Q184197"
+    ],
+    "want_in_candidates": true,
+    "seconds": 18.09
+   },
+   {
+    "id": "held3-20",
+    "text": "drones",
+    "category": "tech_making",
+    "want": "Q484000",
+    "got": "Q484000",
+    "got_label": "unmanned aerial vehicle",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q484000",
+     "Q18221034",
+     "Q30588142",
+     "Q138568860",
+     "Q28455932"
+    ],
+    "want_in_candidates": true,
+    "seconds": 18.87
+   },
+   {
+    "id": "held3-21",
+    "text": "black holes",
+    "category": "science_nature",
+    "want": "Q589",
+    "got": "Q589",
+    "got_label": "black hole",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q589",
+     "Q4922345",
+     "Q3790572",
+     "Q40392",
+     "Q1047034"
+    ],
+    "want_in_candidates": true,
+    "seconds": 11.38
+   },
+   {
+    "id": "held3-22",
+    "text": "bird photography",
+    "category": "science_nature",
+    "want": "Q966880",
+    "got": "Q966880",
+    "got_label": "wildlife photography",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q966880",
+     "Q44703",
+     "Q1361392",
+     "Q355472",
+     "Q836563"
+    ],
+    "want_in_candidates": true,
+    "seconds": 11.02
+   },
+   {
+    "id": "held3-23",
+    "text": "rubik's cube speedsolving",
+    "category": "something_else",
+    "want": "Q1637219",
+    "got": "Q1166083",
+    "got_label": "2x2 Rubik's Cube",
+    "confidence": "linked",
+    "correct": false,
+    "exact_name": false,
+    "candidates": [
+     "Q1166083",
+     "Q1470118",
+     "Q1071123",
+     "Q39052970",
+     "Q186089"
+    ],
+    "want_in_candidates": false,
+    "seconds": 14.23
+   },
+   {
+    "id": "held3-24",
+    "text": "glorp fizzwhack",
+    "category": "music",
+    "want": null,
+    "got": null,
+    "got_label": "glorp fizzwhack",
+    "confidence": "low",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [],
+    "want_in_candidates": false,
+    "seconds": 1.24
+   }
+  ],
+  "hobby_linking_heldout4": [
+   {
+    "id": "held4-01",
+    "text": "skyrim",
+    "category": "games",
+    "want": "Q323862",
+    "got": "Q323862",
+    "got_label": "The Elder Scrolls V: Skyrim",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q323862",
+     "Q38252996",
+     "Q114198002",
+     "Q111247950",
+     "Q54933101"
+    ],
+    "want_in_candidates": true,
+    "seconds": 9.84
+   },
+   {
+    "id": "held4-02",
+    "text": "chess openings",
+    "category": "games",
+    "want": "Q103632",
+    "got": "Q103632",
+    "got_label": "chess opening",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q13218856",
+     "Q103632",
+     "Q764768",
+     "Q841497"
+    ],
+    "want_in_candidates": true,
+    "seconds": 10.67
+   },
+   {
+    "id": "held4-03",
+    "text": "la liga",
+    "category": "sports",
+    "want": "Q324867",
+    "got": "Q324867",
+    "got_label": "La Liga",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q324867",
+     "Q1322654",
+     "Q138806502",
+     "Q35615",
+     "Q136460306"
+    ],
+    "want_in_candidates": true,
+    "seconds": 17.26
+   },
+   {
+    "id": "held4-04",
+    "text": "sumo wrestling",
+    "category": "sports",
+    "want": "Q40561",
+    "got": "Q40561",
+    "got_label": "sumo",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q40561",
+     "Q11446540",
+     "Q126436358",
+     "Q2727289",
+     "Q4661250"
+    ],
+    "want_in_candidates": true,
+    "seconds": 9.3
+   },
+   {
+    "id": "held4-05",
+    "text": "debussy",
+    "category": "music",
+    "want": "Q4700",
+    "got": "Q4700",
+    "got_label": "Claude Debussy",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q4700",
+     "Q1188389",
+     "Q512715",
+     "Q154312",
+     "Q2020146"
+    ],
+    "want_in_candidates": true,
+    "seconds": 12.35
+   },
+   {
+    "id": "held4-06",
+    "text": "drumming",
+    "category": "music",
+    "want": "Q128309",
+    "got": "Q11404",
+    "got_label": "drum",
+    "confidence": "linked",
+    "correct": false,
+    "exact_name": false,
+    "candidates": [
+     "Q11404",
+     "Q1301709",
+     "Q128309",
+     "Q188994",
+     "Q5418945"
+    ],
+    "want_in_candidates": true,
+    "seconds": 11.19
+   },
+   {
+    "id": "held4-07",
+    "text": "bleach anime",
+    "category": "anime_manga",
+    "want": "Q904",
+    "got": "Q5362638",
+    "got_label": "Bleach",
+    "confidence": "linked",
+    "correct": false,
+    "exact_name": false,
+    "candidates": [
+     "Q5362638",
+     "Q4925718",
+     "Q904",
+     "Q112631839",
+     "Q55237911"
+    ],
+    "want_in_candidates": true,
+    "seconds": 18.9
+   },
+   {
+    "id": "held4-08",
+    "text": "my hero academia",
+    "category": "anime_manga",
+    "want": "Q18047903",
+    "got": "Q18047903",
+    "got_label": "My Hero Academia",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q18047903",
+     "Q63686324",
+     "Q106091435",
+     "Q63225507",
+     "Q124388041"
+    ],
+    "want_in_candidates": true,
+    "seconds": 9.94
+   },
+   {
+    "id": "held4-09",
+    "text": "doctor who episodes",
+    "category": "tv_film",
+    "want": "Q34316",
+    "got": "Q30752890",
+    "got_label": "Doctor Who, series 11",
+    "confidence": "linked",
+    "correct": false,
+    "exact_name": false,
+    "candidates": [
+     "Q30752890",
+     "Q13426419",
+     "Q1799894",
+     "Q336240"
+    ],
+    "want_in_candidates": false,
+    "seconds": 10.82
+   },
+   {
+    "id": "held4-10",
+    "text": "the godfather",
+    "category": "tv_film",
+    "want": "Q47703",
+    "got": "Q47703",
+    "got_label": "The Godfather",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q3225260",
+     "Q47703",
+     "Q1139696",
+     "Q140607658",
+     "Q4051101"
+    ],
+    "want_in_candidates": true,
+    "seconds": 11.19
+   },
+   {
+    "id": "held4-11",
+    "text": "narnia books",
+    "category": "books_stories",
+    "want": "Q483412",
+    "got": "Q483412",
+    "got_label": "The Chronicles of Narnia",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q218950",
+     "Q10594580",
+     "Q483412",
+     "Q2886622",
+     "Q134235227"
+    ],
+    "want_in_candidates": true,
+    "seconds": 13.02
+   },
+   {
+    "id": "held4-12",
+    "text": "haikus",
+    "category": "books_stories",
+    "want": "Q37707",
+    "got": "Q37707",
+    "got_label": "haiku",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q8261",
+     "Q37707",
+     "Q571",
+     "Q1501700",
+     "Q223945"
+    ],
+    "want_in_candidates": true,
+    "seconds": 11.06
+   },
+   {
+    "id": "held4-13",
+    "text": "dumplings",
+    "category": "cooking_food",
+    "want": "Q1854639",
+    "got": "Q1854639",
+    "got_label": "dumpling",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q1265160",
+     "Q1854639",
+     "Q267129",
+     "Q262796",
+     "Q640769"
+    ],
+    "want_in_candidates": true,
+    "seconds": 10.38
+   },
+   {
+    "id": "held4-14",
+    "text": "sourdough starters",
+    "category": "cooking_food",
+    "want": "Q3360560",
+    "got": "Q3360560",
+    "got_label": "sourdough bread",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q3360560",
+     "Q109524658",
+     "Q2098111",
+     "Q104878319"
+    ],
+    "want_in_candidates": true,
+    "seconds": 10.46
+   },
+   {
+    "id": "held4-15",
+    "text": "wild swimming",
+    "category": "fitness_outdoors",
+    "want": "Q631004",
+    "got": "Q6388",
+    "got_label": "swimming",
+    "confidence": "linked",
+    "correct": false,
+    "exact_name": false,
+    "candidates": [
+     "Q6388",
+     "Q631004",
+     "Q632190",
+     "Q133891472",
+     "Q2043332"
+    ],
+    "want_in_candidates": true,
+    "seconds": 10.67
+   },
+   {
+    "id": "held4-16",
+    "text": "indoor climbing",
+    "category": "fitness_outdoors",
+    "want": "Q22857",
+    "got": "Q995878",
+    "got_label": "indoor climbing",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": true,
+    "candidates": [
+     "Q1541373",
+     "Q827331",
+     "Q995878",
+     "Q1424010",
+     "Q22857"
+    ],
+    "want_in_candidates": true,
+    "seconds": 10.6
+   },
+   {
+    "id": "held4-17",
+    "text": "clay sculpting",
+    "category": "art_craft",
+    "want": "Q11634",
+    "got": "Q474273",
+    "got_label": "modeling clay",
+    "confidence": "linked",
+    "correct": false,
+    "exact_name": false,
+    "candidates": [
+     "Q474273",
+     "Q3398130",
+     "Q7364197",
+     "Q48735039",
+     "Q5571864"
+    ],
+    "want_in_candidates": false,
+    "seconds": 10.77
+   },
+   {
+    "id": "held4-18",
+    "text": "needle felting",
+    "category": "art_craft",
+    "want": "Q189964",
+    "got": "Q19978307",
+    "got_label": "needle felting",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": true,
+    "candidates": [
+     "Q189964",
+     "Q19978307",
+     "Q7136466",
+     "Q5647165",
+     "Q1281606"
+    ],
+    "want_in_candidates": true,
+    "seconds": 9.16
+   },
+   {
+    "id": "held4-19",
+    "text": "python coding",
+    "category": "tech_making",
+    "want": "Q28865",
+    "got": "Q28865",
+    "got_label": "Python",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q28865",
+     "Q6553861",
+     "Q25313489",
+     "Q7263915"
+    ],
+    "want_in_candidates": true,
+    "seconds": 8.79
+   },
+   {
+    "id": "held4-20",
+    "text": "electronics kits",
+    "category": "tech_making",
+    "want": "Q11650",
+    "got": "Q223493",
+    "got_label": "Altair 8800",
+    "confidence": "linked",
+    "correct": false,
+    "exact_name": false,
+    "candidates": [
+     "Q18388277",
+     "Q1263882",
+     "Q3630918",
+     "Q28169253",
+     "Q223493"
+    ],
+    "want_in_candidates": false,
+    "seconds": 13.49
+   },
+   {
+    "id": "held4-21",
+    "text": "rock collecting",
+    "category": "science_nature",
+    "want": "Q1535038",
+    "got": "Q5473510",
+    "got_label": "fossil collecting",
+    "confidence": "linked",
+    "correct": false,
+    "exact_name": false,
+    "candidates": [
+     "Q11399",
+     "Q5473510",
+     "Q1535038",
+     "Q7354533",
+     "Q22731"
+    ],
+    "want_in_candidates": true,
+    "seconds": 14.05
+   },
+   {
+    "id": "held4-22",
+    "text": "whales",
+    "category": "science_nature",
+    "want": "Q1865281",
+    "got": "Q132905",
+    "got_label": "humpback whale",
+    "confidence": "linked",
+    "correct": false,
+    "exact_name": false,
+    "candidates": [
+     "Q523231",
+     "Q1194023",
+     "Q26843",
+     "Q132905",
+     "Q973740"
+    ],
+    "want_in_candidates": false,
+    "seconds": 12.72
+   },
+   {
+    "id": "held4-23",
+    "text": "tarot reading",
+    "category": "something_else",
+    "want": "Q126645",
+    "got": "Q126645",
+    "got_label": "tarot card reading",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q126645",
+     "Q7256278",
+     "Q608392",
+     "Q123910753",
+     "Q583269"
+    ],
+    "want_in_candidates": true,
+    "seconds": 18.19
+   },
+   {
+    "id": "held4-24",
+    "text": "plimbo vexx",
+    "category": "art_craft",
+    "want": null,
+    "got": null,
+    "got_label": "plimbo vexx",
+    "confidence": "low",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [],
+    "want_in_candidates": false,
+    "seconds": 2.07
+   }
+  ],
+  "hobby_linking_heldout5": [
+   {
+    "id": "held5-01",
+    "text": "factorio",
+    "category": "games",
+    "want": "Q16972008",
+    "got": "Q16972008",
+    "got_label": "Factorio",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q16972008",
+     "Q60561698",
+     "Q1977759",
+     "Q541142",
+     "Q2762504"
+    ],
+    "want_in_candidates": true,
+    "seconds": 9.21
+   },
+   {
+    "id": "held5-02",
+    "text": "speedrunning",
+    "category": "games",
+    "want": "Q1500337",
+    "got": "Q1500337",
+    "got_label": "speedrunning",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q1500337",
+     "Q133489762",
+     "Q189784",
+     "Q123018763",
+     "Q139584028"
+    ],
+    "want_in_candidates": true,
+    "seconds": 9.96
+   },
+   {
+    "id": "held5-03",
+    "text": "ultimate frisbee",
+    "category": "sports",
+    "want": "Q244700",
+    "got": "Q244700",
+    "got_label": "ultimate",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q244700",
+     "Q3950991",
+     "Q27672886",
+     "Q131689",
+     "Q18217345"
+    ],
+    "want_in_candidates": true,
+    "seconds": 12.75
+   },
+   {
+    "id": "held5-04",
+    "text": "cricket test matches",
+    "category": "sports",
+    "want": "Q1132113",
+    "got": "Q1132113",
+    "got_label": "Test cricket",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q3345593",
+     "Q1517326",
+     "Q2377229",
+     "Q1132113"
+    ],
+    "want_in_candidates": true,
+    "seconds": 10.06
+   },
+   {
+    "id": "held5-05",
+    "text": "lofi beats",
+    "category": "music",
+    "want": "Q1507298",
+    "got": "Q1507298",
+    "got_label": "lo-fi music",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q97265899",
+     "Q101833802",
+     "Q1507298",
+     "Q28127039",
+     "Q843744"
+    ],
+    "want_in_candidates": true,
+    "seconds": 10.05
+   },
+   {
+    "id": "held5-06",
+    "text": "fingerstyle guitar",
+    "category": "music",
+    "want": "Q1140333",
+    "got": "Q1140333",
+    "got_label": "fingerstyle guitar",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q1140333",
+     "Q466445",
+     "Q1666311",
+     "Q6607",
+     "Q7714452"
+    ],
+    "want_in_candidates": true,
+    "seconds": 9.36
+   },
+   {
+    "id": "held5-07",
+    "text": "calligraphy",
+    "category": "art_craft",
+    "want": "Q12681",
+    "got": "Q12681",
+    "got_label": "calligraphy",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q12681",
+     "Q1754217",
+     "Q17514",
+     "Q656831",
+     "Q877729"
+    ],
+    "want_in_candidates": true,
+    "seconds": 9.47
+   },
+   {
+    "id": "held5-08",
+    "text": "macrame",
+    "category": "art_craft",
+    "want": "Q1161827",
+    "got": "Q1161827",
+    "got_label": "macramé",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q1161827",
+     "Q877729",
+     "Q137196008",
+     "Q7450880"
+    ],
+    "want_in_candidates": true,
+    "seconds": 9.1
+   },
+   {
+    "id": "held5-09",
+    "text": "the office us",
+    "category": "tv_film",
+    "want": "Q23831",
+    "got": "Q23831",
+    "got_label": "The Office",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q23831",
+     "Q23829",
+     "Q3468990",
+     "Q60787503",
+     "Q3730253"
+    ],
+    "want_in_candidates": true,
+    "seconds": 12.91
+   },
+   {
+    "id": "held5-10",
+    "text": "a24 films",
+    "category": "tv_film",
+    "want": "Q16248298",
+    "got": "Q16248298",
+    "got_label": "A24",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q135166893",
+     "Q16248298",
+     "Q125131076",
+     "Q24259626",
+     "Q142139549"
+    ],
+    "want_in_candidates": true,
+    "seconds": 11.61
+   },
+   {
+    "id": "held5-11",
+    "text": "jujutsu kaisen",
+    "category": "anime_manga",
+    "want": "Q55522899",
+    "got": "Q55522899",
+    "got_label": "Jujutsu Kaisen",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q98836216",
+     "Q55522899",
+     "Q136205200",
+     "Q110897083",
+     "Q106392064"
+    ],
+    "want_in_candidates": true,
+    "seconds": 10.73
+   },
+   {
+    "id": "held5-12",
+    "text": "spy x family",
+    "category": "anime_manga",
+    "want": "Q65231576",
+    "got": null,
+    "got_label": "error: WikipediaAPIError",
+    "confidence": "error",
+    "correct": false,
+    "candidates": [],
+    "want_in_candidates": false,
+    "seconds": 6.63
+   },
+   {
+    "id": "held5-13",
+    "text": "fermenting hot sauce",
+    "category": "cooking_food",
+    "want": "Q522171",
+    "got": "Q522171",
+    "got_label": "hot sauce",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q17008986",
+     "Q11644487",
+     "Q229385",
+     "Q522171"
+    ],
+    "want_in_candidates": true,
+    "seconds": 15.63
+   },
+   {
+    "id": "held5-14",
+    "text": "pho",
+    "category": "cooking_food",
+    "want": "Q420646",
+    "got": "Q420646",
+    "got_label": "pho",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q420646",
+     "Q16556",
+     "Q55629932",
+     "Q23892012",
+     "Q7186593"
+    ],
+    "want_in_candidates": true,
+    "seconds": 10.0
+   },
+   {
+    "id": "held5-15",
+    "text": "kayaking",
+    "category": "fitness_outdoors",
+    "want": "Q2094083",
+    "got": "Q2094083",
+    "got_label": "kayaking",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q2094083",
+     "Q7112573",
+     "Q309162",
+     "Q756744",
+     "Q968907"
+    ],
+    "want_in_candidates": true,
+    "seconds": 9.37
+   },
+   {
+    "id": "held5-16",
+    "text": "calisthenics",
+    "category": "fitness_outdoors",
+    "want": "Q2471790",
+    "got": "Q2471790",
+    "got_label": "calisthenics",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q2471790",
+     "Q957396",
+     "Q16257139",
+     "Q632190",
+     "Q1152037"
+    ],
+    "want_in_candidates": true,
+    "seconds": 15.08
+   },
+   {
+    "id": "held5-17",
+    "text": "home assistant automations",
+    "category": "tech_making",
+    "want": "Q28957018",
+    "got": "Q28957018",
+    "got_label": "Home Assistant",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q28957018",
+     "Q184199",
+     "Q109527686",
+     "Q125464114"
+    ],
+    "want_in_candidates": true,
+    "seconds": 12.14
+   },
+   {
+    "id": "held5-18",
+    "text": "3d printing",
+    "category": "tech_making",
+    "want": "Q229367",
+    "got": "Q229367",
+    "got_label": "3D printing",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q229367",
+     "Q112610417",
+     "Q30324316",
+     "Q17006489",
+     "Q85850149"
+    ],
+    "want_in_candidates": true,
+    "seconds": 10.61
+   },
+   {
+    "id": "held5-19",
+    "text": "tide pools",
+    "category": "science_nature",
+    "want": "Q1521187",
+    "got": "Q1521187",
+    "got_label": "tide pool",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q1521187",
+     "Q48796964",
+     "Q1501",
+     "Q21808810"
+    ],
+    "want_in_candidates": true,
+    "seconds": 9.82
+   },
+   {
+    "id": "held5-20",
+    "text": "meteor showers",
+    "category": "science_nature",
+    "want": "Q105000",
+    "got": "Q105000",
+    "got_label": "meteor shower",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q1237067",
+     "Q105000",
+     "Q173708",
+     "Q16000547",
+     "Q131136"
+    ],
+    "want_in_candidates": true,
+    "seconds": 10.82
+   },
+   {
+    "id": "held5-21",
+    "text": "percy jackson books",
+    "category": "books_stories",
+    "want": "Q213167",
+    "got": "Q1140036",
+    "got_label": "The Titan's Curse",
+    "confidence": "linked",
+    "correct": false,
+    "exact_name": false,
+    "candidates": [
+     "Q1140036",
+     "Q3899725",
+     "Q1991641",
+     "Q16071544",
+     "Q2077641"
+    ],
+    "want_in_candidates": false,
+    "seconds": 15.4
+   },
+   {
+    "id": "held5-22",
+    "text": "poetry slams",
+    "category": "books_stories",
+    "want": "Q20852",
+    "got": "Q20852",
+    "got_label": "poetry slam",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q20852",
+     "Q1233720",
+     "Q3732112",
+     "Q7089778",
+     "Q7089885"
+    ],
+    "want_in_candidates": true,
+    "seconds": 15.22
+   },
+   {
+    "id": "held5-23",
+    "text": "bonsai trees",
+    "category": "something_else",
+    "want": "Q64365",
+    "got": "Q64365",
+    "got_label": "bonsai",
+    "confidence": "linked",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [
+     "Q64365",
+     "Q4942576",
+     "Q528824",
+     "Q3007386",
+     "Q28154159"
+    ],
+    "want_in_candidates": true,
+    "seconds": 10.11
+   },
+   {
+    "id": "held5-24",
+    "text": "krelbix vonnu",
+    "category": "something_else",
+    "want": null,
+    "got": null,
+    "got_label": "krelbix vonnu",
+    "confidence": "low",
+    "correct": true,
+    "exact_name": false,
+    "candidates": [],
+    "want_in_candidates": false,
+    "seconds": 1.6
+   }
+  ]
+ }
+}

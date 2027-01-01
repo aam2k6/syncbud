@@ -19,6 +19,7 @@ class Settings:
     stream_ticket_ttl_s: int
     web_origins: tuple[str, ...]
     kernels_url: str = "http://kernels:8001"
+    web_url: str = "http://localhost:3000"  # OAuth redirect target (the web callback page)
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -40,4 +41,5 @@ class Settings:
             stream_ticket_ttl_s=int(os.environ.get("STREAM_TICKET_TTL_S", "60")),
             web_origins=tuple(o.strip() for o in origins.split(",") if o.strip()),
             kernels_url=os.environ.get("KERNELS_URL", "http://kernels:8001"),
+            web_url=os.environ.get("SYNCBUD_WEB_URL", origins.split(",")[0].strip()).rstrip("/"),
         )

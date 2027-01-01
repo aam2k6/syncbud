@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/api/AuthProviders.json",
+  "title": "AuthProviders",
+  "description": "Response of GET /v1/auth/providers: the sign-in providers this deployment offers (D-065).",
+  "type": "object",
+  "properties": {
+    "providers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "github",
+          "google",
+          "mock"
+        ]
+      },
+      "maxItems": 3,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "providers"
+  ],
+  "additionalProperties": false
+}

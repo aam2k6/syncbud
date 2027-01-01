@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/api/AuthCallback.json",
+  "title": "AuthCallback",
+  "description": "Body of POST /v1/auth/{provider}/callback: what the provider sent back to the web app.",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "state": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 100
+    }
+  },
+  "required": [
+    "code",
+    "state"
+  ],
+  "additionalProperties": false
+}

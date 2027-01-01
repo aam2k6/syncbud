@@ -54,6 +54,50 @@
           "type": "null"
         }
       ]
+    },
+    "category": {
+      "description": "The onboarding category behind the L0 node (D-072).",
+      "enum": [
+        "tv_film",
+        "anime_manga",
+        "sports",
+        "music",
+        "games",
+        "books_stories",
+        "cooking_food",
+        "fitness_outdoors",
+        "art_craft",
+        "tech_making",
+        "science_nature",
+        "something_else"
+      ]
+    },
+    "labels": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "description": "Labels of the L1..L3 nodes on node_path, for display (D-072); empty while resolving."
+    },
+    "qid": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^Q[1-9][0-9]{0,11}$"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The L1 node's Wikidata item: one hobby per item (D-067)."
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 300,
+      "description": "The L1 item's short Wikidata description."
     }
   },
   "required": [
