@@ -158,10 +158,7 @@ async def test_FR_HOB_3_lookups_are_shared_capped_and_stopped(
         many = [search.search(http, redis, f"zzz {i}") for i in range(50)]
         assert all(partial for _, partial in await asyncio.gather(*many))
         assert len(search._late) == search.MAX_LOOKUPS
-        async with asyncio.timeout(5):  # the calls themselves go out a moment later
-            while len(calls) < search.MAX_LOOKUPS:
-                await asyncio.sleep(0.01)
-        await asyncio.sleep(0.05)
+        await asyncio.sleep(0.5)  # the calls themselves go out a moment later
         assert len(calls) == search.MAX_LOOKUPS
         await search.stop_lookups()
     assert not search._late
