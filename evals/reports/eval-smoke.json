@@ -46,38 +46,122 @@
       "wall_seconds": 0.0
     },
     "matcher": {
-      "n": 89,
-      "correct": 88,
-      "false_matches": 0,
-      "missed_true": 1,
+      "n": 113,
+      "correct": 110,
+      "false_matches": 3,
+      "missed_true": 0,
+      "judge_only_n": 7,
+      "judge_only_wrong": 1,
       "pending": 0,
-      "passed": false,
+      "passed": true,
       "wrong": [
         {
+          "gate": "pairs",
+          "aim": "supply-demand",
+          "concept": "shift of a curve versus movement along it",
+          "label": "Shifts in Demand",
+          "same": false,
+          "found": true,
+          "how": "judge",
+          "pending": false
+        },
+        {
+          "gate": "pairs",
+          "aim": "quadratics",
+          "concept": "quadratic formula",
+          "label": "Derivation of quadratic formula",
+          "same": false,
+          "found": true,
+          "how": "judge",
+          "pending": false
+        },
+        {
+          "gate": "pairs",
+          "aim": "photosynthesis",
+          "concept": "oxygen release",
+          "label": "Water splitting (photolysis)",
+          "same": false,
+          "found": true,
+          "how": "judge",
+          "pending": false
+        },
+        {
+          "gate": "judge_only",
+          "aim": "photosynthesis",
           "concept": "Calvin cycle",
           "label": "Light-Independent Reactions",
           "same": true,
           "found": false,
-          "how": "none"
+          "how": "none",
+          "pending": false
         }
       ],
+      "known_failures": [
+        {
+          "gate": "pairs",
+          "aim": "supply-demand",
+          "concept": "shift of a curve versus movement along it",
+          "label": "Shifts in Demand",
+          "same": false,
+          "found": true,
+          "how": "judge",
+          "pending": false
+        },
+        {
+          "gate": "pairs",
+          "aim": "quadratics",
+          "concept": "quadratic formula",
+          "label": "Derivation of quadratic formula",
+          "same": false,
+          "found": true,
+          "how": "judge",
+          "pending": false
+        },
+        {
+          "gate": "pairs",
+          "aim": "photosynthesis",
+          "concept": "oxygen release",
+          "label": "Water splitting (photolysis)",
+          "same": false,
+          "found": true,
+          "how": "judge",
+          "pending": false
+        },
+        {
+          "gate": "judge_only",
+          "aim": "photosynthesis",
+          "concept": "Calvin cycle",
+          "label": "Light-Independent Reactions",
+          "same": true,
+          "found": false,
+          "how": "none",
+          "pending": false
+        }
+      ],
+      "known_but_right_now": [],
       "close_calls": [
         {
+          "gate": "pairs",
+          "aim": "vaccines",
           "concept": "antigen",
           "label": "Antigen Recognition",
           "same": null,
           "found": false,
-          "how": "none"
+          "how": "none",
+          "pending": false
         },
         {
+          "gate": "pairs",
+          "aim": "vaccines",
           "concept": "memory cells",
           "label": "Immunological Memory",
           "same": null,
           "found": true,
-          "how": "judge"
+          "how": "contains",
+          "pending": false
         }
       ],
-      "wall_seconds": 1.9
+      "wall_seconds": 3.1
     },
     "aims": {
       "n": 15,
@@ -86,35 +170,38 @@
       "not_run": 0,
       "run": 15,
       "details_complete": 1.0,
+      "no_quiz": 0,
       "details_complete_gate": 1.0,
-      "mean_recall": 0.739,
+      "mean_recall": 0.755,
       "recall_target": 0.9,
       "recall_met": false,
-      "mean_recall_without_source_concepts": 0.739,
+      "not_ready": [],
+      "mean_recall_without_source_concepts": 0.755,
       "precision_judge": "precision.v2",
       "precision_reliable": false,
       "precision_conflicts": 0,
-      "mean_map_size": 8.9,
+      "mean_map_size": 9.7,
       "max_map_size": 14,
       "map_cap": 15,
-      "mean_precision": 0.976,
-      "median_seconds": 7.3,
+      "mean_precision": 0.973,
+      "median_seconds": 7.4,
       "cases": [
         {
           "id": "bayes",
           "aim": "Understand Bayes' theorem",
           "status": "ready",
-          "seconds": 7.0,
+          "seconds": 6.8,
           "notes": [
             "consensus kept 7 of 12 clusters"
           ],
           "calls_by_model": {
-            "replayed": 9
+            "replayed": 14
           },
           "leakage": [],
           "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
+          "no_quiz": 0,
           "concepts": 7,
           "failure_modes": [
             "Confusing Prior and Posterior",
@@ -192,11 +279,12 @@
                 ]
               ],
               "chose": "Marginal Probability",
-              "reason": "Marginal Probability matches the required concept",
-              "provider": "groq-oss120",
+              "reason": "Candidate 1 directly names marginal probability.",
+              "provider": "cf-oss120",
               "pending": false
             }
           ],
+          "relinked_after_rejection": [],
           "judged_without_source_concepts": [],
           "optional_found": [],
           "map_size": 7,
@@ -204,22 +292,24 @@
           "off_aim": [],
           "precision_conflicts": [],
           "oracles": {
-            "kernel": 7
+            "kernel": 2,
+            "rubric": 5
           }
         },
         {
           "id": "binary-search",
           "aim": "How binary search works",
           "status": "ready",
-          "seconds": 7.9,
+          "seconds": 7.5,
           "notes": [],
           "calls_by_model": {
-            "replayed": 21
+            "replayed": 23
           },
           "leakage": [],
           "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
+          "no_quiz": 0,
           "concepts": 11,
           "failure_modes": [
             "Misunderstands Array Order",
@@ -410,6 +500,7 @@
               "pending": false
             }
           ],
+          "relinked_after_rejection": [],
           "judged_without_source_concepts": [],
           "optional_found": [],
           "map_size": 11,
@@ -424,37 +515,47 @@
           "id": "recursion",
           "aim": "Recursion in Python",
           "status": "ready",
-          "seconds": 8.1,
+          "seconds": 8.0,
           "notes": [
-            "consensus kept 7 of 17 clusters",
-            "connected 6 after 5"
+            "consensus kept 11 of 14 clusters",
+            "connected 4 after 3",
+            "connected 5 after 4",
+            "connected 6 after 5",
+            "connected 7 after 6",
+            "connected 8 after 7",
+            "connected 9 after 8"
           ],
           "calls_by_model": {
-            "replayed": 20
+            "replayed": 27
           },
           "leakage": [],
           "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
-          "concepts": 7,
+          "no_quiz": 0,
+          "concepts": 11,
           "failure_modes": [
             "Missing Base Case",
             "Infinite Recursion",
             "Incorrect Parameter Update",
             "Stack Overflow Error",
             "Confusing Recursive and Iterative Loops",
-            "Stack Overflow Due to Deep Recursion",
-            "Incorrect Recursive Call",
-            "Misunderstanding Stack Frames"
+            "Confusing Call Stack with Memory",
+            "Misunderstanding Tail Recursion",
+            "Overlooking Recursive Structure in Trees"
           ],
           "labels": [
             "Function Definition",
             "Base Case",
             "Recursive Case",
-            "Stack Overflow",
             "Call Stack",
-            "Parameter Passing",
-            "Tail Recursion"
+            "Stack Overflow",
+            "Recursive Data Structures",
+            "Tail Recursion",
+            "Fibonacci Sequence",
+            "Factorial Calculation",
+            "List Traversal",
+            "Tree Traversal"
           ],
           "sources": [
             "Recursion (computer science)"
@@ -497,26 +598,30 @@
                   0.796
                 ],
                 [
+                  "Recursive Data Structures",
+                  0.786
+                ],
+                [
                   "Stack Overflow",
                   0.774
                 ],
                 [
                   "Recursive Case",
                   0.759
-                ],
-                [
-                  "Parameter Passing",
-                  0.657
                 ]
               ],
               "chose": "Stack Overflow",
-              "reason": "Stack Overflow directly matches the required concept",
-              "provider": "groq-oss120",
+              "reason": "Candidate 3 directly names the required concept.",
+              "provider": "cf-oss120",
               "pending": false
             },
             {
               "concept": "recursion versus iteration",
               "candidates": [
+                [
+                  "Recursive Data Structures",
+                  0.819
+                ],
                 [
                   "Tail Recursion",
                   0.792
@@ -526,24 +631,21 @@
                   0.754
                 ],
                 [
-                  "Parameter Passing",
-                  0.645
-                ],
-                [
-                  "Function Definition",
-                  0.607
+                  "Tree Traversal",
+                  0.731
                 ]
               ],
               "chose": null,
-              "reason": "Recursion versus iteration is not named by any candidate",
-              "provider": "groq-oss120",
+              "reason": "No candidate names the comparison between recursion and iteration.",
+              "provider": "cf-oss120",
               "pending": false
             }
           ],
+          "relinked_after_rejection": [],
           "judged_without_source_concepts": [],
           "optional_found": [],
-          "map_size": 7,
-          "precision": 0.857,
+          "map_size": 11,
+          "precision": 0.909,
           "off_aim": [
             {
               "label": "Tail Recursion",
@@ -554,74 +656,91 @@
           ],
           "precision_conflicts": [],
           "oracles": {
-            "rubric": 7
+            "rubric": 11
           }
         },
         {
           "id": "compound-interest",
           "aim": "How compound interest works",
           "status": "ready",
-          "seconds": 4.1,
+          "seconds": 4.0,
           "notes": [
-            "consensus kept 9 of 16 clusters",
-            "connected 3 after 2",
+            "consensus kept 12 of 16 clusters",
             "connected 4 after 3",
             "connected 5 after 4",
             "connected 6 after 5",
             "connected 7 after 6",
-            "connected 8 after 7"
+            "connected 8 after 7",
+            "connected 9 after 8",
+            "connected 10 after 9",
+            "connected 11 after 10"
           ],
           "calls_by_model": {
-            "replayed": 17
+            "replayed": 21
           },
           "leakage": [],
           "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
-          "concepts": 9,
+          "no_quiz": 0,
+          "concepts": 12,
           "failure_modes": [
             "Confusing Simple and Compound Interest",
             "Misunderstanding Compounding Frequency",
             "Incorrect Application of Formula",
             "Ignoring Time in Calculations",
             "Misidentifying Principal",
-            "Confusing simple and compound interest rates",
-            "Misunderstanding that interest is added to principal",
-            "Overestimating the impact of small interest rates"
+            "Ignoring Time Period in Calculation",
+            "Misapplying the Interest Rate",
+            "Forgetting to Add Interest to Principal"
           ],
           "labels": [
             "Interest Definition",
-            "Simple Interest Formula",
             "Compound Interest Concept",
+            "Simple Interest Formula",
+            "Principal Amount",
+            "Interest Rate",
             "Compound Interest Formula",
+            "Time Period",
             "Compounding Frequency",
             "Growth Over Time",
-            "Effect of Rate",
-            "Time Impact",
+            "Future Value",
+            "Compound Growth",
             "Effect of Frequency"
           ],
           "sources": [
             "Compound interest"
           ],
           "source_concepts": [],
-          "recall": 0.4,
-          "recall_without_source_concepts": 0.4,
+          "recall": 1.0,
+          "recall_without_source_concepts": 1.0,
           "recall_pending": [],
-          "missing": [
-            "principal",
-            "interest rate",
-            "simple interest"
-          ],
+          "missing": [],
           "matched": {
+            "principal": [
+              "judge",
+              "Principal Amount",
+              0.896
+            ],
+            "interest rate": [
+              "contains",
+              "Interest Rate",
+              1.0
+            ],
             "compounding period": [
               "judge",
-              "Compounding Frequency",
-              0.842
+              "Time Period",
+              0.768
             ],
             "exponential growth": [
-              "contains",
-              "Interest Definition",
-              1.0
+              "judge",
+              "Compound Growth",
+              0.812
+            ],
+            "simple interest": [
+              "judge",
+              "Simple Interest Formula",
+              0.882
             ]
           },
           "judged": [
@@ -629,50 +748,25 @@
               "concept": "principal",
               "candidates": [
                 [
+                  "Principal Amount",
+                  0.896
+                ],
+                [
                   "Simple Interest Formula",
                   0.676
                 ],
                 [
-                  "Effect of Rate",
-                  0.67
+                  "Interest Rate",
+                  0.667
                 ],
                 [
                   "Compound Interest Formula",
                   0.66
-                ],
-                [
-                  "Growth Over Time",
-                  0.654
                 ]
               ],
-              "chose": null,
-              "reason": "Principal is not represented by any candidate label",
-              "provider": "groq-oss120",
-              "pending": false
-            },
-            {
-              "concept": "interest rate",
-              "candidates": [
-                [
-                  "Interest Definition",
-                  0.786
-                ],
-                [
-                  "Effect of Rate",
-                  0.772
-                ],
-                [
-                  "Compound Interest Concept",
-                  0.771
-                ],
-                [
-                  "Compound Interest Formula",
-                  0.769
-                ]
-              ],
-              "chose": null,
-              "reason": "Interest rate is not directly named by any candidate",
-              "provider": "groq-oss120",
+              "chose": "Principal Amount",
+              "reason": "Candidate 1 is a synonym for principal.",
+              "provider": "cf-oss120",
               "pending": false
             },
             {
@@ -683,21 +777,46 @@
                   0.842
                 ],
                 [
-                  "Compound Interest Formula",
-                  0.754
+                  "Compound Growth",
+                  0.831
                 ],
                 [
-                  "Compound Interest Concept",
-                  0.746
+                  "Time Period",
+                  0.768
+                ],
+                [
+                  "Compound Interest Formula",
+                  0.754
+                ]
+              ],
+              "chose": "Time Period",
+              "reason": "Candidate 3 refers to the time period, i.e., the compounding period.",
+              "provider": "cf-oss120",
+              "pending": false
+            },
+            {
+              "concept": "exponential growth",
+              "candidates": [
+                [
+                  "Compounding Frequency",
+                  0.836
+                ],
+                [
+                  "Compound Growth",
+                  0.812
                 ],
                 [
                   "Growth Over Time",
-                  0.708
+                  0.806
+                ],
+                [
+                  "Effect of Frequency",
+                  0.754
                 ]
               ],
-              "chose": "Compounding Frequency",
-              "reason": "Compounding Frequency is synonymous with compounding period",
-              "provider": "groq-oss120",
+              "chose": "Compound Growth",
+              "reason": "Candidate 2 describes exponential/compound growth.",
+              "provider": "cf-oss120",
               "pending": false
             },
             {
@@ -716,32 +835,32 @@
                   0.743
                 ],
                 [
-                  "Compound Interest Formula",
-                  0.712
+                  "Interest Rate",
+                  0.735
                 ]
               ],
-              "chose": null,
-              "reason": "Simple Interest Formula is a formula, not the concept itself",
-              "provider": "groq-oss120",
+              "chose": "Simple Interest Formula",
+              "reason": "Candidate 1 is the simple interest formula, representing simple interest.",
+              "provider": "cf-oss120",
               "pending": false
             }
           ],
+          "relinked_after_rejection": [],
           "judged_without_source_concepts": [],
           "optional_found": [],
-          "map_size": 9,
+          "map_size": 12,
           "precision": 1.0,
           "off_aim": [],
           "precision_conflicts": [],
           "oracles": {
-            "kernel": 4,
-            "rubric": 5
+            "rubric": 12
           }
         },
         {
           "id": "quadratics",
           "aim": "Solving quadratic equations",
           "status": "ready",
-          "seconds": 7.9,
+          "seconds": 7.8,
           "notes": [
             "consensus kept 11 of 16 clusters",
             "connected 3 after 2",
@@ -751,12 +870,13 @@
             "connected 9 after 8"
           ],
           "calls_by_model": {
-            "replayed": 24
+            "replayed": 20
           },
           "leakage": [],
           "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
+          "no_quiz": 0,
           "concepts": 11,
           "failure_modes": [
             "Misapplying the Discriminant",
@@ -898,6 +1018,7 @@
               "pending": false
             }
           ],
+          "relinked_after_rejection": [],
           "judged_without_source_concepts": [],
           "optional_found": [],
           "map_size": 11,
@@ -905,51 +1026,50 @@
           "off_aim": [],
           "precision_conflicts": [],
           "oracles": {
-            "kernel": 6,
-            "rubric": 5
+            "kernel": 2,
+            "rubric": 9
           }
         },
         {
           "id": "newton-2",
           "aim": "Newton's second law of motion",
           "status": "ready",
-          "seconds": 9.6,
+          "seconds": 9.3,
           "notes": [
-            "consensus kept 9 of 17 clusters",
-            "connected 3 after 2",
+            "consensus kept 10 of 15 clusters",
             "connected 5 after 4",
-            "connected 6 after 5",
-            "connected 7 after 6",
-            "connected 8 after 7"
+            "connected 7 after 6"
           ],
           "calls_by_model": {
-            "replayed": 15
+            "replayed": 20
           },
           "leakage": [],
           "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
-          "concepts": 9,
+          "no_quiz": 0,
+          "concepts": 10,
           "failure_modes": [
             "Confusing mass and weight",
-            "Misunderstanding acceleration as speed",
-            "Incorrectly applying F = ma without net force",
-            "Using grams instead of kilograms for mass",
-            "Assuming acceleration is always increasing",
-            "Ignoring Net Force",
+            "Ignoring net force",
+            "Assuming acceleration is always constant",
+            "Misapplying F = ma with wrong units",
+            "Thinking force and acceleration are independent",
             "Misunderstanding Proportionality",
-            "Using Weight Instead of Mass"
+            "Using Weight Instead of Mass",
+            "Assuming Constant Acceleration"
           ],
           "labels": [
             "Force Definition",
             "Mass Definition",
-            "Acceleration Meaning",
-            "Newton's Second Law",
-            "Units of Force",
+            "Acceleration Definition",
+            "F = ma Equation",
             "Net Force Concept",
-            "Direct Proportion",
-            "Inverse Proportion",
-            "Vector Nature"
+            "Units in Newton's Law",
+            "Direction of Force and Acceleration",
+            "Newton's Second Law Applications",
+            "Proportional Relationship",
+            "Inverse Proportionality"
           ],
           "sources": [
             "Newton's laws of motion"
@@ -963,9 +1083,9 @@
           ],
           "matched": {
             "Newton's second law (F = ma)": [
-              "judge",
-              "Newton's Second Law",
-              0.906
+              "embedding",
+              "F = ma Equation",
+              0.953
             ],
             "force": [
               "contains",
@@ -978,9 +1098,9 @@
               1.0
             ],
             "acceleration": [
-              "judge",
-              "Acceleration Meaning",
-              0.909
+              "contains",
+              "Acceleration Definition",
+              1.0
             ],
             "net force": [
               "contains",
@@ -990,56 +1110,6 @@
           },
           "judged": [
             {
-              "concept": "Newton's second law (F = ma)",
-              "candidates": [
-                [
-                  "Newton's Second Law",
-                  0.906
-                ],
-                [
-                  "Net Force Concept",
-                  0.828
-                ],
-                [
-                  "Acceleration Meaning",
-                  0.77
-                ],
-                [
-                  "Units of Force",
-                  0.749
-                ]
-              ],
-              "chose": "Newton's Second Law",
-              "reason": "Candidate 1 states Newton's Second Law (F = ma).",
-              "provider": "groq-oss120",
-              "pending": false
-            },
-            {
-              "concept": "acceleration",
-              "candidates": [
-                [
-                  "Acceleration Meaning",
-                  0.909
-                ],
-                [
-                  "Newton's Second Law",
-                  0.677
-                ],
-                [
-                  "Force Definition",
-                  0.669
-                ],
-                [
-                  "Units of Force",
-                  0.668
-                ]
-              ],
-              "chose": "Acceleration Meaning",
-              "reason": "Candidate 1 describes acceleration.",
-              "provider": "groq-oss120",
-              "pending": false
-            },
-            {
               "concept": "free-body diagram",
               "candidates": [
                 [
@@ -1047,47 +1117,47 @@
                   0.678
                 ],
                 [
-                  "Vector Nature",
-                  0.65
+                  "Newton's Second Law Applications",
+                  0.673
                 ],
                 [
-                  "Inverse Proportion",
-                  0.642
+                  "Inverse Proportionality",
+                  0.668
                 ],
                 [
-                  "Direct Proportion",
-                  0.626
+                  "Proportional Relationship",
+                  0.655
                 ]
               ],
               "chose": null,
-              "reason": "No candidate names a free‑body diagram.",
-              "provider": "groq-oss120",
+              "reason": "No candidate represents a free‑body diagram.",
+              "provider": "cf-oss120",
               "pending": false
             }
           ],
+          "relinked_after_rejection": [],
           "judged_without_source_concepts": [],
           "optional_found": [],
-          "map_size": 9,
-          "precision": 0.889,
+          "map_size": 10,
+          "precision": 0.9,
           "off_aim": [
             {
-              "label": "Inverse Proportion",
+              "label": "Inverse Proportionality",
               "relevant": false,
               "intro": false,
-              "reason": "Inverse proportion is not part of Newton's second law."
+              "reason": "Inverse proportionality is not part of Newton's second law."
             }
           ],
           "precision_conflicts": [],
           "oracles": {
-            "kernel": 4,
-            "rubric": 5
+            "rubric": 10
           }
         },
         {
           "id": "supply-demand",
           "aim": "Supply and demand",
           "status": "ready",
-          "seconds": 6.1,
+          "seconds": 5.8,
           "notes": [
             "consensus kept 10 of 13 clusters",
             "connected 5 after 4",
@@ -1095,12 +1165,13 @@
             "connected 9 after 8"
           ],
           "calls_by_model": {
-            "replayed": 20
+            "replayed": 21
           },
           "leakage": [],
           "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
+          "no_quiz": 0,
           "concepts": 10,
           "failure_modes": [
             "Confusing Supply and Demand Curves",
@@ -1128,23 +1199,19 @@
             "Supply and demand"
           ],
           "source_concepts": [],
-          "recall": 0.6,
-          "recall_without_source_concepts": 0.6,
+          "recall": 0.4,
+          "recall_without_source_concepts": 0.4,
           "recall_pending": [],
           "missing": [
             "demand curve",
-            "supply curve"
+            "supply curve",
+            "shift of a curve versus movement along it"
           ],
           "matched": {
             "market equilibrium": [
               "contains",
               "Market Equilibrium",
               1.0
-            ],
-            "shift of a curve versus movement along it": [
-              "embedding",
-              "Shifts in Demand",
-              0.958
             ],
             "shortage and surplus": [
               "judge",
@@ -1175,7 +1242,7 @@
               ],
               "chose": null,
               "reason": "All candidates are broader or different concepts than the demand curve.",
-              "provider": "groq-oss120",
+              "provider": "cf-oss120,groq-oss120",
               "pending": false
             },
             {
@@ -1200,7 +1267,32 @@
               ],
               "chose": null,
               "reason": "All candidates are broader or different concepts than the supply curve.",
-              "provider": "groq-oss120",
+              "provider": "cf-oss120,groq-oss120",
+              "pending": false
+            },
+            {
+              "concept": "shift of a curve versus movement along it",
+              "candidates": [
+                [
+                  "Shifts in Demand",
+                  0.846
+                ],
+                [
+                  "Demand Definition",
+                  0.826
+                ],
+                [
+                  "Law of Demand",
+                  0.824
+                ],
+                [
+                  "Shifts in Supply",
+                  0.781
+                ]
+              ],
+              "chose": null,
+              "reason": "Candidates only cover shifts, not the distinction between shifts and movements along the curve.",
+              "provider": "cf-oss120,groq-oss120",
               "pending": false
             },
             {
@@ -1225,10 +1317,11 @@
               ],
               "chose": "Shortage + Surplus",
               "reason": "Candidates 1 and 2 together cover shortage and surplus.",
-              "provider": "groq-oss120",
+              "provider": "cf-oss120,groq-oss120",
               "pending": false
             }
           ],
+          "relinked_after_rejection": [],
           "judged_without_source_concepts": [],
           "optional_found": [
             "price elasticity"
@@ -1238,15 +1331,14 @@
           "off_aim": [],
           "precision_conflicts": [],
           "oracles": {
-            "kernel": 3,
-            "rubric": 7
+            "rubric": 10
           }
         },
         {
           "id": "photosynthesis",
           "aim": "How photosynthesis works",
           "status": "ready",
-          "seconds": 11.5,
+          "seconds": 10.2,
           "notes": [
             "consensus kept 7 of 24 clusters",
             "connected 3 after 2",
@@ -1254,12 +1346,13 @@
             "connected 5 after 4"
           ],
           "calls_by_model": {
-            "replayed": 22
+            "replayed": 16
           },
           "leakage": [],
           "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
+          "no_quiz": 0,
           "concepts": 7,
           "failure_modes": [
             "Misunderstanding Light as Direct Fuel",
@@ -1284,11 +1377,12 @@
             "Photosynthesis"
           ],
           "source_concepts": [],
-          "recall": 0.667,
-          "recall_without_source_concepts": 0.667,
+          "recall": 0.5,
+          "recall_without_source_concepts": 0.5,
           "recall_pending": [],
           "missing": [
             "light-dependent reactions",
+            "carbon dioxide fixation",
             "glucose"
           ],
           "matched": {
@@ -1301,11 +1395,6 @@
               "judge",
               "Calvin Cycle Process",
               0.935
-            ],
-            "carbon dioxide fixation": [
-              "judge",
-              "Carbon Dioxide Uptake",
-              0.784
             ],
             "oxygen release": [
               "contains",
@@ -1393,26 +1482,27 @@
               "concept": "carbon dioxide fixation",
               "candidates": [
                 [
-                  "Carbon Dioxide Uptake",
-                  0.784
-                ],
-                [
                   "Oxygen Release",
                   0.686
                 ],
                 [
-                  "Calvin Cycle Process",
-                  0.685
-                ],
-                [
                   "Light Energy",
                   0.614
+                ],
+                [
+                  "ATP and NADPH Use",
+                  0.607
+                ],
+                [
+                  "Chlorophyll Function",
+                  0.605
                 ]
               ],
-              "chose": "Carbon Dioxide Uptake",
-              "reason": "Candidate 1 names the same concept (carbon dioxide fixation).",
-              "provider": "groq-oss120",
-              "pending": false
+              "chose": null,
+              "reason": "No candidate refers to carbon dioxide fixation.",
+              "provider": "cf-oss120",
+              "pending": false,
+              "rejected_link": "Carbon Dioxide Uptake"
             },
             {
               "concept": "glucose",
@@ -1440,6 +1530,13 @@
               "pending": false
             }
           ],
+          "relinked_after_rejection": [
+            {
+              "concept": "carbon dioxide fixation",
+              "rejected": "Carbon Dioxide Uptake",
+              "now": null
+            }
+          ],
           "judged_without_source_concepts": [],
           "optional_found": [],
           "map_size": 7,
@@ -1456,22 +1553,20 @@
           "status": "ready",
           "seconds": 5.4,
           "notes": [
-            "consensus kept 8 of 13 clusters",
-            "connected 1 after 0",
-            "connected 3 after 2",
+            "consensus kept 9 of 13 clusters",
             "connected 4 after 3",
             "connected 5 after 4",
-            "connected 6 after 5",
             "connected 7 after 6"
           ],
           "calls_by_model": {
-            "replayed": 17
+            "replayed": 19
           },
           "leakage": [],
           "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
-          "concepts": 8,
+          "no_quiz": 0,
+          "concepts": 9,
           "failure_modes": [
             "Ignores Temperature and Reaction Type",
             "Confuses Concentration and Pressure Effects",
@@ -1483,14 +1578,15 @@
             "Misapplying temperature effect to exothermic reactions"
           ],
           "labels": [
-            "Reaction Quotient",
+            "Forward Reaction Rate",
+            "Reverse Reaction Rate",
             "Dynamic Equilibrium",
             "Equilibrium Constant",
             "Concentration Effect",
             "Pressure Effect",
             "Temperature Effect",
-            "Le Chatelier's Principle",
-            "Catalyst Impact"
+            "Catalyst Impact",
+            "Le Chatelier's Principle"
           ],
           "sources": [
             "Le Chatelier's principle"
@@ -1539,8 +1635,12 @@
               "concept": "reversible reaction",
               "candidates": [
                 [
-                  "Reaction Quotient",
-                  0.76
+                  "Reverse Reaction Rate",
+                  0.81
+                ],
+                [
+                  "Forward Reaction Rate",
+                  0.738
                 ],
                 [
                   "Dynamic Equilibrium",
@@ -1549,14 +1649,10 @@
                 [
                   "Equilibrium Constant",
                   0.654
-                ],
-                [
-                  "Temperature Effect",
-                  0.645
                 ]
               ],
               "chose": null,
-              "reason": "Candidates describe equilibrium states, not the reversible reaction itself.",
+              "reason": "No candidate directly names reversible reaction",
               "provider": "groq-oss120",
               "pending": false
             },
@@ -1586,22 +1682,22 @@
               "pending": false
             }
           ],
+          "relinked_after_rejection": [],
           "judged_without_source_concepts": [],
           "optional_found": [],
-          "map_size": 8,
+          "map_size": 9,
           "precision": 1.0,
           "off_aim": [],
           "precision_conflicts": [],
           "oracles": {
-            "kernel": 2,
-            "rubric": 6
+            "rubric": 9
           }
         },
         {
           "id": "linear-regression",
           "aim": "Linear regression",
           "status": "ready",
-          "seconds": 7.3,
+          "seconds": 7.4,
           "notes": [
             "consensus kept 10 of 20 clusters",
             "connected 5 after 4",
@@ -1609,12 +1705,13 @@
             "connected 9 after 8"
           ],
           "calls_by_model": {
-            "replayed": 15
+            "replayed": 21
           },
           "leakage": [],
           "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
+          "no_quiz": 0,
           "concepts": 10,
           "failure_modes": [
             "Confusing Independent and Dependent Variables",
@@ -1815,6 +1912,7 @@
               "pending": false
             }
           ],
+          "relinked_after_rejection": [],
           "judged_without_source_concepts": [],
           "optional_found": [],
           "map_size": 10,
@@ -1822,15 +1920,14 @@
           "off_aim": [],
           "precision_conflicts": [],
           "oracles": {
-            "kernel": 6,
-            "rubric": 4
+            "rubric": 10
           }
         },
         {
           "id": "big-o",
           "aim": "Big-O notation",
           "status": "ready",
-          "seconds": 8.8,
+          "seconds": 8.2,
           "notes": [
             "consensus kept 14 of 22 clusters",
             "connected 7 after 6",
@@ -1839,12 +1936,13 @@
             "connected 13 after 12"
           ],
           "calls_by_model": {
-            "replayed": 13
+            "replayed": 25
           },
           "leakage": [],
           "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
+          "no_quiz": 0,
           "concepts": 14,
           "failure_modes": [
             "Confusing Big-O with Actual Runtime",
@@ -2039,6 +2137,7 @@
               "pending": false
             }
           ],
+          "relinked_after_rejection": [],
           "judged_without_source_concepts": [],
           "optional_found": [],
           "map_size": 14,
@@ -2046,36 +2145,35 @@
           "off_aim": [],
           "precision_conflicts": [],
           "oracles": {
-            "kernel": 12,
-            "rubric": 2
+            "rubric": 14
           }
         },
         {
           "id": "pythagoras",
           "aim": "The Pythagorean theorem",
           "status": "ready",
-          "seconds": 10.5,
+          "seconds": 10.0,
           "notes": [
             "consensus kept 7 of 11 clusters",
-            "connected 5 after 4",
-            "connected 6 after 5"
+            "connected 5 after 4"
           ],
           "calls_by_model": {
-            "replayed": 15
+            "replayed": 17
           },
           "leakage": [],
           "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
+          "no_quiz": 0,
           "concepts": 7,
           "failure_modes": [
             "Confusing Hypotenuse with Other Side",
             "Misapplying the Formula with Wrong Sides",
             "Using Non-Integers Without Justification",
             "Forgetting to Square the Values",
-            "Incorrectly applying the formula",
-            "Incorrect Formula Application",
-            "Using Non-Right Triangles"
+            "Incorrectly applying a² + b² = c²",
+            "Using non-right triangles with the theorem",
+            "Misidentifying a right triangle"
           ],
           "labels": [
             "Right Angle Definition",
@@ -2212,6 +2310,7 @@
               "pending": false
             }
           ],
+          "relinked_after_rejection": [],
           "judged_without_source_concepts": [],
           "optional_found": [],
           "map_size": 7,
@@ -2219,19 +2318,16 @@
           "off_aim": [],
           "precision_conflicts": [],
           "oracles": {
-            "kernel": 3,
-            "rubric": 4
+            "rubric": 7
           }
         },
         {
           "id": "hash-tables",
           "aim": "How hash tables work",
           "status": "ready",
-          "seconds": 6.2,
+          "seconds": 5.5,
           "notes": [
-            "consensus kept 10 of 13 clusters",
-            "connected 3 after 2",
-            "connected 9 after 8"
+            "consensus kept 10 of 11 clusters"
           ],
           "calls_by_model": {
             "replayed": 24
@@ -2240,6 +2336,7 @@
           "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
+          "no_quiz": 0,
           "concepts": 10,
           "failure_modes": [
             "Misunderstanding Hash Function Output",
@@ -2373,6 +2470,7 @@
               "pending": false
             }
           ],
+          "relinked_after_rejection": [],
           "judged_without_source_concepts": [],
           "optional_found": [],
           "map_size": 10,
@@ -2387,8 +2485,7 @@
           ],
           "precision_conflicts": [],
           "oracles": {
-            "kernel": 2,
-            "rubric": 8
+            "rubric": 10
           }
         },
         {
@@ -2397,26 +2494,29 @@
           "status": "ready",
           "seconds": 6.2,
           "notes": [
-            "consensus kept 7 of 16 clusters",
-            "dropped duplicate or empty concept 2",
+            "consensus kept 9 of 17 clusters",
             "connected 1 after 0",
             "connected 2 after 1",
-            "connected 4 after 3",
-            "connected 5 after 4"
+            "connected 3 after 2",
+            "connected 5 after 4",
+            "connected 6 after 5",
+            "connected 7 after 6",
+            "connected 8 after 7"
           ],
           "calls_by_model": {
-            "replayed": 8
+            "replayed": 20
           },
           "leakage": [],
           "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
-          "concepts": 6,
+          "no_quiz": 0,
+          "concepts": 9,
           "failure_modes": [
-            "Incorrectly applying modular operations",
-            "Misunderstanding modular inverses and exponentiation",
+            "Mistaking Inverse for Reciprocal",
             "Confusing Modulo with Division",
             "Incorrectly Applying Modular Inverse",
+            "Misusing Fermat's Theorem",
             "Forgetting GCD in Coprime Checks",
             "Neglecting Modulo Range",
             "Confusing Modulus with Base",
@@ -2424,11 +2524,14 @@
           ],
           "labels": [
             "Modular Addition",
+            "Modular Arithmetic Basics",
             "Modular Multiplication",
             "Modular Inverses",
             "Modular Exponentiation",
             "Modular Equivalence",
-            "Coprime Numbers"
+            "Euler's Theorem",
+            "Coprime Numbers",
+            "Fermat's Little Theorem"
           ],
           "sources": [
             "Modular arithmetic"
@@ -2471,21 +2574,21 @@
                   0.723
                 ],
                 [
+                  "Modular Arithmetic Basics",
+                  0.717
+                ],
+                [
                   "Modular Multiplication",
                   0.714
                 ],
                 [
                   "Modular Exponentiation",
                   0.702
-                ],
-                [
-                  "Modular Equivalence",
-                  0.699
                 ]
               ],
               "chose": null,
-              "reason": "No candidate denotes remainder concept",
-              "provider": "groq-oss120",
+              "reason": "No candidate denotes the remainder in modular arithmetic.",
+              "provider": "cf-oss120",
               "pending": false
             },
             {
@@ -2504,49 +2607,59 @@
                   0.642
                 ],
                 [
-                  "Modular Addition",
-                  0.631
+                  "Modular Arithmetic Basics",
+                  0.641
                 ]
               ],
               "chose": "Modular Equivalence",
-              "reason": "Modular Equivalence is synonymous with congruence",
-              "provider": "groq-oss120",
+              "reason": "Candidate 1 uses the synonymous term \"Modular Equivalence\" for congruence.",
+              "provider": "cf-oss120",
               "pending": false
             }
           ],
+          "relinked_after_rejection": [],
           "judged_without_source_concepts": [],
           "optional_found": [],
-          "map_size": 6,
-          "precision": 1.0,
-          "off_aim": [],
+          "map_size": 9,
+          "precision": 0.889,
+          "off_aim": [
+            {
+              "label": "Euler's Theorem",
+              "relevant": true,
+              "intro": false,
+              "reason": "Important theorem using modular arithmetic but usually taught after basics."
+            }
+          ],
           "precision_conflicts": [],
           "oracles": {
-            "kernel": 6
+            "rubric": 9
           }
         },
         {
           "id": "vaccines",
           "aim": "How vaccines train the immune system",
           "status": "ready",
-          "seconds": 7.2,
+          "seconds": 6.8,
           "notes": [
             "consensus kept 8 of 17 clusters",
             "connected 4 after 3",
             "connected 7 after 6"
           ],
           "calls_by_model": {
-            "replayed": 18
+            "replayed": 17
           },
           "leakage": [],
           "unlisted_sources": [],
           "details_complete": 1.0,
           "preparing": [],
+          "no_quiz": 0,
           "concepts": 8,
           "failure_modes": [
             "Misunderstands antigen role",
             "Thinks vaccines cause disease",
             "Ignores role of adjuvants",
             "Confusing Immune Memory with Immunity",
+            "Believing Vaccines Cause Disease",
             "Ignoring the Role of T Cells",
             "Thinking Antibodies Destroy All Pathogens"
           ],
@@ -2749,6 +2862,7 @@
               "pending": false
             }
           ],
+          "relinked_after_rejection": [],
           "judged_without_source_concepts": [],
           "optional_found": [],
           "map_size": 8,
@@ -2760,20 +2874,24 @@
           }
         }
       ],
-      "wall_seconds": 115.7
+      "wall_seconds": 110.5
     }
   },
-  "failures": [
-    "matcher"
-  ],
+  "failures": [],
   "prompts": {
     "safety_gate": 2,
     "aim_type": 1,
     "skeleton": 1,
     "concept_details": 1,
+    "concept_details_local": 2,
     "code_draft": 1,
     "rubric_items": 1,
-    "coverage": 1
+    "rubric_items_long": 1,
+    "rubric_items_batch": 1,
+    "quiz_review": 1,
+    "coverage": 1,
+    "recover": 1
   },
-  "effort": null
+  "effort": null,
+  "recover": false
 }
