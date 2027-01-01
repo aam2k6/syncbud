@@ -63,6 +63,8 @@ BUSY_CODES = frozenset({"maxlag", "ratelimited", "cirrussearch-too-busy-error", 
 class WikipediaAPIError(ValueError):
     """An error object in a MediaWiki API reply (grounding degrades on ValueError)."""
 
+    retry_after = ""  # the reply's Retry-After, as sent
+
 
 def api_error(status: int, body: str) -> str | None:
     """The MediaWiki error code of a reply, or None for a usable reply."""
@@ -116,7 +118,9 @@ async def get(
             await asyncio.sleep(max(_wait_s(r, 5.0), backoff))
             continue
         if code is not None:
-            raise WikipediaAPIError(code)
+            error = WikipediaAPIError(code)
+            error.retry_after = r.headers.get("retry-after", "")
+            raise error
         return r
     raise AssertionError("unreachable")
 

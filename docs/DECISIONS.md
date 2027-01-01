@@ -2285,5 +2285,5 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   the workers; the api, which makes the hobby search's calls since M2, never got it, so one person typing could use up the limit.
 - **Decision:** compose passes `SYNCBUD_HTTP_USER_AGENT` to the api too, and a test checks all three services. After a 429, a 503 or a "busy" reply the search pauses its
   calls, for everyone, for the seconds asked (at most 60; 5 if no number is given), and shows the built-in matches with the "partial" notice. One try per search. A reply later than the 1 s
-  budget still fills the cache or sets the pause. Without the variable set, the limit stays 10 calls a minute.
+  budget still fills the cache or sets the pause; equal searches share one look-up, and at most 20 run at once. Without the variable set, the limit stays 10 calls a minute.
 - **Rejected:** a built-in contact (it would speak for whoever runs the app); a longer typing delay (slower for everyone, and not needed at 200 a minute).

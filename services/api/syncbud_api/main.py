@@ -16,6 +16,7 @@ from redis.asyncio import Redis
 from syncbud_core.compiler.kernels import HttpKernelClient, KernelClient
 from syncbud_core.profile.store import PostgresProfileStore, ProfileStore
 from syncbud_core.profiler.cache import HobbyCache, PostgresHobbyCache
+from syncbud_core.profiler.search import stop_lookups
 from syncbud_core.retrieval.wikipedia import client as wikimedia_client
 from syncbud_core.store import LearningStore, PostgresLearningStore
 
@@ -82,6 +83,7 @@ def create_app(
             app.state.redis = owned_redis
         log.info("api.started", env=settings.env)
         yield
+        await stop_lookups()  # they use the clients closed below
         for close in owned:
             await close()
         if owned_users is not None:

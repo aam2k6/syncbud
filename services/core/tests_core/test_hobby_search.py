@@ -99,13 +99,13 @@ async def test_FR_HOB_3_busy_in_the_body_pauses_too(code: str) -> None:
 
     async def handler(req: httpx.Request) -> httpx.Response:
         calls.append(1)
-        return httpx.Response(200, json={"error": {"code": code}})
+        return httpx.Response(200, headers={"retry-after": "35"}, json={"error": {"code": code}})
 
     redis = fakeredis.FakeAsyncRedis()
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
         for q in ("badm", "badmi"):
             assert (await search.search(http, redis, q, "sports"))[1]
-    assert len(calls) == 1
+    assert len(calls) == 1 and await redis.ttl(search.PAUSE_KEY) > 5
 
 
 async def test_NFR_PERF_6_a_late_reply_still_counts(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -114,7 +114,7 @@ async def test_NFR_PERF_6_a_late_reply_still_counts(monkeypatch: pytest.MonkeyPa
     redis = fakeredis.FakeAsyncRedis()
     async with wikidata(calls, delay=0.1) as http:
         assert (await search.search(http, redis, "chess b"))[1]
-        await asyncio.gather(*search._late)
+        await asyncio.gather(*search._late.values())
         hits, partial = await search.search(http, redis, "chess b")
     assert not partial and len(hits) == 3 and calls == ["chess b"] and not search._late
 
@@ -124,7 +124,7 @@ async def test_NFR_PERF_6_a_late_reply_still_counts(monkeypatch: pytest.MonkeyPa
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(refuse)) as http:
         assert (await search.search(http, redis, "chess c"))[1]
-        await asyncio.gather(*search._late, return_exceptions=True)
+        await asyncio.gather(*search._late.values(), return_exceptions=True)
     assert await redis.ttl(search.PAUSE_KEY) > 5
 
 
@@ -140,3 +140,23 @@ async def test_FR_HOB_3_odd_replies_end_as_partial(reply: httpx.Response) -> Non
     async with httpx.AsyncClient(transport=httpx.MockTransport(lambda _: reply)) as http:
         hits, partial = await search.search(http, fakeredis.FakeAsyncRedis(), "badm", "sports")
     assert partial and [h.label for h in hits] == ["Badminton"]
+
+
+def test_FR_HOB_3_a_row_without_any_label_is_dropped() -> None:
+    assert search._clean({"id": "Q5", "display": None}) is None
+
+
+async def test_FR_HOB_3_lookups_are_shared_capped_and_stopped(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(search, "WIKIDATA_BUDGET_S", 0.01)
+    calls: list[str] = []
+    redis = fakeredis.FakeAsyncRedis()
+    async with wikidata(calls, delay=30.0) as http:
+        await asyncio.gather(*(search.search(http, redis, "zzz") for _ in range(50)))
+        assert calls == ["zzz"]  # one call for everyone who asks the same
+        many = [search.search(http, redis, f"zzz {i}") for i in range(50)]
+        assert all(partial for _, partial in await asyncio.gather(*many))
+        assert len(calls) == len(search._late) == search.MAX_LOOKUPS
+        await search.stop_lookups()
+    assert not search._late

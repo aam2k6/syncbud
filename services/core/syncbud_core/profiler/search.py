@@ -33,6 +33,8 @@ CACHE_TTL_S = 86_400
 PAUSE_KEY = "syncbud:hobby-search:pause"  # set while Wikidata asks everyone to slow down
 PAUSE_MAX_S = 60
 PAUSE_S = 5  # when no number of seconds is given
+MAX_LOOKUPS = 20  # at once; above it, the built-in matches are the answer
+LOOKUP_TIMEOUT_S = 10.0  # the http client's own timeouts are per phase
 _URL = re.compile(r"://")
 _SPACE = re.compile(r"\s+")
 
@@ -45,7 +47,8 @@ class Hit:
     seed: bool
 
 
-_late: set[asyncio.Task[list[Hit]]] = set()  # look-ups past the budget, kept until they end
+# Look-ups under way, by query: shared by everyone who asks the same, kept past the budget
+_late: dict[str, asyncio.Task[list[Hit]]] = {}
 
 
 def normalise(q: str) -> str:
@@ -75,9 +78,16 @@ def seed_hits(q: str, category: str | None, limit: int = LIMIT) -> list[Hit]:
     return out[:limit]
 
 
+def _display_label(x: dict[str, Any]) -> str:
+    value: Any = x
+    for key in ("display", "label", "value"):
+        value = value.get(key) if isinstance(value, dict) else None
+    return str(value or "")
+
+
 def _clean(x: dict[str, Any]) -> Hit | None:
     qid = str(x.get("id", ""))
-    label = str(x.get("label") or x.get("display", {}).get("label", {}).get("value") or "")
+    label = str(x.get("label") or _display_label(x))
     desc = str(x.get("description") or "") or None
     if not re.fullmatch(r"Q[1-9][0-9]*", qid) or not label or _URL.search(label):
         return None
@@ -118,7 +128,7 @@ async def wikidata_hits(http: httpx.AsyncClient, redis: Any, q: str) -> list[Hit
         raise
     except WikipediaAPIError as exc:  # "busy" in the body of a 200 reply
         if str(exc) in BUSY_CODES:
-            await _pause(redis)
+            await _pause(redis, exc.retry_after)
         raise
     found = r.json()
     rows = found.get("search") if isinstance(found, dict) else None
@@ -129,10 +139,35 @@ async def wikidata_hits(http: httpx.AsyncClient, redis: Any, q: str) -> list[Hit
     return hits
 
 
-def _finished(task: asyncio.Task[list[Hit]]) -> None:
-    _late.discard(task)
-    if not task.cancelled():
-        task.exception()  # read, so that a late failure is not reported as unhandled
+async def _lookup(http: httpx.AsyncClient, redis: Any, q: str) -> list[Hit]:
+    async with asyncio.timeout(LOOKUP_TIMEOUT_S):
+        return await wikidata_hits(http, redis, q)
+
+
+def _shared_lookup(http: httpx.AsyncClient, redis: Any, q: str) -> asyncio.Task[list[Hit]]:
+    key = q.casefold()
+    if (running := _late.get(key)) is not None:
+        return running
+    if len(_late) >= MAX_LOOKUPS:
+        raise WikipediaAPIError("too-many-lookups")
+
+    def finished(task: asyncio.Task[list[Hit]]) -> None:
+        _late.pop(key, None)
+        # read, so that a late failure is not reported as unhandled
+        if not task.cancelled() and (exc := task.exception()) is not None:
+            log.info("hobby_search.lookup_failed", error=type(exc).__name__)
+
+    task = _late[key] = asyncio.create_task(_lookup(http, redis, q))
+    task.add_done_callback(finished)
+    return task
+
+
+async def stop_lookups() -> None:
+    """Before the http and redis clients close."""
+    tasks = list(_late.values())
+    for t in tasks:
+        t.cancel()
+    await asyncio.gather(*tasks, return_exceptions=True)
 
 
 async def search(
@@ -147,9 +182,7 @@ async def search(
         return hits, False
     try:
         # a late reply still counts: it fills the cache for the next try, or sets the pause
-        task = asyncio.create_task(wikidata_hits(http, redis, q))
-        _late.add(task)
-        task.add_done_callback(_finished)
+        task = _shared_lookup(http, redis, q)
         more = await asyncio.wait_for(asyncio.shield(task), WIKIDATA_BUDGET_S)
     except (TimeoutError, httpx.HTTPError, WikipediaAPIError) as exc:
         log.info("hobby_search.partial", error=type(exc).__name__)
