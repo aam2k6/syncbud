@@ -179,7 +179,7 @@ describe("Home lists aims and starts new ones", () => {
     const { default: HomePage } = await import("@/app/home/page");
     wrap(<HomePage />);
     expect(await screen.findByText("Recursion")).toBeTruthy();
-    await waitFor(() => expect(screen.getByTestId("stream-status").textContent).toContain("live"));
+    await waitFor(() => expect(screen.getByTestId("stream-status").dataset.stream).toBe("live"));
     act(() =>
       FakeEventSource.last?.emit({
         type: "CUSTOM",
@@ -223,7 +223,7 @@ describe("ADR-008 notes opt-in", () => {
     const { default: HomePage } = await import("@/app/home/page");
     wrap(<HomePage />);
     const box = (await screen.findByLabelText(
-      "Use my uploaded notes with the online AI for better results",
+      "Also send parts of my notes to an outside AI service, for better results",
     )) as HTMLInputElement;
     expect(screen.getByTestId("notes-privacy").textContent).toMatch(/unless you turn on/);
     await waitFor(() => expect(box.disabled).toBe(false));
@@ -426,7 +426,7 @@ describe("live stream reconnects with a fresh ticket", () => {
     mocked(api.listAims).mockResolvedValue({ aims: [] } as never);
     const { default: HomePage } = await import("@/app/home/page");
     wrap(<HomePage />);
-    const status = () => screen.getByTestId("stream-status").textContent ?? "";
+    const status = () => screen.getByTestId("stream-status").dataset.stream ?? "";
     await waitFor(() => expect(status()).toContain("live"));
     const first = FakeEventSource.last!;
     act(() => first.onerror?.());

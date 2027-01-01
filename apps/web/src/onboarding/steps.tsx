@@ -31,7 +31,7 @@ export function AimStep({ aim, onChange }: { aim: string; onChange: (v: string) 
         placeholder="e.g. Bayes' theorem, recursion, supply and demand"
         className={inputCls}
       />
-      <p className={lead}>Uploading your own notes is coming soon. Not sure yet? You can decide later.</p>
+      <p className={lead}>Not sure yet? You can decide later. You can add your own notes on the Home page.</p>
     </div>
   );
 }

@@ -30,6 +30,10 @@ for (const scheme of ["light", "dark"] as const) {
         await next(page);
         for (const h of ["Among Us", "Badminton", "Minecraft"]) await page.getByRole("button", { name: h }).click();
         await shot("3-favourites");
+        await page.getByLabel("Search for any hobby").fill("kite");
+        await expect(page.getByTestId("search-results").getByText("Kitesurfing")).toBeVisible();
+        await shot("3-favourites-search");
+        await page.getByLabel("Search for any hobby").fill("");
         await next(page);
         await expect(page.getByTestId("step-versus")).toBeVisible();
         await shot("4-versus");
@@ -72,7 +76,30 @@ for (const scheme of ["light", "dark"] as const) {
           .waitFor({ timeout: 60_000 })
           .then(() => true)
           .catch(() => false);
-        if (mapReady) await shot("6-aim-map");
+        if (mapReady) {
+          await shot("6-aim-map");
+          // The same map with its last concept still being made, and the notice after tapping it.
+          await page.route("**/v1/aims/*/map", async (route) => {
+            const res = await route.fetch();
+            const body = await res.json();
+            body.aim.status = "partial";
+            const pending = (o: unknown): void => {
+              if (Array.isArray(o)) o.forEach(pending);
+              else if (o && typeof o === "object")
+                for (const [k, v] of Object.entries(o)) {
+                  if (k === "nodes" && Array.isArray(v) && v.length) v[v.length - 1].state = "pending";
+                  else pending(v);
+                }
+            };
+            pending(body.a2ui);
+            await route.fulfill({ response: res, json: body });
+          });
+          await page.reload();
+          await page.getByTestId("concept-list").getByRole("button", { name: /Being prepared/ }).click();
+          await expect(page.getByTestId("preparing-notice")).toBeInViewport();
+          await shot("6-aim-map-preparing");
+          await page.unroute("**/v1/aims/*/map");
+        }
         await page.goto("/home");
         await expect(page.getByTestId("home-hobbies")).toBeVisible();
         await shot("7-home");

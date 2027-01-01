@@ -100,6 +100,7 @@ export const ConceptGraphView = createComponentImplementation(ConceptGraphApi, (
       <figcaption id={titleId} className="mb-3 text-base font-bold">
         {props.title ?? "Concept map"}
       </figcaption>
+      <p className="mb-2 text-sm text-fg-muted sm:hidden">Swipe the map sideways to see all of it, or use the list below.</p>
       <div className="overflow-x-auto" aria-hidden="true">
         <svg viewBox={`0 0 ${vbW} ${vbH}`} width={vbW} height={vbH} className="max-w-none" data-testid="concept-graph-svg">
           <defs>
@@ -128,8 +129,11 @@ export const ConceptGraphView = createComponentImplementation(ConceptGraphApi, (
             return (
               <g key={n.id} transform={`translate(${p.x},${p.y})`} className="cursor-pointer" onClick={() => open(n.id)}>
                 <rect width={W} height={H} rx={14} fill={st.fill} stroke={selected ? "var(--color-edge)" : st.stroke} strokeWidth={selected ? 3 : 2} />
-                <text x={W / 2} y={H / 2 + 5} textAnchor="middle" fontSize={13} fontWeight={600} fill={st.text}>
+                <text x={W / 2} y={H / 2 - 3} textAnchor="middle" fontSize={13} fontWeight={600} fill={st.text}>
                   {n.label.length > 24 ? `${n.label.slice(0, 23)}…` : n.label}
+                </text>
+                <text x={W / 2} y={H / 2 + 14} textAnchor="middle" fontSize={11} fill={st.text}>
+                  {st.word}
                 </text>
               </g>
             );

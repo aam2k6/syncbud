@@ -12,6 +12,7 @@ import { sectionTitle } from "@/design/ui";
 import { listAims } from "@/lib/api";
 import { useProfile } from "@/lib/profile-store";
 import { useSession } from "@/lib/session";
+import type { StreamStatus } from "@/lib/stream";
 
 export default function HomePage() {
   const { hobbies } = useProfile();
@@ -58,13 +59,19 @@ export default function HomePage() {
             </ol>
           )}
         </section>
-        <p className="text-xs text-fg-muted md:col-span-3" role="status" data-testid="stream-status">
-          Live updates: {stream}
+        <p className="text-xs text-fg-muted md:col-span-3" role="status" data-testid="stream-status" data-stream={stream}>
+          {STREAM_WORDS[stream]}
         </p>
       </main>
     </>
   );
 }
+
+const STREAM_WORDS: Record<StreamStatus, string> = {
+  connecting: "Connecting…",
+  live: "This page updates by itself.",
+  offline: "Connection lost. Trying again…",
+};
 
 /** A hobby on Home: a small card in the hobby's skin (DESIGN.md "Card stack"). */
 function HobbyCard({ label, path, status }: { label: string; path: string[]; status: Parameters<typeof StatusChip>[0]["status"] }) {

@@ -11,6 +11,7 @@ import {
   ConceptView,
   HobbyChildren,
   HobbyProfile,
+  HobbySearch,
   Me,
   OnboardingCategories,
   SessionCreated,
@@ -113,6 +114,10 @@ export async function finishSignIn(token: string, provider: ProviderName, code: 
 }
 
 export const getCategories = () => request("/v1/onboarding/categories", OnboardingCategories);
+
+/** FR-HOB-3: built-in hobbies first, then Wikidata, each with a short description. */
+export const searchHobbies = (token: string, q: string, signal?: AbortSignal) =>
+  request(`/v1/hobbies/search?q=${encodeURIComponent(q)}`, HobbySearch, { headers: auth(token), signal });
 
 export const postProgress = (token: string, body: OnboardingProgressType) =>
   request("/v1/onboarding/progress", null, {

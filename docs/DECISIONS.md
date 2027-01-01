@@ -2246,3 +2246,19 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   published even if it is lower. The zero-error gate of D-114 stays, and ADR-012's list is emptied.
 - **Cost:** 195 to 235 requests, 3 days or more of free quota. **Main risk:** fitting to known pairs; only the unseen pairs guard against it.
 - **Open:** the free, non-gpt-oss second labeller is not chosen yet.
+
+## D-116 M2 screens: fixes from the delegated look review (2027-01-01)
+- **Context:** Akul delegated approval of the M2 look to a fresh reviewer agent (an AI check, not
+  a person's). Verdict: approve after fixes, on the 2026-12-24 screenshots and the merged code.
+- **Found:** the picker's "Search for any hobby" only filtered the built-in chips; the web app
+  never called `/v1/hobbies/search`, so FR-HOB-3 was not met on screen although the API was.
+- **Choice:** built-in chips still match at once; 250 ms after the last key the server is asked,
+  and results show label and description. A late answer for an older query is dropped. When the
+  search is down or incomplete the page says so, and adding by name always works. Browser tests
+  use fixed results, so CI never calls Wikidata.
+- **Also:** plain wording for notes privacy, live updates and the map hint; state words on map
+  nodes (DESIGN.md); a sideways-scroll hint on phones; the "being prepared" notice stays in view;
+  a border on unfinished progress segments; 40 px chips; readable search placeholder.
+- **Kept:** desktop step actions stay unpinned (D-068: pinned, they covered chips).
+- **Rejected:** replacing the built-in match by the server's (slower, and nothing when offline);
+  a recorded Wikidata reply inside the API for the browser tests (more code for the same check).

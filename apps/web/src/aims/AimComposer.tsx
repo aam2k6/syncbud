@@ -119,7 +119,7 @@ export function AimComposer({ compact = false }: { compact?: boolean }) {
       </div>
       {/* ADR-008: notes stay local unless the learner opts in. */}
       <p className="text-xs text-fg-muted" data-testid="notes-privacy">
-        Your notes are read only by SyncBud&apos;s own model unless you turn on the setting below.
+        Your notes stay inside SyncBud unless you turn on the setting below.
       </p>
       <label htmlFor={optInId} className="flex items-center gap-2 text-sm text-fg">
         <input
@@ -131,7 +131,7 @@ export function AimComposer({ compact = false }: { compact?: boolean }) {
           className="h-4 w-4 accent-primary"
           data-testid="notes-opt-in"
         />
-        Use my uploaded notes with the online AI for better results
+        Also send parts of my notes to an outside AI service, for better results
       </label>
       <p role="alert" className="text-sm text-bad">
         {error}

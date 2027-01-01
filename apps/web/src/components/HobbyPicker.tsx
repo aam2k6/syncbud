@@ -1,9 +1,11 @@
 "use client";
 
 // Shared picker for onboarding Favourites and the drawer's Add (FR-PROF-2).
-// M0 searches the mock suggestion chips locally; M2 adds the Wikidata typeahead (FR-HOB-3).
+// Built-in chips match at once; the server adds Wikidata results with descriptions (FR-HOB-3).
 import type { OnboardingCategoriesType } from "@syncbud/schemas";
 import { useId, useMemo, useState } from "react";
+import { chip as chipCls } from "@/design/ui";
+import { useHobbySearch, type HobbyHit } from "@/lib/hobby-search";
 
 type Category = OnboardingCategoriesType["categories"][number];
 type Suggestion = Category["suggestions"][number];
@@ -49,6 +51,13 @@ export function HobbyPicker({
           ),
     [categories, query],
   );
+  const search = useHobbySearch(query);
+  const found = search && search !== "searching" ? search : null;
+  const local = new Set(matches.map(({ s }) => s.id));
+  const more = (found?.hits ?? []).filter((h) => !local.has(h.qid));
+  /** A built-in hobby found under another name keeps its own category. */
+  const home = (h: HobbyHit) =>
+    categories.find((c) => c.suggestions.some((s) => s.id === h.qid || s.follow_ups?.some((f) => f.id === h.qid)));
   const lower = chosen.map((x) => x.toLowerCase());
 
   const isPicked = (s: Chip) => lower.includes(s.label.toLowerCase()) || chosen.includes(s.id);
@@ -63,11 +72,7 @@ export function HobbyPicker({
         disabled={disabled && !picked}
         aria-pressed={picked}
         onClick={() => !picked && onPick({ qid: s.id, label, category: c.id, categoryLabel: c.label, seed: true, description })}
-        className={`rounded-full border px-3 py-1.5 text-sm transition ${
-          picked
-            ? "border-primary bg-primary text-on-primary"
-            : "border-line-strong bg-surface text-fg hover:border-primary disabled:opacity-50"
-        }`}
+        className={chipCls}
       >
         {label}
       </button>
@@ -87,7 +92,7 @@ export function HobbyPicker({
             onChange={(e) => setQ(e.target.value)}
             maxLength={80}
             placeholder="e.g. badminton, One Piece, sourdough"
-            className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2"
+            className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 placeholder:text-fg-muted"
           />
         </div>
         {query.length >= 2 ? (
@@ -101,10 +106,59 @@ export function HobbyPicker({
                   onPick({ label: q.trim(), category: "something_else", categoryLabel: "Something else", seed: false });
                   setQ("");
                 }}
-                className="rounded-full border border-dashed border-primary px-3 py-1.5 text-sm text-primary-strong disabled:opacity-50"
+                className="inline-flex min-h-10 items-center rounded-full border border-dashed border-primary px-4 text-sm text-primary-strong disabled:opacity-50"
               >
                 Add “{q.trim()}”
               </button>
+            ) : null}
+          </div>
+        ) : null}
+        {query.length >= 2 ? (
+          <div className="mt-3" data-testid="search-results">
+            <p role="status" className="text-sm text-fg-muted">
+              {search === "searching"
+                ? "Searching…"
+                : found?.error
+                  ? found.error
+                  : found?.incomplete
+                    ? "The full search is not answering right now. You can still add your hobby by name."
+                    : found && more.length === 0 && matches.length === 0
+                      ? "Nothing found. You can still add your hobby by name."
+                      : found && more.length > 0
+                        ? "More results: pick the one you mean."
+                        : ""}
+            </p>
+            {more.length > 0 ? (
+              <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+                {more.map((h) => {
+                  const picked = lower.includes(h.label.toLowerCase()) || chosen.includes(h.qid);
+                  const c = home(h);
+                  return (
+                    <li key={h.qid}>
+                      <button
+                        type="button"
+                        disabled={disabled && !picked}
+                        aria-pressed={picked}
+                        onClick={() =>
+                          !picked &&
+                          onPick({
+                            qid: h.qid,
+                            label: h.label,
+                            category: c?.id ?? "something_else",
+                            categoryLabel: c?.label ?? "Something else",
+                            seed: h.seed,
+                            description: h.description ?? undefined,
+                          })
+                        }
+                        className="flex min-h-11 w-full flex-col rounded-panel border border-line-strong bg-surface px-4 py-2 text-left hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary-soft disabled:opacity-50"
+                      >
+                        <span className="text-sm font-semibold text-fg">{h.label}</span>
+                        {h.description ? <span className="text-xs text-fg-muted">{h.description}</span> : null}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
             ) : null}
           </div>
         ) : null}

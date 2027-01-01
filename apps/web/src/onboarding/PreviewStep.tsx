@@ -45,7 +45,7 @@ export function PreviewStep({ top, aim, teachPlain }: { top: Hobby | null; aim: 
         </div>
         <div className="flex flex-col items-center justify-center gap-2">
           <SkeletonMap />
-          <p className="text-center text-sm text-fg">Your own map appears here, not an example.</p>
+          <p className="text-center text-sm text-fg">Your own map opens after you press Start.</p>
         </div>
       </div>
     </div>

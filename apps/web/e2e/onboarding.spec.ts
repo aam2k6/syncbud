@@ -43,7 +43,7 @@ test.describe("FR-HOB-1 onboarding", () => {
     await page.waitForURL("**/home");
     await expect(page.getByTestId("home-hobbies")).toContainText("Among Us");
     await expect(page.getByTestId("aim-list")).toContainText("Bayes' theorem");
-    await expect(page.getByTestId("stream-status")).toContainText("live");
+    await expect(page.getByTestId("stream-status")).toHaveAttribute("data-stream", "live");
     await expectNoAxeViolations(page);
   });
 
@@ -89,6 +89,19 @@ test.describe("FR-HOB-1 onboarding", () => {
     await expect(page.getByTestId("loadout-bar").getByText("5 of 5 hobby slots filled")).toBeAttached();
     const remaining = page.getByTestId("step-favourites").getByRole("button", { pressed: false, disabled: true });
     expect(await remaining.count()).toBeGreaterThan(0);
+  });
+
+  test("FR-HOB-3: search shows results with descriptions; picking one fills a slot", async ({ page }) => {
+    await startFresh(page);
+    await page.getByRole("button", { name: "Decide later" }).click();
+    await page.getByRole("button", { name: /Games/ }).click();
+    await next(page);
+    await page.getByLabel("Search for any hobby").fill("kites");
+    const results = page.getByTestId("search-results");
+    await expect(results.getByText("water sport using a kite and a board")).toBeVisible();
+    await expectNoAxeViolations(page);
+    await results.getByRole("button", { name: /Kitesurfing/ }).click();
+    await expect(page.getByTestId("loadout-bar").getByText("1 of 5 hobby slots filled")).toBeAttached();
   });
 
   test("keyboard only: whole flow without a mouse, versus by arrow keys", async ({ page }) => {

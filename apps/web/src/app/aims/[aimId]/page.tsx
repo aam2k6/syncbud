@@ -99,11 +99,6 @@ export default function AimPage() {
             <p className="font-semibold">{STAGE_WORDS.partial}</p>
             <p className="mt-1">{map.aim.message ?? "Some concepts are still being prepared."}</p>
             <p className="mt-1 text-sm">You can start the other concepts now; this page updates when the rest are ready.</p>
-            {notice ? (
-              <p className="mt-2 font-semibold" data-testid="preparing-notice">
-                {notice}
-              </p>
-            ) : null}
           </section>
         ) : null}
         {HAS_MAP.has(status) && map ? (
@@ -113,10 +108,18 @@ export default function AimPage() {
                 <Link href={`/concepts/${start.concept_id}`} className={button.primary} data-testid="start-here">
                   Start here: {start.label}
                 </Link>
-                <span className="text-sm text-fg-muted">or pick any concept on the map.</span>
+                <span className="text-sm text-fg-muted">or pick another concept that is open.</span>
               </div>
             ) : null}
             <A2uiView key={map.aim.aim_id} messages={map.a2ui} onAction={onAction} />
+            {/* stays in view at the bottom: the tapped concept can be far below the top (D-036) */}
+            <div role="status" className="sticky bottom-4 z-10">
+              {notice ? (
+                <p className="rounded-panel border border-line-strong bg-warn-soft p-4 font-semibold text-warn" data-testid="preparing-notice">
+                  {notice}
+                </p>
+              ) : null}
+            </div>
             {map.sources.length > 0 ? (
               <section className="panel p-5 sm:p-6" aria-labelledby="sources-h">
                 <h2 id="sources-h" className="font-bold">

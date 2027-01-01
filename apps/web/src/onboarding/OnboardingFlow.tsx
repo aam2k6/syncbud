@@ -105,7 +105,7 @@ export function OnboardingFlow() {
         <ol className="flex gap-1.5 sm:gap-2">
           {STEPS.map((s, i) => (
             <li key={s} aria-current={s === flow.step ? "step" : undefined} className="flex-1">
-              <span className={`block h-2 rounded-full ${i <= stepIndex ? "bg-primary" : "bg-sunken"}`} />
+              <span className={`block h-2 rounded-full border ${i <= stepIndex ? "border-primary bg-primary" : "border-line-strong bg-sunken"}`} />
               <span
                 className={`mt-1.5 hidden text-xs sm:block ${s === flow.step ? "font-bold text-fg" : "text-fg-muted"}`}
               >
