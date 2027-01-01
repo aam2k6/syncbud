@@ -9,8 +9,8 @@ Updated after every working step, so work can resume from here.
 - **Limits of the 0.546:** the 15 tuning aims, compiled on older code (f0a41b9), and the judge contradicts itself: 0.490 without five disputed credits, 0.479 with every
   twice-answered link refused. The judge also fails its own pair check (110 of 113, 3 false matches, D-114), so every score here can be too high:
   about 0.491 hosted and 0.728 local by a reviewer's reading. **Until the judge is repaired these scores decide nothing (ADR-012).** The repair comes right after the PR.
-- **Before the "M1.5 part 1" PR:** browser recordings of Bayes and Recursion, a browser test of the typed-answer hint, then the final reviewer again. Done: maps recorded
-  again, the matcher pair check (ADR-012), CI checks. The laptop-sleep fix below was found by the final review: the sweep never saw running jobs, because ARQ copies the context.
+- **"M1.5 part 1" PR (2027-01-01):** all three browser maps recorded again without the step; browser tests 12 of 12 with the new typed-answer test (D-103), database, sandbox and golden
+  sets pass; matcher pair check by ADR-012. Left: the final reviewer's recheck, then push and open the PR (text: `docs/plans/M1.5-pr-guide.md`). After it: the judge repair (D-115).
 - **Route to 0.90:** v3 key terms (D-096), with a repeat filter, and the same blind check of its added ideas before anything ships.
 
 ## M1.5: hosted score on all 15 aims, and the key-terms trial (2026-12-28 morning IST)
