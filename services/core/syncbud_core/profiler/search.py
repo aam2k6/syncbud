@@ -18,7 +18,7 @@ from typing import Any
 import httpx
 import structlog
 
-from ..retrieval.wikipedia import WikipediaAPIError, get
+from ..retrieval.wikipedia import BUSY_CODES, WikipediaAPIError, get
 from . import seeds
 from .linking import WIKIDATA_API, _params
 
@@ -32,6 +32,7 @@ WIKIDATA_BUDGET_S = 1.0
 CACHE_TTL_S = 86_400
 PAUSE_KEY = "syncbud:hobby-search:pause"  # set while Wikidata asks everyone to slow down
 PAUSE_MAX_S = 60
+PAUSE_S = 5  # when no number of seconds is given
 _URL = re.compile(r"://")
 _SPACE = re.compile(r"\s+")
 
@@ -42,6 +43,9 @@ class Hit:
     label: str
     description: str | None
     seed: bool
+
+
+_late: set[asyncio.Task[list[Hit]]] = set()  # look-ups past the budget, kept until they end
 
 
 def normalise(q: str) -> str:
@@ -85,6 +89,11 @@ def _clean(x: dict[str, Any]) -> Hit | None:
     return Hit(qid, label, desc[:280] if desc else None, False)
 
 
+async def _pause(redis: Any, retry_after: str = "") -> None:
+    wait = int(retry_after) if re.fullmatch(r"[0-9]{1,6}", retry_after) else PAUSE_S
+    await redis.set(PAUSE_KEY, "1", ex=min(max(wait, 1), PAUSE_MAX_S))
+
+
 async def wikidata_hits(http: httpx.AsyncClient, redis: Any, q: str) -> list[Hit]:
     key = f"syncbud:hobby-search:v2:{q.casefold()}"
     cached = await redis.get(key)
@@ -105,13 +114,25 @@ async def wikidata_hits(http: httpx.AsyncClient, redis: Any, q: str) -> list[Hit
         r = await get(http, params, WIKIDATA_API, attempts=1)
     except httpx.HTTPStatusError as exc:
         if exc.response.status_code in (429, 503):
-            after = exc.response.headers.get("retry-after", "")
-            wait = int(after) if after.isdigit() else 5
-            await redis.set(PAUSE_KEY, "1", ex=min(max(wait, 1), PAUSE_MAX_S))
+            await _pause(redis, exc.response.headers.get("retry-after", ""))
         raise
-    hits = [h for x in r.json().get("search", []) if (h := _clean(x))]
+    except WikipediaAPIError as exc:  # "busy" in the body of a 200 reply
+        if str(exc) in BUSY_CODES:
+            await _pause(redis)
+        raise
+    found = r.json()
+    rows = found.get("search") if isinstance(found, dict) else None
+    if not isinstance(rows, list):
+        raise WikipediaAPIError("unexpected-shape")
+    hits = [h for x in rows if isinstance(x, dict) and (h := _clean(x))]
     await redis.set(key, json.dumps([asdict(h) for h in hits]), ex=CACHE_TTL_S)
     return hits
+
+
+def _finished(task: asyncio.Task[list[Hit]]) -> None:
+    _late.discard(task)
+    if not task.cancelled():
+        task.exception()  # read, so that a late failure is not reported as unhandled
 
 
 async def search(
@@ -125,7 +146,11 @@ async def search(
     if len(hits) >= LIMIT:
         return hits, False
     try:
-        more = await asyncio.wait_for(wikidata_hits(http, redis, q), WIKIDATA_BUDGET_S)
+        # a late reply still counts: it fills the cache for the next try, or sets the pause
+        task = asyncio.create_task(wikidata_hits(http, redis, q))
+        _late.add(task)
+        task.add_done_callback(_finished)
+        more = await asyncio.wait_for(asyncio.shield(task), WIKIDATA_BUDGET_S)
     except (TimeoutError, httpx.HTTPError, WikipediaAPIError) as exc:
         log.info("hobby_search.partial", error=type(exc).__name__)
         return hits, True

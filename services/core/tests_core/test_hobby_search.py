@@ -91,3 +91,52 @@ def test_A_1_every_service_that_calls_wikimedia_gets_the_contact_line() -> None:
     for name in ("api", "worker", "worker-retrieval"):
         block = re.split(r"\n  (?=[\w-]+:\n)", compose.split(f"\n  {name}:\n", 1)[1], maxsplit=1)[0]
         assert "SYNCBUD_HTTP_USER_AGENT: ${SYNCBUD_HTTP_USER_AGENT:-}" in block, name
+
+
+@pytest.mark.parametrize("code", ["maxlag", "ratelimited"])
+async def test_FR_HOB_3_busy_in_the_body_pauses_too(code: str) -> None:
+    calls: list[int] = []
+
+    async def handler(req: httpx.Request) -> httpx.Response:
+        calls.append(1)
+        return httpx.Response(200, json={"error": {"code": code}})
+
+    redis = fakeredis.FakeAsyncRedis()
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
+        for q in ("badm", "badmi"):
+            assert (await search.search(http, redis, q, "sports"))[1]
+    assert len(calls) == 1
+
+
+async def test_NFR_PERF_6_a_late_reply_still_counts(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(search, "WIKIDATA_BUDGET_S", 0.02)
+    calls: list[str] = []
+    redis = fakeredis.FakeAsyncRedis()
+    async with wikidata(calls, delay=0.1) as http:
+        assert (await search.search(http, redis, "chess b"))[1]
+        await asyncio.gather(*search._late)
+        hits, partial = await search.search(http, redis, "chess b")
+    assert not partial and len(hits) == 3 and calls == ["chess b"] and not search._late
+
+    async def refuse(req: httpx.Request) -> httpx.Response:
+        await asyncio.sleep(0.1)
+        return httpx.Response(429, headers={"retry-after": "35"})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(refuse)) as http:
+        assert (await search.search(http, redis, "chess c"))[1]
+        await asyncio.gather(*search._late, return_exceptions=True)
+    assert await redis.ttl(search.PAUSE_KEY) > 5
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        httpx.Response(429, headers=[(b"retry-after", b"\xb2")]),
+        httpx.Response(200, json=[]),
+        httpx.Response(200, json={"search": None}),
+    ],
+)
+async def test_FR_HOB_3_odd_replies_end_as_partial(reply: httpx.Response) -> None:
+    async with httpx.AsyncClient(transport=httpx.MockTransport(lambda _: reply)) as http:
+        hits, partial = await search.search(http, fakeredis.FakeAsyncRedis(), "badm", "sports")
+    assert partial and [h.label for h in hits] == ["Badminton"]
