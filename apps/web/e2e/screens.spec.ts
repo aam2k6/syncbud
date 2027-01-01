@@ -87,7 +87,11 @@ for (const scheme of ["light", "dark"] as const) {
               if (Array.isArray(o)) o.forEach(pending);
               else if (o && typeof o === "object")
                 for (const [k, v] of Object.entries(o)) {
-                  if (k === "nodes" && Array.isArray(v) && v.length) v[v.length - 1].state = "pending";
+                  if (k === "nodes" && Array.isArray(v) && v.length) {
+                    const last = v[v.length - 1];
+                    last.state = "pending";
+                    for (const c of body.concepts) if (c.node_id === last.id) c.state = "preparing";
+                  }
                   else pending(v);
                 }
             };
