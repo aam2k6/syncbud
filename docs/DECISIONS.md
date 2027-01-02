@@ -2335,3 +2335,15 @@ Needed under every option of D-129 (branch `m3-plan`), and the base for a hobby 
 **Pre-mortem, each with a fast test:** (1) templates wrong for odd numbers (negative, zero, equal values): property test, 300 seeds per family, last step = solve(), no step gives the next prediction away. (2) Traces
 without a good place to ask (very short, recursion): count over the 30 cached reference programs; below 90% usable means rethink. (3) The lesson delays learners who know the topic: "Let me try" visible without
 scrolling on a phone. (4) Double taps or two tabs: a prediction is taken once per step. (5) Kernel down: the concept opens with its questions as today, not an error.
+
+**Changes after the plan review (they win over the text above):**
+1. Code: a value is read from the next event of the **same call** (frame depth is recorded), never from the `line` event itself, which fires before the line runs. Cut-off or unreadable values and runs cut at 200 steps are not
+   used; the question names the pass of a loop.
+2. Numbers: a code example is only made while 4 unseen cases stay for the questions (at most one example otherwise); cases that a recursive trace shows are counted as seen. Maths examples count as asked numbers.
+3. Kernel down while a concept is opened: the stage stays NEW, nothing is saved, the learner can try again (503 as today).
+4. Each maths family gets the variant that has two real predictions (independent events: "at least one"; median: an even count), dull numbers are drawn again, and tests compute **every** step value a second way.
+5. TEACH shows as "in progress" on the map; `view()` makes no question during TEACH; new actions and the stage go into the API schemas; a prediction is stored with a once-per-step atomic update.
+6. Every change of stage is logged as an event (FR-LOOP-1).
+- "Show me" does not count as an opened step. The whole example is stored with type, version, results and times. `oracle_of()` decides the kind. The first question uses another wording than the example (FR-LOOP-8). The example can be
+  reopened from the questions. TEACH to TRANSFER is temporary until BUILD exists (M4).
+- **No kernel:** summary and key ideas stay the teach step; FR-LOOP-3 is **not met** there. **No WorkedSteps component:** the catalog's Timeline with PredictionCheck and MathBlock children, reusable for hobby examples.
