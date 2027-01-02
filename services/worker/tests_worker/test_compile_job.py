@@ -10,11 +10,13 @@ import fakeredis
 import httpx
 import pytest
 from syncbud_core.compiler.pipeline import Deps
+from syncbud_core.compiler.seeds import SYSTEM_USER_ID
 from syncbud_core.llm import Router
 from syncbud_core.llm.config import Provider, RouterConfig
 from syncbud_core.retrieval import wikipedia
 from syncbud_core.retrieval.embed import HashEmbedder, OverlapReranker
 from syncbud_core.store import InMemoryLearningStore
+from syncbud_core.store.models import QUEUED_AGAIN
 from syncbud_core.testing import LABELS, FakeKernels, FakeLLM, ground
 from syncbud_worker import queues
 from syncbud_worker.main import (
@@ -25,6 +27,7 @@ from syncbud_worker.main import (
     run_fill,
     shutdown,
     startup,
+    sweep_lost_jobs,
     sweep_stale_compiles,
 )
 from syncbud_worker.retrieval import RetrievalWorkerSettings, embed_texts, ground_aim
@@ -746,3 +749,160 @@ def test_D_113_the_worker_never_turns_the_recovery_step_on() -> None:
     aim = SimpleNamespace(id=uuid.uuid4(), user_id=uuid.uuid4())
     router = Router(RouterConfig(local=Provider("local", "m", hosted=False)), FakeLLM())
     assert compile_deps(ctx)(router, aim).recover is False
+
+
+def _older(store: InMemoryLearningStore, aim: Any) -> None:
+    store.compiling_since[aim.id] = aim.created_at - timedelta(minutes=10)
+
+
+class _KeepsJobs(_ArqLikeRedis):
+    """Like ARQ: a queued job has its key until it ends."""
+
+    async def enqueue_job(self, name: str, *args: Any, **kw: Any) -> None:
+        await super().enqueue_job(name, *args, **kw)
+        await self.set(f"arq:job:{kw['_job_id']}", b"x")
+
+    async def reboot(self) -> None:
+        await self.flushall()
+        self.enqueued.clear()
+
+
+async def _lost_maps() -> tuple[_KeepsJobs, InMemoryLearningStore, Any, Any, dict[str, Any]]:
+    redis, store = _KeepsJobs(), InMemoryLearningStore()
+    partial = await _partial_aim(redis, store)
+    queued = await store.create_aim(uuid.uuid4(), "Recursion", [])
+    await redis.reboot()
+    return redis, store, partial, queued, {"redis": redis, "store": store}
+
+
+async def test_D_127_a_job_lost_in_a_reboot_is_queued_again() -> None:
+    redis, store, partial, queued, ctx = await _lost_maps()
+    assert await sweep_lost_jobs(ctx) == 0  # just saved: its job may be on the way
+    await redis.reboot()
+    _older(store, partial)
+    _older(store, queued)
+    await redis.set(f"arq:result:fill:{partial.id}:1", b"x")  # would make ARQ refuse the job
+    assert await sweep_lost_jobs(ctx) == 2
+    assert {(n, a, kw["_defer_by"]) for n, a, kw in redis.enqueued} == {
+        ("compile_aim_job", (str(queued.id),), 120),
+        ("fill_aim_job", (str(partial.id), 1), 120),
+    }
+    assert not await redis.exists(f"arq:result:fill:{partial.id}:1")
+    await redis.delete("syncbud:sweep-lost-jobs")
+    assert await sweep_lost_jobs(ctx) == 0  # both have a job now
+
+
+async def test_D_127_maps_with_a_job_and_seeds_are_left_alone() -> None:
+    redis, store, filling, waiting, ctx = await _lost_maps()
+    seed = await store.create_aim(uuid.UUID(SYSTEM_USER_ID), "Chess", [])
+    for a in (waiting, filling, seed):
+        _older(store, a)
+    await redis.set(f"arq:job:compile:{waiting.id}", b"x")
+    assert await sweep_lost_jobs({**ctx, "filling": {filling.id}}) == 0 and redis.enqueued == []
+
+
+async def test_D_127_old_maps_do_not_fill_the_queue() -> None:
+    redis, store, *_, ctx = await _lost_maps()
+    for a in [*store.aims.values()] + [
+        await store.create_aim(uuid.uuid4(), f"map {i}", []) for i in range(5)
+    ]:
+        _older(store, a)
+    assert await sweep_lost_jobs(ctx) == 2
+    for _ in range(3):  # ARQ makes up for the runs it missed while the laptop slept
+        assert await sweep_lost_jobs(ctx) == 0
+        await redis.delete("syncbud:sweep-lost-jobs")
+    assert len(redis.enqueued) == 2
+
+
+async def test_D_127_a_map_that_keeps_losing_its_job_ends_loudly() -> None:
+    redis, store, partial, queued, ctx = await _lost_maps()
+    _older(store, partial)
+    _older(store, queued)
+    swept = []
+    for _ in range(5):
+        swept.append(await sweep_lost_jobs(ctx))
+        await redis.reboot()
+    assert swept == [2, 2, 2, 0, 0]
+    a, b = await store.get_aim(partial.id), await store.get_aim(queued.id)
+    assert a is not None and a.message == "2 of 6 concepts could not be prepared yet."
+    assert b is not None and b.status == "failed"
+
+
+async def test_D_127_a_partial_map_with_nothing_left_becomes_ready() -> None:
+    _, store, partial, _, ctx = await _lost_maps()
+    for c in await store.concepts(partial.id):
+        c.preparing = False
+    _older(store, partial)
+    store.jobs += [(partial.id, "queued", QUEUED_AGAIN, None)] * 3
+    await sweep_lost_jobs(ctx)
+    now = await store.get_aim(partial.id)
+    assert now is not None and (now.status, now.message) == ("ready", None)
+
+
+async def test_D_127_no_sweep_on_recordings(monkeypatch: pytest.MonkeyPatch) -> None:
+    redis, store, partial, _, ctx = await _lost_maps()
+    _older(store, partial)
+    monkeypatch.setenv("SYNCBUD_LLM_CASSETTE", "/cassettes/llm.json")
+    assert await sweep_lost_jobs(ctx) == 0 and redis.enqueued == []
+
+
+async def test_D_127_one_broken_map_does_not_stop_the_others() -> None:
+    redis, store, partial, queued, ctx = await _lost_maps()
+    _older(store, partial)
+    _older(store, queued)
+    get = store.get_aim
+
+    async def breaks(aim_id: uuid.UUID) -> Any:
+        if aim_id == queued.id:
+            raise RuntimeError("boom")
+        return await get(aim_id)
+
+    store.get_aim = breaks  # type: ignore[method-assign]
+    assert await sweep_lost_jobs(ctx) == 1
+    assert [n for n, _, _ in redis.enqueued] == ["fill_aim_job"]
+
+
+async def test_D_127_a_second_job_never_compiles_a_finished_map_again() -> None:
+    redis, store = fakeredis.FakeAsyncRedis(), InMemoryLearningStore()
+    aim = await store.create_aim(uuid.uuid4(), "Understand Bayes' theorem", [])
+    llm = FakeLLM()
+    assert await run_compile({"redis": redis}, store, _deps_for(llm, store), aim.id)
+    calls = len(llm.calls)
+    assert await run_compile({"redis": redis}, store, _deps_for(llm, store), aim.id) is None
+    now = await store.get_aim(aim.id)
+    assert now is not None and now.status == "ready" and len(llm.calls) == calls
+
+
+@pytest.mark.parametrize(
+    ("status", "message"),
+    [("ready", None), ("partial", "2 of 6 concepts could not be prepared yet.")],
+)
+async def test_D_127_a_job_that_ends_during_the_sweep_is_not_queued_again(
+    status: str, message: str | None
+) -> None:
+    redis, store, partial, _, ctx = await _lost_maps()
+    _older(store, partial)
+    listed = store.unfinished_aims
+
+    async def then_ends(older_than_s: float) -> Any:
+        rows = await listed(older_than_s)
+        await store.set_aim_status(partial.id, status, message)
+        return rows
+
+    store.unfinished_aims = then_ends  # type: ignore[method-assign]
+    assert await sweep_lost_jobs(ctx) == 0 and redis.enqueued == []
+
+
+async def test_D_127_one_sweep_at_a_time() -> None:
+    redis, store, partial, _, ctx = await _lost_maps()
+    _older(store, partial)
+    await redis.set("syncbud:sweep-lost-jobs", "1")  # another worker is on it
+    assert await sweep_lost_jobs(ctx) == 0 and redis.enqueued == []
+
+
+async def test_D_127_fills_waiting_for_the_exercise_runner_do_not_block_the_sweep() -> None:
+    redis, store, partial, _, ctx = await _lost_maps()
+    _older(store, partial)
+    for _ in range(2):
+        await redis.set(f"arq:job:fill:{uuid.uuid4()}:1:w5", b"x")
+    assert await sweep_lost_jobs(ctx) == 1
