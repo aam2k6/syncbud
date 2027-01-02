@@ -1,0 +1,12 @@
+{
+  "id": "root",
+  "component": "Timeline",
+  "title": "Worked example",
+  "intro": "Find the mean of: 2, 4, 9.",
+  "media": [
+    "ask1"
+  ],
+  "lead": null,
+  "events": [],
+  "more": 1
+}

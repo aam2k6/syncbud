@@ -114,6 +114,7 @@ async def add_hobby(
             [category_node_id(body.category)],
             body.source,
             other_items=other_items,
+            picked_qid=body.qid.root if body.qid is not None else None,
         )
     except ProfileFullError as exc:
         raise HTTPException(

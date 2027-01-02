@@ -44,6 +44,7 @@ ignore = ["S101", "E501", "S311"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests*/**" = ["S105", "S106", "N802"]  # test names carry requirement ids, e.g. test_FR_KER_2_...
+"services/kernels/**/*walks.py" = ["RUF001", "RUF002"]  # lesson text uses the real × sign
 
 [tool.mypy]
 python_version = "3.12"

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Protocol
 
 from sqlalchemy import text
@@ -19,6 +19,13 @@ class ProfileStore(Protocol):
         self, user_id: uuid.UUID, include_removed: bool = False
     ) -> list[ProfileHobby]: ...
     async def add_hobby(self, h: ProfileHobby) -> None: ...
+    async def waiting_hobbies(
+        self, older_than: timedelta, newer_than: timedelta
+    ) -> list[ProfileHobby]:
+        """Hobbies of all learners still "resolving", newest first: last changed
+        longer ago than `older_than` but within `newer_than` (D-128)."""
+        ...
+
     async def update_hobby(self, hobby_id: uuid.UUID, **fields: Any) -> None: ...
     async def set_positions(self, user_id: uuid.UUID, order: Sequence[uuid.UUID]) -> None: ...
     async def set_weights(self, user_id: uuid.UUID, weights: dict[uuid.UUID, float]) -> None: ...
@@ -47,6 +54,18 @@ class InMemoryProfileStore:
 
     async def add_hobby(self, h: ProfileHobby) -> None:
         self.rows[h.id] = h
+
+    async def waiting_hobbies(
+        self, older_than: timedelta, newer_than: timedelta
+    ) -> list[ProfileHobby]:
+        rows = [
+            h
+            for h in self.rows.values()
+            if h.status == "resolving"
+            and h.removed_at is None
+            and now() - newer_than < h.updated_at < now() - older_than
+        ]
+        return sorted(rows, key=lambda h: h.created_at, reverse=True)
 
     async def update_hobby(self, hobby_id: uuid.UUID, **fields: Any) -> None:
         if set(fields) - _FIELDS:
@@ -83,8 +102,26 @@ class InMemoryProfileStore:
 
 _COLS = (
     "id, user_id, label, node_path, status, source, weight, position, removed_at, "
-    "created_at, updated_at"
+    "created_at, updated_at, picked_qid, asked_for"
 )
+
+
+def _hobby(r: Any) -> ProfileHobby:
+    return ProfileHobby(
+        r.id,
+        r.user_id,
+        r.label,
+        list(r.node_path),
+        r.status,
+        r.source,
+        r.weight,
+        r.position,
+        r.removed_at,
+        r.created_at,
+        r.updated_at,
+        r.picked_qid,
+        r.asked_for,
+    )
 
 
 class PostgresProfileStore:
@@ -110,29 +147,29 @@ class PostgresProfileStore:
                 ),
                 {"u": user_id},
             )
-            return [
-                ProfileHobby(
-                    r.id,
-                    r.user_id,
-                    r.label,
-                    list(r.node_path),
-                    r.status,
-                    r.source,
-                    r.weight,
-                    r.position,
-                    r.removed_at,
-                    r.created_at,
-                    r.updated_at,
-                )
-                for r in rows
-            ]
+            return [_hobby(r) for r in rows]
+
+    async def waiting_hobbies(
+        self, older_than: timedelta, newer_than: timedelta
+    ) -> list[ProfileHobby]:
+        async with self._engine.connect() as c:
+            rows = await c.execute(
+                text(
+                    f"SELECT {_COLS} FROM user_hobbies WHERE status = 'resolving' "  # noqa: S608
+                    "AND removed_at IS NULL "
+                    "AND updated_at < now() - make_interval(secs => :o) "
+                    "AND updated_at > now() - make_interval(secs => :n) ORDER BY created_at DESC"
+                ),
+                {"o": older_than.total_seconds(), "n": newer_than.total_seconds()},
+            )
+            return [_hobby(r) for r in rows]
 
     async def add_hobby(self, h: ProfileHobby) -> None:
         async with self._engine.begin() as c:
             await c.execute(
                 text(
                     f"INSERT INTO user_hobbies ({_COLS}) VALUES (:id, :u, :l, :p, :st, :so, :w, "  # noqa: S608
-                    ":pos, :r, :c, :up)"
+                    ":pos, :r, :c, :up, :q, :a)"
                 ),
                 {
                     "id": h.id,
@@ -146,6 +183,8 @@ class PostgresProfileStore:
                     "r": h.removed_at,
                     "c": h.created_at,
                     "up": h.updated_at,
+                    "q": h.picked_qid,
+                    "a": h.asked_for,
                 },
             )
 

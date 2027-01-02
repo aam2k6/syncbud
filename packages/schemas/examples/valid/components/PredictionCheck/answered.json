@@ -1,0 +1,16 @@
+{
+  "id": "ask1",
+  "component": "PredictionCheck",
+  "item_id": "00000000-0000-4000-8000-000000000003",
+  "question": "What do the numbers add up to?",
+  "answer": {
+    "kind": "integer",
+    "placeholder": "a whole number"
+  },
+  "feedback": {
+    "correct": true,
+    "message": "2 + 4 + 9 = 15.",
+    "expected": "15"
+  },
+  "shown": false
+}

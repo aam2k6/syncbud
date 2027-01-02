@@ -110,19 +110,25 @@
           "items": {
             "anyOf": [
               {
-                "$ref": "../components/FallbackCard.json"
-              },
-              {
-                "$ref": "../components/MathBlock.json"
-              },
-              {
                 "$ref": "../components/CodeBlock.json"
               },
               {
                 "$ref": "../components/ConceptGraph.json"
               },
               {
+                "$ref": "../components/FallbackCard.json"
+              },
+              {
+                "$ref": "../components/MathBlock.json"
+              },
+              {
+                "$ref": "../components/PredictionCheck.json"
+              },
+              {
                 "$ref": "../components/ScenarioCard.json"
+              },
+              {
+                "$ref": "../components/Timeline.json"
               },
               {
                 "$ref": "../components/TraceStepper.json"

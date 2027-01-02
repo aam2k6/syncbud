@@ -1,6 +1,7 @@
 "use client";
 
-// M1 learning components (SRS 8.2): ConceptGraph, ScenarioCard, TraceStepper, CodeBlock.
+// Learning components (SRS 8.2): ConceptGraph, ScenarioCard, TraceStepper, CodeBlock, Timeline,
+// PredictionCheck.
 // All text is plain React text (FR-UI-6). Components never compute truths or call the API
 // (FR-UI-4): they dispatch A2UI actions and the page decides what to do.
 import { createComponentImplementation } from "@a2ui/react";
@@ -189,6 +190,38 @@ const ScenarioCardApi = {
   }),
 };
 
+function TypedAnswer(p: {
+  kind: string;
+  placeholder?: string;
+  value: string;
+  onChange: (v: string) => void;
+  onEnter: () => void;
+  disabled?: boolean;
+  label?: string;
+}) {
+  const id = useId();
+  return (
+    <div className="mt-4">
+      <label htmlFor={id} className="sr-only">
+        {p.label ?? "Your answer"}
+      </label>
+      <input
+        id={id}
+        type="text"
+        inputMode={p.kind === "integer" || p.kind === "rational" ? "decimal" : "text"}
+        autoComplete="off"
+        maxLength={500}
+        disabled={p.disabled}
+        value={p.value}
+        placeholder={p.placeholder ?? ""}
+        onChange={(e) => p.onChange(e.target.value)}
+        onKeyDown={(e) => e.key === "Enter" && p.onEnter()}
+        className="w-full rounded-[10px] border border-line-strong px-3 py-2 font-mono"
+      />
+    </div>
+  );
+}
+
 function FeedbackPanel({ feedback }: { feedback: NonNullable<Feedback> }) {
   return (
     <div
@@ -208,7 +241,6 @@ export const ScenarioCardView = createComponentImplementation(ScenarioCardApi, (
   const feedback = props.feedback as Feedback;
   const done = feedback != null;
   const [value, setValue] = useState("");
-  const inputId = useId();
   const submit = () => {
     if (!value.trim() || done) return;
     send(context, "submit_answer", { item_id: props.item_id, answer: value.trim() });
@@ -232,26 +264,7 @@ export const ScenarioCardView = createComponentImplementation(ScenarioCardApi, (
       </fieldset>
     );
   } else {
-    input = (
-      <div className="mt-4">
-        <label htmlFor={inputId} className="sr-only">
-          Your answer
-        </label>
-        <input
-          id={inputId}
-          type="text"
-          inputMode={answer.kind === "integer" || answer.kind === "rational" ? "decimal" : "text"}
-          autoComplete="off"
-          maxLength={500}
-          disabled={done}
-          value={value}
-          placeholder={answer.placeholder ?? ""}
-          onChange={(e) => setValue(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && submit()}
-          className="w-full rounded-[10px] border border-line-strong px-3 py-2 font-mono"
-        />
-      </div>
-    );
+    input = <TypedAnswer kind={answer.kind} placeholder={answer.placeholder} value={value} onChange={setValue} onEnter={submit} disabled={done} />;
   }
   return (
     <article className="panel p-5 sm:p-6" aria-label={props.title ?? "Question"} data-testid="scenario-card">
@@ -302,12 +315,12 @@ type Step = { line: number; note?: string; vars?: { name: string; value: string 
 
 const TraceStepperApi = {
   name: "TraceStepper",
-  schema: z.object({ title: z.string().optional(), code: z.string(), steps: z.array(z.any()) }),
+  schema: z.object({ title: z.string().optional(), code: z.string(), steps: z.array(z.any()), start: z.number().optional() }),
 };
 
 export const TraceStepperView = createComponentImplementation(TraceStepperApi, ({ props }) => {
   const steps = props.steps as Step[];
-  const [i, setI] = useState(0);
+  const [i, setI] = useState(Math.min(props.start ?? 0, steps.length - 1));
   const step = steps[Math.min(i, steps.length - 1)];
   const lines = props.code.split("\n");
   return (
@@ -336,7 +349,7 @@ export const TraceStepperView = createComponentImplementation(TraceStepperApi, (
       </pre>
       {step ? (
         <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
-          <dt className="text-fg-muted">event</dt>
+          <dt className="text-fg-muted">now</dt>
           <dd>{step.note}</dd>
           {(step.vars ?? []).map((v) => (
             <div key={v.name} className="contents">
@@ -347,5 +360,105 @@ export const TraceStepperView = createComponentImplementation(TraceStepperApi, (
         </dl>
       ) : null}
     </section>
+  );
+});
+
+// ---- PredictionCheck (FR-LOOP-3) -----------------------------------------------------------
+
+const PredictionCheckApi = {
+  name: "PredictionCheck",
+  schema: z.object({
+    item_id: z.string(),
+    question: z.string(),
+    answer: z.any(),
+    feedback: z.any().optional(),
+    shown: z.boolean(),
+  }),
+};
+
+export const PredictionCheckView = createComponentImplementation(PredictionCheckApi, ({ props, context }) => {
+  const answer = props.answer as Answer;
+  const feedback = props.feedback as Feedback;
+  const [value, setValue] = useState("");
+  const submit = () => {
+    if (value.trim()) send(context, "predict", { item_id: props.item_id, answer: value.trim() });
+  };
+  if (feedback) {
+    const tone = props.shown ? "bg-sunken text-fg" : feedback.correct ? "bg-ok-soft text-ok" : "bg-bad-soft text-bad";
+    return (
+      <div className="mt-2">
+        <p className="font-semibold">{props.question}</p>
+        <div className={`mt-2 rounded-panel p-3 text-sm ${tone}`} tabIndex={-1} data-testid="prediction-result">
+          <p className="font-semibold">
+            {props.shown ? "The answer" : feedback.correct ? "You predicted it" : "Not quite"}: <span className="font-mono">{feedback.expected}</span>
+          </p>
+          <p className="mt-1">{feedback.message}</p>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="mt-3 rounded-panel border-2 border-primary bg-surface p-4" data-testid="prediction">
+      <p className="text-xs font-bold uppercase tracking-wide text-primary">Your prediction</p>
+      <p className="mt-1 text-lg font-semibold">{props.question}</p>
+      <TypedAnswer kind={answer.kind} placeholder={answer.placeholder} value={value} onChange={setValue} onEnter={submit} label={props.question} />
+      <div className="mt-4 flex flex-wrap justify-end gap-2">
+        <button type="button" className="min-h-11 rounded-full px-4 text-sm font-semibold text-fg" onClick={() => send(context, "show_me", { item_id: props.item_id })}>
+          Show me
+        </button>
+        <button type="button" className={`${button.primary} text-sm`} disabled={!value.trim()} onClick={submit}>
+          Check
+        </button>
+      </div>
+    </div>
+  );
+});
+
+// ---- Timeline: ordered steps, here a worked example (D-130) --------------------------------
+
+const TimelineApi = {
+  name: "Timeline",
+  schema: z.object({
+    title: z.string(),
+    intro: z.string(),
+    media: CommonSchemas.ChildList,
+    lead: z.number().nullable(),
+    events: z.array(z.any()),
+    more: z.number(),
+  }),
+};
+
+export const TimelineView = createComponentImplementation(TimelineApi, ({ props, buildChild }) => {
+  const media = (Array.isArray(props.media) ? props.media : []) as (string | { id: string; basePath: string })[];
+  const events = props.events as { text: string; child: number | null }[];
+  const child = (k: number | null | undefined) => {
+    const c = k == null ? undefined : media[k];
+    if (c === undefined) return null;
+    return typeof c === "string" ? buildChild(c) : buildChild(c.id, c.basePath);
+  };
+  return (
+    <article className="panel p-5 sm:p-6" aria-label={props.title} data-testid="timeline">
+      <h2 className="text-sm font-bold uppercase tracking-wide text-fg-muted">{props.title}</h2>
+      <p className="mt-2 text-lg">{props.intro}</p>
+      {props.lead != null ? <div className="mt-3">{child(props.lead)}</div> : null}
+      <ol className="mt-4 space-y-5">
+        {events.map((e, k) => (
+          <li key={k} className="grid grid-cols-[auto_1fr] gap-x-3">
+            <span aria-hidden="true" className="grid size-7 place-items-center rounded-full bg-primary-soft text-sm font-bold text-primary-strong">
+              {k + 1}
+            </span>
+            <div className="min-w-0 pt-0.5">
+              <p>{e.text}</p>
+              {child(e.child)}
+            </div>
+          </li>
+        ))}
+      </ol>
+      {props.more > 0 ? (
+        <p className="mt-4 text-sm text-fg-muted">
+          {props.more} more {props.more === 1 ? "step" : "steps"} after your prediction.
+        </p>
+      ) : null}
+    </article>
   );
 });

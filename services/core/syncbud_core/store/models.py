@@ -53,7 +53,7 @@ class Concept:
 
 @dataclass(slots=True)
 class ConceptState:
-    stage: str = "NEW"  # NEW | TRANSFER | UNDERSTOOD
+    stage: str = "NEW"  # NEW | TEACH | TRANSFER | UNDERSTOOD
     score: float = 0.0
     answered: int = 0
     correct: int = 0
@@ -72,6 +72,20 @@ class Item:
     created_at: datetime = field(default_factory=now)
 
 
+@dataclass(slots=True)
+class Lesson:
+    """A worked example with predictions (FR-LOOP-3, D-130). `results` has one entry per
+    prediction answered so far: {correct, shown, at}."""
+
+    id: uuid.UUID
+    user_id: uuid.UUID
+    concept_id: uuid.UUID
+    number: int  # 1 for the first example of this concept
+    kind: str  # math | code
+    payload: dict[str, Any]  # server-only: holds the answers and the steps still to come
+    results: list[dict[str, Any]] = field(default_factory=list)
+
+
 @dataclass(frozen=True, slots=True)
 class Evidence:
     concept_id: uuid.UUID
@@ -84,6 +98,17 @@ class Evidence:
 def preparing_message(n: int, total: int) -> str | None:
     """The aim message while concepts are still being prepared (D-032, D-036)."""
     return f"{n} of {total} concepts are still being prepared." if n else None
+
+
+GAVE_UP = "could not be prepared yet."
+
+
+def gave_up_message(n: int, total: int) -> str:
+    """The aim message once the background fill has used up its attempts (D-036)."""
+    return f"{n} of {total} concepts {GAVE_UP}"
+
+
+QUEUED_AGAIN = "queued again"  # the job stage that counts them (D-127)
 
 
 def filled_fields(entry: dict[str, Any], items: list[dict[str, Any]]) -> dict[str, Any]:

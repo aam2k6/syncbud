@@ -1,0 +1,896 @@
+[
+ {
+  "concept_id": "00000000-0000-0000-0000-000000000002",
+  "aim_id": "00000000-0000-0000-0000-000000000001",
+  "label": "Binary search",
+  "summary": "Finds a value in a sorted list by halving the part that is left.",
+  "oracle": "code",
+  "relations": [
+   "each comparison halves the search range"
+  ],
+  "stage": "TEACH",
+  "progress": {
+   "answered": 0,
+   "correct": 0,
+   "total": 4
+  },
+  "score": 0.0,
+  "teach": {
+   "lesson_id": "20b8775a-936d-48ba-b4a2-14118f92f80d",
+   "done": false,
+   "readiness": 0.0,
+   "ready": false,
+   "more": false
+  },
+  "surface_id": "lesson_20b8775a936d48bab4a214118f92f80d_0",
+  "a2ui": [
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "lesson_20b8775a936d48bab4a214118f92f80d_0",
+     "catalogId": "https://syncbud.dev/catalogs/learning/v1.json"
+    }
+   },
+   {
+    "version": "1.0",
+    "updateComponents": {
+     "surfaceId": "lesson_20b8775a936d48bab4a214118f92f80d_0",
+     "components": [
+      {
+       "id": "root",
+       "component": "Timeline",
+       "title": "Worked example",
+       "intro": "Follow binary_search([1, 3, 5, 7, 9, 11], 9) step by step.",
+       "media": [
+        "trace",
+        "ask0"
+       ],
+       "lead": 0,
+       "events": [
+        {
+         "text": "The run has stopped just before line 8.",
+         "child": 1
+        }
+       ],
+       "more": 1
+      },
+      {
+       "id": "trace",
+       "component": "TraceStepper",
+       "title": "Traced run",
+       "code": "def binary_search(xs, t):\n    lo, hi = 0, len(xs) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if xs[mid] == t:\n            return mid\n        if xs[mid] < t:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n",
+       "steps": [
+        {
+         "line": 1,
+         "note": "call starts",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          }
+         ]
+        },
+        {
+         "line": 2,
+         "note": "this line runs next",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          }
+         ]
+        },
+        {
+         "line": 3,
+         "note": "this line runs next",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          },
+          {
+           "name": "lo",
+           "value": "0"
+          },
+          {
+           "name": "hi",
+           "value": "5"
+          }
+         ]
+        },
+        {
+         "line": 4,
+         "note": "this line runs next",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          },
+          {
+           "name": "lo",
+           "value": "0"
+          },
+          {
+           "name": "hi",
+           "value": "5"
+          }
+         ]
+        },
+        {
+         "line": 5,
+         "note": "this line runs next",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          },
+          {
+           "name": "lo",
+           "value": "0"
+          },
+          {
+           "name": "hi",
+           "value": "5"
+          },
+          {
+           "name": "mid",
+           "value": "2"
+          }
+         ]
+        },
+        {
+         "line": 7,
+         "note": "this line runs next",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          },
+          {
+           "name": "lo",
+           "value": "0"
+          },
+          {
+           "name": "hi",
+           "value": "5"
+          },
+          {
+           "name": "mid",
+           "value": "2"
+          }
+         ]
+        },
+        {
+         "line": 8,
+         "note": "this line runs next",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          },
+          {
+           "name": "lo",
+           "value": "0"
+          },
+          {
+           "name": "hi",
+           "value": "5"
+          },
+          {
+           "name": "mid",
+           "value": "2"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "ask0",
+       "component": "PredictionCheck",
+       "item_id": "20b8775a-936d-48ba-b4a2-14118f92f80d",
+       "question": "What is the value of lo right after this line has run?",
+       "answer": {
+        "kind": "json",
+        "placeholder": "a Python value, for example [1, 2] or 3"
+       },
+       "feedback": null,
+       "shown": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "concept_id": "00000000-0000-0000-0000-000000000002",
+  "aim_id": "00000000-0000-0000-0000-000000000001",
+  "label": "Binary search",
+  "summary": "Finds a value in a sorted list by halving the part that is left.",
+  "oracle": "code",
+  "relations": [
+   "each comparison halves the search range"
+  ],
+  "stage": "TEACH",
+  "progress": {
+   "answered": 0,
+   "correct": 0,
+   "total": 4
+  },
+  "score": 0.0,
+  "teach": {
+   "lesson_id": "20b8775a-936d-48ba-b4a2-14118f92f80d",
+   "done": false,
+   "readiness": 0.5,
+   "ready": false,
+   "more": false
+  },
+  "surface_id": "lesson_20b8775a936d48bab4a214118f92f80d_1",
+  "a2ui": [
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "lesson_20b8775a936d48bab4a214118f92f80d_1",
+     "catalogId": "https://syncbud.dev/catalogs/learning/v1.json"
+    }
+   },
+   {
+    "version": "1.0",
+    "updateComponents": {
+     "surfaceId": "lesson_20b8775a936d48bab4a214118f92f80d_1",
+     "components": [
+      {
+       "id": "root",
+       "component": "Timeline",
+       "title": "Worked example",
+       "intro": "Follow binary_search([1, 3, 5, 7, 9, 11], 9) step by step.",
+       "media": [
+        "trace",
+        "ask0",
+        "ask1"
+       ],
+       "lead": 0,
+       "events": [
+        {
+         "text": "The run has stopped just before line 8.",
+         "child": 1
+        },
+        {
+         "text": "Now let the rest of the program run in your head, or on paper.",
+         "child": 2
+        }
+       ],
+       "more": 0
+      },
+      {
+       "id": "trace",
+       "component": "TraceStepper",
+       "title": "Traced run",
+       "code": "def binary_search(xs, t):\n    lo, hi = 0, len(xs) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if xs[mid] == t:\n            return mid\n        if xs[mid] < t:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n",
+       "steps": [
+        {
+         "line": 1,
+         "note": "call starts",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          }
+         ]
+        },
+        {
+         "line": 2,
+         "note": "this line runs next",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          }
+         ]
+        },
+        {
+         "line": 3,
+         "note": "this line runs next",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          },
+          {
+           "name": "lo",
+           "value": "0"
+          },
+          {
+           "name": "hi",
+           "value": "5"
+          }
+         ]
+        },
+        {
+         "line": 4,
+         "note": "this line runs next",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          },
+          {
+           "name": "lo",
+           "value": "0"
+          },
+          {
+           "name": "hi",
+           "value": "5"
+          }
+         ]
+        },
+        {
+         "line": 5,
+         "note": "this line runs next",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          },
+          {
+           "name": "lo",
+           "value": "0"
+          },
+          {
+           "name": "hi",
+           "value": "5"
+          },
+          {
+           "name": "mid",
+           "value": "2"
+          }
+         ]
+        },
+        {
+         "line": 7,
+         "note": "this line runs next",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          },
+          {
+           "name": "lo",
+           "value": "0"
+          },
+          {
+           "name": "hi",
+           "value": "5"
+          },
+          {
+           "name": "mid",
+           "value": "2"
+          }
+         ]
+        },
+        {
+         "line": 8,
+         "note": "this line runs next",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          },
+          {
+           "name": "lo",
+           "value": "0"
+          },
+          {
+           "name": "hi",
+           "value": "5"
+          },
+          {
+           "name": "mid",
+           "value": "2"
+          }
+         ]
+        },
+        {
+         "line": 3,
+         "note": "this line runs next",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          },
+          {
+           "name": "lo",
+           "value": "3"
+          },
+          {
+           "name": "hi",
+           "value": "5"
+          },
+          {
+           "name": "mid",
+           "value": "2"
+          }
+         ]
+        }
+       ],
+       "start": 7
+      },
+      {
+       "id": "ask0",
+       "component": "PredictionCheck",
+       "item_id": "20b8775a-936d-48ba-b4a2-14118f92f80d",
+       "question": "What is the value of lo right after this line has run?",
+       "answer": {
+        "kind": "json",
+        "placeholder": "a Python value, for example [1, 2] or 3"
+       },
+       "feedback": {
+        "correct": true,
+        "message": "lo was 0 and is now 3.",
+        "expected": "3"
+       },
+       "shown": false
+      },
+      {
+       "id": "ask1",
+       "component": "PredictionCheck",
+       "item_id": "20b8775a-936d-48ba-b4a2-14118f92f80d",
+       "question": "What does binary_search([1, 3, 5, 7, 9, 11], 9) return in the end?",
+       "answer": {
+        "kind": "json",
+        "placeholder": "a Python value, for example [1, 2] or 3"
+       },
+       "feedback": null,
+       "shown": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "concept_id": "00000000-0000-0000-0000-000000000002",
+  "aim_id": "00000000-0000-0000-0000-000000000001",
+  "label": "Binary search",
+  "summary": "Finds a value in a sorted list by halving the part that is left.",
+  "oracle": "code",
+  "relations": [
+   "each comparison halves the search range"
+  ],
+  "stage": "TEACH",
+  "progress": {
+   "answered": 0,
+   "correct": 0,
+   "total": 4
+  },
+  "score": 0.0,
+  "teach": {
+   "lesson_id": "20b8775a-936d-48ba-b4a2-14118f92f80d",
+   "done": true,
+   "readiness": 0.75,
+   "ready": true,
+   "more": true
+  },
+  "surface_id": "lesson_20b8775a936d48bab4a214118f92f80d_2",
+  "a2ui": [
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "lesson_20b8775a936d48bab4a214118f92f80d_2",
+     "catalogId": "https://syncbud.dev/catalogs/learning/v1.json"
+    }
+   },
+   {
+    "version": "1.0",
+    "updateComponents": {
+     "surfaceId": "lesson_20b8775a936d48bab4a214118f92f80d_2",
+     "components": [
+      {
+       "id": "root",
+       "component": "Timeline",
+       "title": "Worked example",
+       "intro": "Follow binary_search([1, 3, 5, 7, 9, 11], 9) step by step.",
+       "media": [
+        "trace",
+        "ask0",
+        "ask1"
+       ],
+       "lead": 0,
+       "events": [
+        {
+         "text": "The run has stopped just before line 8.",
+         "child": 1
+        },
+        {
+         "text": "Now let the rest of the program run in your head, or on paper.",
+         "child": 2
+        }
+       ],
+       "more": 0
+      },
+      {
+       "id": "trace",
+       "component": "TraceStepper",
+       "title": "Traced run",
+       "code": "def binary_search(xs, t):\n    lo, hi = 0, len(xs) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if xs[mid] == t:\n            return mid\n        if xs[mid] < t:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n",
+       "steps": [
+        {
+         "line": 1,
+         "note": "call starts",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          }
+         ]
+        },
+        {
+         "line": 2,
+         "note": "this line runs next",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          }
+         ]
+        },
+        {
+         "line": 3,
+         "note": "this line runs next",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          },
+          {
+           "name": "lo",
+           "value": "0"
+          },
+          {
+           "name": "hi",
+           "value": "5"
+          }
+         ]
+        },
+        {
+         "line": 4,
+         "note": "this line runs next",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          },
+          {
+           "name": "lo",
+           "value": "0"
+          },
+          {
+           "name": "hi",
+           "value": "5"
+          }
+         ]
+        },
+        {
+         "line": 5,
+         "note": "this line runs next",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          },
+          {
+           "name": "lo",
+           "value": "0"
+          },
+          {
+           "name": "hi",
+           "value": "5"
+          },
+          {
+           "name": "mid",
+           "value": "2"
+          }
+         ]
+        },
+        {
+         "line": 7,
+         "note": "this line runs next",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          },
+          {
+           "name": "lo",
+           "value": "0"
+          },
+          {
+           "name": "hi",
+           "value": "5"
+          },
+          {
+           "name": "mid",
+           "value": "2"
+          }
+         ]
+        },
+        {
+         "line": 8,
+         "note": "this line runs next",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          },
+          {
+           "name": "lo",
+           "value": "0"
+          },
+          {
+           "name": "hi",
+           "value": "5"
+          },
+          {
+           "name": "mid",
+           "value": "2"
+          }
+         ]
+        },
+        {
+         "line": 3,
+         "note": "this line runs next",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          },
+          {
+           "name": "lo",
+           "value": "3"
+          },
+          {
+           "name": "hi",
+           "value": "5"
+          },
+          {
+           "name": "mid",
+           "value": "2"
+          }
+         ]
+        },
+        {
+         "line": 4,
+         "note": "this line runs next",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          },
+          {
+           "name": "lo",
+           "value": "3"
+          },
+          {
+           "name": "hi",
+           "value": "5"
+          },
+          {
+           "name": "mid",
+           "value": "2"
+          }
+         ]
+        },
+        {
+         "line": 5,
+         "note": "this line runs next",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          },
+          {
+           "name": "lo",
+           "value": "3"
+          },
+          {
+           "name": "hi",
+           "value": "5"
+          },
+          {
+           "name": "mid",
+           "value": "4"
+          }
+         ]
+        },
+        {
+         "line": 6,
+         "note": "this line runs next",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          },
+          {
+           "name": "lo",
+           "value": "3"
+          },
+          {
+           "name": "hi",
+           "value": "5"
+          },
+          {
+           "name": "mid",
+           "value": "4"
+          }
+         ]
+        },
+        {
+         "line": 6,
+         "note": "call gives back 4",
+         "vars": [
+          {
+           "name": "xs",
+           "value": "[1, 3, 5, 7, 9, 11]"
+          },
+          {
+           "name": "t",
+           "value": "9"
+          },
+          {
+           "name": "lo",
+           "value": "3"
+          },
+          {
+           "name": "hi",
+           "value": "5"
+          },
+          {
+           "name": "mid",
+           "value": "4"
+          }
+         ]
+        }
+       ],
+       "start": 8
+      },
+      {
+       "id": "ask0",
+       "component": "PredictionCheck",
+       "item_id": "20b8775a-936d-48ba-b4a2-14118f92f80d",
+       "question": "What is the value of lo right after this line has run?",
+       "answer": {
+        "kind": "json",
+        "placeholder": "a Python value, for example [1, 2] or 3"
+       },
+       "feedback": {
+        "correct": true,
+        "message": "lo was 0 and is now 3.",
+        "expected": "3"
+       },
+       "shown": false
+      },
+      {
+       "id": "ask1",
+       "component": "PredictionCheck",
+       "item_id": "20b8775a-936d-48ba-b4a2-14118f92f80d",
+       "question": "What does binary_search([1, 3, 5, 7, 9, 11], 9) return in the end?",
+       "answer": {
+        "kind": "json",
+        "placeholder": "a Python value, for example [1, 2] or 3"
+       },
+       "feedback": {
+        "correct": false,
+        "message": "It returns 4. Step through the rest of the run to see how.",
+        "expected": "4"
+       },
+       "shown": false
+      }
+     ]
+    }
+   }
+  ]
+ }
+]

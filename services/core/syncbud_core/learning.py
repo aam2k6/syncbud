@@ -1,9 +1,11 @@
-"""The plain learning loop for M1 (no hobby skin yet).
+"""The plain learning loop (no hobby skin yet).
 
-Start a concept -> items from its oracle (math/code kernels, or rubric check questions)
+Start a concept -> a worked example with two predictions where a kernel can make one (stage
+TEACH, teach.py) -> items from its oracle (math/code kernels, or rubric check questions)
 -> each answer is checked by the kernel (never by an LLM where a kernel exists) and stored as
 evidence (kernel weight 3.0, rubric 1.5, "judged, not proven") -> score = weighted mean of the
-last 6 outcomes -> UNDERSTOOD at >= 0.8 once at least 4 items were answered.
+last 6 outcomes -> UNDERSTOOD at >= 0.8 once at least 4 items were answered. Predictions are kept
+with the lesson and do not count towards UNDERSTOOD.
 """
 
 from __future__ import annotations
@@ -17,11 +19,13 @@ from typing import Any
 
 import structlog
 
+from . import teach
 from .a2ui import builders
 from .compiler.families import family_fits
 from .compiler.items import catch_all, names_a_position, unlabelled
 from .compiler.kernels import KernelCallError, KernelClient, KernelUnavailableError
-from .store import Concept, ConceptState, Item, LearningStore
+from .store import Concept, ConceptState, Item, LearningStore, Lesson
+from .store.models import now
 
 log = structlog.get_logger()
 
@@ -36,6 +40,9 @@ PLACEHOLDER = {
     "integer": "a whole number",
     "json": "a Python value, for example [1, 2] or 3",
 }
+
+
+TEACH_ACTIONS = ("predict", "show_me", "let_me_try", "another_example", "open_example")
 
 
 class LoopError(LookupError):
@@ -55,7 +62,7 @@ def node_states(
             out[c.node_id] = "preparing"
         elif s is not None and s.stage == "UNDERSTOOD":
             out[c.node_id] = "understood"
-        elif s is not None and s.stage == "TRANSFER":
+        elif s is not None and s.stage in ("TEACH", "TRANSFER"):
             out[c.node_id] = "in_progress"
         elif all(p in understood for p in c.prereqs):
             out[c.node_id] = "available"
@@ -186,7 +193,10 @@ class Loop:
         self, user_id: uuid.UUID, concept: Concept, n: int, surface: int
     ) -> tuple[int, dict[str, Any]]:
         """A maths question with numbers this learner has not had here (its answer was shown)."""
-        asked = await self.store.asked_params(user_id, concept.id)
+        lessons = await self.store.lessons(user_id, concept.id)
+        asked = [*teach.used(lessons), *await self.store.asked_params(user_id, concept.id)]
+        if lessons:  # FR-LOOP-8: not the wording of the example
+            surface = (surface + lessons[0].payload["item"]["surface"] + 1) % 3
         for k in range(FRESH_TRIES):
             seed = _seed(user_id, concept.id, n + 10_000 * k)
             payload = await self.kernels.run(
@@ -212,6 +222,7 @@ class Loop:
             elif kind == "code":
                 # no input comes back, with its answer already shown, before all were used
                 asked = await self.store.asked_params(user_id, concept.id)
+                shown = teach.used(await self.store.lessons(user_id, concept.id))
                 payload = await self.kernels.run(
                     "code",
                     "generate",
@@ -219,7 +230,10 @@ class Loop:
                         "spec": task["spec"],
                         "seed": seed,
                         "surface": surface,
-                        "asked": [p["args"] for p in asked if "args" in p],
+                        "asked": [
+                            *[args for p in shown for args in p["shows"]],
+                            *[p["args"] for p in asked if "args" in p],
+                        ],
                     },
                 )
         except KernelUnavailableError:
@@ -239,6 +253,7 @@ class Loop:
             if mcq is None:
                 return None
             payload = {"mcq": shuffled(mcq, seed)}
+        surface = int(payload.get("surface", surface))
         item = Item(uuid.uuid4(), user_id, concept.id, kind, seed, surface, payload)
         if await self.store.add_item(item, had=n):
             return item
@@ -299,7 +314,12 @@ class Loop:
         a2ui = list(extra or [])
         surface_id = f"concept_{concept.id.hex}"
         asked = None
-        if state.stage != "UNDERSTOOD":
+        kind = oracle_of(concept)  # an older map may hold an example about something else (D-108)
+        lessons = [x for x in await self.store.lessons(user_id, concept.id) if x.kind == kind]
+        if state.stage == "TEACH" and lessons:
+            a2ui += teach.render(lessons[-1])
+            surface_id = teach.surface_id(lessons[-1])
+        elif state.stage != "UNDERSTOOD":
             item = await self.store.open_item(user_id, concept.id)
             if item is not None and item.kind == "rubric" and not item.payload.get("mcq"):
                 await self.store.answer_item(item.id)  # stored empty before D-102: close it
@@ -334,19 +354,122 @@ class Loop:
             "stage": state.stage,
             "progress": {"answered": state.answered, "correct": state.correct, "total": ROUND},
             "score": round(min(max(state.score, 0.0), 1.0), 4),
+            "teach": teach.summary(lessons[-1]) if lessons else None,
             "surface_id": surface_id,
             "a2ui": a2ui,
         }
 
+    async def _move(
+        self, user_id: uuid.UUID, concept: Concept, before: Sequence[str], to: str
+    ) -> None:
+        """Change the stage and log it (FR-LOOP-1); nothing happens from any other stage."""
+        if await self.store.move_stage(user_id, concept.id, before, to):
+            log.info("loop.stage", concept=str(concept.id), before="|".join(before), to=to)
+
+    async def _example(
+        self, user_id: uuid.UUID, concept: Concept, number: int
+    ) -> dict[str, Any] | None:
+        """Example `number`, not saved. None when there is none for this concept: no kernel, or no
+        good place to ask. A kernel that is down raises."""
+        kind, task = oracle_of(concept), concept.kernel_task
+        if kind not in ("math", "code"):
+            return None
+        seed = _seed(user_id, concept.id, -number)
+        before = teach.used(await self.store.lessons(user_id, concept.id))
+        asked = await self.store.asked_params(user_id, concept.id)
+        payload: dict[str, Any]
+        if kind == "math":
+            payload = {"family": task["family"], "seed": seed, "asked": [*before, *asked]}
+        else:
+            questions = [p["args"] for p in asked if "args" in p]
+            shown = [a for p in before if "args" in p for a in [p["args"], *p["shows"]]]
+            payload = {
+                "spec": task["spec"],
+                "seed": seed,
+                "asked": [*shown, *questions],
+                "questions": questions,
+            }
+        try:
+            return await self.kernels.run(kind, "walk", payload)
+        except KernelUnavailableError:
+            raise
+        except KernelCallError as exc:
+            log.info("loop.no_example", concept=str(concept.id), reason=str(exc)[:200])
+            return None
+
+    async def _new_lesson(self, user_id: uuid.UUID, concept: Concept, number: int) -> bool:
+        made = await self._example(user_id, concept, number)
+        if made is None:
+            return False
+        lesson = Lesson(uuid.uuid4(), user_id, concept.id, number, oracle_of(concept), made)
+        await self.store.add_lesson(lesson)  # False: a second tab was faster, its example counts
+        return True
+
+    async def _has_more(self, user_id: uuid.UUID, concept: Concept, number: int) -> bool:
+        """Whether "Another example" can be offered. Unknown counts as yes: it is tried again."""
+        if number > teach.EXAMPLES:
+            return False
+        try:
+            return await self._example(user_id, concept, number) is not None
+        except (KernelUnavailableError, OSError):
+            return True
+
     async def start(self, user_id: uuid.UUID, concept: Concept) -> dict[str, Any]:
         state = (await self.store.states(user_id, [concept.id])).get(concept.id)
         if state is None or state.stage == "NEW":
-            await self.store.put_state(user_id, concept.id, ConceptState("TRANSFER"))
+            has = await self._new_lesson(user_id, concept, 1)
+            # to TRANSFER only until BUILD exists (M4)
+            await self._move(user_id, concept, ["NEW"], "TEACH" if has else "TRANSFER")
         return await self.view(user_id, concept)
 
-    async def act(
-        self, user_id: uuid.UUID, item_id: uuid.UUID, name: str, answer: str
+    async def _teach_act(
+        self, user_id: uuid.UUID, lesson_id: uuid.UUID, name: str, answer: str, component: str
     ) -> dict[str, Any]:
+        lesson = await self.store.get_lesson(lesson_id)
+        if lesson is None or lesson.user_id != user_id:
+            raise LoopError("lesson")
+        concept = await self.store.get_concept(lesson.concept_id)
+        if concept is None:
+            raise LoopError("concept")
+        verdict = None
+        here, answered = teach.open_step(lesson), len(lesson.results)
+        if name == "let_me_try":
+            await self._move(user_id, concept, ["TEACH"], "TRANSFER")
+        elif name == "open_example":
+            await self._move(user_id, concept, ["TRANSFER"], "TEACH")
+        elif name == "another_example":
+            # not before this one is finished, and never more than are offered
+            # none left after all: the learner stays at this example, and the page says so
+            if teach.summary(lesson)["more"]:
+                await self._new_lesson(user_id, concept, lesson.number + 1)
+        elif here is not None and component == teach.ask_id(here):
+            # an answer from an older page, or sent twice, never counts for the next step
+            step = lesson.payload["steps"][here]
+            shown = name == "show_me"
+            right = False
+            if not shown:  # checked first: a kernel that is down takes no prediction (D-102)
+                out = await self.kernels.run(
+                    lesson.kind, "check_step", {"step": step, "answer": answer}
+                )
+                right = bool(out["correct"])
+            result = {"correct": right, "shown": shown, "at": now().isoformat()}
+            if answered + 1 == teach.predictions(lesson):
+                result["more"] = await self._has_more(user_id, concept, lesson.number + 1)
+            if await self.store.add_result(lesson.id, answered, result):
+                verdict = {
+                    "correct": right,
+                    "score": 1.0 if right else 0.0,
+                    "explanation": builders.plain(step["why"], 280),
+                    "expected": teach.expected(step),
+                    "judged": False,
+                }
+        return {"verdict": verdict, "concept": await self.view(user_id, concept)}
+
+    async def act(
+        self, user_id: uuid.UUID, item_id: uuid.UUID, name: str, answer: str, component: str = ""
+    ) -> dict[str, Any]:
+        if name in TEACH_ACTIONS:
+            return await self._teach_act(user_id, item_id, name, answer, component)
         item = await self.store.get_item(item_id)
         if item is None or item.user_id != user_id:
             raise LoopError("item")
@@ -450,6 +573,8 @@ class Loop:
         stage = "UNDERSTOOD" if answered >= ROUND and score >= UNDERSTOOD_AT else "TRANSFER"
         if state.stage == "UNDERSTOOD":
             stage = "UNDERSTOOD"  # M1 has no forgetting model yet (RETAINED arrives with spacing)
+        if stage != state.stage:
+            log.info("loop.stage", concept=str(concept.id), before=state.stage, to=stage)
         await self.store.put_state(
             user_id, concept.id, ConceptState(stage, round(score, 4), answered, n_correct)
         )

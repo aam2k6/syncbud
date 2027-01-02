@@ -45,6 +45,7 @@
     "stage": {
       "enum": [
         "NEW",
+        "TEACH",
         "TRANSFER",
         "UNDERSTOOD"
       ]
@@ -88,6 +89,46 @@
       "items": {
         "$ref": "../a2ui/A2uiMessage.json"
       }
+    },
+    "teach": {
+      "anyOf": [
+        {
+          "type": "object",
+          "description": "The worked example of this concept, if it has one (FR-LOOP-3).",
+          "properties": {
+            "lesson_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "done": {
+              "type": "boolean"
+            },
+            "readiness": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "ready": {
+              "type": "boolean"
+            },
+            "more": {
+              "type": "boolean",
+              "description": "Another example can be asked for."
+            }
+          },
+          "required": [
+            "lesson_id",
+            "done",
+            "readiness",
+            "ready",
+            "more"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": [

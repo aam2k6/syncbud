@@ -2287,3 +2287,76 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   calls, for everyone, for the seconds asked (at most 60; 5 if no number is given), and shows the built-in matches with the "partial" notice. One try per search. A reply later than the 1 s
   budget still fills the cache or sets the pause; equal searches share one look-up, and at most 20 run at once. Without the variable set, the limit stays 10 calls a minute.
 - **Rejected:** a built-in contact (it would speak for whoever runs the app); a longer typing delay (slower for everyone, and not needed at 200 a minute).
+
+## D-127 The app and its waiting jobs come back after a reboot (2027-01-02)
+
+- **Problem, seen on the development laptop:** after a reboot only the api and the two workers started (`restart: unless-stopped`, D-029); the database, Redis, the exercise runner, Ollama and the web page did not,
+  so the three restarted for ever. And Redis keeps nothing on disk: a map still "queued" stayed so for ever (the sweep of D-093 ends only "compiling" ones), and a partial map lost its fill (open in D-110).
+- **Decision:** every service restarts unless it was stopped by hand. A sweep at worker start and every 10 minutes queues a map again when it has waited 5 minutes and ARQ has no job for it: only while fewer than 2 jobs are queued,
+  2 minutes later (the model starts up first), 3 times a map, then the usual "could not be prepared" or "failed" message. The count is kept in `compile_jobs`, so no new column.
+- **Not chosen:** saving Redis to disk (a second copy of the truth, and a job of a killed worker would still be lost, as jobs run once); repeating a map that gave up (its attempts are used).
+- **Still open (D-110):** a fill saves only at its end, so one that needs more than 30 minutes starts from zero each time.
+- **Review (9 findings, all handled):** seeds look "queued" while their own job compiles them and were queued a second time; a job that ended during the sweep was compiled again and then marked "failed"
+  (the map is read again, and a compile runs only from "queued"); a partial map with nothing left to fill becomes "ready"; no sweep when the worker plays recordings; old maps cannot pile up after a long sleep; one
+  sweep at a time; one broken map does not stop the rest.
+- **Recheck:** fills that only wait for the exercise runner no longer count as work in the queue; a fill that gave up during the sweep stays so.
+- **Known:** a worker killed outright while Redis lives on can leave its job keys for up to about 5 hours; two of them hold the sweep back that long. Docker retries a service that fails for good for ever (`make logs` shows it). Two copies of the app that were both running come back together and fight for the same ports: stop one with `make down`.
+  Existing containers get the new setting at the next `make up`.
+- Numbers D-118 to D-126 are on other branches.
+
+## D-128 A hobby whose lookup a reboot lost is looked up again (2027-01-02)
+
+- **Problem:** found while merging D-127 into M2: a hobby added just before a reboot said "Still looking up" for ever, as did one whose "Go deeper" was lost. The hobby schema jobs were also named "fill:...", like the
+  jobs for maps, and would have held back the sweep for lost maps; they are now "schema:...".
+- **Decision:** the same kind of sweep for hobbies, at worker start and every 10 minutes: waiting for 5 minutes, last changed within 30 days, no job, 3 times a day, each with the job's own 3 tries. Maps
+  and hobbies share one sweep, maps first, and the limit of 2 jobs in the queue (in a Wikipedia outage two retrying hobbies can delay lost maps until their tries end). New columns (migration 0008) keep what the learner asked for: `picked_qid`, the search result chosen, or a second lookup by name could pick another "Python"; and
+  `asked_for`, the words, as the label can be renamed meanwhile.
+- **Not chosen:** marking a hobby "not found" after some tries (an outage is not "not found", FR-INT-10).
+- **Review (6 findings, all handled):** a lost "Go deeper" on an old hobby was missed; a lookup that ended during the sweep was repeated; a renamed hobby was looked up by its new name; two missing tests; one limit for
+  maps and hobbies together. **Known:** hobbies added before migration 0008 have neither column and are looked up by their label.
+- **Helps later:** the open point of D-116 (after a reload, a look-alike with the same name shows as picked) can now be solved with this column.
+
+## D-130 Plain Teach: a worked example with two predictions (plan, 2027-01-02)
+
+Needed under every option of D-129 (branch `m3-plan`), and the base for a hobby example later. No hobby text and no comparison in it.
+
+- **What the learner sees:** opening a new concept starts stage TEACH (not straight to questions): one worked example, step by step. At two steps the learner first predicts the value; the server checks it and only then shows that
+  step with its reason. Buttons: "Check", "Show me" (counts as a miss), "Let me try" (always there, goes to the questions) and, at the end, "Another example". Then TRANSFER as today. BUILD and PROBE come with M4.
+- **Maths (12 families):** a new kernel action `walk(family, seed)` returns the prompt and 3 to 5 steps {say, ask?, answer_kind, answer, why}; exactly two have an `ask`. Texts are fixed templates, numbers computed. The
+  last value must equal `solve()` for the same numbers. No AI writes any of it.
+- **Code:** the traced run that exists today, cut at two points; the question is the value of one variable after the marked line, or what the call returns. From the recorded trace only.
+- **Concepts without a kernel:** no teach example yet, straight to the questions as today. A model-written lesson would be unproven; reusing the quiz questions would give their answers away before Transfer.
+- **Readiness (FR-LOOP-3)** = mean(share of predictions right, share of steps opened). From 0.7 the main button is "Let me try"; below it "Another example" is the main button and "Let me try" stays. Two examples at most are pushed.
+- **Predictions do not count towards UNDERSTOOD** or the score now: PROMPT 5.7 gives them 0.25, and the weighted score is M6's work. They are stored with the lesson.
+- **Nothing leaks:** answers and later steps are not sent to the browser before the prediction is checked. The example's numbers are never used for a question on this concept afterwards.
+- **Storage:** migration 0009: stage 'TEACH', and a `lesson` JSON column on `concept_state` (seed, example number, given answers). Concepts already started stay in TRANSFER.
+- **Screen:** catalog components PredictionCheck (SRS 8.2) and TraceStepper, plus one new WorkedSteps list; each schema-validated, keyboard operable.
+
+**Pre-mortem, each with a fast test:** (1) templates wrong for odd numbers (negative, zero, equal values): property test, 300 seeds per family, last step = solve(), no step gives the next prediction away. (2) Traces
+without a good place to ask (very short, recursion): count over the 30 cached reference programs; below 90% usable means rethink. (3) The lesson delays learners who know the topic: "Let me try" visible without
+scrolling on a phone. (4) Double taps or two tabs: a prediction is taken once per step. (5) Kernel down: the concept opens with its questions as today, not an error.
+
+**Changes after the plan review (they win over the text above):**
+1. Code: a value is read from the next event of the **same call** (frame depth is recorded), never from the `line` event itself, which fires before the line runs. Cut-off or unreadable values and runs cut at 200 steps are not
+   used; the question names the pass of a loop.
+2. Numbers: a code example is only made while 4 unseen cases stay for the questions (at most one example otherwise); cases that a recursive trace shows are counted as seen. Maths examples count as asked numbers.
+3. Kernel down while a concept is opened: the stage stays NEW, nothing is saved, the learner can try again (503 as today).
+4. Each maths family gets the variant that has two real predictions (independent events: "at least one"; median: an even count), dull numbers are drawn again, and tests compute **every** step value a second way.
+5. TEACH shows as "in progress" on the map; `view()` makes no question during TEACH; new actions and the stage go into the API schemas; a prediction is stored with a once-per-step atomic update.
+6. Every change of stage is logged as an event (FR-LOOP-1).
+- "Show me" does not count as an opened step. The whole example is stored with type, version, results and times. `oracle_of()` decides the kind. The first question uses another wording than the example (FR-LOOP-8). The example can be
+  reopened from the questions. TEACH to TRANSFER is temporary until BUILD exists (M4).
+- **No kernel:** summary and key ideas stay the teach step; FR-LOOP-3 is **not met** there. **No WorkedSteps component:** the catalog's Timeline with PredictionCheck and MathBlock children, reusable for hobby examples.
+- **Built, kernels (2027-01-02):** `walks.py` (12 families) and `code_walks.py`, ops `walk` and `check_step`. Spike for (2): 16 of 20 hand-written classic programs at first, below the 90% bar. Causes: `d += 1` taken for a plain
+  assignment, several variables changing at once, recursion using up the unseen inputs. Fixed; when no given input works, a nearby one is used (a whole number in between, a shorter list or text). Now 19 of 20; measured on
+  hand-written programs, not on model-written ones.
+
+### D-130, as built and after two reviews (2027-01-02)
+
+- Storage is a `lessons` table (migration 0009). The surface id changes with each answer so the browser draws the new state.
+- 19 of 20 test programs give a good example; programs the model writes may do worse. Concepts without a kernel get no example.
+- Review of the screen and loop: 8 findings. Fixed: an answer carries the step it is for (`component_id`), so an old page or a double press no longer uses up the next prediction; "Another example" is offered only when the kernel
+  can make one, and says so if none is left; a second example shows no open question and repeats no numbers; functions are left out of recorded variables; answers are shown as the program writes them; "Show me" is not announced as "Not
+  quite"; the focus goes to what replaced a pressed button.
+- **Left as it is:** readiness counts any typed prediction as worked on, so one right and one wrong gives 0.75. It only chooses which button stands out; predictions give no marks. Revisit with the hobby lessons.
+- The frame will carry the hobby lessons of D-131 (on `m3-plan`): `Lesson.kind` and the migration must then allow lessons without a kernel.

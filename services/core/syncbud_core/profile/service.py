@@ -60,6 +60,7 @@ class ProfileService:
         source: str,
         status: str = "resolving",
         other_items: Collection[uuid.UUID] = (),
+        picked_qid: str | None = None,
     ) -> ProfileHobby:
         """Add a hobby at the end of the learner's order. The same hobby (same L1 node, or the
         same label for an unlinked one) is not added twice: the existing row is returned.
@@ -89,6 +90,8 @@ class ProfileService:
             status,
             source,
             position=max((r.position for r in rows), default=-1) + 1,
+            picked_qid=picked_qid,
+            asked_for=label,
         )
         await self.store.add_hobby(h)
         await self.refit(user_id)

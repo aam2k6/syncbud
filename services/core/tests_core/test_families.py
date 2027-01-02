@@ -11,7 +11,7 @@ from syncbud_core.compiler.families import _FITS, family_fits
 from syncbud_core.compiler.pipeline import compile_aim
 from syncbud_core.learning import oracle_of
 from syncbud_core.store import ConceptState
-from syncbud_core.testing import FakeLLM
+from syncbud_core.testing import FakeLLM, start_questions
 from syncbud_schemas._schema_files import load_schema
 
 from .test_audit_fixes import concept, loop_with, open_id
@@ -90,11 +90,11 @@ async def test_D_108_a_saved_map_never_asks_the_wrong_exercise() -> None:
     good = concept("math", {"family": "prob.bayes"}, mcq)
     loop, store, _ = loop_with(good)
     user = uuid.uuid4()
-    asked = open_id(await loop.start(user, good))
+    asked = open_id(await start_questions(loop, user, good))
     assert store.items[asked].kind == "math"
     old = dataclasses.replace(good, label="Mantle Convection")
     store.concept_rows[old.id] = old
-    view = await loop.start(user, old)  # its maths question was already open
+    view = await start_questions(loop, user, old)  # its maths question was already open
     assert oracle_of(old) == view["oracle"] == "rubric"
     now = await store.open_item(user, old.id)
     assert now is not None and now.id != asked and now.kind == "rubric"
@@ -105,7 +105,7 @@ async def test_D_108_an_answer_sent_from_an_old_page_does_not_count() -> None:
     good = concept("math", {"family": "prob.bayes"}, mcq)
     loop, store, kernels = loop_with(good)
     user = uuid.uuid4()
-    asked = open_id(await loop.start(user, good))
+    asked = open_id(await start_questions(loop, user, good))
     old = dataclasses.replace(good, label="Mantle Convection")
     store.concept_rows[old.id] = old
     kernels.down = True  # the kernel is not needed for it either
@@ -123,7 +123,7 @@ async def test_D_108_only_quiz_answers_count_after_a_repair() -> None:
     user = uuid.uuid4()
     for _ in range(3):  # earned on a maths exercise about something else
         await store.add_evidence(user, c.id, None, "transfer", 1.0, 3.0, False)
-    item = open_id(await loop.start(user, c))
+    item = open_id(await start_questions(loop, user, c))
     right = store.items[item].payload["mcq"]["correct"]
     out = await loop.act(user, item, "submit_answer", f"o{1 - right}")
     assert out["concept"]["score"] == 0.0
@@ -139,7 +139,7 @@ async def test_D_108_answers_to_the_wrong_exercise_do_not_count_towards_four() -
     for outcome in (1.0, 0.0, 1.0):
         await store.add_evidence(user, old.id, None, "transfer", outcome, 3.0, False)
     await store.put_state(user, old.id, ConceptState("TRANSFER", 0.67, 3, 2))
-    item = open_id(await loop.start(user, old))
+    item = open_id(await start_questions(loop, user, old))
     right = store.items[item].payload["mcq"]["correct"]
     out = await loop.act(user, item, "submit_answer", f"o{right}")
     assert out["concept"]["stage"] == "TRANSFER"

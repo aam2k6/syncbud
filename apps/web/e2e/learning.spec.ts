@@ -105,9 +105,33 @@ test("D-103: a typed answer that is no answer gets a hint, and the question stay
   const typed = map.concepts.find((c) => c.oracle !== "rubric");
   expect(typed, "the recorded Bayes map has a maths or code concept").toBeTruthy();
 
-  const started = page.waitForResponse((r) => r.url().endsWith("/start") && r.request().method() === "POST");
+  // FR-LOOP-3: a concept with exact answers starts with a worked example (D-130)
   await page.goto(`/concepts/${typed!.concept_id}`);
-  const card = openCard((await (await started).json()) as { a2ui: unknown[] });
+  await expect(page.getByTestId("timeline")).toBeVisible();
+  await expect(page.getByTestId("concept-stage")).toHaveText("Learning");
+  await expectNoAxeViolations(page);
+  const ask = page.getByTestId("prediction");
+  await ask.getByRole("textbox").fill("not an answer");
+  await ask.getByRole("button", { name: "Check" }).click();
+  await expect(page.getByTestId("answer-error")).toContainText("Type a");
+  await ask.getByRole("textbox").fill("-999");
+  await page.keyboard.press("Enter"); // no mouse needed
+  const results = page.getByTestId("prediction-result");
+  await expect(results).toHaveCount(1);
+  await expect(results.first()).toContainText("Not quite");
+  await expect(results.first()).toBeFocused();
+  await expect(page.getByTestId("answer-error")).toBeEmpty();
+  await page.reload(); // the prediction was kept
+  await expect(results).toHaveCount(1);
+  await ask.getByRole("button", { name: "Show me" }).click();
+  await expect(results).toHaveCount(2);
+  const nextStep = page.getByTestId("teach-next");
+  await expect(nextStep.getByRole("button").first()).toHaveText("Another example"); // both missed
+  await expectNoAxeViolations(page);
+
+  const tried = page.waitForResponse((r) => r.url().endsWith("/v1/actions"));
+  await nextStep.getByRole("button", { name: "Let me try" }).click();
+  const card = openCard(((await (await tried).json()) as { concept: { a2ui: unknown[] } }).concept);
   expect(card?.answer.kind, "a question with a typed answer").not.toBe("choice");
   const active = page.getByTestId("scenario-card").last();
   await active.getByRole("textbox").fill("not an answer");

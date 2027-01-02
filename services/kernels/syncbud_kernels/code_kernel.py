@@ -113,13 +113,18 @@ def _r(v):
     s = repr(v)
     return s if len(s) <= 120 else s[:117] + "..."
 _steps = []
+_depth = [-1]
+_raised = [False]
 def _tracer(frame, event, arg):
     if frame.f_code.co_filename != "<syncbud>": return None
     if len(_steps) >= __MAX_STEPS__:
         sys.settrace(None); return None
+    if event == "call": _depth[0] += 1
+    if event == "exception": _raised[0] = True
     if event in ("call", "line", "return"):
-        vs = [{"name": k, "value": _r(v)} for k, v in list(frame.f_locals.items())[:12] if not k.startswith("__")]
-        _steps.append({"step": len(_steps), "line": frame.f_lineno, "event": event, "vars": vs})
+        vs = [{"name": k, "value": _r(v)} for k, v in list(frame.f_locals.items())[:12] if not k.startswith("__") and not callable(v)]
+        _steps.append({"step": len(_steps), "line": frame.f_lineno, "event": event, "vars": vs, "depth": _depth[0], "fn": frame.f_code.co_name})
+        if event == "return": _steps[-1]["gives"] = _r(arg); _depth[0] -= 1
     return _tracer
 _req = json.loads(__REQUEST__)
 _ns = {"__name__": "syncbud_user"}
@@ -144,7 +149,7 @@ try:
             sys.settrace(None)
             _rec["error"] = type(_e).__name__ + ": " + str(_e)[:200]
         _out["results"].append(_rec)
-    if _req["trace"]: _out["trace"] = _steps
+    if _req["trace"]: _out["trace"] = _steps; _out["raised"] = _raised[0]
 except Exception as _e:
     _out = {"ok": False, "error": type(_e).__name__ + ": " + str(_e)[:200]}
 sys.stdout.write("\n__MARKER__" + json.dumps(_out) + "\n")

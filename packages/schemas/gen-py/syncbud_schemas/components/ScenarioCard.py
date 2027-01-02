@@ -54,7 +54,7 @@ class Answer(BaseModel):
     options: Annotated[list[Option], Field(max_length=6, min_length=2)]
 
 
-class Answer2(BaseModel):
+class Answer3(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -119,6 +119,6 @@ class ScenarioCard(BaseModel):
             max_length=3,
         ),
     ] = None
-    answer: Answer | Answer2
+    answer: Answer | Answer3
     judged: bool | None = None
     feedback: Feedback | None = None

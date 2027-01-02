@@ -19,7 +19,12 @@
     "name": {
       "enum": [
         "submit_answer",
-        "skip"
+        "skip",
+        "predict",
+        "show_me",
+        "let_me_try",
+        "another_example",
+        "open_example"
       ]
     },
     "item_id": {

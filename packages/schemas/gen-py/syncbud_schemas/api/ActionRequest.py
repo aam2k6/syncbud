@@ -17,6 +17,14 @@ class ActionRequest(BaseModel):
     component_id: Annotated[
         str, Field(max_length=64, min_length=1, pattern='^[A-Za-z_][A-Za-z0-9_-]*$')
     ]
-    name: Literal['submit_answer', 'skip']
+    name: Literal[
+        'submit_answer',
+        'skip',
+        'predict',
+        'show_me',
+        'let_me_try',
+        'another_example',
+        'open_example',
+    ]
     item_id: Annotated[str, Field(max_length=64, min_length=1)]
     answer: Annotated[str, Field(max_length=500)]
