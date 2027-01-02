@@ -13,6 +13,7 @@ from syncbud_core.profile.models import ProfileHobby, now
 from syncbud_core.profile.store import InMemoryProfileStore
 from syncbud_core.profiler.cache import category_node_id
 from syncbud_core.profiler.pipeline import Resolution
+from syncbud_core.store import InMemoryLearningStore
 from syncbud_worker import main
 from syncbud_worker.main import WorkerSettings, sweep_lost_hobbies
 
@@ -119,9 +120,15 @@ async def test_D_128_no_sweep_on_recordings(monkeypatch: pytest.MonkeyPatch) -> 
     assert await sweep_lost_hobbies(ctx) == 0
 
 
-def test_D_128_the_sweep_runs_at_start_and_every_ten_minutes() -> None:
-    (c,) = [c for c in WorkerSettings.cron_jobs if "lost_hobbies" in c.name]
+async def test_D_128_one_sweep_takes_maps_first_then_hobbies() -> None:
+    (c,) = [c for c in WorkerSettings.cron_jobs if "lost" in c.name]
     assert c.run_at_startup and len(c.minute) == 6
+    redis, _, h, ctx = await _waiting()
+    ctx["store"] = InMemoryLearningStore()
+    aim = await ctx["store"].create_aim(h.user_id, "Recursion", [])
+    ctx["store"].compiling_since[aim.id] = now() - timedelta(minutes=10)
+    assert await c.coroutine(ctx) == 2
+    assert [name for name, _, _ in redis.jobs] == ["compile_aim_job", "resolve_hobby_job"]
 
 
 async def test_D_128_a_lost_go_deeper_on_an_old_hobby_counts_too() -> None:

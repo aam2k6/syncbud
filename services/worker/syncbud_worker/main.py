@@ -614,6 +614,11 @@ async def sweep_lost_hobbies(ctx: dict[str, Any]) -> int:
     return n
 
 
+async def sweep_lost_work(ctx: dict[str, Any]) -> int:
+    """Maps first, then hobbies: side by side, both could find room for two more jobs."""
+    return await sweep_lost_jobs(ctx) + await sweep_lost_hobbies(ctx)
+
+
 async def _look_up_again(ctx: dict[str, Any], found: ProfileHobby) -> int:
     redis = ctx["redis"]
     if await _job_keys(redis, f"hobby:{found.id}") or await _job_keys(redis, f"deepen:{found.id}:"):
@@ -705,8 +710,7 @@ class WorkerSettings:
             timeout=PREWARM_JOB_TIMEOUT_S,
             unique=True,
         ),
-        cron(sweep_lost_jobs, minute=set(range(5, 60, 10)), unique=True, run_at_startup=True),
-        cron(sweep_lost_hobbies, minute=set(range(5, 60, 10)), unique=True, run_at_startup=True),
+        cron(sweep_lost_work, minute=set(range(5, 60, 10)), unique=True, run_at_startup=True),
     ]
     on_startup = startup
     on_shutdown = shutdown
