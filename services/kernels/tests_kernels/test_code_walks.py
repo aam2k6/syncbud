@@ -146,3 +146,42 @@ def test_D_130_runner_api(runner: TrustedSubprocessRunner) -> None:
     assert run("code", "check_step", {"step": last, "answer": last["value"]}).json()["correct"]
     assert run("code", "walk", {"spec": spec("count_heads"), "seed": 1}).status_code == 422
     assert run("math", "walk", {"family": "nope"}).status_code == 422
+
+
+BOX = """
+class Box:
+    def __init__(self, v):
+        self.v = v
+    def twice(self):
+        return self.v * 2
+
+def total(a, b):
+    return Box(a).twice() + Box(b).twice()
+"""
+FILLS = """
+def put(out, x):
+    out.append(x)
+
+def total(a, b):
+    put([], a)
+    put([], b)
+    return a + b
+"""
+
+
+@pytest.mark.parametrize("code", [BOX, FILLS])
+async def test_D_130_no_memory_addresses_and_no_question_about_nothing(
+    runner: TrustedSubprocessRunner, code: str
+) -> None:
+    s = spec("dot") | {
+        "function_name": "total",
+        "signature": "total(a: int, b: int) -> int",
+        "reference_impl": code,
+        "cases": [[k, k + 2] for k in range(1, 9)],
+    }
+    try:
+        w = await code_walks.walk(runner, s, 1)
+    except KernelError:
+        return
+    assert " at 0x" not in json.dumps(w)
+    assert all(step["value"] != "null" for step in w["steps"] if step["ask"])

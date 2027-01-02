@@ -23,6 +23,12 @@ TOTAL = {
     "property_checks": [],
 }
 
+FIB = """def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+"""
+
 
 class Kernels(FakeKernels):
     down = False
@@ -287,15 +293,25 @@ async def test_FR_LOOP_1_every_change_of_stage_is_logged(
 
 async def test_D_130_another_example_is_offered_only_when_there_is_one() -> None:
     loop, store, _, c, user = make("code")
-    c.kernel_task["spec"] = TOTAL | {"cases": TOTAL["cases"][:5]}
+    c.kernel_task["spec"] = TOTAL | {  # every run goes through the smaller calls: one example only
+        "function_name": "fib", "reference_impl": FIB, "cases": [[0], [1], [4], [6], [7], [9]],
+    }  # fmt: skip
     await loop.start(user, c)
     first = lesson_of(store)
     for _ in range(2):
         view = (await do(loop, user, first, "show_me"))["concept"]
         first = lesson_of(store)
-    made = await loop._example(user, c, 2)
-    assert view["teach"]["more"] is (made is not None)
-    first.results[-1]["more"] = True  # true then, not any more: every input was asked since
+    assert view["teach"]["done"] and view["teach"]["more"] is False
+
+
+async def test_D_130_when_no_example_is_left_the_learner_stays() -> None:
+    loop, store, _, c, user = make("code")
+    await loop.start(user, c)
+    first = lesson_of(store)
+    for _ in range(2):
+        view = (await do(loop, user, first, "show_me"))["concept"]
+        first = lesson_of(store)
+    assert view["teach"]["more"] is True
     store.asked_params = lambda *_: _all(TOTAL["cases"])  # type: ignore[method-assign]
     view = (await do(loop, user, first, "another_example"))["concept"]
     assert view["stage"] == "TEACH" and view["teach"]["lesson_id"] == str(first.id)
@@ -308,9 +324,8 @@ async def _all(cases: Any) -> list[dict[str, Any]]:
 async def test_D_130_a_second_example_never_shows_an_open_question() -> None:
     """Recursion: the run for 6 makes the call for 4, which may be the question on the table."""
     loop, store, _, c, user = make("code")
-    fib = "def fib(n):\n    if n < 2:\n        return n\n    a = fib(n - 1)\n    b = fib(n - 2)\n    return a + b\n"
     c.kernel_task["spec"] = TOTAL | {
-        "function_name": "fib", "reference_impl": fib, "cases": [[k] for k in range(9)],
+        "function_name": "fib", "reference_impl": FIB, "cases": [[k] for k in range(9)],
     }  # fmt: skip
     store.asked_params = lambda *_: _all([[3]])  # type: ignore[method-assign]
     for n in range(1, 12):

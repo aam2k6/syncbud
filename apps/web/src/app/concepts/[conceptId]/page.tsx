@@ -196,14 +196,17 @@ export default function ConceptPage() {
                   {teach.ready || !teach.more ? "Your turn: a few questions of this kind." : "One more example may help before the questions."}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-3">
-                  <button type="button" className={teach.ready || !teach.more ? button.primary : button.secondary} disabled={busy} onClick={() => teachAction("let_me_try")}>
-                    Let me try
-                  </button>
-                  {teach.more ? (
-                    <button type="button" className={teach.ready ? button.secondary : `${button.primary} order-first`} disabled={busy} onClick={() => teachAction("another_example")}>
-                      Another example
-                    </button>
-                  ) : null}
+                  {/* the advised one is first on screen and for the keyboard alike */}
+                  {(teach.ready || !teach.more
+                    ? (["let_me_try", "another_example"] as const)
+                    : (["another_example", "let_me_try"] as const)
+                  )
+                    .filter((name) => name === "let_me_try" || teach.more)
+                    .map((name, k) => (
+                      <button key={name} type="button" className={k === 0 ? button.primary : button.secondary} disabled={busy} onClick={() => teachAction(name)}>
+                        {name === "let_me_try" ? "Let me try" : "Another example"}
+                      </button>
+                    ))}
                 </div>
               </section>
             ) : null}

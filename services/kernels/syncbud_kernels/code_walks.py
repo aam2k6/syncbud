@@ -27,8 +27,8 @@ HIDDEN = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp, ast.Lambda,
 
 
 def _typable(value: Any) -> bool:
-    """A learner can type it exactly: no long text and no decimals."""
-    if isinstance(value, float):
+    """A learner can type it exactly and learns something: no long text, decimals or None."""
+    if value is None or isinstance(value, float):
         return False
     if isinstance(value, list):
         return all(map(_typable, value))
@@ -172,6 +172,9 @@ def steps(trace: list[Event], result: Any, call: str, code: str) -> list[dict[st
     """One prediction on the way, then the result of the whole run from there. None without a
     good place to ask."""
     if not trace or len(trace) >= MAX_STEPS or _plain_lines(code) is None:
+        return None
+    seen = [v["value"] for e in trace for v in e["vars"]] + [e.get("gives", "") for e in trace]
+    if any(" at 0x" in t for t in seen):  # objects without a readable form, only an address
         return None
     end = trace[-1]
     if end["event"] != "return" or end["depth"] != 0:

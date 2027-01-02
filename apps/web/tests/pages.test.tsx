@@ -401,7 +401,7 @@ describe("Concept page runs the learning loop (FR-LOOP)", () => {
     expect(await screen.findByText(/The answer/)).toBeTruthy();
 
     const names = within(screen.getByTestId("teach-next")).getAllByRole("button").map((b) => b.textContent);
-    expect(names.sort()).toEqual(["Another example", "Let me try"]);
+    expect(names).toEqual(["Another example", "Let me try"]); // not ready: the advised one comes first, in the DOM too
     fireEvent.click(screen.getByRole("button", { name: "Let me try" }));
     expect(await screen.findByTestId("scenario-card")).toBeTruthy();
     expect(document.activeElement).toBe(screen.getByRole("group", { name: "Question" })); // not lost with the button
