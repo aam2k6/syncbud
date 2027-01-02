@@ -14,7 +14,7 @@ from syncbud_schemas.kernels.CodeSpec import CodeSpec
 from syncbud_schemas.kernels.KernelItem import KernelItem
 from syncbud_schemas.kernels.KernelVerdict import KernelVerdict
 
-from . import code_kernel, math_kernel
+from . import code_kernel, code_walks, math_kernel, walks
 from .answers import AnswerError
 from .code_kernel import KernelError, NsjailRunner, Runner
 
@@ -22,7 +22,7 @@ from .code_kernel import KernelError, NsjailRunner, Runner
 class RunRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     kernel: Literal["math", "code"]
-    op: Literal["generate", "check", "solve", "differential", "trace"]
+    op: Literal["generate", "check", "solve", "differential", "trace", "walk", "check_step"]
     payload: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -57,7 +57,12 @@ def create_app(runner: Runner | None = None) -> FastAPI:
 
 async def _dispatch(r: Runner, req: RunRequest) -> dict[str, Any]:
     p = req.payload
+    if req.op == "check_step":  # a prediction inside a worked example (D-130)
+        right = (walks if req.kernel == "math" else code_walks).check(p["step"], str(p["answer"]))
+        return {"correct": right}
     if req.kernel == "math":
+        if req.op == "walk":
+            return walks.walk(p["family"], int(p.get("seed", 0)))
         if req.op == "generate":
             item = math_kernel.generate(
                 p["family"], int(p.get("seed", 0)), int(p.get("surface", 0))
@@ -76,6 +81,10 @@ async def _dispatch(r: Runner, req: RunRequest) -> dict[str, Any]:
             ).model_dump()
         raise ValueError(req.op)
     # code kernel
+    if req.op == "walk":
+        spec = CodeSpec.model_validate(p["spec"]).model_dump()
+        seen = [list(a) for a in p.get("asked", [])]
+        return await code_walks.walk(r, spec, int(p.get("seed", 0)), seen)
     if req.op == "generate":
         spec = CodeSpec.model_validate(p["spec"]).model_dump()
         asked = [list(a) for a in p.get("asked", [])]

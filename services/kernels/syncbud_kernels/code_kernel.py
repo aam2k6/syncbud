@@ -113,13 +113,16 @@ def _r(v):
     s = repr(v)
     return s if len(s) <= 120 else s[:117] + "..."
 _steps = []
+_depth = [-1]
 def _tracer(frame, event, arg):
     if frame.f_code.co_filename != "<syncbud>": return None
     if len(_steps) >= __MAX_STEPS__:
         sys.settrace(None); return None
+    if event == "call": _depth[0] += 1
     if event in ("call", "line", "return"):
         vs = [{"name": k, "value": _r(v)} for k, v in list(frame.f_locals.items())[:12] if not k.startswith("__")]
-        _steps.append({"step": len(_steps), "line": frame.f_lineno, "event": event, "vars": vs})
+        _steps.append({"step": len(_steps), "line": frame.f_lineno, "event": event, "vars": vs, "depth": _depth[0], "fn": frame.f_code.co_name})
+        if event == "return": _steps[-1]["gives"] = _r(arg); _depth[0] -= 1
     return _tracer
 _req = json.loads(__REQUEST__)
 _ns = {"__name__": "syncbud_user"}

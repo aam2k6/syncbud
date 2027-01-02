@@ -2347,3 +2347,6 @@ scrolling on a phone. (4) Double taps or two tabs: a prediction is taken once pe
 - "Show me" does not count as an opened step. The whole example is stored with type, version, results and times. `oracle_of()` decides the kind. The first question uses another wording than the example (FR-LOOP-8). The example can be
   reopened from the questions. TEACH to TRANSFER is temporary until BUILD exists (M4).
 - **No kernel:** summary and key ideas stay the teach step; FR-LOOP-3 is **not met** there. **No WorkedSteps component:** the catalog's Timeline with PredictionCheck and MathBlock children, reusable for hobby examples.
+- **Built, kernels (2027-01-02):** `walks.py` (12 families) and `code_walks.py`, ops `walk` and `check_step`. Spike for (2): 16 of 20 hand-written classic programs at first, below the 90% bar. Causes: `d += 1` taken for a plain
+  assignment, several variables changing at once, recursion using up the unseen inputs. Fixed; when no given input works, a nearby one is used (a whole number in between, a shorter list or text). Now 19 of 20; measured on
+  hand-written programs, not on model-written ones.
