@@ -1429,3 +1429,13 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   published even if it is lower. The zero-error gate of D-114 stays, and ADR-012's list is emptied.
 - **Cost:** 195 to 235 requests, 3 days or more of free quota. **Main risk:** fitting to known pairs; only the unseen pairs guard against it.
 - **Open:** the free, non-gpt-oss second labeller is not chosen yet.
+
+## D-127 The app and its waiting jobs come back after a reboot (2027-01-02)
+
+- **Problem, seen on the development laptop:** after a reboot only the api and the two workers started (`restart: unless-stopped`, D-029); the database, Redis, the exercise runner, Ollama and the web page did not,
+  so the three restarted for ever. And Redis keeps nothing on disk: a map still "queued" stayed so for ever (the sweep of D-093 ends only "compiling" ones), and a partial map lost its fill (open in D-110).
+- **Decision:** every service restarts unless it was stopped by hand. A sweep at worker start and every 10 minutes queues a map again when it has waited 5 minutes and ARQ has no job for it: at most 2 maps a sweep,
+  3 times a map, then the usual "could not be prepared" or "failed" message. The count is kept in `compile_jobs`, so no new column.
+- **Not chosen:** saving Redis to disk (a second copy of the truth, and a job of a killed worker would still be lost, as jobs run once); repeating a map that gave up (its attempts are used).
+- **Still open (D-110):** a fill saves only at its end, so one that needs more than 30 minutes starts from zero each time.
+- Numbers D-118 to D-126 are on other branches.

@@ -86,6 +86,17 @@ def preparing_message(n: int, total: int) -> str | None:
     return f"{n} of {total} concepts are still being prepared." if n else None
 
 
+GAVE_UP = "could not be prepared yet."
+
+
+def gave_up_message(n: int, total: int) -> str:
+    """The aim message once the background fill has used up its attempts (D-036)."""
+    return f"{n} of {total} concepts {GAVE_UP}"
+
+
+QUEUED_AGAIN = "queued again"  # the job stage that counts them (D-127)
+
+
 def filled_fields(entry: dict[str, Any], items: list[dict[str, Any]]) -> dict[str, Any]:
     """Concept row fields from a filled AimGraph concept entry (D-036)."""
     essential = set(entry["essential_relation_ids"])

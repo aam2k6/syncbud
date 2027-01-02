@@ -16,6 +16,8 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_en
 from ..retrieval.chunking import Chunk
 from ..retrieval.search import StoredChunk
 from .models import (
+    GAVE_UP,
+    QUEUED_AGAIN,
     Aim,
     Concept,
     ConceptState,
@@ -245,6 +247,30 @@ class PostgresLearningStore:
             )
         return res.rowcount
 
+    async def unfinished_aims(self, older_than_s: float) -> list[tuple[Aim, int]]:
+        async with self._engine.connect() as c:
+            rows = (
+                await c.execute(
+                    text(
+                        self._AIM + "WHERE a.status IN ('queued', 'partial') "
+                        "AND a.updated_at < now() - make_interval(secs => :s) "
+                        "AND COALESCE(a.message, '') NOT LIKE :g ORDER BY a.created_at DESC"
+                    ),
+                    {"s": older_than_s, "g": f"%{GAVE_UP}"},
+                )
+            ).all()
+            counts = (
+                await c.execute(
+                    text(
+                        "SELECT aim_id, count(*) AS n FROM compile_jobs "
+                        "WHERE stage = :st AND aim_id = ANY(CAST(:ids AS uuid[])) GROUP BY aim_id"
+                    ),
+                    {"st": QUEUED_AGAIN, "ids": [r.id for r in rows]},
+                )
+            ).all()
+        again = {r.aim_id: int(r.n) for r in counts}
+        return [(self._aim(r), again.get(r.id, 0)) for r in rows]
+
     async def save_compiled(
         self, aim_id: uuid.UUID, result: dict[str, Any], key_vector: Sequence[float] | None
     ) -> list[Concept]:
@@ -336,7 +362,9 @@ class PostgresLearningStore:
                 )
             ).one()
             await c.execute(
-                text("UPDATE aims SET status = 'partial', message = :m WHERE id = :id"),
+                text(
+                    "UPDATE aims SET status = 'partial', message = :m, updated_at = now() WHERE id = :id"
+                ),
                 {"m": preparing_message(int(counts.n_left), int(counts.total)), "id": aim_id},
             )
 

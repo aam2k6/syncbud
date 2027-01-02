@@ -25,6 +25,7 @@ from syncbud_worker.main import (
     run_fill,
     shutdown,
     startup,
+    sweep_lost_jobs,
     sweep_stale_compiles,
 )
 from syncbud_worker.retrieval import RetrievalWorkerSettings, embed_texts, ground_aim
@@ -746,3 +747,51 @@ def test_D_113_the_worker_never_turns_the_recovery_step_on() -> None:
     aim = SimpleNamespace(id=uuid.uuid4(), user_id=uuid.uuid4())
     router = Router(RouterConfig(local=Provider("local", "m", hosted=False)), FakeLLM())
     assert compile_deps(ctx)(router, aim).recover is False
+
+
+def _older(store: InMemoryLearningStore, aim: Any) -> None:
+    store.compiling_since[aim.id] = aim.created_at - timedelta(minutes=10)
+
+
+async def test_D_127_a_job_lost_in_a_reboot_is_queued_again() -> None:
+    redis, store = _ArqLikeRedis(), InMemoryLearningStore()
+    partial = await _partial_aim(redis, store)
+    queued = await store.create_aim(uuid.uuid4(), "Recursion", [])
+    ctx: dict[str, Any] = {"redis": redis, "store": store}
+    redis.enqueued.clear()
+    assert await sweep_lost_jobs(ctx) == 0  # just saved: its job may be on the way
+    _older(store, partial)
+    _older(store, queued)
+    await redis.set(f"arq:result:fill:{partial.id}:1", b"x")  # would make ARQ refuse the job
+    assert await sweep_lost_jobs(ctx) == 2
+    assert {(n, a) for n, a, _ in redis.enqueued} == {
+        ("compile_aim_job", (str(queued.id),)),
+        ("fill_aim_job", (str(partial.id), 1)),
+    }
+    assert not await redis.exists(f"arq:result:fill:{partial.id}:1")
+
+
+async def test_D_127_a_map_with_a_job_is_left_alone() -> None:
+    redis, store = _ArqLikeRedis(), InMemoryLearningStore()
+    waiting, filling = await _partial_aim(redis, store), await _partial_aim(redis, store)
+    for a in (waiting, filling):
+        _older(store, a)
+    redis.enqueued.clear()
+    await redis.set(f"arq:job:fill:{waiting.id}:2:w7", b"x")
+    ctx = {"redis": redis, "store": store, "filling": {filling.id}}
+    assert await sweep_lost_jobs(ctx) == 0 and redis.enqueued == []
+
+
+async def test_D_127_a_map_that_keeps_losing_its_job_ends_loudly() -> None:
+    redis, store = _ArqLikeRedis(), InMemoryLearningStore()
+    partial = await _partial_aim(redis, store)
+    queued = await store.create_aim(uuid.uuid4(), "Recursion", [])
+    ctx: dict[str, Any] = {"redis": redis, "store": store}
+    _older(store, partial)
+    _older(store, queued)
+    redis.enqueued.clear()
+    assert [await sweep_lost_jobs(ctx) for _ in range(5)] == [2, 2, 2, 0, 0]
+    assert len(redis.enqueued) == 6
+    a, b = await store.get_aim(partial.id), await store.get_aim(queued.id)
+    assert a is not None and a.message == "2 of 6 concepts could not be prepared yet."
+    assert b is not None and b.status == "failed"

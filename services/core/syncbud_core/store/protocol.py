@@ -39,6 +39,11 @@ class LearningStore(Protocol):
     async def fail_stale_compiles(
         self, older_than_s: float, message: str, running: frozenset[uuid.UUID] = frozenset()
     ) -> int: ...
+    async def unfinished_aims(self, older_than_s: float) -> list[tuple[Aim, int]]:
+        """Maps still "queued" or "partial", newest first, unchanged for this long, and how often
+        each was queued again (D-127)."""
+        ...
+
     async def save_compiled(
         self, aim_id: uuid.UUID, result: dict[str, Any], key_vector: Sequence[float] | None
     ) -> list[Concept]: ...
