@@ -136,4 +136,5 @@ def render(lesson: Lesson) -> list[dict[str, Any]]:
 
 
 def surface_id(lesson: Lesson) -> str:
-    return f"lesson_{lesson.id.hex}"
+    """Another id after each answer, so the browser draws the new state from scratch."""
+    return f"lesson_{lesson.id.hex}_{len(lesson.results)}"

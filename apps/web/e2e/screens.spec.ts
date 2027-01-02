@@ -1,7 +1,8 @@
 // Screenshots of the key screens for design review and docs/demos/M2.md (not a test gate).
 // Run: SCREENSHOT_DIR=<dir> pnpm exec playwright test e2e/screens.spec.ts
 import { devices, expect, test } from "@playwright/test";
-import { next, startFresh } from "./helpers";
+import codeLesson from "./fixtures/code-lesson.json" with { type: "json" };
+import { next, skip, startFresh } from "./helpers";
 
 const dir = process.env.SCREENSHOT_DIR;
 // The device preset pins a browser type, which test.use cannot change inside a describe.
@@ -111,6 +112,52 @@ for (const scheme of ["light", "dark"] as const) {
         await shot("7-home");
         await page.getByRole("button", { name: /Add \/ Edit Hobbies/ }).first().click();
         await shot("8-drawer");
+      });
+      test("worked examples", async ({ page }) => {
+        test.setTimeout(4 * 60_000);
+        const shot = async (name: string, fullPage = false) => {
+          await page.waitForTimeout(600);
+          await page.screenshot({ path: `${dir}/${name}-${device}-${scheme}.png`, fullPage });
+        };
+        await startFresh(page);
+        await page.getByRole("button", { name: "Decide later" }).click();
+        await skip(page);
+        await page.getByLabel(/Teach me plain/).check();
+        await next(page);
+        await page.getByRole("button", { name: "Start" }).click();
+        await page.waitForURL("**/home");
+        await page.getByTestId("aim-input").fill("Bayes' theorem");
+        await page.getByRole("button", { name: "Build my map" }).click();
+        await page.waitForURL("**/aims/**");
+        await expect(page.getByTestId("start-here")).toBeVisible({ timeout: 2 * 60_000 });
+        const token = await page.evaluate(() => window.localStorage.getItem("syncbud.guestToken"));
+        const aimId = page.url().split("/aims/")[1]!.split(/[?#]/)[0]!;
+        const api = process.env.E2E_API_URL ?? "http://localhost:8000";
+        const res = await page.request.get(`${api}/v1/aims/${aimId}/map`, { headers: { Authorization: `Bearer ${token}` } });
+        const { concepts } = (await res.json()) as { concepts: { concept_id: string; oracle: string }[] };
+        const maths = concepts.find((c) => c.oracle === "math")!;
+        await page.goto(`/concepts/${maths.concept_id}`);
+        await expect(page.getByTestId("prediction")).toBeVisible();
+        await shot("9-maths-open");
+        await shot("9-maths-open-full", true);
+        await page.getByTestId("prediction").getByRole("textbox").fill("-9");
+        await page.getByTestId("prediction").getByRole("button", { name: "Check" }).click();
+        await expect(page.getByTestId("prediction-result")).toHaveCount(1);
+        await shot("9-maths-one-answered");
+        await page.getByRole("button", { name: "Show me" }).click();
+        await expect(page.getByTestId("teach-next")).toBeVisible();
+        await shot("9-maths-done-full", true);
+        await page.getByRole("button", { name: "Let me try" }).click();
+        await expect(page.getByTestId("scenario-card")).toBeVisible();
+        await shot("9-maths-question");
+        // the recorded maps have no code concept: a code lesson as the server renders it
+        for (const [k, view] of codeLesson.entries()) {
+          await page.route("**/v1/concepts/*/start", (route) => route.fulfill({ json: view }));
+          await page.goto("/concepts/00000000-0000-0000-0000-000000000002");
+          await expect(page.getByTestId("timeline")).toBeVisible();
+          await shot(`10-code-${k}-full`, true);
+          await page.unroute("**/v1/concepts/*/start");
+        }
       });
     });
   }

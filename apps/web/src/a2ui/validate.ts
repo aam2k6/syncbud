@@ -11,7 +11,9 @@ import {
   ConceptGraph,
   FallbackCard,
   MathBlock,
+  PredictionCheck,
   ScenarioCard,
+  Timeline,
   TraceStepper,
   type A2uiMessageType,
 } from "@syncbud/schemas";
@@ -27,7 +29,9 @@ export const COMPONENT_SCHEMAS: Record<string, ZodType> = {
   ConceptGraph,
   FallbackCard,
   MathBlock,
+  PredictionCheck,
   ScenarioCard,
+  Timeline,
   TraceStepper,
 };
 

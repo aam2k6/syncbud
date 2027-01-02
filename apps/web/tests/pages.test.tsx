@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AIM_ID, C0, C1, categories, conceptView, me, readyMap, summary } from "./fixtures";
+import { AIM_ID, C0, C1, categories, conceptView, me, readyMap, summary, teachView } from "./fixtures";
 
 const push = vi.fn();
 const params: Record<string, string> = {};
@@ -333,10 +333,10 @@ describe("Concept page runs the learning loop (FR-LOOP)", () => {
         verdict: { correct: true, expected: "3/4", explanation: "3/4", judged: false },
         // The API returns the answered card (with feedback) followed by the next item.
         concept: {
-          ...conceptView("PRACTICE", 1),
+          ...conceptView("TRANSFER", 1),
           a2ui: [
             ...conceptView("NEW", 0, { correct: true, message: "Correct.", expected: "3/4" }).a2ui,
-            ...conceptView("PRACTICE", 1).a2ui,
+            ...conceptView("TRANSFER", 1).a2ui,
           ],
         },
       } as never)
@@ -372,6 +372,47 @@ describe("Concept page runs the learning loop (FR-LOOP)", () => {
     // the longest chain in the suite: under a full parallel run it can pass 1 s (D-066)
     expect(await screen.findByTestId("understood", {}, { timeout: 5000 })).toBeTruthy();
     expect(screen.getByTestId("concept-score").textContent).toBe("90%");
+  });
+
+  it("FR-LOOP-3: a worked example with predictions, then Let me try", async () => {
+    params.conceptId = C0;
+    mocked(api.startConcept).mockResolvedValue(teachView(0) as never);
+    const verdict = { correct: true, expected: "15", explanation: "2 + 4 + 9 = 15.", judged: false };
+    mocked(api.postAction).mockClear();
+    mocked(api.postAction)
+      .mockResolvedValueOnce({ verdict, concept: teachView(1) } as never)
+      .mockResolvedValueOnce({ verdict: { ...verdict, correct: false }, concept: teachView(2) } as never)
+      .mockResolvedValueOnce({ verdict: null, concept: { ...conceptView("TRANSFER", 0), teach: teachView(2).teach } } as never)
+      .mockResolvedValueOnce({ verdict: null, concept: teachView(2) } as never);
+    const { default: ConceptPage } = await import("@/app/concepts/[conceptId]/page");
+    wrap(<ConceptPage />);
+    expect((await screen.findByTestId("timeline")).textContent).toContain("1 more step after your prediction.");
+    expect(screen.getByTestId("concept-stage").textContent).toBe("Learning");
+    expect(screen.queryByTestId("concept-score")).toBeNull(); // predictions give no marks
+    expect(screen.getByRole("button", { name: "Skip to the questions" })).toBeTruthy();
+    expect(screen.queryByTestId("teach-next")).toBeNull();
+
+    fireEvent.change(screen.getByLabelText("What do the numbers add up to?"), { target: { value: " 15 " } });
+    fireEvent.click(screen.getByRole("button", { name: "Check" }));
+    expect(await screen.findByText(/You predicted it/)).toBeTruthy();
+    // not back to the top of the page
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByTestId("prediction-result")));
+    fireEvent.click(screen.getByRole("button", { name: "Show me" }));
+    expect(await screen.findByText(/The answer/)).toBeTruthy();
+
+    const names = within(screen.getByTestId("teach-next")).getAllByRole("button").map((b) => b.textContent);
+    expect(names.sort()).toEqual(["Another example", "Let me try"]);
+    fireEvent.click(screen.getByRole("button", { name: "Let me try" }));
+    expect(await screen.findByTestId("scenario-card")).toBeTruthy();
+    expect(screen.queryByTestId("timeline")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "See the example again" }));
+    expect(await screen.findByTestId("timeline")).toBeTruthy();
+    expect(mocked(api.postAction).mock.calls.map((c) => [c[1].name, c[1].item_id, c[1].answer])).toEqual([
+      ["predict", "lesson-1", "15"],
+      ["show_me", "lesson-1", ""],
+      ["let_me_try", "lesson-1", ""],
+      ["open_example", "lesson-1", ""],
+    ]);
   });
 
   it("D-036: a concept still being prepared shows a notice instead of an error", async () => {

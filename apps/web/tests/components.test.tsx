@@ -53,7 +53,7 @@ function renderWith(messages: unknown[]) {
 describe("FR-UI-3 the gate knows every M1 component", () => {
   it("registers the learning catalog", () => {
     expect(Object.keys(COMPONENT_SCHEMAS).sort()).toEqual(
-      ["CodeBlock", "ConceptGraph", "FallbackCard", "MathBlock", "ScenarioCard", "TraceStepper"].sort(),
+      ["CodeBlock", "ConceptGraph", "FallbackCard", "MathBlock", "PredictionCheck", "ScenarioCard", "Timeline", "TraceStepper"].sort(),
     );
   });
 

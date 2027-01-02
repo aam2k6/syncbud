@@ -59,6 +59,30 @@ const components: Record<string, fc.Arbitrary<Record<string, unknown>[]>> = {
         ...p,
       },
     ]),
+  PredictionCheck: text(120).map((question) => [
+    { id: "root", component: "PredictionCheck", item_id: "l1", question, answer: { kind: "rational", placeholder: "" }, feedback: null, shown: false },
+  ]),
+  Timeline: fc
+    .record({
+      title: text(60),
+      intro: text(200),
+      texts: fc.array(text(200), { minLength: 1, maxLength: 6 }),
+      question: text(120),
+      shown: fc.boolean(),
+      more: fc.nat({ max: 5 }),
+      feedback: fc.option(fc.record({ correct: fc.boolean(), message: text(80), expected: text(40) }), { nil: null }),
+    })
+    .map(({ texts, question, shown, feedback, ...p }) => [
+      {
+        id: "root",
+        component: "Timeline",
+        media: ["ask"],
+        lead: null,
+        events: texts.map((t, k) => ({ text: t, child: k === texts.length - 1 ? 0 : null })),
+        ...p,
+      },
+      { id: "ask", component: "PredictionCheck", item_id: "l1", question, answer: { kind: "json", placeholder: "" }, feedback, shown },
+    ]),
 };
 
 describe("FR-UI-8 every catalog component renders random valid specs", () => {
