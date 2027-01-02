@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import os
 import uuid
+from datetime import timedelta
 from typing import Any, ClassVar
 
 import httpx
@@ -23,9 +24,10 @@ from syncbud_core.llm import Router
 from syncbud_core.llm.config import from_env
 from syncbud_core.llm.factory import transport_from_env
 from syncbud_core.llm.usage import RedisUsageStore
+from syncbud_core.profile.models import ProfileHobby
 from syncbud_core.profile.store import PostgresProfileStore
 from syncbud_core.profiler.cache import PostgresHobbyCache
-from syncbud_core.profiler.pipeline import ProfilerDeps, deepen, fill, resolve
+from syncbud_core.profiler.pipeline import ProfilerDeps, archetypes_category, deepen, fill, resolve
 from syncbud_core.retrieval.wikipedia import WikipediaAPIError, client
 from syncbud_core.store import LearningStore, PostgresLearningStore
 from syncbud_core.store.models import GAVE_UP, QUEUED_AGAIN, gave_up_message
@@ -581,6 +583,54 @@ async def _queue_again(
     return 1
 
 
+HOBBY_LOCK = "syncbud:sweep-lost-hobbies"
+HOBBY_TRIES_A_DAY = 3  # Wikipedia may be away for hours; the job itself tries 3 times as well
+HOBBY_KEPT = timedelta(days=7)  # older ones were given up, or nobody waits for them
+
+
+async def sweep_lost_hobbies(ctx: dict[str, Any]) -> int:
+    """D-128: the same for hobbies still being looked up, whose job a reboot lost."""
+    if os.environ.get("SYNCBUD_LLM_CASSETTE") or os.environ.get("SYNCBUD_HTTP_CASSETTE"):
+        return 0
+    redis = ctx["redis"]
+    if not await redis.set(HOBBY_LOCK, "1", nx=True, ex=60):
+        return 0
+    n = 0
+    lost = timedelta(seconds=LOST_AFTER_S)
+    for h in await ctx["profiles"].waiting_hobbies(lost, HOBBY_KEPT):
+        jobs = await _job_keys(redis, "hobby:") + await _job_keys(redis, "deepen:")
+        if len(jobs) >= REQUEUES_AT_ONCE:
+            break
+        try:
+            n += await _look_up_again(redis, h)
+        except Exception:  # the others still get their turn
+            log.exception("profiler.lost_job_not_queued", hobby_id=str(h.id))
+    return n
+
+
+async def _look_up_again(redis: Any, h: ProfileHobby) -> int:
+    if await _job_keys(redis, f"hobby:{h.id}") or await _job_keys(redis, f"deepen:{h.id}:"):
+        return 0
+    tries = f"syncbud:hobby-again:{h.id}"
+    count = await redis.incr(tries)
+    if count == 1:
+        await redis.expire(tries, 86400)
+    if count > HOBBY_TRIES_A_DAY:
+        return 0
+    if len(h.node_path) > 1:  # "Go deeper" had set the path already
+        node = str(h.node_path[-1])
+        args: list[str | None] = [str(h.id), node]
+        name, job = f"deepen:{h.id}:{node}", "deepen_hobby_job"
+    else:
+        category = archetypes_category(h.node_path)
+        name, job = f"hobby:{h.id}", "resolve_hobby_job"
+        args = [str(h.id), h.label, category, h.picked_qid]
+    await redis.delete(f"arq:result:{name}")  # ARQ refuses a job whose old result is there
+    await redis.enqueue_job(job, str(h.user_id), *args, _job_id=name, _defer_by=REQUEUE_DELAY_S)
+    log.warning("profiler.lost_job_queued_again", hobby_id=str(h.id), job=job)
+    return 1
+
+
 async def _end_lost(ctx: dict[str, Any], store: LearningStore, aim: Any) -> None:
     if aim.status == "partial":
         await _end_stopped_fill(ctx, store, aim.id, FILL_ATTEMPTS, KERNEL_WAITS, "filling")
@@ -645,6 +695,7 @@ class WorkerSettings:
             unique=True,
         ),
         cron(sweep_lost_jobs, minute=set(range(5, 60, 10)), unique=True, run_at_startup=True),
+        cron(sweep_lost_hobbies, minute=set(range(5, 60, 10)), unique=True, run_at_startup=True),
     ]
     on_startup = startup
     on_shutdown = shutdown

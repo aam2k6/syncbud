@@ -27,6 +27,7 @@ class ProfileHobby:
     removed_at: datetime | None = None
     created_at: datetime = field(default_factory=now)
     updated_at: datetime = field(default_factory=now)
+    picked_qid: str | None = None  # the search result the learner chose (D-128)
 
 
 @dataclass(frozen=True, slots=True)

@@ -2303,3 +2303,12 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Known:** a worker killed outright while Redis lives on can leave its job keys for up to about 5 hours; two of them hold the sweep back that long. Docker retries a service that fails for good for ever (`make logs` shows it). Two copies of the app that were both running come back together and fight for the same ports: stop one with `make down`.
   Existing containers get the new setting at the next `make up`.
 - Numbers D-118 to D-126 are on other branches.
+
+## D-128 A hobby whose lookup a reboot lost is looked up again (2027-01-02)
+
+- **Problem:** found while merging D-127 into M2: a hobby added just before a reboot said "Still looking up" for ever, as did one whose "Go deeper" was lost. The hobby schema jobs were also named "fill:...", like the
+  jobs for maps, and would have held back the sweep for lost maps; they are now "schema:...".
+- **Decision:** the same kind of sweep for hobbies, at worker start and every 10 minutes: waiting for 5 minutes, added within 7 days, no job, at most 2 in the queue, 3 times a day, each with the job's own 3 tries.
+  A new column `picked_qid` (migration 0008) keeps the search result the learner chose, or a second lookup by name could pick another "Python".
+- **Not chosen:** marking a hobby "not found" after some tries (an outage is not "not found", FR-INT-10).
+- **Helps later:** the open point of D-116 (after a reload, a look-alike with the same name shows as picked) can now be solved with this column.
