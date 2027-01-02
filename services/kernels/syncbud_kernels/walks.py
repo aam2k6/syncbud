@@ -54,6 +54,21 @@ def _neg(n: Fraction | int) -> str:
     return f"({show(Fraction(n))})" if n < 0 else show(Fraction(n))
 
 
+def _terms(e: sp.Expr, x: int) -> str:
+    """The value of each term of a polynomial at x, as a sum."""
+    parts = sp.Poly(e, X).terms()
+    return " + ".join(_neg(Fraction(str(c)) * Fraction(x) ** k[0]) for k, c in parts)
+
+
+def _below(coeffs: list[int], a: int, b: int) -> bool:
+    """A polynomial up to x² is negative somewhere between a and b."""
+    points = [Fraction(a), Fraction(b)]
+    if len(coeffs) == 3:
+        vertex = Fraction(-coeffs[1], 2 * coeffs[2])
+        points += [vertex] if a < vertex < b else []
+    return min(sum(c * x**i for i, c in enumerate(coeffs)) for x in points) < 0
+
+
 @_walk("prob.bayes", 1)
 def _bayes(p: dict[str, Any]) -> list[Step]:
     prior, sens, fpr = _f(p["prior"]), _f(p["sensitivity"]), _f(p["false_positive"])
@@ -87,6 +102,8 @@ def _independent(p: dict[str, Any]) -> list[Step] | None:
     if p["ask"] != "at_least_one":
         return None
     a, b = _f(p["a"]), _f(p["b"])
+    if a == Fraction(1, 2):
+        return None
     none = (1 - a) * (1 - b)
     return [
         tell(
@@ -237,20 +254,20 @@ def _derivative(p: dict[str, Any]) -> list[Step] | None:
     low = "x" if n == 2 else _plain(X ** (n - 1))
     return [
         tell(
-            "f'(x) is the slope of f at x. Each term is done alone: a number times a power of x keeps "
-            "its number, the power comes down in front and then drops by 1. A number without x has slope 0."
+            "f'(x) is the slope of f at x. Each term is done alone: multiply its number by the power, "
+            "then lower the power by 1. A number without x has slope 0."
         ),
         ask(
             f"Take the term {_plain(c * X**n)} first.",
             f"In its derivative, which number stands in front of {low}?",
             n * c,
-            f"The power {n} comes down in front: {n} × {_neg(c)} = {n * c}.",
+            f"The number times the power: {_neg(c)} × {n} = {n * c}.",
         ),
         ask(
             f"All terms together: f'(x) = {_plain(d)}.",
             f"What is f'({x0})?",
             value,
-            f"Put x = {x0} into f'(x). The result is {value}.",
+            f"Put x = {x0} into each term: {_terms(d, x0)} = {value}.",
         ),
         tell(f"So at x = {x0} the graph of f has the slope {value}."),
     ]
@@ -273,7 +290,7 @@ def _integral(p: dict[str, Any]) -> list[Step] | None:
             f"Here F(x) = {_plain(big)}.",
             f"What is F({b})?",
             at[b],
-            f"Put x = {b} into F(x). The result is {at[b]}.",
+            f"Put x = {b} into each term: {_terms(big, b)} = {at[b]}.",
             "rational",
         ),
         ask(
@@ -283,7 +300,11 @@ def _integral(p: dict[str, Any]) -> list[Step] | None:
             f"F({b}) - F({a}) = {at[b]} - {_neg(at[a])} = {total}.",
             "rational",
         ),
-        tell("Parts of the graph below the x-axis count as negative in this sum."),
+        tell(
+            "Part of this graph lies below the x-axis. That part counts as negative."
+            if _below(p["coeffs"], a, b)
+            else "This graph is never below the x-axis here, so the integral is the area under it."
+        ),
     ]
 
 
@@ -383,7 +404,7 @@ def _fraction_ops(p: dict[str, Any]) -> list[Step] | None:
             ),
             ask(
                 f"The bottom numbers are {a.denominator} and {b.denominator}.",
-                "What is the smallest number that both divide evenly?",
+                "What is the smallest positive number that is a multiple of both?",
                 low,
                 f"{low} ÷ {a.denominator} = {low // a.denominator} and {low} ÷ {b.denominator} = {low // b.denominator}.",
             ),

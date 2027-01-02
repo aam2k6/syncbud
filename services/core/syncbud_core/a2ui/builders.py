@@ -78,6 +78,29 @@ def concept_graph(
     )
 
 
+def trace_stepper(id_: str, trace: dict[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {
+        "id": id_,
+        "component": "TraceStepper",
+        "title": plain(trace.get("title", "Traced run"), 120),
+        "code": code_text(trace["code"]),
+        "steps": [
+            {
+                "line": max(int(s.get("line", 0)), 0),
+                "note": plain(s.get("event", ""), 280),
+                "vars": [
+                    {"name": plain(v["name"], 40) or "_", "value": plain(v["value"], 120)}
+                    for v in s.get("vars", [])[:12]
+                ],
+            }
+            for s in trace["steps"][:200]
+        ],
+    }
+    if trace.get("start"):
+        out["start"] = int(trace["start"])
+    return out
+
+
 def scenario(
     surface_id: str,
     item_id: str,
@@ -102,25 +125,7 @@ def scenario(
         )
         media.append("code")
     if trace and trace.get("steps"):
-        components.append(
-            {
-                "id": "trace",
-                "component": "TraceStepper",
-                "title": plain(trace.get("title", "Traced run"), 120),
-                "code": code_text(trace["code"]),
-                "steps": [
-                    {
-                        "line": max(int(s.get("line", 0)), 0),
-                        "note": plain(s.get("event", ""), 280),
-                        "vars": [
-                            {"name": plain(v["name"], 40) or "_", "value": plain(v["value"], 120)}
-                            for v in s.get("vars", [])[:12]
-                        ],
-                    }
-                    for s in trace["steps"][:200]
-                ],
-            }
-        )
+        components.append(trace_stepper("trace", trace))
         media.append("trace")
     card: dict[str, Any] = {
         "id": "root",

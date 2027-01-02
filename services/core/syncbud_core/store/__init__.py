@@ -3,7 +3,7 @@ retrieval chunks. API and workers both use `LearningStore`; unit tests use the i
 store, integration tests the Postgres one (migration 0002)."""
 
 from .memory import InMemoryLearningStore
-from .models import Aim, Concept, ConceptState, Item, Upload
+from .models import Aim, Concept, ConceptState, Item, Lesson, Upload
 from .postgres import PostgresLearningStore
 from .protocol import LearningStore
 
@@ -14,6 +14,7 @@ __all__ = [
     "InMemoryLearningStore",
     "Item",
     "LearningStore",
+    "Lesson",
     "PostgresLearningStore",
     "Upload",
 ]

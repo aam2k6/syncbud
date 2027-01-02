@@ -28,6 +28,21 @@ class Progress(BaseModel):
     total: Annotated[int, Field(ge=0)]
 
 
+class Teach(BaseModel):
+    """
+    The worked example of this concept, if it has one (FR-LOOP-3).
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    lesson_id: UUID
+    done: bool
+    readiness: Annotated[float, Field(ge=0.0, le=1.0)]
+    ready: bool
+    more: Annotated[bool, Field(description='Another example can be asked for.')]
+
+
 class ConceptView(BaseModel):
     """
     Concept start/resume: plain teach card data plus the Transfer item surface.
@@ -52,10 +67,11 @@ class ConceptView(BaseModel):
     ]
     oracle: Literal['math', 'code', 'rubric']
     relations: Annotated[list[Relation], Field(max_length=6)]
-    stage: Literal['NEW', 'TRANSFER', 'UNDERSTOOD']
+    stage: Literal['NEW', 'TEACH', 'TRANSFER', 'UNDERSTOOD']
     progress: Progress
     score: Annotated[float, Field(ge=0.0, le=1.0)]
     surface_id: Annotated[
         str, Field(max_length=64, min_length=1, pattern='^[A-Za-z_][A-Za-z0-9_-]*$')
     ]
     a2ui: list[A2uiMessage]
+    teach: Teach | None = None

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import uuid
 from collections.abc import Sequence
 from typing import Any
 
@@ -171,9 +172,25 @@ class FakeKernels:
             raise UnreadableAnswerError(str(exc)) from exc
 
     async def _run(self, kernel: str, op: str, payload: dict[str, Any]) -> dict[str, Any]:
-        from syncbud_kernels import code_kernel, math_kernel
+        from syncbud_kernels import code_kernel, code_walks, math_kernel, walks
+
+        from .compiler.kernels import KernelCallError
 
         self.ops.append(f"{kernel}.{op}")
+        if op == "check_step":
+            right = (walks if kernel == "math" else code_walks).check(
+                payload["step"], payload["answer"]
+            )
+            return {"correct": right}
+        if op == "walk" and kernel == "math":
+            return walks.walk(payload["family"], payload["seed"])
+        if op == "walk":
+            try:
+                return await code_walks.walk(
+                    TrustedRunner(), payload["spec"], payload["seed"], payload.get("asked", [])
+                )
+            except code_kernel.KernelError as exc:  # as the runner's HTTP 422
+                raise KernelCallError(str(exc)) from exc
         if kernel == "math":
             if op == "generate":
                 return math_kernel.generate(
@@ -213,3 +230,12 @@ async def ground(aim: str, upload_ids: Sequence[str]) -> Grounding:
         1.0,
     )
     return Grounding([p], [], {"doc1": SourceRef("wikipedia", "Bayes' theorem", p.source_url)})
+
+
+async def start_questions(loop: Any, user_id: Any, concept: Any) -> dict[str, Any]:
+    """Open a concept and go past its worked example, as with the "Let me try" button."""
+    view: dict[str, Any] = await loop.start(user_id, concept)
+    if view["stage"] == "TEACH":
+        lesson = uuid.UUID(view["teach"]["lesson_id"])
+        view = (await loop.act(user_id, lesson, "let_me_try", ""))["concept"]
+    return view

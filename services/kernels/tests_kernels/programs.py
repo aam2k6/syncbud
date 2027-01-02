@@ -100,8 +100,64 @@ P: dict[str, tuple[str, list[list[Any]]]] = {
 }
 
 
+# Each of these once led to a wrong or unfair question (review of D-130).
+HARD: dict[str, tuple[str, list[list[Any]]]] = {
+    "doubled": (
+        "def doubled(xs):\n    ys = [x * 2 for x in xs]\n    t = len(ys)\n    t += ys[0]\n    return t + 1\n",
+        [[[3, 1]], [[4]], [[5, 6, 7]], [[8, 2]], [[9, 9, 1]]],
+    ),
+    "one_line_loop": (
+        "def one_line_loop(xs):\n    s = 0\n    for x in xs: s += x\n    return s\n",
+        [[[9, 1, 7, 2]], [[1]], [[2, 3]], [[4, 4]], [[5, 6]]],
+    ),
+    "many_lines": (
+        "def many_lines(a, b):\n    c = max(\n        a,\n        b,\n    )\n    d = c * 2\n    return d - a\n",
+        [[1, 5], [4, 2], [3, 9], [8, 1], [6, 7]],
+    ),
+    "gen": (
+        "def up(n):\n    i = 0\n    while i < n:\n        i += 1\n        yield i\n\ndef gen(n):\n    return sum(up(n))\n",
+        [[1], [2], [3], [4], [5], [6]],
+    ),
+    "caught": (
+        "def chk(x):\n    if x < 0:\n        raise ValueError\n    return x\n\ndef caught(x):\n    try:\n        return chk(x) + 1\n    except ValueError:\n        return 0\n",
+        [[-1], [-2], [-3], [-4], [-5]],
+    ),
+    "average": (
+        "def average(xs):\n    s = 0\n    for x in xs:\n        s += x\n    m = s / len(xs)\n    return m\n",
+        [[[3, 3, 4]], [[1, 2]], [[5, 5, 6]], [[1, 1, 2]], [[2, 3]]],
+    ),
+    "add": (
+        "def add(a, b):\n    c = a + b\n    return c\n",
+        [[1, 2], [3, 4], [5, 6], [7, 8], [2, 9]],
+    ),
+    "starts": (
+        "def starts(n):\n    lo, hi = 0, 10\n    best: int = 7\n    return lo + hi + best + n\n",
+        [[1], [2], [3], [4], [5]],
+    ),
+    "dot": (
+        "def dot(a, b):\n    s = 0\n    for x, y in zip(a, b):\n        s += x * y\n    return s\n",
+        [
+            [[3, 0, 1], [1, 7, 2]],
+            [[1, 2], [3, 4]],
+            [[2, 2], [5, 1]],
+            [[1], [1]],
+            [[4, 1, 1], [1, 2, 3]],
+        ],
+    ),
+    "countdown": (
+        "def countdown(n, k):\n    c = 0\n    while n != 0:\n        n -= k\n        c += 1\n    return c\n",
+        [[4, 2], [9, 3], [6, 2], [8, 4], [10, 5]],
+    ),
+    "ends": (
+        "from collections import deque\n\ndef ends(xs):\n    q = deque(xs)\n    q.rotate(1)\n    return q\n",
+        [[[1, 2]], [[3, 4]], [[5, 6]], [[7, 8]], [[9, 1]]],
+    ),
+    "builtin": ("builtin = sorted\n", [[[2, 1]], [[3, 1]], [[4, 1]], [[5, 1]], [[6, 1]]]),
+}
+
+
 def spec(name: str) -> dict[str, Any]:
-    code, cases = P[name]
+    code, cases = (P | HARD)[name]
     return {
         "function_name": name,
         "signature": f"{name}(...)",

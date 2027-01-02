@@ -1,9 +1,10 @@
 from __future__ import annotations
 
+import copy
 import hashlib
 import uuid
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -17,6 +18,7 @@ from .models import (
     ConceptState,
     Evidence,
     Item,
+    Lesson,
     Upload,
     concepts_from_graph,
     filled_fields,
@@ -35,6 +37,7 @@ class InMemoryLearningStore:
     concept_rows: dict[uuid.UUID, Concept] = field(default_factory=dict)
     state_rows: dict[tuple[uuid.UUID, uuid.UUID], ConceptState] = field(default_factory=dict)
     items: dict[uuid.UUID, Item] = field(default_factory=dict)
+    lesson_rows: dict[uuid.UUID, Lesson] = field(default_factory=dict)
     evidence_rows: list[tuple[uuid.UUID, Evidence]] = field(default_factory=list)
     jobs: list[tuple[uuid.UUID, str, str, str | None]] = field(default_factory=list)
     documents: dict[uuid.UUID, tuple[uuid.UUID, str, str, str | None, list[str]]] = field(
@@ -236,6 +239,41 @@ class InMemoryLearningStore:
         self, user_id: uuid.UUID, concept_id: uuid.UUID, state: ConceptState
     ) -> None:
         self.state_rows[(user_id, concept_id)] = state
+
+    async def move_stage(
+        self, user_id: uuid.UUID, concept_id: uuid.UUID, before: Sequence[str], to: str
+    ) -> bool:
+        state = self.state_rows.get((user_id, concept_id)) or ConceptState()
+        if state.stage not in before:
+            return False
+        self.state_rows[(user_id, concept_id)] = replace(state, stage=to)
+        return True
+
+    async def add_lesson(self, lesson: Lesson) -> bool:
+        if any(
+            x.number == lesson.number for x in await self.lessons(lesson.user_id, lesson.concept_id)
+        ):
+            return False
+        self.lesson_rows[lesson.id] = lesson
+        return True
+
+    async def lessons(self, user_id: uuid.UUID, concept_id: uuid.UUID) -> list[Lesson]:
+        mine = [
+            x
+            for x in self.lesson_rows.values()
+            if x.user_id == user_id and x.concept_id == concept_id
+        ]
+        return [copy.deepcopy(x) for x in sorted(mine, key=lambda x: x.number)]
+
+    async def get_lesson(self, lesson_id: uuid.UUID) -> Lesson | None:
+        return copy.deepcopy(self.lesson_rows.get(lesson_id))
+
+    async def add_result(self, lesson_id: uuid.UUID, had: int, result: dict[str, Any]) -> bool:
+        lesson = self.lesson_rows.get(lesson_id)
+        if lesson is None or len(lesson.results) != had:
+            return False
+        lesson.results.append(result)
+        return True
 
     async def add_item(self, item: Item, had: int | None = None) -> bool:
         if await self.open_item(item.user_id, item.concept_id) is not None:

@@ -1,10 +1,11 @@
-"""Worked examples from traced runs (FR-LOOP-3, D-130), checked with a second, separate tracer."""
+"""Worked examples from traced runs (FR-LOOP-3, D-130), checked without any tracing."""
 
 from __future__ import annotations
 
+import ast
 import copy
 import json
-import sys
+import re
 from typing import Any
 
 import pytest
@@ -15,36 +16,74 @@ from syncbud_kernels.code_kernel import KernelError
 from syncbud_kernels.main import create_app
 
 from .conftest import TrustedSubprocessRunner
-from .programs import P, spec
+from .programs import HARD, P, spec
 
+USABLE = {"doubled", "many_lines", "dot", "countdown"}
 NONE = {"count_heads"}  # one line, one hidden loop: no good place to ask
 
 
-def replay(code: str, function: str, args: list[Any]) -> tuple[list[dict[str, Any]], Any]:
-    """Events with the real frame object: what a name holds at the next event of the same frame."""
-    events: list[dict[str, Any]] = []
+class Probes(ast.NodeTransformer):
+    """Writes `__p(line, locals())` into the program itself: after each plain statement, and at
+    the top of each loop body. No tracing, so it cannot repeat a mistake of the recorder."""
 
-    def tracer(frame: Any, event: str, arg: Any) -> Any:
-        if frame.f_code.co_filename != "<prog>":
-            return None
-        events.append(
-            {
-                "frame": frame,
-                "event": event,
-                "gives": arg,
-                "at": copy.deepcopy(dict(frame.f_locals)),
-            }
-        )
-        return tracer
+    def _with(self, body: list[ast.stmt], loop: int | None = None) -> list[ast.stmt]:
+        out: list[ast.stmt] = [] if loop is None else [self._probe(loop)]
+        for s in body:
+            out.append(self.visit(s))
+            if isinstance(s, (ast.Assign, ast.AugAssign, ast.AnnAssign, ast.Expr)):
+                out.append(self._probe(s.lineno))
+        return out
 
-    ns: dict[str, Any] = {}
-    exec(compile(code, "<prog>", "exec"), ns)  # noqa: S102 - trusted programs of this folder
-    sys.settrace(tracer)
-    try:
-        result = ns[function](*copy.deepcopy(args))
-    finally:
-        sys.settrace(None)
-    return events, result
+    def _probe(self, line: int) -> ast.stmt:
+        return ast.parse(f"__p({line}, locals())").body[0]
+
+    def generic_visit(self, node: ast.AST) -> ast.AST:
+        for name in ("body", "orelse", "finalbody"):
+            inner = getattr(node, name, None)
+            if isinstance(inner, list) and inner and isinstance(inner[0], ast.stmt):
+                first = node.lineno if isinstance(node, ast.For) and name == "body" else None
+                setattr(node, name, self._with(inner, first))
+        return node
+
+
+def probe(code: str, function: str, args: list[Any]) -> tuple[dict[int, list[Any]], Any]:
+    """Line -> what the names held each time that line had run; and the result."""
+    seen: dict[int, list[Any]] = {}
+    tree = ast.fix_missing_locations(Probes().visit(ast.parse(code)))
+    ns: dict[str, Any] = {
+        "__p": lambda line, names: seen.setdefault(line, []).append(copy.deepcopy(names))
+    }
+    exec(compile(tree, "<prog>", "exec"), ns)  # noqa: S102 - trusted programs of this folder
+    return seen, ns[function](*copy.deepcopy(args))
+
+
+def check_walk(name: str, w: dict[str, Any]) -> None:
+    params, (first, last) = w["item"]["params"], w["steps"]
+    trace, code = params["trace"], w["item"]["code"]
+    seen, result = probe(code, name, params["args"])
+    assert json.loads(last["value"]) == normalise(result)
+    assert first["value"] != last["value"]
+    stop = trace[first["upto"]]
+    if "right after this line" in first["ask"]:
+        var = first["ask"].split("value of ")[1].split(" right")[0]
+        held = [normalise(x.get(var, "no such name")) for x in seen[stop["line"]]]
+        said = re.search(r"for the (first|second|third|\d+th) time", first["say"])
+        words = {"first": 1, "second": 2, "third": 3}
+        nth = 1 if said is None else words.get(said[1]) or int(said[1][:-2])
+        if stop["depth"] == 0 and not any(e["depth"] and e["fn"] == name for e in trace):
+            assert json.loads(first["value"]) == held[nth - 1], (name, first)
+        else:  # recursion: the calls end in another order than they start
+            assert json.loads(first["value"]) in held
+            assert ("inner call" in first["say"]) == (stop["depth"] > 0)
+    else:  # an inner call, run again on its own
+        inner = re.search(r"inner call \w+\((.*)\)\. That", first["say"])
+        assert inner
+        ns: dict[str, Any] = {}
+        exec(code, ns)  # noqa: S102
+        again = eval(f"{name}({inner[1]})", ns)  # noqa: S307
+        assert json.loads(first["value"]) == normalise(again)
+    assert len([c for c in spec(name)["cases"] if c not in params["shows"]]) >= 4  # FR-LOOP-8
+    assert all(len(t) <= 280 for s in w["steps"] for t in (s["say"], s["ask"], s["why"]))
 
 
 @pytest.mark.parametrize("name", sorted(set(P) - NONE))
@@ -52,22 +91,26 @@ async def test_FR_LOOP_3_code_predictions_are_what_really_happens(
     name: str, runner: TrustedSubprocessRunner
 ) -> None:
     for seed in range(4):
-        w = await code_walks.walk(runner, spec(name), seed)
-        params, (first, last) = w["item"]["params"], w["steps"]
-        events, result = replay(w["item"]["code"], name, params["args"])
-        assert len(events) == len(params["trace"])
-        assert json.loads(last["value"]) == normalise(result)
-        i = first["upto"]
-        if "right after this line" in first["ask"]:
-            var = first["ask"].split("value of ")[1].split(" right")[0]
-            after = next(e for e in events[i + 1 :] if e["frame"] is events[i]["frame"])
-            assert json.loads(first["value"]) == normalise(after["at"][var])
-            assert events[i]["at"].get(var) != after["at"][var]
-        else:
-            assert json.loads(first["value"]) == normalise(events[i]["gives"])
-        # FR-LOOP-8: four inputs the example does not show stay for the questions
-        assert len([c for c in P[name][1] if c not in params["shows"]]) >= 4
-        assert all(len(t) <= 280 for s in w["steps"] for t in (s["say"], s["ask"], s["why"]))
+        check_walk(name, await code_walks.walk(runner, spec(name), seed))
+
+
+@pytest.mark.parametrize("name", sorted(HARD))
+async def test_D_130_hard_programs_get_a_true_question_or_none(
+    name: str, runner: TrustedSubprocessRunner
+) -> None:
+    for seed in range(3):
+        try:
+            w = await code_walks.walk(runner, spec(name), seed)
+        except KernelError as exc:
+            assert str(exc) == "no example"
+            assert name not in USABLE
+            continue
+        # "average" only on lists whose mean is a whole number
+        assert name in USABLE or name == "average", w["steps"]
+        check_walk(name, w)
+        if name == "dot":
+            a, b = w["item"]["params"]["args"]
+            assert len(a) == len(b)
 
 
 async def test_D_130_no_example_rather_than_a_poor_one(runner: TrustedSubprocessRunner) -> None:

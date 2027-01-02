@@ -23,7 +23,7 @@ from syncbud_core.llm.config import Provider, RouterConfig
 from syncbud_core.retrieval import documents
 from syncbud_core.retrieval.embed import HashEmbedder
 from syncbud_core.store import Concept, InMemoryLearningStore, Item
-from syncbud_core.testing import FakeKernels, FakeLLM, ground
+from syncbud_core.testing import FakeKernels, FakeLLM, ground, start_questions
 from syncbud_kernels.answers import rational_matches
 
 SPEC: dict[str, Any] = {
@@ -125,7 +125,7 @@ async def test_an_outage_never_uses_up_the_answer() -> None:
     c = concept("math", {"family": "prob.bayes"})
     loop, _, kernels = loop_with(c)
     user = uuid.uuid4()
-    item = open_id(await loop.start(user, c))
+    item = open_id(await start_questions(loop, user, c))
     kernels.down = True
     with pytest.raises(KernelUnavailableError):
         await loop.act(user, item, "submit_answer", "1/2")
@@ -144,10 +144,10 @@ async def test_an_outage_while_making_a_question_leaves_nothing_behind() -> None
     user = uuid.uuid4()
     kernels.down = True
     with pytest.raises(KernelUnavailableError):
-        await loop.start(user, c)
+        await start_questions(loop, user, c)
     assert not store.items
     kernels.down = False
-    assert (await loop.start(user, c))["surface_id"].startswith("item_")
+    assert (await start_questions(loop, user, c))["surface_id"].startswith("item_")
 
 
 async def test_a_concept_without_questions_stores_no_empty_item() -> None:
@@ -156,7 +156,7 @@ async def test_a_concept_without_questions_stores_no_empty_item() -> None:
     user = uuid.uuid4()
     empty = Item(uuid.uuid4(), user, c.id, "rubric", 1, 0, {"mcq": None})
     await store.add_item(empty)  # as stored before the fix
-    view = await loop.start(user, c)
+    view = await start_questions(loop, user, c)
     assert "No check question" in json.dumps(view["a2ui"])
     assert list(store.items) == [empty.id]
     c.mcq.append({"prompt": "Q?", "choices": ["a", "b"], "correct": 0, "why": "w"})
@@ -166,7 +166,7 @@ async def test_a_concept_without_questions_stores_no_empty_item() -> None:
 async def test_an_empty_item_is_not_created() -> None:
     c = concept("rubric", {"rubric": ["x"]})
     loop, store, _ = loop_with(c)
-    await loop.start(uuid.uuid4(), c)
+    await start_questions(loop, uuid.uuid4(), c)
     assert not store.items
 
 
@@ -196,7 +196,7 @@ async def test_FR_LOOP_8_code_inputs_do_not_repeat_in_a_round() -> None:
         c = concept("code", {"spec": SPEC})
         loop, store, _ = loop_with(c)
         user = uuid.uuid4()
-        view = await loop.start(user, c)
+        view = await start_questions(loop, user, c)
         for _ in range(4):
             view = (await loop.act(user, open_id(view), "submit_answer", "0"))["concept"]
         items = sorted(store.items.values(), key=lambda i: i.created_at)
@@ -211,7 +211,7 @@ async def test_FR_LOOP_8_maths_numbers_do_not_repeat_in_a_round() -> None:
         c = concept("math", {"family": "prob.combinations"})
         loop, store, _ = loop_with(c)
         user = uuid.uuid4()
-        view = await loop.start(user, c)
+        view = await start_questions(loop, user, c)
         for _ in range(3):
             view = (await loop.act(user, open_id(view), "submit_answer", "0"))["concept"]
         assert len({json.dumps(i.payload["params"]) for i in store.items.values()}) == 4
@@ -229,7 +229,7 @@ async def test_an_outage_after_the_answer_still_shows_its_result(name: str) -> N
     store, kernels = InMemoryLearningStore(), NoNext()
     store.concept_rows[c.id] = c
     loop, user = Loop(store, kernels), uuid.uuid4()
-    item = open_id(await loop.start(user, c))
+    item = open_id(await start_questions(loop, user, c))
     kernels.down = True
     out = await loop.act(user, item, name, "1/2")
     shown = json.dumps(out["concept"]["a2ui"])
@@ -237,9 +237,9 @@ async def test_an_outage_after_the_answer_still_shows_its_result(name: str) -> N
     again = await loop.act(user, item, name, "1/2")  # sent twice: no error either
     assert "already" in again["verdict"]["explanation"]
     with pytest.raises(KernelUnavailableError):  # opening the page says "try again"
-        await loop.start(user, c)
+        await start_questions(loop, user, c)
     kernels.down = False
-    assert (await loop.start(user, c))["surface_id"].startswith("item_")
+    assert (await start_questions(loop, user, c))["surface_id"].startswith("item_")
 
 
 @pytest.mark.parametrize("text", ["abc", "three", "1/0", ""])
@@ -247,7 +247,7 @@ async def test_D_103_an_unreadable_answer_is_asked_again(text: str) -> None:
     c = concept("math", {"family": "prob.bayes"})
     loop, store, _ = loop_with(c)
     user = uuid.uuid4()
-    item = open_id(await loop.start(user, c))
+    item = open_id(await start_questions(loop, user, c))
     with pytest.raises(UnreadableAnswerError):
         await loop.act(user, item, "submit_answer", text)
     assert store.items[item].answered_at is None and len(store.items) == 1
@@ -323,7 +323,7 @@ async def test_D_105_two_taps_at_once_leave_one_open_question() -> None:
 
     kernels.run = slow  # type: ignore[assignment,method-assign]
     user = uuid.uuid4()
-    a, b = await asyncio.gather(loop.start(user, c), loop.start(user, c))
+    a, b = await asyncio.gather(start_questions(loop, user, c), start_questions(loop, user, c))
     assert open_id(a) == open_id(b) and len(store.items) == 1
 
 
@@ -344,7 +344,7 @@ async def test_D_105_a_slow_tap_never_brings_back_an_answered_question() -> None
         return payload
 
     kernels.run = slow  # type: ignore[assignment,method-assign]
-    view = await loop.start(user, c)
+    view = await start_questions(loop, user, c)
     assert open_id(view) != first[0] and len(store.items) == 2
     a, b = store.items.values()
     assert a.payload["params"] != b.payload["params"] and a.seed != b.seed

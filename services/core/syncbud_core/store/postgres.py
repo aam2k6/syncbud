@@ -23,6 +23,7 @@ from .models import (
     ConceptState,
     Evidence,
     Item,
+    Lesson,
     Upload,
     concepts_from_graph,
     filled_fields,
@@ -566,6 +567,73 @@ class PostgresLearningStore:
                     "k": state.correct,
                 },
             )
+
+    async def move_stage(
+        self, user_id: uuid.UUID, concept_id: uuid.UUID, before: Sequence[str], to: str
+    ) -> bool:
+        async with self._engine.begin() as c:
+            r = await c.execute(
+                text(
+                    "INSERT INTO concept_state (user_id, concept_id, stage) "
+                    "SELECT CAST(:u AS uuid), CAST(:c AS uuid), CAST(:to AS varchar) "
+                    "WHERE 'NEW' = ANY(CAST(:before AS varchar[])) OR EXISTS (SELECT 1 FROM "
+                    "concept_state WHERE user_id = CAST(:u AS uuid) AND concept_id = CAST(:c AS uuid)) "
+                    "ON CONFLICT (user_id, concept_id) DO UPDATE SET stage = EXCLUDED.stage, "
+                    "updated_at = now() WHERE concept_state.stage = ANY(CAST(:before AS varchar[])) "
+                    "RETURNING stage"
+                ),
+                {"u": user_id, "c": concept_id, "to": to, "before": list(before)},
+            )
+            return r.first() is not None
+
+    _LESSON = "SELECT id, user_id, concept_id, number, kind, payload, results FROM lessons "
+
+    @staticmethod
+    def _lesson(r: Any) -> Lesson:
+        return Lesson(r.id, r.user_id, r.concept_id, r.number, r.kind, r.payload, r.results)
+
+    async def add_lesson(self, lesson: Lesson) -> bool:
+        async with self._engine.begin() as c:
+            r = await c.execute(
+                text(
+                    "INSERT INTO lessons (id, user_id, concept_id, number, kind, payload) VALUES "
+                    "(:id, :u, :c, :n, :k, CAST(:p AS jsonb)) "
+                    "ON CONFLICT (user_id, concept_id, number) DO NOTHING RETURNING id"
+                ),
+                {
+                    "id": lesson.id,
+                    "u": lesson.user_id,
+                    "c": lesson.concept_id,
+                    "n": lesson.number,
+                    "k": lesson.kind,
+                    "p": _j(lesson.payload),
+                },
+            )
+            return r.first() is not None
+
+    async def lessons(self, user_id: uuid.UUID, concept_id: uuid.UUID) -> list[Lesson]:
+        async with self._engine.connect() as c:
+            rows = await c.execute(
+                text(self._LESSON + "WHERE user_id = :u AND concept_id = :c ORDER BY number"),
+                {"u": user_id, "c": concept_id},
+            )
+            return [self._lesson(r) for r in rows.all()]
+
+    async def get_lesson(self, lesson_id: uuid.UUID) -> Lesson | None:
+        async with self._engine.connect() as c:
+            r = (await c.execute(text(self._LESSON + "WHERE id = :id"), {"id": lesson_id})).first()
+        return self._lesson(r) if r is not None else None
+
+    async def add_result(self, lesson_id: uuid.UUID, had: int, result: dict[str, Any]) -> bool:
+        async with self._engine.begin() as c:
+            r = await c.execute(
+                text(
+                    "UPDATE lessons SET results = results || CAST(:r AS jsonb) "
+                    "WHERE id = :id AND jsonb_array_length(results) = :had RETURNING id"
+                ),
+                {"id": lesson_id, "r": _j([result]), "had": had},
+            )
+            return r.first() is not None
 
     _ITEM = "SELECT id, user_id, concept_id, kind, seed, surface, payload, answered_at, created_at FROM items "
 

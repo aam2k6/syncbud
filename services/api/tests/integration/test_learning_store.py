@@ -18,9 +18,15 @@ from syncbud_core.retrieval.chunking import chunk_document
 from syncbud_core.retrieval.documents import Document, Section
 from syncbud_core.retrieval.embed import HashEmbedder
 from syncbud_core.retrieval.search import StoredChunk, hybrid_search
-from syncbud_core.store import ConceptState, InMemoryLearningStore, Item, PostgresLearningStore
+from syncbud_core.store import (
+    ConceptState,
+    InMemoryLearningStore,
+    Item,
+    Lesson,
+    PostgresLearningStore,
+)
 from syncbud_core.store.models import QUEUED_AGAIN, gave_up_message
-from syncbud_core.testing import FakeKernels, FakeLLM, ground
+from syncbud_core.testing import FakeKernels, FakeLLM, ground, start_questions
 
 URL = os.environ.get("SYNCBUD_INTEGRATION_DATABASE_URL")
 pytestmark = pytest.mark.skipif(not URL, reason="SYNCBUD_INTEGRATION_DATABASE_URL not set")
@@ -306,10 +312,10 @@ async def test_D_100_a_quiz_topic_is_learned_with_shuffled_options() -> None:
         concept = next(c for c in await store.concepts(aim.id) if c.oracle == "rubric" and c.mcq)
         right = {q["prompt"]: q["choices"][q["correct"]] for q in concept.mcq}
         loop = Loop(store, FakeKernels())
-        view = await loop.start(user.id, concept)
+        view = await start_questions(loop, user.id, concept)
         for _ in range(4):
             card = view["a2ui"][-1]["updateComponents"]["components"][0]
-            again = await loop.start(user.id, concept)
+            again = await start_questions(loop, user.id, concept)
             assert again["a2ui"][-1]["updateComponents"]["components"][0] == card
             ids = {o["label"]: o["id"] for o in card["answer"]["options"]}
             out = await loop.act(
@@ -321,3 +327,43 @@ async def test_D_100_a_quiz_topic_is_learned_with_shuffled_options() -> None:
     finally:
         await store.dispose()
         await users.dispose()
+
+
+async def test_D_130_lessons_and_stages() -> None:
+    assert URL
+    users = PostgresUserRepository.from_url(URL)
+    store = PostgresLearningStore.from_url(URL)
+    try:
+        user = await users.create_guest()
+        aim = await store.create_aim(user.id, "Understand Bayes' theorem", [])
+        router = Router(RouterConfig(local=Provider("local", "m", hosted=False)), FakeLLM())
+        res = await compile_aim(Deps(router, HashEmbedder(), ground, FakeKernels(), None), aim.text)
+        assert res.graph is not None and res.key_vector is not None
+        saved = {"graph": res.graph, "items": res.items, "aim_type": res.aim_type}
+        await store.save_compiled(aim.id, saved, res.key_vector)
+        concept = (await store.concepts(aim.id))[4]
+        # only from the stages that are named; "NEW" also means: not opened yet
+        assert not await store.move_stage(user.id, concept.id, ["TEACH"], "TRANSFER")
+        assert await store.states(user.id, [concept.id]) == {}
+        assert await store.move_stage(user.id, concept.id, ["NEW"], "TEACH")
+        assert not await store.move_stage(user.id, concept.id, ["NEW"], "TRANSFER")
+        assert await store.move_stage(user.id, concept.id, ["TEACH"], "TRANSFER")
+        assert (await store.states(user.id, [concept.id]))[concept.id].stage == "TRANSFER"
+
+        def lesson(number: int) -> Lesson:
+            return Lesson(uuid.uuid4(), user.id, concept.id, number, "math", {"steps": ["≤"]})
+
+        one = lesson(1)
+        made = await asyncio.gather(store.add_lesson(one), store.add_lesson(lesson(1)))
+        assert sorted(made) == [False, True]
+        assert await store.add_lesson(lesson(2))
+        first, second = await store.lessons(user.id, concept.id)
+        assert (first.number, second.number, first.payload) == (1, 2, {"steps": ["≤"]})
+        r = {"correct": True, "shown": False, "at": "now"}
+        taken = await asyncio.gather(*(store.add_result(first.id, 0, r) for _ in range(5)))
+        assert sorted(taken) == [False] * 4 + [True]
+        again = await store.get_lesson(first.id)
+        assert again is not None and again.results == [r]
+    finally:
+        await users.dispose()
+        await store.dispose()

@@ -83,3 +83,6 @@ class TraceStepper(BaseModel):
         ),
     ]
     steps: Annotated[list[Step], Field(max_length=200, min_length=1)]
+    start: Annotated[
+        int | None, Field(description='Index of the step shown first.', ge=0, le=199)
+    ] = None

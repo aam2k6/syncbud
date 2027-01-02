@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from typing import Any, Protocol
 
 from ..retrieval.search import StoredChunk
-from .models import Aim, Concept, ConceptState, Evidence, Item, Upload
+from .models import Aim, Concept, ConceptState, Evidence, Item, Lesson, Upload
 
 
 class LearningStore(Protocol):
@@ -72,6 +72,22 @@ class LearningStore(Protocol):
     async def put_state(
         self, user_id: uuid.UUID, concept_id: uuid.UUID, state: ConceptState
     ) -> None: ...
+    async def move_stage(
+        self, user_id: uuid.UUID, concept_id: uuid.UUID, before: Sequence[str], to: str
+    ) -> bool:
+        """Change the stage only when it is one of `before` ("NEW" also means no row yet)."""
+        ...
+
+    async def add_lesson(self, lesson: Lesson) -> bool:
+        """False when this learner already has a lesson with that number here."""
+        ...
+
+    async def lessons(self, user_id: uuid.UUID, concept_id: uuid.UUID) -> list[Lesson]: ...
+    async def get_lesson(self, lesson_id: uuid.UUID) -> Lesson | None: ...
+    async def add_result(self, lesson_id: uuid.UUID, had: int, result: dict[str, Any]) -> bool:
+        """Take a prediction once: False when this one was answered already."""
+        ...
+
     async def add_item(self, item: Item, had: int | None = None) -> bool:
         """False, and nothing saved, when another question is open here, or when the learner no
         longer has `had` questions here (the item was made from an old count)."""

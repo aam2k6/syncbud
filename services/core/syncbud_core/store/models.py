@@ -53,7 +53,7 @@ class Concept:
 
 @dataclass(slots=True)
 class ConceptState:
-    stage: str = "NEW"  # NEW | TRANSFER | UNDERSTOOD
+    stage: str = "NEW"  # NEW | TEACH | TRANSFER | UNDERSTOOD
     score: float = 0.0
     answered: int = 0
     correct: int = 0
@@ -70,6 +70,20 @@ class Item:
     payload: dict[str, Any]  # server-only: may hold the answer key (rubric)
     answered_at: datetime | None = None
     created_at: datetime = field(default_factory=now)
+
+
+@dataclass(slots=True)
+class Lesson:
+    """A worked example with predictions (FR-LOOP-3, D-130). `results` has one entry per
+    prediction answered so far: {correct, shown, at}."""
+
+    id: uuid.UUID
+    user_id: uuid.UUID
+    concept_id: uuid.UUID
+    number: int  # 1 for the first example of this concept
+    kind: str  # math | code
+    payload: dict[str, Any]  # server-only: holds the answers and the steps still to come
+    results: list[dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass(frozen=True, slots=True)

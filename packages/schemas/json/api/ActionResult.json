@@ -5,7 +5,14 @@
   "type": "object",
   "properties": {
     "verdict": {
-      "$ref": "../kernels/KernelVerdict.json"
+      "anyOf": [
+        {
+          "$ref": "../kernels/KernelVerdict.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "concept": {
       "$ref": "ConceptView.json"

@@ -10,7 +10,9 @@ from ..components.CodeBlock import CodeBlock
 from ..components.ConceptGraph import ConceptGraph
 from ..components.FallbackCard import FallbackCard
 from ..components.MathBlock import MathBlock
+from ..components.PredictionCheck import PredictionCheck
 from ..components.ScenarioCard import ScenarioCard
+from ..components.Timeline import Timeline
 from ..components.TraceStepper import TraceStepper
 
 
@@ -85,11 +87,13 @@ class UpdateComponents(BaseModel):
     surfaceId: SurfaceId
     components: Annotated[
         list[
-            FallbackCard
-            | MathBlock
-            | CodeBlock
+            CodeBlock
             | ConceptGraph
+            | FallbackCard
+            | MathBlock
+            | PredictionCheck
             | ScenarioCard
+            | Timeline
             | TraceStepper
         ],
         Field(max_length=200, min_length=1),

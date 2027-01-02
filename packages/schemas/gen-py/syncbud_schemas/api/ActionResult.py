@@ -12,5 +12,5 @@ class ActionResult(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    verdict: KernelVerdict
+    verdict: KernelVerdict | None
     concept: ConceptView

@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncbud.dev/schemas/components/PredictionCheck.json",
+  "title": "PredictionCheck",
+  "description": "Inline \"what happens next?\" question (SRS 8.2). Checked by the server.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
+    },
+    "component": {
+      "const": "PredictionCheck"
+    },
+    "@accessibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 280,
+          "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 280,
+          "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+        }
+      }
+    },
+    "item_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 280,
+      "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+    },
+    "answer": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "rational",
+            "integer",
+            "json",
+            "text"
+          ]
+        },
+        "placeholder": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+        }
+      },
+      "required": [
+        "kind",
+        "placeholder"
+      ],
+      "additionalProperties": false
+    },
+    "feedback": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "correct": {
+              "type": "boolean"
+            },
+            "message": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 280,
+              "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+            },
+            "expected": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 280,
+              "pattern": "^(?:[^:]|:[^/]|:/[^/])*(?::|:/)?$"
+            }
+          },
+          "required": [
+            "correct",
+            "message",
+            "expected"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "shown": {
+      "type": "boolean",
+      "description": "The learner asked to see the answer instead of predicting."
+    }
+  },
+  "required": [
+    "id",
+    "component",
+    "item_id",
+    "question",
+    "answer",
+    "feedback",
+    "shown"
+  ],
+  "additionalProperties": false
+}

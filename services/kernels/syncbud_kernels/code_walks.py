@@ -2,6 +2,8 @@
 
 Everything shown comes from the recorded run. A `line` event fires before its line runs, so the
 value after a line is read from the next event of the same call, never from the line event itself.
+Questions are only asked about plain one-line statements: a comprehension, a generator, a
+statement over several lines or an exception makes "after this line" mean something else.
 """
 
 from __future__ import annotations
@@ -9,7 +11,6 @@ from __future__ import annotations
 import ast
 import json
 import random
-import re
 from collections.abc import Sequence
 from typing import Any
 
@@ -17,11 +18,23 @@ from .answers import normalise, parse_literal, same
 from .code_kernel import MAX_STEPS, KernelError, Runner, _calls, execute
 
 VERSION = 1
-RUNS = 6  # sandbox runs per pool
-LONG = 40  # steps
+RUNS = 4  # sandbox runs per pool
+SHORT, LONG = 10, 40  # steps of a run that is worth stepping through and still comfortable
 KEEP = 4  # inputs the learner has not seen stay for the questions
 Event = dict[str, Any]
 ORDINALS = {1: "first", 2: "second", 3: "third"}
+HIDDEN = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp, ast.Lambda, ast.NamedExpr)
+
+
+def _typable(value: Any) -> bool:
+    """A learner can type it exactly: no long text and no decimals."""
+    if isinstance(value, float):
+        return False
+    if isinstance(value, list):
+        return all(map(_typable, value))
+    if isinstance(value, dict):
+        return all(map(_typable, value.values()))
+    return True
 
 
 def _value(text: str) -> tuple[bool, Any]:
@@ -29,9 +42,46 @@ def _value(text: str) -> tuple[bool, Any]:
     if text.endswith("...") or len(text) > 60:
         return False, None
     try:
-        return True, normalise(ast.literal_eval(text))
-    except (ValueError, SyntaxError, MemoryError, RecursionError):
+        value = normalise(ast.literal_eval(text))
+    except (ValueError, SyntaxError, TypeError, MemoryError, RecursionError):
         return False, None
+    return _typable(value), value
+
+
+def _plain_lines(code: str) -> dict[int, ast.stmt] | None:
+    """Line number -> the one plain statement on it. None when the program uses generators."""
+    tree = ast.parse(code)
+    nodes = list(ast.walk(tree))
+    if any(isinstance(n, (ast.Yield, ast.YieldFrom, ast.Await)) for n in nodes):
+        return None
+    on_line: dict[int, list[ast.stmt]] = {}
+    for n in nodes:
+        if isinstance(n, ast.stmt):
+            on_line.setdefault(n.lineno, []).append(n)
+    out: dict[int, ast.stmt] = {}
+    for line, found in on_line.items():
+        s = found[0]
+        if isinstance(s, ast.For):  # its first line only: the name and what it runs over
+            one_line = s.iter.end_lineno == line and s.body[0].lineno > line
+            parts = [*ast.walk(s.iter), *ast.walk(s.target)]
+        else:
+            one_line = s.end_lineno == line
+            parts = list(ast.walk(s))
+        plain = isinstance(s, (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.Expr, ast.For))
+        if len(found) == 1 and plain and one_line and not any(isinstance(p, HIDDEN) for p in parts):
+            out[line] = s
+    return out
+
+
+def _written_out(s: ast.stmt) -> bool:
+    """`total = 0`: the answer is on the line."""
+    if not isinstance(s, (ast.Assign, ast.AnnAssign)) or s.value is None:
+        return False
+    try:
+        ast.literal_eval(s.value)
+    except (ValueError, TypeError):
+        return False
+    return True
 
 
 def _after(trace: list[Event], i: int) -> int | None:
@@ -44,61 +94,59 @@ def _after(trace: list[Event], i: int) -> int | None:
     return None
 
 
-def _pass(trace: list[Event], i: int) -> int:
-    """How often this line has run in this call, this time included."""
-    n = 0
-    for e in reversed(trace[: i + 1]):
-        if e["depth"] == trace[i]["depth"]:
-            n += e["event"] == "line" and e["line"] == trace[i]["line"]
-            if e["event"] == "call":
-                break
-    return n
+def _call_of(trace: list[Event], i: int) -> int:
+    """Index of the event that started the call which event `i` belongs to."""
+    return next(
+        k
+        for k in range(i, -1, -1)
+        if trace[k]["depth"] == trace[i]["depth"] and trace[k]["event"] == "call"
+    )
 
 
-def _only_a_literal(line: str) -> bool:
-    """`total = 0`: the answer is written on the line."""
-    if not (m := re.match(r"\s*\w+\s*=(?!=)(.*)", line)):
-        return False
-    try:
-        ast.literal_eval(m[1].strip())
-    except (ValueError, SyntaxError):
-        return False
-    return True
+def _where(trace: list[Event], i: int) -> str:
+    """Names the inner call: several of them are on the way at once in a recursion."""
+    if trace[i]["depth"] == 0:
+        return ""
+    c = trace[_call_of(trace, i)]
+    args = ", ".join(f"{v['name']} = {v['value']}" for v in c["vars"])
+    return f" in the inner call {c['fn']}({args})"
 
 
-def _changes(trace: list[Event], lines: list[str]) -> list[dict[str, Any]]:
-    """Every place where a variable of a real function gets a new, readable value."""
+def _changes(trace: list[Event], code: str) -> list[dict[str, Any]]:
+    """Every place where a plain line gives a variable a new, readable value."""
+    plain = _plain_lines(code)
     out = []
-    for i, e in enumerate(trace):
-        j = _after(trace, i) if e["event"] == "line" else None
-        line = lines[e["line"] - 1]
-        if j is None or e["fn"].startswith("<") or _only_a_literal(line):
+    for i, e in enumerate(trace if plain else []):
+        s = (plain or {}).get(e["line"])
+        j = _after(trace, i) if e["event"] == "line" and s is not None else None
+        if j is None or s is None or _written_out(s):
             continue
         before = {v["name"]: v["value"] for v in e["vars"]}
         after = {v["name"]: v["value"] for v in trace[j]["vars"]}
-        new = [k for k, v in after.items() if before.get(k) != v]
         if len(after) == 12:  # the recorder leaves out the rest
             continue
-        for name in new:
+        start = _call_of(trace, i)
+        nth = sum(
+            x["event"] == "line" and x["line"] == e["line"] and x["depth"] == e["depth"]
+            for x in trace[start : i + 1]
+        )
+        for name in (k for k, v in after.items() if before.get(k) != v):
             ok, value = _value(after[name])
             was = before.get(name)
-            if ok and name.isidentifier() and (was is None or _value(was)[0]):
-                loop = re.match(r"\s*(async )?for\b", line) is not None
+            if ok and name.isidentifier() and (was is None or len(was) <= 60):
                 out.append(
                     {
                         "at": i,
+                        "next": j,
+                        "nth": nth,
                         "name": name,
                         "was": was,
                         "now": after[name],
                         "value": value,
-                        "loop": loop,
+                        "loop": isinstance(s, ast.For),
                     }
                 )
     return out
-
-
-def _times(n: int) -> str:
-    return f", for the {ORDINALS.get(n, f'{n}th')} time in this call" if n > 1 else ""
 
 
 def _step(at: int, say: str, question: str, value: Any, why: str) -> dict[str, Any]:
@@ -112,80 +160,101 @@ def _step(at: int, say: str, question: str, value: Any, why: str) -> dict[str, A
     }
 
 
+def _returned_name(code: str, line: int) -> str | None:
+    for n in ast.walk(ast.parse(code)):
+        if isinstance(n, ast.Return) and n.lineno == line and isinstance(n.value, ast.Name):
+            return n.value.id
+    return None
+
+
 def steps(trace: list[Event], result: Any, call: str, code: str) -> list[dict[str, Any]] | None:
-    """One prediction on the way and one about the result, or None without a good place."""
-    lines = code.split("\n")
-    if len(trace) >= MAX_STEPS or trace[-1]["event"] != "return" or trace[-1]["depth"] != 0:
+    """One prediction on the way, then the result of the whole run from there. None without a
+    good place to ask."""
+    if not trace or len(trace) >= MAX_STEPS or _plain_lines(code) is None:
         return None
-    if len(json.dumps(result)) > 60:
+    end = trace[-1]
+    if end["event"] != "return" or end["depth"] != 0:
         return None
-    changes = _changes(trace, lines)
+    ok, gives = _value(end["gives"])
+    if not ok or not same(gives, normalise(result)):  # a type that has no plain way to write it
+        return None
+    final = _returned_name(code, end["line"])
 
-    def worth(c: dict[str, Any]) -> tuple[bool, bool, bool]:
-        """An update that is worked out beats the next item of a loop; not the final answer."""
-        return (not same(c["value"], result), not c["loop"], c["was"] is not None)
+    def known(at: int) -> bool:
+        """The returned variable already holds the result when the run stands at `at`."""
+        names = {v["name"]: v["value"] for v in trace[at]["vars"] if trace[at]["depth"] == 0}
+        return final is not None and names.get(final) == end["gives"]
 
-    if changes:
-        top = max(map(worth, changes))
-        good = [c for c in changes if worth(c) == top]
+    good = [
+        c for c in _changes(trace, code) if not same(c["value"], gives) and not known(c["next"])
+    ]
+    if good:
+
+        def worth(c: dict[str, Any]) -> tuple[bool, bool]:
+            """An update that is worked out beats the next item of a loop."""
+            return (not c["loop"], c["was"] is not None)
+
+        top = max(map(worth, good))
+        good = [c for c in good if worth(c) == top]
         c = good[len(good) // 2]
-        e = trace[c["at"]]
+        nth = c["nth"]
+        times = f", for the {ORDINALS.get(nth, f'{nth}th')} time" if nth > 1 else ""
         was = f"was {c['was']} and " if c["was"] is not None else ""
+        upto = c["next"]
         first = _step(
             c["at"],
-            f"The run has stopped just before line {e['line']}{_times(_pass(trace, c['at']))}.",
+            f"The run has stopped just before line {trace[c['at']]['line']}{times}"
+            f"{_where(trace, c['at'])}.",
             f"What is the value of {c['name']} right after this line has run?",
             c["value"],
             f"{c['name']} {was}is now {c['now']}.",
         )
     else:  # recursion without variables: what an inner call gives back
         inner = [
-            (i, e)
+            i
             for i, e in enumerate(trace)
             if e["event"] == "return"
             and e["depth"] > 0
             and not e["fn"].startswith("<")
             and _value(e["gives"])[0]
+            and not same(_value(e["gives"])[1], gives)
+            and _returned_name(code, e["line"]) is None
         ]
         if not inner:
             return None
-        i, e = inner[len(inner) // 2]
+        i = inner[len(inner) // 2]
+        e, upto = trace[i], i + 1
         first = _step(
             i,
-            f"The run is inside an inner call, at line {e['line']}, about to give back its result.",
+            f"The run has stopped at line {e['line']}{_where(trace, i)}. That call is about to give "
+            "back its result.",
             "What does this inner call give back?",
             _value(e["gives"])[1],
             f"It gives back {e['gives']} to the call that is waiting for it.",
         )
-    if len(first["why"]) > 280:
-        return None
-    return [
-        first,
-        _step(
-            len(trace) - 1,
-            f"Now the run is at line {trace[-1]['line']}, at the end of {call}."[:280],
-            "What does the whole call return?",
-            result,
-            f"It returns {trace[-1]['gives']}.",
-        ),
-    ]
+    last = _step(
+        min(upto, len(trace) - 1),
+        "Now let the rest of the program run in your head, or on paper.",
+        f"What does {call} return in the end?",
+        gives,
+        f"It returns {end['gives']}. Step through the rest of the run to see how.",
+    )
+    texts = [s[k] for s in (first, last) for k in ("say", "ask", "why")]
+    return [first, last] if all(len(t) <= 280 for t in texts) else None
 
 
 def _nearby(cases: list[list[Any]]) -> list[list[Any]]:
     """More inputs of the same kind: a whole number between two that were given, or a shorter
-    text or list. The program is run on them, so what is shown stays true."""
+    text or list when it is the only one (two lists may have to be equally long)."""
     out: list[list[Any]] = []
-    for k in range(max(map(len, cases), default=0)):
-        column = [c[k] for c in cases if len(c) > k]
-        whole = [v for v in column if type(v) is int]
-        for c in cases:
-            if len(c) <= k:
-                continue
-            v = c[k]
+    for c in cases:
+        several = sum(isinstance(v, (str, list, dict)) for v in c) > 1
+        for k, v in enumerate(c):
             new: list[Any] = []
             if type(v) is int:
+                whole = [d[k] for d in cases if len(d) > k and type(d[k]) is int]
                 new = [n for n in range(min(whole) + 1, max(whole)) if abs(n - v) <= 2]
-            elif isinstance(v, (str, list)) and len(v) > 2:
+            elif isinstance(v, (str, list)) and len(v) > 2 and not several:
                 new = [v[:-1]]
             out += [[*c[:k], n, *c[k + 1 :]] for n in new]
     given = {json.dumps(c) for c in cases}
@@ -205,15 +274,20 @@ async def walk(
     rng.shuffle(fresh)
     rng.shuffle(near)
     made: list[tuple[int, dict[str, Any]]] = []
-    for pool in (fresh, near):
-        for case in pool[:RUNS]:
-            call = f"{spec['function_name']}({', '.join(json.dumps(a) for a in case)})"
-            out = await execute(
-                runner, spec["reference_impl"], spec["function_name"], [case], trace=True
-            )
+    for pool, needed in ((fresh, KEEP + 1), (near, KEEP)):
+        for case in pool[:RUNS] if len(fresh) >= needed and not made else []:
+            call = f"{spec['function_name']}({', '.join(map(repr, case))})"
+            try:
+                out = await execute(
+                    runner, spec["reference_impl"], spec["function_name"], [case], trace=True
+                )
+            except KernelError:  # an input it never ends on: one slow try is enough
+                break
             rec, trace = out["results"][0], out["trace"]
             shows = [c for c in fresh if c == case or _calls(trace, c)]
-            if "error" in rec or len(call) > 120 or len(fresh) - len(shows) < KEEP:
+            if "error" in rec or out["raised"] or len(call) > 120:
+                continue
+            if len(fresh) - len(shows) < KEEP:
                 continue
             found = steps(trace, rec["value"], call, spec["reference_impl"])
             if found is None:
@@ -221,17 +295,17 @@ async def walk(
             item = {
                 "kernel": "code",
                 "family": spec["function_name"],
+                "surface": 1,
                 "prompt": f"Follow {call} step by step.",
                 "tex": None,
                 "code": spec["reference_impl"],
                 "params": {"args": case, "trace": trace, "shows": shows},
             }
             made.append((len(trace), {"version": VERSION, "item": item, "steps": found}))
-        if made:
-            break
+            if SHORT <= len(trace) <= LONG:
+                break
     if not made:
         raise KernelError("no example")
-    # the richest run that is still comfortable to step through
     return max(made, key=lambda m: (m[0] <= LONG, m[0] if m[0] <= LONG else -m[0]))[1]
 
 

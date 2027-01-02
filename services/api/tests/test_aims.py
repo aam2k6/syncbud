@@ -64,6 +64,24 @@ def wire_errors(schema: str, body: dict[str, Any]) -> list[str]:
     return [f"{list(e.absolute_path)}: {e.message[:120]}" for e in v.iter_errors(body)]
 
 
+def questions(client: TestClient, token: str, start: str) -> dict[str, Any]:
+    """Open a concept and press "Let me try" when it starts with a worked example."""
+    view: dict[str, Any] = client.post(start, headers=auth(token)).json()
+    assert wire_errors("api/ConceptView.json", view) == []
+    if view["stage"] == "TEACH":
+        body = {
+            "surface_id": view["surface_id"],
+            "component_id": "root",
+            "name": "let_me_try",
+            "item_id": view["teach"]["lesson_id"],
+            "answer": "",
+        }
+        out = client.post("/v1/actions", json=body, headers=auth(token)).json()
+        assert wire_errors("api/ActionResult.json", out) == [] and out["verdict"] is None
+        view = out["concept"]
+    return view
+
+
 def item_card(view: dict[str, Any]) -> dict[str, Any]:
     for msg in view["a2ui"]:
         comps = msg.get("updateComponents", {}).get("components", [])
@@ -119,7 +137,7 @@ def test_FR_KER_1_math_concept_loop_reaches_understood(
 ) -> None:
     m = client.get(f"/v1/aims/{ready_aim['aim_id']}/map", headers=auth(token)).json()
     c4 = next(c for c in m["concepts"] if c["node_id"] == "c4")
-    view = client.post(f"/v1/concepts/{c4['concept_id']}/start", headers=auth(token)).json()
+    view = questions(client, token, f"/v1/concepts/{c4['concept_id']}/start")
     assert wire_errors("api/ConceptView.json", view) == []
     assert view["stage"] == "TRANSFER" and view["oracle"] == "math" and view["relations"]
     for n in range(4):
@@ -163,6 +181,33 @@ def test_FR_KER_1_math_concept_loop_reaches_understood(
     )
 
 
+def test_FR_LOOP_3_the_worked_example_over_the_api(
+    client: TestClient, token: str, ready_aim: dict[str, Any], store: InMemoryLearningStore
+) -> None:
+    m = client.get(f"/v1/aims/{ready_aim['aim_id']}/map", headers=auth(token)).json()
+    c4 = next(c for c in m["concepts"] if c["node_id"] == "c4")
+    view = client.post(f"/v1/concepts/{c4['concept_id']}/start", headers=auth(token)).json()
+    assert view["stage"] == "TEACH" and wire_errors("api/ConceptView.json", view) == []
+    (lesson,) = store.lesson_rows.values()
+
+    def act(name: str, answer: str) -> Any:
+        body = {
+            "surface_id": view["surface_id"],
+            "component_id": "ask1",
+            "name": name,
+            "item_id": view["teach"]["lesson_id"],
+            "answer": answer,
+        }
+        return client.post("/v1/actions", json=body, headers=auth(token))
+
+    assert act("predict", "three").status_code == 422  # asked again
+    right = next(s["value"] for s in lesson.payload["steps"] if s["ask"])
+    out = act("predict", right).json()
+    assert wire_errors("api/ActionResult.json", out) == [] and out["verdict"]["correct"]
+    out = act("show_me", "").json()
+    assert out["concept"]["teach"]["done"] and out["concept"]["teach"]["readiness"] < 0.7
+
+
 def test_FR_KER_5_rubric_items_are_judged_and_weighted_less(
     client: TestClient, token: str, ready_aim: dict[str, Any], store: InMemoryLearningStore
 ) -> None:
@@ -196,7 +241,7 @@ def test_FR_KER_2_code_concept_items_come_from_the_kernel(
     m = client.get(f"/v1/aims/{ready_aim['aim_id']}/map", headers=auth(token)).json()
     c0 = next(c for c in m["concepts"] if c["node_id"] == "c0")
     assert c0["oracle"] == "code"
-    view = client.post(f"/v1/concepts/{c0['concept_id']}/start", headers=auth(token)).json()
+    view = questions(client, token, f"/v1/concepts/{c0['concept_id']}/start")
     comps = next(
         m["updateComponents"]["components"] for m in view["a2ui"] if "updateComponents" in m
     )
@@ -210,7 +255,7 @@ def test_other_users_get_404(client: TestClient, token: str, ready_aim: dict[str
     assert client.get(f"/v1/aims/{ready_aim['aim_id']}/map", headers=auth(other)).status_code == 404
     assert client.get(f"/v1/aims/{ready_aim['aim_id']}", headers=auth(other)).status_code == 404
     assert client.post(f"/v1/concepts/{cid}/start", headers=auth(other)).status_code == 404
-    view = client.post(f"/v1/concepts/{cid}/start", headers=auth(token)).json()
+    view = questions(client, token, f"/v1/concepts/{cid}/start")
     body = {
         "surface_id": view["surface_id"],
         "component_id": "root",
@@ -344,7 +389,7 @@ def test_answer_key_comes_from_the_kernel_and_is_owner_only(
     monkeypatch.setenv("SYNCBUD_E2E_ANSWER_KEY", "1")
     m = client.get(f"/v1/aims/{ready_aim['aim_id']}/map", headers=auth(token)).json()
     c4 = next(c for c in m["concepts"] if c["node_id"] == "c4")
-    view = client.post(f"/v1/concepts/{c4['concept_id']}/start", headers=auth(token)).json()
+    view = questions(client, token, f"/v1/concepts/{c4['concept_id']}/start")
     item_id = item_card(view)["item_id"]
     with make(settings, store, users) as c:
         key = c.get(f"/v1/test/answer/{item_id}", headers=auth(token)).json()["answer"]
@@ -465,7 +510,7 @@ def test_D_103_an_unreadable_answer_gets_a_hint_not_a_mark(
     assert client.portal is not None
     client.portal.call(compile_now, store, uuid.UUID(aim_id))
     maths = next(c for c in store.concept_rows.values() if c.oracle == "math")
-    view = client.post(f"/v1/concepts/{maths.id}/start", headers=auth(token)).json()
+    view = questions(client, token, f"/v1/concepts/{maths.id}/start")
     card = item_card(view)
     body = {
         "surface_id": view["surface_id"],
