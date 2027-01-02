@@ -27,6 +27,8 @@ export default function ConceptPage() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const stageRef = useRef<HTMLDivElement>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  const noteRef = useRef<HTMLParagraphElement>(null);
   const token = session.status === "ready" ? session.token : null;
 
   useEffect(() => {
@@ -43,6 +45,12 @@ export default function ConceptPage() {
       cancelled = true;
     };
   }, [token, conceptId]);
+
+  // A hint the learner cannot see does not help: bring it on screen, wherever the page stands.
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView?.({ block: "nearest" });
+    else if (note) noteRef.current?.scrollIntoView?.({ block: "center" });
+  }, [error, note]);
 
   // After a prediction the example is drawn again: go to its result, not back to the page top.
   const predicted = useRef(false);
@@ -184,7 +192,7 @@ export default function ConceptPage() {
                 </Link>
               </section>
             ) : null}
-            <p role="status" className={note ? "rounded-xl bg-sunken px-4 py-3" : ""} data-testid="lesson-note">
+            <p ref={noteRef} role="status" className={note ? "rounded-xl bg-sunken px-4 py-3" : ""} data-testid="lesson-note">
               {note}
             </p>
             <div aria-busy={busy} ref={stageRef} tabIndex={-1} role="group" aria-label={view.stage === "TEACH" ? "Example" : "Question"} className="scroll-mt-20 outline-none">
@@ -211,7 +219,7 @@ export default function ConceptPage() {
               </section>
             ) : null}
             {/* next to the Check button: at the top of the page a phone would not show it (D-103) */}
-            <p role="alert" className={error ? "rounded-xl bg-bad-soft px-4 py-3 text-bad" : ""} data-testid="answer-error">
+            <p ref={errorRef} role="alert" className={error ? "rounded-xl bg-bad-soft px-4 py-3 text-bad" : ""} data-testid="answer-error">
               {error}
             </p>
           </>

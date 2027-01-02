@@ -416,6 +416,19 @@ describe("Concept page runs the learning loop (FR-LOOP)", () => {
     ]);
   });
 
+  it("D-103: a hint below the screen is scrolled into view", async () => {
+    params.conceptId = C0;
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    mocked(api.startConcept).mockResolvedValue(teachView(0) as never);
+    mocked(api.postAction).mockRejectedValueOnce(new api.ApiError(422, "Type a number."));
+    const { default: ConceptPage } = await import("@/app/concepts/[conceptId]/page");
+    wrap(<ConceptPage />);
+    await screen.findByTestId("prediction");
+    fireEvent.click(screen.getByRole("button", { name: "Show me" }));
+    await waitFor(() => expect(scroll.mock.contexts).toContain(screen.getByTestId("answer-error")));
+  });
+
   it("D-130: an old page or a missing second example says so and scores nothing", async () => {
     params.conceptId = C0;
     mocked(api.startConcept).mockResolvedValue(teachView(0) as never);
