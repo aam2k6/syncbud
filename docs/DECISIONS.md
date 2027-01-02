@@ -2315,3 +2315,23 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Review (6 findings, all handled):** a lost "Go deeper" on an old hobby was missed; a lookup that ended during the sweep was repeated; a renamed hobby was looked up by its new name; two missing tests; one limit for
   maps and hobbies together. **Known:** hobbies added before migration 0008 have neither column and are looked up by their label.
 - **Helps later:** the open point of D-116 (after a reload, a look-alike with the same name shows as picked) can now be solved with this column.
+
+## D-130 Plain Teach: a worked example with two predictions (plan, 2027-01-02)
+
+Needed under every option of D-129 (branch `m3-plan`), and the base for a hobby example later. No hobby text and no comparison in it.
+
+- **What the learner sees:** opening a new concept starts stage TEACH (not straight to questions): one worked example, step by step. At two steps the learner first predicts the value; the server checks it and only then shows that
+  step with its reason. Buttons: "Check", "Show me" (counts as a miss), "Let me try" (always there, goes to the questions) and, at the end, "Another example". Then TRANSFER as today. BUILD and PROBE come with M4.
+- **Maths (12 families):** a new kernel action `walk(family, seed)` returns the prompt and 3 to 5 steps {say, ask?, answer_kind, answer, why}; exactly two have an `ask`. Texts are fixed templates, numbers computed. The
+  last value must equal `solve()` for the same numbers. No AI writes any of it.
+- **Code:** the traced run that exists today, cut at two points; the question is the value of one variable after the marked line, or what the call returns. From the recorded trace only.
+- **Concepts without a kernel:** no teach example yet, straight to the questions as today. A model-written lesson would be unproven; reusing the quiz questions would give their answers away before Transfer.
+- **Readiness (FR-LOOP-3)** = mean(share of predictions right, share of steps opened). From 0.7 the main button is "Let me try"; below it "Another example" is the main button and "Let me try" stays. Two examples at most are pushed.
+- **Predictions do not count towards UNDERSTOOD** or the score now: PROMPT 5.7 gives them 0.25, and the weighted score is M6's work. They are stored with the lesson.
+- **Nothing leaks:** answers and later steps are not sent to the browser before the prediction is checked. The example's numbers are never used for a question on this concept afterwards.
+- **Storage:** migration 0009: stage 'TEACH', and a `lesson` JSON column on `concept_state` (seed, example number, given answers). Concepts already started stay in TRANSFER.
+- **Screen:** catalog components PredictionCheck (SRS 8.2) and TraceStepper, plus one new WorkedSteps list; each schema-validated, keyboard operable.
+
+**Pre-mortem, each with a fast test:** (1) templates wrong for odd numbers (negative, zero, equal values): property test, 300 seeds per family, last step = solve(), no step gives the next prediction away. (2) Traces
+without a good place to ask (very short, recursion): count over the 30 cached reference programs; below 90% usable means rethink. (3) The lesson delays learners who know the topic: "Let me try" visible without
+scrolling on a phone. (4) Double taps or two tabs: a prediction is taken once per step. (5) Kernel down: the concept opens with its questions as today, not an error.
