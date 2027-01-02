@@ -18,6 +18,7 @@ from syncbud_core import events
 from syncbud_core.compiler.families import family_fits
 from syncbud_core.compiler.kernels import HttpKernelClient, KernelCallError, KernelUnavailableError
 from syncbud_core.compiler.pipeline import CompileResult, Deps, compile_aim, fill_concepts
+from syncbud_core.compiler.seeds import SYSTEM_USER_ID
 from syncbud_core.llm import Router
 from syncbud_core.llm.config import from_env
 from syncbud_core.llm.factory import transport_from_env
@@ -27,6 +28,7 @@ from syncbud_core.profiler.cache import PostgresHobbyCache
 from syncbud_core.profiler.pipeline import ProfilerDeps, deepen, fill, resolve
 from syncbud_core.retrieval.wikipedia import WikipediaAPIError, client
 from syncbud_core.store import LearningStore, PostgresLearningStore
+from syncbud_core.store.models import GAVE_UP, QUEUED_AGAIN, gave_up_message
 
 from .httpcassette import http_transport
 from .prewarm import PREWARM_JOB_TIMEOUT_S, prewarm_hobbies_job
@@ -59,6 +61,9 @@ async def run_compile(
     aim = await store.get_aim(aim_id)
     if aim is None:
         log.warning("compile.unknown_aim", aim_id=str(aim_id))
+        return None
+    if aim.status != "queued":  # a second job for the same map (D-127): never over a finished one
+        log.warning("compile.not_queued", aim_id=str(aim_id), status=aim.status)
         return None
     redis = ctx["redis"]
     last = {"stage": "queued"}
@@ -165,7 +170,12 @@ KERNEL_WAITS = 288  # per map, over all its attempts: a day of 5-minute checks, 
 
 
 async def enqueue_fill(
-    ctx: dict[str, Any], aim_id: uuid.UUID, attempt: int, waits: int = 0, waiting: bool = False
+    ctx: dict[str, Any],
+    aim_id: uuid.UUID,
+    attempt: int,
+    waits: int = 0,
+    waiting: bool = False,
+    delay_s: int = 0,
 ) -> bool:
     """`waiting`: the kernel runner is all that is missing, so only look whether it is back.
     `waits`: how often that was done for this map, over all attempts."""
@@ -179,7 +189,7 @@ async def enqueue_fill(
         attempt,
         *([waits, waiting] if waits else []),
         _job_id=f"fill:{aim_id}:{attempt}" + (f":w{waits}" if waits else ""),
-        _defer_by=KERNEL_WAIT_S if waiting else FILL_DELAYS_S[attempt - 1],
+        _defer_by=KERNEL_WAIT_S if waiting else max(delay_s, FILL_DELAYS_S[attempt - 1]),
     )
     log.info("compile.fill_queued", aim_id=str(aim_id), attempt=attempt)
     return True
@@ -215,6 +225,8 @@ async def run_fill(
 ) -> tuple[int, int] | None:
     """D-036: fill the "preparing" concepts of a partial map; (left, total) or None if not due."""
     at = {"step": "waiting" if waiting else "filling"}
+    running: set[uuid.UUID] = ctx.setdefault("filling", set())  # made in startup, as "compiling"
+    running.add(aim_id)
     try:
         return await _run_fill(ctx, store, deps_for, aim_id, attempt, waits, waiting, at)
     except (asyncio.CancelledError, Exception) as exc:
@@ -233,6 +245,8 @@ async def run_fill(
         except Exception:
             log.exception("compile.fill_stop_not_saved", aim_id=str(aim_id))
         raise
+    finally:
+        running.discard(aim_id)
 
 
 async def _end_stopped_fill(
@@ -286,9 +300,10 @@ async def _give_up(
     store: LearningStore, aim_id: uuid.UUID, left: int, total: int
 ) -> tuple[str, str]:
     if left == 0:
+        await store.set_aim_status(aim_id, "ready")  # a partial map with nothing left to fill
         return "Your concept map is ready", "ready"
     log.error("compile.fill_gave_up", aim_id=str(aim_id), left=left, total=total)
-    msg = f"{left} of {total} concepts could not be prepared yet."
+    msg = gave_up_message(left, total)
     await store.set_aim_status(aim_id, "partial", msg)
     return msg, "partial"
 
@@ -464,7 +479,8 @@ async def resolve_hobby_job(
         # FR-INT-3: the full schema follows in the background (queued after this learner's
         # other resolves, so onboarding stays fast)
         node = str(res.node_path[1])
-        await ctx["redis"].enqueue_job("fill_schema_job", node, _job_id=f"fill:{node}")
+        # not "fill:...", which the sweep for lost maps counts (D-127)
+        await ctx["redis"].enqueue_job("fill_schema_job", node, _job_id=f"schema:{node}")
     return res.status
 
 
@@ -496,9 +512,89 @@ async def deepen_hobby_job(ctx: dict[str, Any], user_id: str, hobby_id: str, nod
     return res.status
 
 
+LOST_AFTER_S = 300  # a map is saved first and its job queued just after
+REQUEUES = 3  # a map that ends its worker each time is not tried for ever
+REQUEUES_AT_ONCE = 2  # old maps must not fill the queue before a learner's new one
+REQUEUE_DELAY_S = 120  # after a boot the model and the exercise runner need a moment
+SWEEP_LOCK = "syncbud:sweep-lost-jobs"
+
+
+async def _job_keys(redis: Any, name: str) -> list[Any]:
+    """Queued, waiting for its time, or running: ARQ keeps the job's key until it ends."""
+    return [k async for k in redis.scan_iter(match=f"arq:job:{name}*", count=1000)]
+
+
+async def sweep_lost_jobs(ctx: dict[str, Any]) -> int:
+    """D-127: Redis keeps nothing on disk, so a reboot loses every queued job. Queue the maps again
+    that still wait for one; after REQUEUES times, end them with the usual message."""
+    if os.environ.get("SYNCBUD_LLM_CASSETTE"):
+        return 0  # a browser test on recordings must not touch the maps that are really there
+    redis, store = ctx["redis"], ctx["store"]
+    # a second worker, or the missed runs ARQ makes up for after a sleep, must not count twice
+    if not await redis.set(SWEEP_LOCK, "1", nx=True, ex=60):
+        return 0
+    n = 0
+    for found, again in await store.unfinished_aims(LOST_AFTER_S):
+        if str(found.user_id) == SYSTEM_USER_ID:
+            continue  # a seed is compiled inside its own job and looks "queued" meanwhile
+        jobs = await _job_keys(redis, "compile:") + await _job_keys(redis, "fill:")
+        # a fill that only waits for the exercise runner (":w", D-102) is not work in the queue
+        if sum(b":w" not in k for k in jobs) >= REQUEUES_AT_ONCE:
+            break
+        try:
+            n += await _queue_again(ctx, store, found.id, again)
+        except Exception:  # the others still get their turn
+            log.exception("compile.lost_job_not_queued", aim_id=str(found.id))
+    return n
+
+
+async def _queue_again(
+    ctx: dict[str, Any], store: LearningStore, aim_id: uuid.UUID, again: int
+) -> int:
+    redis, running = ctx["redis"], {*(ctx.get("compiling") or ()), *(ctx.get("filling") or ())}
+    if aim_id in running or await _job_keys(redis, f"compile:{aim_id}"):
+        return 0
+    if await _job_keys(redis, f"fill:{aim_id}"):
+        return 0
+    aim = await store.get_aim(aim_id)  # read after the check: its job may just have ended
+    if aim is None or aim.status not in ("queued", "partial"):
+        return 0
+    if (aim.message or "").endswith(GAVE_UP):
+        return 0
+    if again >= REQUEUES:
+        await _end_lost(ctx, store, aim)
+        return 0
+    name = f"{'compile' if aim.status == 'queued' else 'fill'}:{aim.id}"
+    # counted before it is queued: a worker that dies right after cannot lose the count
+    await store.record_job(aim.id, "queued", QUEUED_AGAIN, None, [])
+    # ARQ refuses a job whose old result is still there (it keeps them for an hour)
+    old = [k async for k in redis.scan_iter(match=f"arq:result:{name}*", count=1000)]
+    if old:
+        await redis.delete(*old)
+    if aim.status == "queued":
+        await redis.enqueue_job(
+            "compile_aim_job", str(aim.id), _job_id=name, _defer_by=REQUEUE_DELAY_S
+        )
+    else:
+        await enqueue_fill(ctx, aim.id, 1, delay_s=REQUEUE_DELAY_S)
+    log.warning("compile.lost_job_queued_again", aim_id=str(aim.id), status=aim.status)
+    return 1
+
+
+async def _end_lost(ctx: dict[str, Any], store: LearningStore, aim: Any) -> None:
+    if aim.status == "partial":
+        await _end_stopped_fill(ctx, store, aim.id, FILL_ATTEMPTS, KERNEL_WAITS, "filling")
+        return
+    log.error("compile.lost_job_gave_up", aim_id=str(aim.id))
+    await store.set_aim_status(aim.id, "failed", STOPPED_MESSAGE)
+    await events.publish(
+        ctx["redis"], aim.user_id, events.compile_progress(aim.id, "failed", STOPPED_MESSAGE, 0)
+    )
+
+
 async def startup(ctx: dict[str, Any]) -> None:
     # ARQ hands every job its own copy of ctx: only a set made here is shared with the sweep.
-    ctx["compiling"] = set()
+    ctx["compiling"], ctx["filling"] = set(), set()
     config = from_env()
     ctx["store"] = PostgresLearningStore.from_url(
         os.environ.get(
@@ -548,6 +644,7 @@ class WorkerSettings:
             timeout=PREWARM_JOB_TIMEOUT_S,
             unique=True,
         ),
+        cron(sweep_lost_jobs, minute=set(range(5, 60, 10)), unique=True, run_at_startup=True),
     ]
     on_startup = startup
     on_shutdown = shutdown

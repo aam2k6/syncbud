@@ -27,6 +27,7 @@ services:
       timeout: 3s
       retries: 20
     mem_limit: 1536m
+    restart: unless-stopped  # D-127: back after a reboot
 
   redis:
     image: valkey/valkey:9-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a
@@ -38,6 +39,7 @@ services:
       timeout: 3s
       retries: 20
     mem_limit: 256m
+    restart: unless-stopped  # D-127: back after a reboot
 
   api:
     build: { context: ., dockerfile: docker/python.Dockerfile, target: api, args: { SERVICE: api } }
@@ -120,6 +122,7 @@ services:
       - "apparmor=unconfined"
       - "no-new-privileges:true"
     mem_limit: 512m
+    restart: unless-stopped  # D-127: back after a reboot
 
   ollama:
     image: ollama/ollama:0.40.25@sha256:d77166071334b4e4f1047054cbf9492e444b2d34dcd4b4dea571ef3aeeed896d
@@ -144,6 +147,7 @@ services:
       timeout: 5s
       retries: 10
     mem_limit: 3g
+    restart: unless-stopped  # D-127: back after a reboot
 
   web:
     build:
@@ -156,6 +160,7 @@ services:
     depends_on:
       api: { condition: service_healthy }
     mem_limit: 512m
+    restart: unless-stopped  # D-127: back after a reboot
 
 volumes:
   pgdata:

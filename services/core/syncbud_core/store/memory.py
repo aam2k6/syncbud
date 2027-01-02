@@ -10,6 +10,8 @@ from typing import Any
 from ..compiler.cache import InMemoryCompileCache
 from ..retrieval.search import InMemoryChunkStore, StoredChunk
 from .models import (
+    GAVE_UP,
+    QUEUED_AGAIN,
     Aim,
     Concept,
     ConceptState,
@@ -118,6 +120,16 @@ class InMemoryLearningStore:
         self.compiling_since[aim_id] = datetime.now(UTC)
         if aim_type is not None:
             a.aim_type = aim_type
+
+    async def unfinished_aims(self, older_than_s: float) -> list[tuple[Aim, int]]:
+        limit = datetime.now(UTC) - timedelta(seconds=older_than_s)
+        return [
+            (a, sum(1 for j in self.jobs if j[0] == a.id and j[2] == QUEUED_AGAIN))
+            for a in sorted(self.aims.values(), key=lambda a: a.created_at, reverse=True)
+            if a.status in ("queued", "partial")
+            and not (a.message or "").endswith(GAVE_UP)
+            and self.compiling_since.get(a.id, a.created_at) < limit
+        ]
 
     async def fail_stale_compiles(
         self, older_than_s: float, message: str, running: frozenset[uuid.UUID] = frozenset()

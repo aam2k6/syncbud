@@ -2287,3 +2287,19 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
   calls, for everyone, for the seconds asked (at most 60; 5 if no number is given), and shows the built-in matches with the "partial" notice. One try per search. A reply later than the 1 s
   budget still fills the cache or sets the pause; equal searches share one look-up, and at most 20 run at once. Without the variable set, the limit stays 10 calls a minute.
 - **Rejected:** a built-in contact (it would speak for whoever runs the app); a longer typing delay (slower for everyone, and not needed at 200 a minute).
+
+## D-127 The app and its waiting jobs come back after a reboot (2027-01-02)
+
+- **Problem, seen on the development laptop:** after a reboot only the api and the two workers started (`restart: unless-stopped`, D-029); the database, Redis, the exercise runner, Ollama and the web page did not,
+  so the three restarted for ever. And Redis keeps nothing on disk: a map still "queued" stayed so for ever (the sweep of D-093 ends only "compiling" ones), and a partial map lost its fill (open in D-110).
+- **Decision:** every service restarts unless it was stopped by hand. A sweep at worker start and every 10 minutes queues a map again when it has waited 5 minutes and ARQ has no job for it: only while fewer than 2 jobs are queued,
+  2 minutes later (the model starts up first), 3 times a map, then the usual "could not be prepared" or "failed" message. The count is kept in `compile_jobs`, so no new column.
+- **Not chosen:** saving Redis to disk (a second copy of the truth, and a job of a killed worker would still be lost, as jobs run once); repeating a map that gave up (its attempts are used).
+- **Still open (D-110):** a fill saves only at its end, so one that needs more than 30 minutes starts from zero each time.
+- **Review (9 findings, all handled):** seeds look "queued" while their own job compiles them and were queued a second time; a job that ended during the sweep was compiled again and then marked "failed"
+  (the map is read again, and a compile runs only from "queued"); a partial map with nothing left to fill becomes "ready"; no sweep when the worker plays recordings; old maps cannot pile up after a long sleep; one
+  sweep at a time; one broken map does not stop the rest.
+- **Recheck:** fills that only wait for the exercise runner no longer count as work in the queue; a fill that gave up during the sweep stays so.
+- **Known:** a worker killed outright while Redis lives on can leave its job keys for up to about 5 hours; two of them hold the sweep back that long. Docker retries a service that fails for good for ever (`make logs` shows it). Two copies of the app that were both running come back together and fight for the same ports: stop one with `make down`.
+  Existing containers get the new setting at the next `make up`.
+- Numbers D-118 to D-126 are on other branches.

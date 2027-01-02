@@ -19,6 +19,7 @@ from syncbud_core.retrieval.documents import Document, Section
 from syncbud_core.retrieval.embed import HashEmbedder
 from syncbud_core.retrieval.search import StoredChunk, hybrid_search
 from syncbud_core.store import ConceptState, InMemoryLearningStore, Item, PostgresLearningStore
+from syncbud_core.store.models import QUEUED_AGAIN, gave_up_message
 from syncbud_core.testing import FakeKernels, FakeLLM, ground
 
 URL = os.environ.get("SYNCBUD_INTEGRATION_DATABASE_URL")
@@ -253,6 +254,37 @@ async def test_D_093_stale_compiles_end_as_failed() -> None:
         still = await store.get_aim(new.id)
         assert still is not None and still.status == "compiling"
         await store.delete_aim(new.id)
+    finally:
+        await users.dispose()
+        await store.dispose()
+
+
+async def test_D_127_unfinished_maps_are_found_with_their_count() -> None:
+    assert URL
+    users = PostgresUserRepository.from_url(URL)
+    store = PostgresLearningStore.from_url(URL)
+    try:
+        user = await users.create_guest()
+        names = ("queued", "fresh", "partial", "gave up", "ready")
+        aims = {n: await store.create_aim(user.id, n, []) for n in names}
+        await store.set_aim_status(
+            aims["partial"].id, "partial", "1 of 6 concepts are still being prepared."
+        )
+        await store.set_aim_status(aims["gave up"].id, "partial", gave_up_message(1, 6))
+        await store.set_aim_status(aims["ready"].id, "ready")
+        async with store._engine.begin() as c:
+            await c.execute(
+                text(
+                    "UPDATE aims SET updated_at = now() - interval '10 minutes' "
+                    "WHERE user_id = :u AND id <> :f"
+                ),
+                {"u": user.id, "f": aims["fresh"].id},
+            )
+        await store.record_job(aims["partial"].id, "queued", QUEUED_AGAIN, None, [])
+        found = {a.text: n for a, n in await store.unfinished_aims(300) if a.user_id == user.id}
+        assert found == {"queued": 0, "partial": 1}
+        for a in aims.values():
+            await store.delete_aim(a.id)
     finally:
         await users.dispose()
         await store.dispose()
