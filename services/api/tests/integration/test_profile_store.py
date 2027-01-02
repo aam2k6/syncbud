@@ -41,7 +41,7 @@ async def test_D_128_hobbies_still_waiting_are_found_with_the_picked_item() -> N
             ("new", "resolving", now(), None),
             ("done", "ready", old, None),
             ("removed", "resolving", old, now()),
-            ("ancient", "resolving", now() - timedelta(days=8), None),
+            ("ancient", "resolving", now() - timedelta(days=31), None),
         ):
             await store.add_hobby(
                 ProfileHobby(
@@ -55,11 +55,12 @@ async def test_D_128_hobbies_still_waiting_are_found_with_the_picked_item() -> N
                     created_at=at,
                     updated_at=at,
                     picked_qid="Q718",
+                    asked_for="Chess",
                 )
             )
-        rows = await store.waiting_hobbies(timedelta(minutes=5), timedelta(days=7))
-        mine = [(h.label, h.picked_qid) for h in rows if h.user_id == user.id]
-        assert mine == [("waits", "Q718")]
+        rows = await store.waiting_hobbies(timedelta(minutes=5), timedelta(days=30))
+        mine = [(h.label, h.picked_qid, h.asked_for) for h in rows if h.user_id == user.id]
+        assert mine == [("waits", "Q718", "Chess")]
         for h in await store.hobbies(user.id):
             await store.update_hobby(h.id, status="ready")
     finally:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from dataclasses import replace
 from datetime import timedelta
 from typing import Any
 
@@ -11,6 +12,8 @@ import pytest
 from syncbud_core.profile.models import ProfileHobby, now
 from syncbud_core.profile.store import InMemoryProfileStore
 from syncbud_core.profiler.cache import category_node_id
+from syncbud_core.profiler.pipeline import Resolution
+from syncbud_worker import main
 from syncbud_worker.main import WorkerSettings, sweep_lost_hobbies
 
 
@@ -68,7 +71,7 @@ async def test_D_128_a_lost_go_deeper_is_queued_again() -> None:
         {"status": "not_found"},
         {"removed_at": now()},
         {"updated_at": now()},
-        {"created_at": now() - timedelta(days=8)},
+        {"updated_at": now() - timedelta(days=31)},
     ],
 )
 async def test_D_128_other_hobbies_are_left_alone(over: dict[str, Any]) -> None:
@@ -119,3 +122,57 @@ async def test_D_128_no_sweep_on_recordings(monkeypatch: pytest.MonkeyPatch) -> 
 def test_D_128_the_sweep_runs_at_start_and_every_ten_minutes() -> None:
     (c,) = [c for c in WorkerSettings.cron_jobs if "lost_hobbies" in c.name]
     assert c.run_at_startup and len(c.minute) == 6
+
+
+async def test_D_128_a_lost_go_deeper_on_an_old_hobby_counts_too() -> None:
+    path = [category_node_id("games"), uuid.uuid4(), uuid.uuid4()]
+    _, _, _, ctx = await _waiting(node_path=path, created_at=now() - timedelta(days=40))
+    assert await sweep_lost_hobbies(ctx) == 1
+
+
+async def test_D_128_a_renamed_hobby_is_looked_up_by_the_first_words() -> None:
+    redis, store, h, ctx = await _waiting(picked_qid=None, asked_for="Chess")
+    await store.update_hobby(h.id, label="Sunday fun")
+    h.updated_at = now() - timedelta(minutes=10)
+    assert await sweep_lost_hobbies(ctx) == 1
+    assert redis.jobs[0][1][2:] == ("Chess", "games", None)
+
+
+@pytest.mark.parametrize("end", ["ready", "removed"])
+async def test_D_128_a_lookup_that_ends_during_the_sweep_is_not_repeated(end: str) -> None:
+    redis, store, h, ctx = await _waiting()
+    listed = store.waiting_hobbies
+
+    async def then_ends(*a: Any) -> Any:
+        rows = [replace(x) for x in await listed(*a)]
+        if end == "ready":
+            await store.update_hobby(h.id, status="ready")
+        else:
+            await store.remove_hobby(h.id, now(), purge=False)
+        return rows
+
+    store.waiting_hobbies = then_ends  # type: ignore[method-assign,assignment]
+    assert await sweep_lost_hobbies(ctx) == 0 and redis.jobs == []
+
+
+async def test_D_128_maps_and_hobbies_share_the_limit() -> None:
+    redis, _, _, ctx = await _waiting()
+    for i in range(2):
+        await redis.set(f"arq:job:compile:{i}", b"x")
+    assert await sweep_lost_hobbies(ctx) == 0
+
+
+async def test_D_128_hobby_schema_jobs_are_not_named_like_map_jobs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    node = uuid.uuid4()
+
+    async def ok(*a: Any) -> Resolution:
+        return Resolution("ready", [uuid.uuid4(), node], "Chess")
+
+    monkeypatch.setattr(main, "resolve", ok)
+    monkeypatch.setattr(main, "profiler_deps", lambda ctx: None)
+    redis = _Redis()
+    ids = (str(uuid.uuid4()), str(uuid.uuid4()))
+    await main.resolve_hobby_job({"redis": redis}, *ids, "chess", "games")
+    assert redis.jobs[0][2]["_job_id"] == f"schema:{node}"  # "fill:" holds back lost maps (D-127)

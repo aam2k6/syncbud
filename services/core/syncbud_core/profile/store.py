@@ -22,8 +22,8 @@ class ProfileStore(Protocol):
     async def waiting_hobbies(
         self, older_than: timedelta, newer_than: timedelta
     ) -> list[ProfileHobby]:
-        """Hobbies of all learners still "resolving", newest first: unchanged for `older_than`,
-        added within `newer_than` (D-128)."""
+        """Hobbies of all learners still "resolving", newest first: last changed
+        longer ago than `older_than` but within `newer_than` (D-128)."""
         ...
 
     async def update_hobby(self, hobby_id: uuid.UUID, **fields: Any) -> None: ...
@@ -63,8 +63,7 @@ class InMemoryProfileStore:
             for h in self.rows.values()
             if h.status == "resolving"
             and h.removed_at is None
-            and h.updated_at < now() - older_than
-            and h.created_at > now() - newer_than
+            and now() - newer_than < h.updated_at < now() - older_than
         ]
         return sorted(rows, key=lambda h: h.created_at, reverse=True)
 
@@ -103,7 +102,7 @@ class InMemoryProfileStore:
 
 _COLS = (
     "id, user_id, label, node_path, status, source, weight, position, removed_at, "
-    "created_at, updated_at, picked_qid"
+    "created_at, updated_at, picked_qid, asked_for"
 )
 
 
@@ -121,6 +120,7 @@ def _hobby(r: Any) -> ProfileHobby:
         r.created_at,
         r.updated_at,
         r.picked_qid,
+        r.asked_for,
     )
 
 
@@ -158,7 +158,7 @@ class PostgresProfileStore:
                     f"SELECT {_COLS} FROM user_hobbies WHERE status = 'resolving' "  # noqa: S608
                     "AND removed_at IS NULL "
                     "AND updated_at < now() - make_interval(secs => :o) "
-                    "AND created_at > now() - make_interval(secs => :n) ORDER BY created_at DESC"
+                    "AND updated_at > now() - make_interval(secs => :n) ORDER BY created_at DESC"
                 ),
                 {"o": older_than.total_seconds(), "n": newer_than.total_seconds()},
             )
@@ -169,7 +169,7 @@ class PostgresProfileStore:
             await c.execute(
                 text(
                     f"INSERT INTO user_hobbies ({_COLS}) VALUES (:id, :u, :l, :p, :st, :so, :w, "  # noqa: S608
-                    ":pos, :r, :c, :up, :q)"
+                    ":pos, :r, :c, :up, :q, :a)"
                 ),
                 {
                     "id": h.id,
@@ -184,6 +184,7 @@ class PostgresProfileStore:
                     "c": h.created_at,
                     "up": h.updated_at,
                     "q": h.picked_qid,
+                    "a": h.asked_for,
                 },
             )
 

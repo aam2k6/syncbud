@@ -6,6 +6,7 @@ import uuid
 from typing import Any
 
 from fastapi.testclient import TestClient
+from syncbud_core.profile.store import InMemoryProfileStore
 from syncbud_core.profiler.cache import HobbyNode, InMemoryHobbyCache, category_node_id
 
 from .conftest import FakeJobs, bearer
@@ -140,7 +141,7 @@ def test_FR_PROF_2_go_deeper_and_rename(
 
 
 def test_FR_HOB_10_a_chip_pick_sends_its_item_to_the_profiler(
-    client: TestClient, token: str, jobs: FakeJobs
+    client: TestClient, token: str, jobs: FakeJobs, profiles: InMemoryProfileStore
 ) -> None:
     r = client.post(
         "/v1/me/hobbies",
@@ -148,6 +149,8 @@ def test_FR_HOB_10_a_chip_pick_sends_its_item_to_the_profiler(
         headers=bearer(token),
     )
     assert r.status_code == 201 and jobs.picked == ["Q718"]
+    (row,) = profiles.rows.values()  # kept, should a reboot lose the job (D-128)
+    assert (row.picked_qid, row.asked_for) == ("Q718", "Chess")
     bad = client.post(
         "/v1/me/hobbies",
         json={"label": "Go", "category": "games", "source": "onboarding", "qid": "Q0; drop"},

@@ -526,6 +526,15 @@ async def _job_keys(redis: Any, name: str) -> list[Any]:
     return [k async for k in redis.scan_iter(match=f"arq:job:{name}*", count=1000)]
 
 
+async def _queue_full(redis: Any) -> bool:
+    """Maps and hobbies share the worker's two places, so they share the limit too."""
+    jobs = [
+        k for n in ("compile:", "fill:", "hobby:", "deepen:") for k in await _job_keys(redis, n)
+    ]
+    # a fill that only waits for the exercise runner (":w", D-102) is not work in the queue
+    return sum(b":w" not in k for k in jobs) >= REQUEUES_AT_ONCE
+
+
 async def sweep_lost_jobs(ctx: dict[str, Any]) -> int:
     """D-127: Redis keeps nothing on disk, so a reboot loses every queued job. Queue the maps again
     that still wait for one; after REQUEUES times, end them with the usual message."""
@@ -539,9 +548,7 @@ async def sweep_lost_jobs(ctx: dict[str, Any]) -> int:
     for found, again in await store.unfinished_aims(LOST_AFTER_S):
         if str(found.user_id) == SYSTEM_USER_ID:
             continue  # a seed is compiled inside its own job and looks "queued" meanwhile
-        jobs = await _job_keys(redis, "compile:") + await _job_keys(redis, "fill:")
-        # a fill that only waits for the exercise runner (":w", D-102) is not work in the queue
-        if sum(b":w" not in k for k in jobs) >= REQUEUES_AT_ONCE:
+        if await _queue_full(redis):
             break
         try:
             n += await _queue_again(ctx, store, found.id, again)
@@ -585,7 +592,7 @@ async def _queue_again(
 
 HOBBY_LOCK = "syncbud:sweep-lost-hobbies"
 HOBBY_TRIES_A_DAY = 3  # Wikipedia may be away for hours; the job itself tries 3 times as well
-HOBBY_KEPT = timedelta(days=7)  # older ones were given up, or nobody waits for them
+HOBBY_KEPT = timedelta(days=30)  # since the last change; a laptop can be off for weeks
 
 
 async def sweep_lost_hobbies(ctx: dict[str, Any]) -> int:
@@ -598,18 +605,22 @@ async def sweep_lost_hobbies(ctx: dict[str, Any]) -> int:
     n = 0
     lost = timedelta(seconds=LOST_AFTER_S)
     for h in await ctx["profiles"].waiting_hobbies(lost, HOBBY_KEPT):
-        jobs = await _job_keys(redis, "hobby:") + await _job_keys(redis, "deepen:")
-        if len(jobs) >= REQUEUES_AT_ONCE:
+        if await _queue_full(redis):
             break
         try:
-            n += await _look_up_again(redis, h)
+            n += await _look_up_again(ctx, h)
         except Exception:  # the others still get their turn
             log.exception("profiler.lost_job_not_queued", hobby_id=str(h.id))
     return n
 
 
-async def _look_up_again(redis: Any, h: ProfileHobby) -> int:
-    if await _job_keys(redis, f"hobby:{h.id}") or await _job_keys(redis, f"deepen:{h.id}:"):
+async def _look_up_again(ctx: dict[str, Any], found: ProfileHobby) -> int:
+    redis = ctx["redis"]
+    if await _job_keys(redis, f"hobby:{found.id}") or await _job_keys(redis, f"deepen:{found.id}:"):
+        return 0
+    # read after the check: its job may just have ended, or the learner removed it
+    h = next((x for x in await ctx["profiles"].hobbies(found.user_id) if x.id == found.id), None)
+    if h is None or h.status != "resolving":
         return 0
     tries = f"syncbud:hobby-again:{h.id}"
     count = await redis.incr(tries)
@@ -624,7 +635,7 @@ async def _look_up_again(redis: Any, h: ProfileHobby) -> int:
     else:
         category = archetypes_category(h.node_path)
         name, job = f"hobby:{h.id}", "resolve_hobby_job"
-        args = [str(h.id), h.label, category, h.picked_qid]
+        args = [str(h.id), h.asked_for or h.label, category, h.picked_qid]
     await redis.delete(f"arq:result:{name}")  # ARQ refuses a job whose old result is there
     await redis.enqueue_job(job, str(h.user_id), *args, _job_id=name, _defer_by=REQUEUE_DELAY_S)
     log.warning("profiler.lost_job_queued_again", hobby_id=str(h.id), job=job)

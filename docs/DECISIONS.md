@@ -2308,7 +2308,10 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 
 - **Problem:** found while merging D-127 into M2: a hobby added just before a reboot said "Still looking up" for ever, as did one whose "Go deeper" was lost. The hobby schema jobs were also named "fill:...", like the
   jobs for maps, and would have held back the sweep for lost maps; they are now "schema:...".
-- **Decision:** the same kind of sweep for hobbies, at worker start and every 10 minutes: waiting for 5 minutes, added within 7 days, no job, at most 2 in the queue, 3 times a day, each with the job's own 3 tries.
-  A new column `picked_qid` (migration 0008) keeps the search result the learner chose, or a second lookup by name could pick another "Python".
+- **Decision:** the same kind of sweep for hobbies, at worker start and every 10 minutes: waiting for 5 minutes, last changed within 30 days, no job, 3 times a day, each with the job's own 3 tries. Maps
+  and hobbies share the limit of 2 jobs in the queue. New columns (migration 0008) keep what the learner asked for: `picked_qid`, the search result chosen, or a second lookup by name could pick another "Python"; and
+  `asked_for`, the words, as the label can be renamed meanwhile.
 - **Not chosen:** marking a hobby "not found" after some tries (an outage is not "not found", FR-INT-10).
+- **Review (6 findings, all handled):** a lost "Go deeper" on an old hobby was missed; a lookup that ended during the sweep was repeated; a renamed hobby was looked up by its new name; two missing tests; one limit for
+  maps and hobbies together. **Known:** hobbies added before migration 0008 have neither column and are looked up by their label.
 - **Helps later:** the open point of D-116 (after a reload, a look-alike with the same name shows as picked) can now be solved with this column.

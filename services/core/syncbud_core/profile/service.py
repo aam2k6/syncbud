@@ -91,6 +91,7 @@ class ProfileService:
             source,
             position=max((r.position for r in rows), default=-1) + 1,
             picked_qid=picked_qid,
+            asked_for=label,
         )
         await self.store.add_hobby(h)
         await self.refit(user_id)
