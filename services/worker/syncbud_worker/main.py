@@ -23,7 +23,7 @@ from syncbud_core.llm.config import from_env
 from syncbud_core.llm.factory import transport_from_env
 from syncbud_core.llm.usage import RedisUsageStore
 from syncbud_core.store import LearningStore, PostgresLearningStore
-from syncbud_core.store.models import QUEUED_AGAIN, gave_up_message
+from syncbud_core.store.models import GAVE_UP, QUEUED_AGAIN, gave_up_message
 
 from .queues import QueueEmbedder, QueueGrounder, arq_redis_settings
 from .seeds import SEED_JOB_TIMEOUT_S, seed_aims_job
@@ -458,8 +458,9 @@ async def sweep_lost_jobs(ctx: dict[str, Any]) -> int:
     for found, again in await store.unfinished_aims(LOST_AFTER_S):
         if str(found.user_id) == SYSTEM_USER_ID:
             continue  # a seed is compiled inside its own job and looks "queued" meanwhile
-        busy = await _job_keys(redis, "compile:") + await _job_keys(redis, "fill:")
-        if len(busy) >= REQUEUES_AT_ONCE:
+        jobs = await _job_keys(redis, "compile:") + await _job_keys(redis, "fill:")
+        # a fill that only waits for the exercise runner (":w", D-102) is not work in the queue
+        if sum(b":w" not in k for k in jobs) >= REQUEUES_AT_ONCE:
             break
         try:
             n += await _queue_again(ctx, store, found.id, again)
@@ -478,6 +479,8 @@ async def _queue_again(
         return 0
     aim = await store.get_aim(aim_id)  # read after the check: its job may just have ended
     if aim is None or aim.status not in ("queued", "partial"):
+        return 0
+    if (aim.message or "").endswith(GAVE_UP):
         return 0
     if again >= REQUEUES:
         await _end_lost(ctx, store, aim)

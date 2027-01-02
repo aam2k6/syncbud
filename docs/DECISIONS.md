@@ -1441,6 +1441,7 @@ tests: `test_audit_fixes.py`, `test_code_kernel.py`, `test_math_kernel.py`, `tes
 - **Review (9 findings, all handled):** seeds look "queued" while their own job compiles them and were queued a second time; a job that ended during the sweep was compiled again and then marked "failed"
   (the map is read again, and a compile runs only from "queued"); a partial map with nothing left to fill becomes "ready"; no sweep when the worker plays recordings; old maps cannot pile up after a long sleep; one
   sweep at a time; one broken map does not stop the rest.
-- **Known:** Docker retries a service that fails for good for ever (`make logs` shows it). Two copies of the app that were both running come back together and fight for the same ports: stop one with `make down`.
+- **Recheck:** fills that only wait for the exercise runner no longer count as work in the queue; a fill that gave up during the sweep stays so.
+- **Known:** a worker killed outright while Redis lives on can leave its job keys for up to about 5 hours; two of them hold the sweep back that long. Docker retries a service that fails for good for ever (`make logs` shows it). Two copies of the app that were both running come back together and fight for the same ports: stop one with `make down`.
   Existing containers get the new setting at the next `make up`.
 - Numbers D-118 to D-126 are on other branches.

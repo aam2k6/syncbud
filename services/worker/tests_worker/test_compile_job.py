@@ -871,3 +871,38 @@ async def test_D_127_a_second_job_never_compiles_a_finished_map_again() -> None:
     assert await run_compile({"redis": redis}, store, _deps_for(llm, store), aim.id) is None
     now = await store.get_aim(aim.id)
     assert now is not None and now.status == "ready" and len(llm.calls) == calls
+
+
+@pytest.mark.parametrize(
+    ("status", "message"),
+    [("ready", None), ("partial", "2 of 6 concepts could not be prepared yet.")],
+)
+async def test_D_127_a_job_that_ends_during_the_sweep_is_not_queued_again(
+    status: str, message: str | None
+) -> None:
+    redis, store, partial, _, ctx = await _lost_maps()
+    _older(store, partial)
+    listed = store.unfinished_aims
+
+    async def then_ends(older_than_s: float) -> Any:
+        rows = await listed(older_than_s)
+        await store.set_aim_status(partial.id, status, message)
+        return rows
+
+    store.unfinished_aims = then_ends  # type: ignore[method-assign]
+    assert await sweep_lost_jobs(ctx) == 0 and redis.enqueued == []
+
+
+async def test_D_127_one_sweep_at_a_time() -> None:
+    redis, store, partial, _, ctx = await _lost_maps()
+    _older(store, partial)
+    await redis.set("syncbud:sweep-lost-jobs", "1")  # another worker is on it
+    assert await sweep_lost_jobs(ctx) == 0 and redis.enqueued == []
+
+
+async def test_D_127_fills_waiting_for_the_exercise_runner_do_not_block_the_sweep() -> None:
+    redis, store, partial, _, ctx = await _lost_maps()
+    _older(store, partial)
+    for _ in range(2):
+        await redis.set(f"arq:job:fill:{uuid.uuid4()}:1:w5", b"x")
+    assert await sweep_lost_jobs(ctx) == 1
