@@ -25,6 +25,8 @@ export default function ConceptPage() {
   const [error, setError] = useState("");
   const [preparing, setPreparing] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  const stageRef = useRef<HTMLDivElement>(null);
   const token = session.status === "ready" ? session.token : null;
 
   useEffect(() => {
@@ -66,6 +68,7 @@ export default function ConceptPage() {
       if (!ACTIONS.has(a.name)) return;
       setBusy(true);
       setError("");
+      setNote("");
       try {
         const res = await postAction(token, {
           surface_id: a.surfaceId,
@@ -74,9 +77,16 @@ export default function ConceptPage() {
           item_id: String(a.context.item_id ?? ""),
           answer: String(a.context.answer ?? "").slice(0, 500),
         });
-        predicted.current = a.name === "predict" || a.name === "show_me";
-        setVerdict(res.verdict);
+        const step = a.name === "predict" || a.name === "show_me";
+        predicted.current = step;
+        // after "Show me" the focus lands on the answer itself: nothing was right or wrong
+        setVerdict(a.name === "show_me" ? null : res.verdict);
+        if (step && !res.verdict) setNote("That step was already answered. This is where you are now.");
+        if (a.name === "another_example" && res.concept.surface_id === view.surface_id)
+          setNote("There is no other example for this one. Go on to the questions when you like.");
         setView(res.concept);
+        // the pressed button is gone: go to the top of what replaced it
+        if (["let_me_try", "another_example", "open_example"].includes(a.name)) stageRef.current?.focus();
       } catch (err) {
         setError(err instanceof ApiError ? err.message : "Could not check that answer. Please try again.");
       } finally {
@@ -174,7 +184,10 @@ export default function ConceptPage() {
                 </Link>
               </section>
             ) : null}
-            <div aria-busy={busy}>
+            <p role="status" className={note ? "rounded-xl bg-sunken px-4 py-3" : ""} data-testid="lesson-note">
+              {note}
+            </p>
+            <div aria-busy={busy} ref={stageRef} tabIndex={-1} role="group" aria-label={view.stage === "TEACH" ? "Example" : "Question"} className="scroll-mt-20 outline-none">
               <A2uiView key={view.surface_id} messages={view.a2ui} onAction={onAction} />
             </div>
             {teach?.done && view.stage === "TEACH" ? (

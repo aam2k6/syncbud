@@ -61,7 +61,8 @@ def answer(lesson: Lesson) -> str:
 
 
 async def do(loop: Loop, user: uuid.UUID, lesson: Lesson, name: str, text: str = "") -> Any:
-    return await loop.act(user, lesson.id, name, text)
+    k = teach.open_step(lesson)
+    return await loop.act(user, lesson.id, name, text, "root" if k is None else teach.ask_id(k))
 
 
 @pytest.mark.parametrize("kind", ["math", "code"])
@@ -148,11 +149,17 @@ async def test_D_130_a_prediction_is_taken_once() -> None:
     loop, store, _, c, user = make("math")
     await loop.start(user, c)
     les = lesson_of(store)
+    first = teach.ask_id(teach.open_step(les) or 0)
     a, b = await asyncio.gather(
-        do(loop, user, les, "predict", "-999"), do(loop, user, les, "predict", "-998")
+        loop.act(user, les.id, "predict", "-999", first),
+        loop.act(user, les.id, "predict", "-998", first),
     )
-    assert [a["verdict"], b["verdict"]].count(None) in (0, 1)
-    assert len(lesson_of(store).results) <= 2
+    assert [a["verdict"], b["verdict"]].count(None) == 1
+    assert len(lesson_of(store).results) == 1
+    for name in ("predict", "show_me"):  # sent again, or from a tab left open at the first step
+        late = await loop.act(user, les.id, name, "-999", first)
+        assert late["verdict"] is None and not late["concept"]["teach"]["done"]
+    assert len(lesson_of(store).results) == 1
     assert not await store.add_result(les.id, 0, {"correct": True, "shown": False, "at": ""})
 
 
@@ -276,3 +283,47 @@ async def test_FR_LOOP_1_every_change_of_stage_is_logged(
         right = (await loop.kernels.run("math", "solve", {"item": item.payload}))["expected"]
         await loop.act(user, item.id, "submit_answer", right)
     assert moves == ["TEACH", "TRANSFER", "UNDERSTOOD"]
+
+
+async def test_D_130_another_example_is_offered_only_when_there_is_one() -> None:
+    loop, store, _, c, user = make("code")
+    c.kernel_task["spec"] = TOTAL | {"cases": TOTAL["cases"][:5]}
+    await loop.start(user, c)
+    first = lesson_of(store)
+    for _ in range(2):
+        view = (await do(loop, user, first, "show_me"))["concept"]
+        first = lesson_of(store)
+    made = await loop._example(user, c, 2)
+    assert view["teach"]["more"] is (made is not None)
+    first.results[-1]["more"] = True  # true then, not any more: every input was asked since
+    store.asked_params = lambda *_: _all(TOTAL["cases"])  # type: ignore[method-assign]
+    view = (await do(loop, user, first, "another_example"))["concept"]
+    assert view["stage"] == "TEACH" and view["teach"]["lesson_id"] == str(first.id)
+
+
+async def _all(cases: Any) -> list[dict[str, Any]]:
+    return [{"args": a} for a in cases]
+
+
+async def test_D_130_a_second_example_never_shows_an_open_question() -> None:
+    """Recursion: the run for 6 makes the call for 4, which may be the question on the table."""
+    loop, store, _, c, user = make("code")
+    fib = "def fib(n):\n    if n < 2:\n        return n\n    a = fib(n - 1)\n    b = fib(n - 2)\n    return a + b\n"
+    c.kernel_task["spec"] = TOTAL | {
+        "function_name": "fib", "reference_impl": fib, "cases": [[k] for k in range(9)],
+    }  # fmt: skip
+    store.asked_params = lambda *_: _all([[3]])  # type: ignore[method-assign]
+    for n in range(1, 12):
+        made = await loop._example(user, c, n)
+        if made is not None:
+            calls = [e for e in made["item"]["params"]["trace"] if e["event"] == "call"]
+            assert {"name": "n", "value": "3"} not in [e["vars"][0] for e in calls]
+
+
+async def test_D_130_maths_examples_avoid_every_number_already_used() -> None:
+    from syncbud_kernels import walks
+
+    had: list[dict[str, Any]] = []
+    for _ in range(6):
+        had.append(walks.walk("stats.mean", 7, had)["item"]["params"])
+    assert len({json.dumps(p) for p in had}) == 6

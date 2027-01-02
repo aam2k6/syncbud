@@ -366,37 +366,53 @@ class Loop:
         if await self.store.move_stage(user_id, concept.id, before, to):
             log.info("loop.stage", concept=str(concept.id), before="|".join(before), to=to)
 
-    async def _new_lesson(self, user_id: uuid.UUID, concept: Concept, number: int) -> bool:
-        """Make example `number`. False when there is none for this concept: no kernel, or no
-        good place to ask. A kernel that is down raises, and nothing is saved."""
+    async def _example(
+        self, user_id: uuid.UUID, concept: Concept, number: int
+    ) -> dict[str, Any] | None:
+        """Example `number`, not saved. None when there is none for this concept: no kernel, or no
+        good place to ask. A kernel that is down raises."""
         kind, task = oracle_of(concept), concept.kernel_task
         if kind not in ("math", "code"):
-            return False
+            return None
         seed = _seed(user_id, concept.id, -number)
+        before = teach.used(await self.store.lessons(user_id, concept.id))
+        asked = await self.store.asked_params(user_id, concept.id)
         payload: dict[str, Any]
         if kind == "math":
-            payload = {"family": task["family"], "seed": seed}
+            payload = {"family": task["family"], "seed": seed, "asked": [*before, *asked]}
         else:
-            before = await self.store.lessons(user_id, concept.id)
-            asked = await self.store.asked_params(user_id, concept.id)
+            questions = [p["args"] for p in asked if "args" in p]
+            shown = [a for p in before if "args" in p for a in [p["args"], *p["shows"]]]
             payload = {
                 "spec": task["spec"],
                 "seed": seed,
-                "asked": [
-                    *[a for p in teach.used(before) for a in [p["args"], *p["shows"]]],
-                    *[p["args"] for p in asked if "args" in p],
-                ],
+                "asked": [*shown, *questions],
+                "questions": questions,
             }
         try:
-            made = await self.kernels.run(kind, "walk", payload)
+            return await self.kernels.run(kind, "walk", payload)
         except KernelUnavailableError:
             raise
         except KernelCallError as exc:
             log.info("loop.no_example", concept=str(concept.id), reason=str(exc)[:200])
+            return None
+
+    async def _new_lesson(self, user_id: uuid.UUID, concept: Concept, number: int) -> bool:
+        made = await self._example(user_id, concept, number)
+        if made is None:
             return False
-        lesson = Lesson(uuid.uuid4(), user_id, concept.id, number, kind, made)
+        lesson = Lesson(uuid.uuid4(), user_id, concept.id, number, oracle_of(concept), made)
         await self.store.add_lesson(lesson)  # False: a second tab was faster, its example counts
         return True
+
+    async def _has_more(self, user_id: uuid.UUID, concept: Concept, number: int) -> bool:
+        """Whether "Another example" can be offered. Unknown counts as yes: it is tried again."""
+        if number > teach.EXAMPLES:
+            return False
+        try:
+            return await self._example(user_id, concept, number) is not None
+        except (KernelUnavailableError, OSError):
+            return True
 
     async def start(self, user_id: uuid.UUID, concept: Concept) -> dict[str, Any]:
         state = (await self.store.states(user_id, [concept.id])).get(concept.id)
@@ -407,7 +423,7 @@ class Loop:
         return await self.view(user_id, concept)
 
     async def _teach_act(
-        self, user_id: uuid.UUID, lesson_id: uuid.UUID, name: str, answer: str
+        self, user_id: uuid.UUID, lesson_id: uuid.UUID, name: str, answer: str, component: str
     ) -> dict[str, Any]:
         lesson = await self.store.get_lesson(lesson_id)
         if lesson is None or lesson.user_id != user_id:
@@ -416,18 +432,18 @@ class Loop:
         if concept is None:
             raise LoopError("concept")
         verdict = None
-        here = teach.open_step(lesson)
+        here, answered = teach.open_step(lesson), len(lesson.results)
         if name == "let_me_try":
             await self._move(user_id, concept, ["TEACH"], "TRANSFER")
         elif name == "open_example":
             await self._move(user_id, concept, ["TRANSFER"], "TEACH")
         elif name == "another_example":
             # not before this one is finished, and never more than are offered
-            if teach.summary(lesson)["more"] and not await self._new_lesson(
-                user_id, concept, lesson.number + 1
-            ):
-                await self._move(user_id, concept, ["TEACH"], "TRANSFER")
-        elif here is not None:
+            # none left after all: the learner stays at this example, and the page says so
+            if teach.summary(lesson)["more"]:
+                await self._new_lesson(user_id, concept, lesson.number + 1)
+        elif here is not None and component == teach.ask_id(here):
+            # an answer from an older page, or sent twice, never counts for the next step
             step = lesson.payload["steps"][here]
             shown = name == "show_me"
             right = False
@@ -437,21 +453,23 @@ class Loop:
                 )
                 right = bool(out["correct"])
             result = {"correct": right, "shown": shown, "at": now().isoformat()}
-            if await self.store.add_result(lesson.id, len(lesson.results), result):
+            if answered + 1 == teach.predictions(lesson):
+                result["more"] = await self._has_more(user_id, concept, lesson.number + 1)
+            if await self.store.add_result(lesson.id, answered, result):
                 verdict = {
                     "correct": right,
                     "score": 1.0 if right else 0.0,
                     "explanation": builders.plain(step["why"], 280),
-                    "expected": builders.plain(step["value"], 280),
+                    "expected": teach.expected(step),
                     "judged": False,
                 }
         return {"verdict": verdict, "concept": await self.view(user_id, concept)}
 
     async def act(
-        self, user_id: uuid.UUID, item_id: uuid.UUID, name: str, answer: str
+        self, user_id: uuid.UUID, item_id: uuid.UUID, name: str, answer: str, component: str = ""
     ) -> dict[str, Any]:
         if name in TEACH_ACTIONS:
-            return await self._teach_act(user_id, item_id, name, answer)
+            return await self._teach_act(user_id, item_id, name, answer, component)
         item = await self.store.get_item(item_id)
         if item is None or item.user_id != user_id:
             raise LoopError("item")

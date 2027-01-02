@@ -122,7 +122,7 @@ def _tracer(frame, event, arg):
     if event == "call": _depth[0] += 1
     if event == "exception": _raised[0] = True
     if event in ("call", "line", "return"):
-        vs = [{"name": k, "value": _r(v)} for k, v in list(frame.f_locals.items())[:12] if not k.startswith("__")]
+        vs = [{"name": k, "value": _r(v)} for k, v in list(frame.f_locals.items())[:12] if not k.startswith("__") and not callable(v)]
         _steps.append({"step": len(_steps), "line": frame.f_lineno, "event": event, "vars": vs, "depth": _depth[0], "fn": frame.f_code.co_name})
         if event == "return": _steps[-1]["gives"] = _r(arg); _depth[0] -= 1
     return _tracer

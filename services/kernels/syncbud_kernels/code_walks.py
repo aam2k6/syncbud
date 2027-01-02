@@ -149,12 +149,13 @@ def _changes(trace: list[Event], code: str) -> list[dict[str, Any]]:
     return out
 
 
-def _step(at: int, say: str, question: str, value: Any, why: str) -> dict[str, Any]:
+def _step(at: int, say: str, question: str, value: Any, text: str, why: str) -> dict[str, Any]:
     return {
         "say": say,
         "ask": question,
         "answer_kind": "json",
         "value": json.dumps(value),
+        "text": text,  # as the program writes it: {7: 2}, True
         "why": why,
         "upto": at,
     }
@@ -207,6 +208,7 @@ def steps(trace: list[Event], result: Any, call: str, code: str) -> list[dict[st
             f"{_where(trace, c['at'])}.",
             f"What is the value of {c['name']} right after this line has run?",
             c["value"],
+            c["now"],
             f"{c['name']} {was}is now {c['now']}.",
         )
     else:  # recursion without variables: what an inner call gives back
@@ -230,6 +232,7 @@ def steps(trace: list[Event], result: Any, call: str, code: str) -> list[dict[st
             "back its result.",
             "What does this inner call give back?",
             _value(e["gives"])[1],
+            e["gives"],
             f"It gives back {e['gives']} to the call that is waiting for it.",
         )
     last = _step(
@@ -237,6 +240,7 @@ def steps(trace: list[Event], result: Any, call: str, code: str) -> list[dict[st
         "Now let the rest of the program run in your head, or on paper.",
         f"What does {call} return in the end?",
         gives,
+        end["gives"],
         f"It returns {end['gives']}. Step through the rest of the run to see how.",
     )
     texts = [s[k] for s in (first, last) for k in ("say", "ask", "why")]
@@ -262,10 +266,15 @@ def _nearby(cases: list[list[Any]]) -> list[list[Any]]:
 
 
 async def walk(
-    runner: Runner, spec: dict[str, Any], seed: int, asked: Sequence[list[Any]] = ()
+    runner: Runner,
+    spec: dict[str, Any],
+    seed: int,
+    asked: Sequence[list[Any]] = (),
+    questions: Sequence[list[Any]] = (),
 ) -> dict[str, Any]:
     """An example on an input the learner has not had. Raises KernelError when none is left that
-    keeps enough unseen inputs for the questions."""
+    keeps enough unseen inputs for the questions. A run that itself makes the call of one of the
+    `questions` is not used: it would show the answer."""
     cases: list[list[Any]] = list({json.dumps(c): c for c in spec["cases"]}.values())
     had = {json.dumps(a) for a in asked}
     fresh = [c for c in cases if json.dumps(c) not in had]
@@ -287,7 +296,7 @@ async def walk(
             shows = [c for c in fresh if c == case or _calls(trace, c)]
             if "error" in rec or out["raised"] or len(call) > 120:
                 continue
-            if len(fresh) - len(shows) < KEEP:
+            if len(fresh) - len(shows) < KEEP or any(_calls(trace, q) for q in questions):
                 continue
             found = steps(trace, rec["value"], call, spec["reference_impl"])
             if found is None:

@@ -256,7 +256,9 @@ async def act(body: ActionRequest, request: Request, user: CurrentUser) -> Actio
     except ValueError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, NOT_FOUND) from exc
     try:
-        result = await _loop(request).act(user.id, item_id, body.name, body.answer)
+        result = await _loop(request).act(
+            user.id, item_id, body.name, body.answer, body.component_id
+        )
     except LoopError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, NOT_FOUND) from exc
     except UnreadableAnswerError as exc:  # D-103: the question stays open

@@ -9,7 +9,7 @@ that is already the answer) are drawn again.
 from __future__ import annotations
 
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from fractions import Fraction
 from typing import Any
 
@@ -445,12 +445,12 @@ def _fraction_ops(p: dict[str, Any]) -> list[Step] | None:
     ]
 
 
-def walk(family: str, seed: int) -> dict[str, Any]:
-    """An item and its steps, the same for the same seed."""
+def walk(family: str, seed: int, had: Sequence[dict[str, Any]] = ()) -> dict[str, Any]:
+    """An item and its steps, the same for the same seed; never with numbers in `had`."""
     surface, fn = WALKS[family]
     for k in range(TRIES):
         item = math_kernel.generate(family, seed + 100_003 * k, surface).as_dict()
-        steps = fn(item["params"])
+        steps = fn(item["params"]) if item["params"] not in had else None
         if steps is not None:
             return {"version": VERSION, "item": item, "steps": steps}
     raise ValueError("no example")

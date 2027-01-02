@@ -404,6 +404,7 @@ describe("Concept page runs the learning loop (FR-LOOP)", () => {
     expect(names.sort()).toEqual(["Another example", "Let me try"]);
     fireEvent.click(screen.getByRole("button", { name: "Let me try" }));
     expect(await screen.findByTestId("scenario-card")).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole("group", { name: "Question" })); // not lost with the button
     expect(screen.queryByTestId("timeline")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "See the example again" }));
     expect(await screen.findByTestId("timeline")).toBeTruthy();
@@ -413,6 +414,24 @@ describe("Concept page runs the learning loop (FR-LOOP)", () => {
       ["let_me_try", "lesson-1", ""],
       ["open_example", "lesson-1", ""],
     ]);
+  });
+
+  it("D-130: an old page or a missing second example says so and scores nothing", async () => {
+    params.conceptId = C0;
+    mocked(api.startConcept).mockResolvedValue(teachView(0) as never);
+    mocked(api.postAction).mockClear();
+    mocked(api.postAction)
+      .mockResolvedValueOnce({ verdict: null, concept: teachView(2) } as never)
+      .mockResolvedValueOnce({ verdict: null, concept: teachView(2) } as never);
+    const { default: ConceptPage } = await import("@/app/concepts/[conceptId]/page");
+    wrap(<ConceptPage />);
+    await screen.findByTestId("prediction");
+    fireEvent.click(screen.getByRole("button", { name: "Show me" }));
+    await waitFor(() => expect(screen.getByTestId("lesson-note").textContent).toContain("already answered"));
+    expect(mocked(api.postAction).mock.calls[0]![1].component_id).toMatch(/^ask\d+$/); // which step was meant
+    fireEvent.click(await screen.findByRole("button", { name: "Another example" }));
+    await waitFor(() => expect(screen.getByTestId("lesson-note").textContent).toContain("no other example"));
+    expect(screen.queryByText("Not quite.")).toBeNull();
   });
 
   it("D-036: a concept still being prepared shows a notice instead of an error", async () => {

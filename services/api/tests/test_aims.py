@@ -10,6 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 from syncbud_api.main import create_app
 from syncbud_api.settings import Settings
+from syncbud_core import teach
 from syncbud_core.compiler.pipeline import Deps, compile_aim
 from syncbud_core.llm import Router
 from syncbud_core.llm.config import Provider, RouterConfig
@@ -190,10 +191,10 @@ def test_FR_LOOP_3_the_worked_example_over_the_api(
     assert view["stage"] == "TEACH" and wire_errors("api/ConceptView.json", view) == []
     (lesson,) = store.lesson_rows.values()
 
-    def act(name: str, answer: str) -> Any:
+    def act(name: str, answer: str, component: str = "") -> Any:
         body = {
             "surface_id": view["surface_id"],
-            "component_id": "ask1",
+            "component_id": component or teach.ask_id(teach.open_step(lesson) or 0),
             "name": name,
             "item_id": view["teach"]["lesson_id"],
             "answer": answer,
@@ -202,8 +203,11 @@ def test_FR_LOOP_3_the_worked_example_over_the_api(
 
     assert act("predict", "three").status_code == 422  # asked again
     right = next(s["value"] for s in lesson.payload["steps"] if s["ask"])
+    first = teach.ask_id(teach.open_step(lesson) or 0)
     out = act("predict", right).json()
     assert wire_errors("api/ActionResult.json", out) == [] and out["verdict"]["correct"]
+    late = act("predict", right, first).json()  # sent twice: the next step stays open
+    assert late["verdict"] is None and not late["concept"]["teach"]["done"]
     out = act("show_me", "").json()
     assert out["concept"]["teach"]["done"] and out["concept"]["teach"]["readiness"] < 0.7
 

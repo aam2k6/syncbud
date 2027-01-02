@@ -25,10 +25,23 @@ def _asks(lesson: Lesson) -> list[int]:
     return [k for k, s in enumerate(lesson.payload["steps"]) if s["ask"]]
 
 
+def predictions(lesson: Lesson) -> int:
+    return len(_asks(lesson))
+
+
 def open_step(lesson: Lesson) -> int | None:
     """Index of the step whose prediction is open, None when the example is finished."""
     asks = _asks(lesson)
     return asks[len(lesson.results)] if len(lesson.results) < len(asks) else None
+
+
+def ask_id(step: int) -> str:
+    """Component id of a prediction; it comes back with the answer and says which step is meant."""
+    return f"ask{step}"
+
+
+def expected(step: dict[str, Any]) -> str:
+    return builders.plain(step.get("text") or step["value"], 280)
 
 
 def readiness(lesson: Lesson) -> float:
@@ -50,7 +63,8 @@ def summary(lesson: Lesson) -> dict[str, Any]:
         "done": done,
         "readiness": score,
         "ready": done and score >= READY_AT,
-        "more": done and lesson.number < EXAMPLES,
+        # the last result says whether the kernel can make one more
+        "more": done and lesson.number < EXAMPLES and lesson.results[-1].get("more", True),
     }
 
 
@@ -103,7 +117,7 @@ def render(lesson: Lesson) -> list[dict[str, Any]]:
             child = len(media)
             media.append(
                 {
-                    "id": f"ask{k}",
+                    "id": ask_id(k),
                     "component": "PredictionCheck",
                     "item_id": str(lesson.id),
                     "question": builders.plain(s["ask"], 280),
@@ -116,7 +130,7 @@ def render(lesson: Lesson) -> list[dict[str, Any]]:
                     else {
                         "correct": bool(result["correct"]),
                         "message": builders.plain(s["why"], 280),
-                        "expected": builders.plain(s["value"], 280),
+                        "expected": expected(s),
                     },
                     "shown": bool(result and result["shown"]),
                 }

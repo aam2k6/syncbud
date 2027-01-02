@@ -62,7 +62,7 @@ async def _dispatch(r: Runner, req: RunRequest) -> dict[str, Any]:
         return {"correct": right}
     if req.kernel == "math":
         if req.op == "walk":
-            return walks.walk(p["family"], int(p.get("seed", 0)))
+            return walks.walk(p["family"], int(p.get("seed", 0)), list(p.get("asked", [])))
         if req.op == "generate":
             item = math_kernel.generate(
                 p["family"], int(p.get("seed", 0)), int(p.get("surface", 0))
@@ -84,7 +84,8 @@ async def _dispatch(r: Runner, req: RunRequest) -> dict[str, Any]:
     if req.op == "walk":
         spec = CodeSpec.model_validate(p["spec"]).model_dump()
         seen = [list(a) for a in p.get("asked", [])]
-        return await code_walks.walk(r, spec, int(p.get("seed", 0)), seen)
+        keep = [list(a) for a in p.get("questions", [])]
+        return await code_walks.walk(r, spec, int(p.get("seed", 0)), seen, keep)
     if req.op == "generate":
         spec = CodeSpec.model_validate(p["spec"]).model_dump()
         asked = [list(a) for a in p.get("asked", [])]

@@ -2350,3 +2350,13 @@ scrolling on a phone. (4) Double taps or two tabs: a prediction is taken once pe
 - **Built, kernels (2027-01-02):** `walks.py` (12 families) and `code_walks.py`, ops `walk` and `check_step`. Spike for (2): 16 of 20 hand-written classic programs at first, below the 90% bar. Causes: `d += 1` taken for a plain
   assignment, several variables changing at once, recursion using up the unseen inputs. Fixed; when no given input works, a nearby one is used (a whole number in between, a shorter list or text). Now 19 of 20; measured on
   hand-written programs, not on model-written ones.
+
+### D-130, as built and after two reviews (2027-01-02)
+
+- Storage is a `lessons` table (migration 0009). The surface id changes with each answer so the browser draws the new state.
+- 19 of 20 test programs give a good example; programs the model writes may do worse. Concepts without a kernel get no example.
+- Review of the screen and loop: 8 findings. Fixed: an answer carries the step it is for (`component_id`), so an old page or a double press no longer uses up the next prediction; "Another example" is offered only when the kernel
+  can make one, and says so if none is left; a second example shows no open question and repeats no numbers; functions are left out of recorded variables; answers are shown as the program writes them; "Show me" is not announced as "Not
+  quite"; the focus goes to what replaced a pressed button.
+- **Left as it is:** readiness counts any typed prediction as worked on, so one right and one wrong gives 0.75. It only chooses which button stands out; predictions give no marks. Revisit with the hobby lessons.
+- The frame will carry the hobby lessons of D-131 (on `m3-plan`): `Lesson.kind` and the migration must then allow lessons without a kernel.

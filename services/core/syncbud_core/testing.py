@@ -183,11 +183,15 @@ class FakeKernels:
             )
             return {"correct": right}
         if op == "walk" and kernel == "math":
-            return walks.walk(payload["family"], payload["seed"])
+            return walks.walk(payload["family"], payload["seed"], payload.get("asked", []))
         if op == "walk":
             try:
                 return await code_walks.walk(
-                    TrustedRunner(), payload["spec"], payload["seed"], payload.get("asked", [])
+                    TrustedRunner(),
+                    payload["spec"],
+                    payload["seed"],
+                    payload.get("asked", []),
+                    payload.get("questions", []),
                 )
             except code_kernel.KernelError as exc:  # as the runner's HTTP 422
                 raise KernelCallError(str(exc)) from exc
